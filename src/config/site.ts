@@ -43,7 +43,6 @@ export const siteConfig = {
   },
 
   offices: [
-    { city: 'Brisbane', address: 'Level 10b, 144 Edward Street, Brisbane QLD 4000' },
     { city: 'Melbourne', address: 'Level 2, 171 La Trobe St, Melbourne VIC 3000' },
     { city: 'Adelaide', address: 'Business Hub, 155 Waymouth St, Adelaide SA 5000' },
   ],

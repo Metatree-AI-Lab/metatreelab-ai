@@ -15,7 +15,7 @@ locale: "{{zh|en}}"
 > **Document version**：v1.0
 > **Issue date**：{{YYYY-MM-DD}}
 > **Prepared for**：{{Contact name}}, {{Role}}, {{Client legal entity}}
-> **Prepared by**：Jobpin Pty Ltd · ABN {{Jobpin ABN}} · Level 10b, 144 Edward Street, Brisbane QLD 4000
+> **Prepared by**：Jobpin Pty Ltd · ABN {{Jobpin ABN}}
 > **Status**：For Client review
 
 ---
