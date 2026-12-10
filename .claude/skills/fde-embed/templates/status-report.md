@@ -14,7 +14,7 @@ locale: "{{zh|en}}"
 > **Engagement**：{{Project name}} — Phase 1
 > **Reporting period**：{{Mon date}} → {{Fri date}}
 > **Audience**：Client PO + stakeholders
-> **From**：{{Lightman / Lead consultant}}, Metatree Lab (JR Academy Pty Ltd)
+> **From**：{{Lightman / Lead consultant}}, Metatree Lab (Jobpin Pty Ltd)
 
 ---
 

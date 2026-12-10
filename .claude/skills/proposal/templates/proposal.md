@@ -10,7 +10,7 @@ locale: "{{zh|en}}"
 
 # Proposal · {{客户公司名}}
 
-> 准备人：Metatree Lab (metatreelab.ai) · JR Academy Pty Ltd
+> 准备人：Metatree Lab (metatreelab.ai) · Jobpin Pty Ltd
 > 日期：{{YYYY-MM-DD}}
 > 版本：v1
 > 联系人：hello@jiangren.com.au
@@ -153,5 +153,5 @@ locale: "{{zh|en}}"
 ---
 
 > Metatree Lab is a digital studio by JR Academy（匠人学院）.
-> 法律实体：JR Academy Pty Ltd · ABN 26 621 887 572 · ACN 621 887 572
+> 法律实体：Jobpin Pty Ltd · ABN {{Jobpin ABN}} · ACN {{Jobpin ACN}}
 > 办公室：Brisbane · Melbourne · Adelaide · 远程交付澳洲与亚太。

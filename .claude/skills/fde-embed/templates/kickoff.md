@@ -175,7 +175,7 @@ R = Responsible（动手做） · A = Accountable（最终负责） · C = Consu
 
 | Party | Name | Title | Confirmed | Date |
 |-------|------|-------|-----------|------|
-| Supplier | Lightman | Director, JR Academy Pty Ltd | | {{YYYY-MM-DD}} |
+| Supplier | Lightman | Director, Jobpin Pty Ltd | | {{YYYY-MM-DD}} |
 | Client | {{Client PO name}} | {{Title}} | | |
 
 > 本 kickoff doc 是 SOW v1.0 的执行附件，不修改 SOW 任何条款。任何与 SOW 冲突之处，以 SOW 为准。

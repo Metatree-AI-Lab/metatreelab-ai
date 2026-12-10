@@ -15,7 +15,7 @@ locale: "{{zh|en}}"
 > **Document version**：v1.0
 > **Issue date**：{{YYYY-MM-DD}}
 > **Prepared for**：{{Contact name}}, {{Role}}, {{Client legal entity}}
-> **Prepared by**：JR Academy Pty Ltd · ABN 26 621 887 572 · Level 10b, 144 Edward Street, Brisbane QLD 4000
+> **Prepared by**：Jobpin Pty Ltd · ABN {{Jobpin ABN}} · Level 10b, 144 Edward Street, Brisbane QLD 4000
 > **Status**：For Client review
 
 ---
@@ -151,7 +151,7 @@ This SOW covers the following deliverables under the {{Phase 1}} engagement:
 
 | Party | Name | Title | Signature | Date |
 |-------|------|-------|-----------|------|
-| Supplier | Lightman | Director, JR Academy Pty Ltd | | {{YYYY-MM-DD}} |
+| Supplier | Lightman | Director, Jobpin Pty Ltd | | {{YYYY-MM-DD}} |
 | Client | {{Client name}} | {{Title}} | | |
 
 ---

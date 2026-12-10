@@ -20,7 +20,7 @@ locale: "{{zh|en}}"
 > **Trigger date**：{{YYYY-MM-DD}}（Client 首次提出或事件触发日期）
 > **Status**：For Client review
 > **Document version**：v1.0
-> **Prepared by**：{{Lightman}}, Metatree Lab (JR Academy Pty Ltd · ABN 26 621 887 572)
+> **Prepared by**：{{Lightman}}, Metatree Lab (Jobpin Pty Ltd · ABN {{Jobpin ABN}})
 > **Prepared for**：{{Client PO name}}, {{Title}}, {{Client legal entity}}
 
 ---
@@ -133,7 +133,7 @@ locale: "{{zh|en}}"
 
 | Party | Name | Title | Signature | Date |
 |-------|------|-------|-----------|------|
-| Supplier | Lightman | Director, JR Academy Pty Ltd | | {{YYYY-MM-DD}} |
+| Supplier | Lightman | Director, Jobpin Pty Ltd | | {{YYYY-MM-DD}} |
 | Client | {{Client PO name}} | {{Title}} | | |
 
 **签字后**：

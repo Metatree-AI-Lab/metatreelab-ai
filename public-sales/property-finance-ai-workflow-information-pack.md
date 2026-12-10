@@ -9,7 +9,7 @@ visibility: "Public-safe"
 
 # Property Finance AI Workflow Information Pack
 
-> Prepared by: Metatree Lab · JR Academy Pty Ltd  
+> Prepared by: Metatree Lab · Jobpin Pty Ltd  
 > This is a sanitised version of a client information pack. Client contact details, internal notes, negotiation strategy, and private commercial context have been removed.
 
 ---

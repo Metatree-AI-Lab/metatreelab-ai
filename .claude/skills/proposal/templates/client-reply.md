@@ -14,7 +14,7 @@ context: "回复客户对 {{proposal v1.0 / SOW v1.0 / MCA}} review 的意见"
 **Re**：{{客户邮件 subject / review 文档标题}}
 **Received**：{{YYYY-MM-DD}}
 **This response version**：v1.0
-**From**：{{Lightman, Director}} · JR Academy Pty Ltd
+**From**：{{Lightman, Director}} · Jobpin Pty Ltd
 **To**：{{Contact name}}, {{Role}}
 
 ---

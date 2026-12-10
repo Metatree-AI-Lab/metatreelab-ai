@@ -18,7 +18,7 @@ locale: "{{zh|en}}"
 > **Total contract value**：AUD ${{X,XXX}} + GST (含 {{N}} 个 CO 合计 +${{X,XXX}})
 > **Status**：Handover in progress
 > **Document audience**：Client PO + ops team + Supplier
-> **From**：{{Lightman}}, Metatree Lab (JR Academy Pty Ltd)
+> **From**：{{Lightman}}, Metatree Lab (Jobpin Pty Ltd)
 
 ---
 
@@ -204,7 +204,7 @@ Supplier 享：销售弹药（同类目标客户更容易转化）
 
 | Party | Name | Title | Signature | Date |
 |-------|------|-------|-----------|------|
-| Supplier | Lightman | Director, JR Academy Pty Ltd | | {{YYYY-MM-DD}} |
+| Supplier | Lightman | Director, Jobpin Pty Ltd | | {{YYYY-MM-DD}} |
 | Client | {{Client PO name}} | {{Title}} | | |
 
 ---
