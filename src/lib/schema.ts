@@ -260,6 +260,7 @@ type BreadcrumbLabels = {
   services_ai: string;
   services_digital_employee: string;
   services_property: string;
+  services_enterprise: string;
   use_cases: string;
   work: string;
   consultants: string;
@@ -299,6 +300,7 @@ export function breadcrumbsForPath(
         trail.push({ name: labels.use_cases, path: '/services/digital-employee/use-cases/' });
       }
     }
+    if (segments[1] === 'enterprise') trail.push({ name: labels.services_enterprise, path: '/services/enterprise/' });
     if (segments[1] === 'property') trail.push({ name: labels.services_property, path: '/services/property/' });
     return trail;
   }

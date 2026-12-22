@@ -1,0 +1,327 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../ui/PageHero.astro';
+import { localizedHref, siteConfig, type Locale } from '../../config/site';
+import { VPN_PRICE_FROM } from '../../data/enterprise';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const copy = locale === 'zh'
+  ? {
+      sectionLabel: '/ ENTERPRISE',
+      title: '企业服务：全球 VPN 与 AI 模型支持。',
+      subtitle: '让分布在不同国家的团队连到同一个公司网络，并把 AI 模型接进日常工作。',
+      description: '企业全球 VPN 与企业 AI 模型支持：办公室和远程员工安全连到同一个公司网络；接入 OpenAI、Claude 和其他模型。全球可用，包括中国。',
+      availability: '全球可用，包括中国',
+      availabilityNote: '海外团队用 OpenAI、Claude，中国团队用当地可用的模型，具体按所在地区和公司情况确认。VPN 支持全球团队，中国的接入方案按当地规定单独确认。',
+      services: [
+        {
+          label: '/ 01 — GLOBAL VPN',
+          title: '企业全球 VPN',
+          desc: '不同国家的办公室和远程员工，安全连到同一个公司网络。',
+          points: [
+            '节点可选悉尼、新加坡、东京、首尔，也可以装在您自己的云账号里',
+            '每人一个账号',
+            '支持 Mac、Windows、iPhone、Android',
+            '员工离职后关闭账号',
+            '中国的接入方案按当地规定单独确认',
+          ],
+          price: `${VPN_PRICE_FROM} 起`,
+          priceNote: '装在您自己的云账号：单独报价',
+          cta: '咨询企业 VPN',
+        },
+        {
+          label: '/ 02 — AI MODELS',
+          title: '企业 AI 模型支持',
+          desc: '把 AI 模型接进团队的工作，谁能用、能用多少由公司决定。',
+          points: [
+            '接入 OpenAI、Claude 和其他模型',
+            '设置成员权限和用量上限',
+            '上线后提供支持',
+            '海外团队用 OpenAI、Claude',
+            '中国团队用当地可用的模型，例如豆包、通义千问、DeepSeek',
+            '具体可用的模型，按团队所在地区和公司情况确认',
+          ],
+          price: '单独报价',
+          priceNote: '',
+          cta: '咨询 AI 模型支持',
+        },
+      ],
+      product: {
+        label: '/ 03 — PRODUCT',
+        title: 'CompanyOS',
+        desc: '给小公司老板和团队的 AI 营销工作台：先让它了解您的公司，再按每个账号的读者起草内容。目前提供 Mac 版。',
+        points: [
+          '公司记忆：记下卖什么、客户是谁、怎么说话、哪些话不能说',
+          '一个话题，按每个账号的定位各写一版',
+          '发布前检查平台规则和广告用语，指出要改的地方',
+          'SEO 与 GEO：检查官网，查看 AI 推荐时有没有提到您',
+          '同行研究：根据公开的网站和社交页面整理，并附来源',
+        ],
+        note: '可使用哪些 AI 模型，按所在地区和公司情况确认。',
+        site: '访问 CompanyOS 官网',
+        cta: '咨询 CompanyOS',
+      },
+      ctaTitle: '说说您的团队在哪里、有多少人。',
+      ctaDesc: '我们根据所在地区和使用需求确认方案与报价。',
+      cta: '咨询企业服务',
+    }
+  : {
+      sectionLabel: '/ ENTERPRISE',
+      title: 'Enterprise services: global VPN and AI model support.',
+      subtitle: 'Connect teams in different countries to one company network, and bring AI models into everyday work.',
+      description: 'Enterprise global VPN and AI model support: offices and remote staff on one secure company network, plus OpenAI, Claude and other models. Available worldwide, including China.',
+      availability: 'Available worldwide, including China',
+      availabilityNote: 'Teams outside China use OpenAI and Claude; teams in China use models available locally, confirmed case by case for your region and company. The VPN supports global teams, and access arrangements for China are confirmed separately under local regulations.',
+      services: [
+        {
+          label: '/ 01 — GLOBAL VPN',
+          title: 'Enterprise global VPN',
+          desc: 'Offices and remote staff in different countries connect securely to the same company network.',
+          points: [
+            'Nodes in Sydney, Singapore, Tokyo or Seoul, or installed in your own cloud account',
+            'One account per person',
+            'Works on Mac, Windows, iPhone and Android',
+            'Accounts are closed when staff leave',
+            'Access arrangements for China are confirmed separately under local regulations',
+          ],
+          price: `From ${VPN_PRICE_FROM}`,
+          priceNote: 'Installation in your own cloud account is quoted separately',
+          cta: 'Ask about the VPN',
+        },
+        {
+          label: '/ 02 — AI MODELS',
+          title: 'Enterprise AI model support',
+          desc: 'Put AI models to work across your team, with the company deciding who can use them and how much.',
+          points: [
+            'Connect OpenAI, Claude and other models',
+            'Set member permissions and usage limits',
+            'Support after go-live',
+            'Teams outside China use OpenAI and Claude',
+            'Teams in China use locally available models, such as Doubao, Qwen and DeepSeek',
+            'Which models you can use is confirmed for your team’s region and company',
+          ],
+          price: 'Quoted separately',
+          priceNote: '',
+          cta: 'Ask about AI model support',
+        },
+      ],
+      product: {
+        label: '/ 03 — PRODUCT',
+        title: 'CompanyOS',
+        desc: 'An AI marketing workspace for small business owners and their teams: it learns your company first, then drafts for the readers of each account. Currently available for Mac.',
+        points: [
+          'Company memory: what you sell, who buys, how you talk and what you never say',
+          'One topic, a separate version for each account',
+          'Checks platform rules and advertising wording before posting, and shows what to change',
+          'SEO and GEO: checks your website and whether AI recommendations mention you',
+          'Competitor research from public websites and social pages, with sources',
+        ],
+        note: 'Which AI models you can use is confirmed for your region and company.',
+        site: 'Visit the CompanyOS website',
+        cta: 'Ask about CompanyOS',
+      },
+      ctaTitle: 'Tell us where your team is and how many people it has.',
+      ctaDesc: 'We confirm the setup and quote based on your regions and needs.',
+      cta: 'Enquire about enterprise services',
+    };
+
+const COMPANY_OS_URL = 'https://companyos.jracademy.ai/';
+
+const contactHref = `${localizedHref('/contact/', locale)}?service=enterprise-services#contact-form`;
+
+const serviceSchema = copy.services.map((s) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title,
+  description: s.desc,
+  areaServed: 'Worldwide',
+  provider: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
+}));
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  locale={locale}
+  path={Astro.url.pathname}
+  schema={serviceSchema}
+>
+  <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
+
+  <section class="ent">
+    <div class="ent__inner container-x">
+      <div class="ent__banner">
+        <p class="ent__availability">{copy.availability}</p>
+        <p class="ent__note">{copy.availabilityNote}</p>
+      </div>
+
+      <div class="ent__grid">
+        {copy.services.map((s) => (
+          <article class="card-glass ent__card">
+            <span class="section-label">{s.label}</span>
+            <h2 class="ent__title">{s.title}</h2>
+            <p class="ent__desc">{s.desc}</p>
+            <ul class="ent__points">
+              {s.points.map((point) => <li>{point}</li>)}
+            </ul>
+            <div class="ent__foot">
+              <p class="ent__price">{s.price}</p>
+              {s.priceNote && <p class="ent__price-note">{s.priceNote}</p>}
+              <a href={contactHref} class="btn-primary ent__button">{s.cta} →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <article class="card-glass ent__card" id="company-os">
+        <span class="section-label">{copy.product.label}</span>
+        <h2 class="ent__title">{copy.product.title}</h2>
+        <p class="ent__desc">{copy.product.desc}</p>
+        <ul class="ent__points">
+          {copy.product.points.map((point) => <li>{point}</li>)}
+        </ul>
+        <p class="ent__price-note">{copy.product.note}</p>
+        <div class="ent__actions">
+          <a href={COMPANY_OS_URL} target="_blank" rel="noreferrer" class="btn-primary">{copy.product.site} ↗</a>
+          <a href={contactHref} class="btn-ghost">{copy.product.cta} →</a>
+        </div>
+      </article>
+
+      <div class="ent__cta">
+        <h2 class="ent__title">{copy.ctaTitle}</h2>
+        <p class="ent__desc">{copy.ctaDesc}</p>
+        <a href={contactHref} class="btn-primary">↓ {copy.cta}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ent {
+    position: relative;
+    padding-block: var(--space-6) var(--space-9);
+    z-index: 2;
+  }
+
+  .ent__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .ent__banner {
+    padding: var(--space-6);
+    border: 1px solid var(--brand-primary);
+    border-radius: var(--radius-lg);
+    background: rgba(0, 229, 160, 0.06);
+  }
+
+  .ent__availability {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.02em;
+    color: var(--brand-primary);
+  }
+
+  .ent__note {
+    margin-top: var(--space-3);
+    max-width: 80rem;
+    color: var(--text-secondary);
+    line-height: var(--lh-loose);
+  }
+
+  .ent__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .ent__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+  }
+
+  .ent__title {
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+  }
+
+  .ent__desc {
+    color: var(--text-secondary);
+    line-height: var(--lh-normal);
+  }
+
+  .ent__points {
+    display: flex;
+    flex-direction: column;
+    list-style: none;
+    padding: 0;
+  }
+
+  .ent__points li {
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    line-height: var(--lh-normal);
+  }
+
+  .ent__foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  .ent__price {
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-bold);
+  }
+
+  .ent__price-note {
+    font-size: var(--fs-body-sm);
+    color: var(--text-tertiary);
+  }
+
+  .ent__button {
+    margin-top: var(--space-2);
+  }
+
+  .ent__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .ent__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-top: var(--space-7);
+  }
+
+  @media (max-width: 767px) {
+    .ent__banner,
+    .ent__card {
+      padding: var(--space-4);
+    }
+    .ent__availability {
+      font-size: var(--fs-h3);
+    }
+    .ent__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

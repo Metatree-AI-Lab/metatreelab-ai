@@ -37,6 +37,10 @@ const copy = locale === 'zh'
       brainTitle: '从手写 1 条小红书 → 自动跑 4 平台的 marketing pipeline',
       brainDesc: '匠人学院真实在跑的 marketing pipeline，4 步演进 + Step 5 企业级长期记忆。6 个 Claude Skill、Master/Variant 架构、反馈闭环 — 每一步都对应 Metatree 一个交付 service。',
       brainCta: '看 playbook →',
+      entLabel: '/ ENTERPRISE',
+      entTitle: '企业服务',
+      entDesc: '企业全球 VPN、企业 AI 模型支持，以及 CompanyOS。全球可用，包括中国。',
+      entCta: '了解企业服务 →',
     }
   : {
       sectionLabel: '/ SERVICES',
@@ -61,6 +65,10 @@ const copy = locale === 'zh'
       brainTitle: 'From 1 hand-written Xiaohongshu post to a 4-platform pipeline that runs itself',
       brainDesc: 'The exact marketing pipeline JR Academy runs daily — 4 evolution steps + Step 5 enterprise long-term memory. 6 Claude Skills, Master/Variant architecture, learning loop. Every step maps to a Metatree delivery.',
       brainCta: 'See playbook →',
+      entLabel: '/ ENTERPRISE',
+      entTitle: 'Enterprise services',
+      entDesc: 'Enterprise global VPN, AI model support and CompanyOS. Available worldwide, including China.',
+      entCta: 'See services →',
     };
 
 const tracks = [
@@ -133,6 +141,19 @@ const servicesSchema = buildItemList(
           <p class="brain-callout__desc">{copy.brainDesc}</p>
         </div>
         <span class="brain-callout__cta">{copy.brainCta}</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="brain-callout">
+    <div class="brain-callout__inner container-x">
+      <a href={localizedHref('/services/enterprise/', locale)} class="brain-callout__card">
+        <div class="brain-callout__body">
+          <span class="section-label">{copy.entLabel}</span>
+          <h2 class="brain-callout__title">{copy.entTitle}</h2>
+          <p class="brain-callout__desc">{copy.entDesc}</p>
+        </div>
+        <span class="brain-callout__cta">{copy.entCta}</span>
       </a>
     </div>
   </section>

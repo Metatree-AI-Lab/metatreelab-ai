@@ -25,6 +25,7 @@ const copy = locale === 'zh'
         { value: 'ai-build', label: 'AI Build Track（RAG / Agent / LLM 应用）' },
         { value: 'ai-adopt', label: 'AI Adopt Track（Claude Cowork / OpenClaw / 工作流）' },
         { value: 'property', label: 'Property Marketing（开发商网站 / 楼盘页）' },
+        { value: 'enterprise-services', label: '企业服务（全球 VPN / AI 模型支持）' },
         { value: 'other', label: '其他 / 还不确定' },
       ],
       messageLabel: '项目简介',
@@ -51,6 +52,7 @@ const copy = locale === 'zh'
         { value: 'ai-build', label: 'AI Build Track (RAG / Agent / LLM apps)' },
         { value: 'ai-adopt', label: 'AI Adopt Track (Claude Cowork / OpenClaw / Workflows)' },
         { value: 'property', label: 'Property Marketing (Developer sites / Landing pages)' },
+        { value: 'enterprise-services', label: 'Enterprise services (Global VPN / AI model support)' },
         { value: 'other', label: 'Other / Not sure yet' },
       ],
       messageLabel: 'Project brief',
@@ -110,6 +112,11 @@ const contactSchema = [
     if (form && submitBtn && statusEl) {
       const apiUrl = form.dataset.api ?? '';
       const thanksUrl = form.dataset.thanks ?? '/thanks/';
+
+      // Preselect the service when a page links here with ?service=<value>.
+      const wanted = new URLSearchParams(window.location.search).get('service');
+      const select = document.getElementById('services') as HTMLSelectElement;
+      if (wanted && [...select.options].some((o) => o.value === wanted)) select.value = wanted;
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
