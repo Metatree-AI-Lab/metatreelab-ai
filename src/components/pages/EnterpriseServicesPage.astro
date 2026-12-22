@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../ui/PageHero.astro';
+import VpnDiagram from '../enterprise/VpnDiagram.astro';
+import ModelDiagram from '../enterprise/ModelDiagram.astro';
+import CompanyOsFlow from '../enterprise/CompanyOsFlow.astro';
+import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { VPN_PRICE_FROM } from '../../data/enterprise';
 
@@ -13,6 +16,7 @@ const { locale } = Astro.props;
 const copy = locale === 'zh'
   ? {
       sectionLabel: '/ ENTERPRISE',
+      heroAlt: '深色地球上由绿色线条连接起来的网络节点',
       title: '企业服务：全球 VPN 与 AI 模型支持。',
       subtitle: '让分布在不同国家的团队连到同一个公司网络，并把 AI 模型接进日常工作。',
       description: '企业全球 VPN 与企业 AI 模型支持：办公室和远程员工安全连到同一个公司网络；接入 OpenAI、Claude 和其他模型。全球可用，包括中国。',
@@ -72,6 +76,7 @@ const copy = locale === 'zh'
     }
   : {
       sectionLabel: '/ ENTERPRISE',
+      heroAlt: 'Network nodes joined by green lines across a dark globe',
       title: 'Enterprise services: global VPN and AI model support.',
       subtitle: 'Connect teams in different countries to one company network, and bring AI models into everyday work.',
       description: 'Enterprise global VPN and AI model support: offices and remote staff on one secure company network, plus OpenAI, Claude and other models. Available worldwide, including China.',
@@ -151,7 +156,16 @@ const serviceSchema = copy.services.map((s) => ({
   path={Astro.url.pathname}
   schema={serviceSchema}
 >
-  <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
+  <section class="ent-hero">
+    <div class="ent-hero__inner container-x">
+      <div class="ent-hero__text">
+        <span class="section-label">{copy.sectionLabel}</span>
+        <h1 class="ent-hero__title">{copy.title}</h1>
+        <p class="ent__desc">{copy.subtitle}</p>
+      </div>
+      <img class="ent-hero__image" src="/enterprise/hero-network.webp" alt={copy.heroAlt} width="912" height="621" fetchpriority="high" />
+    </div>
+  </section>
 
   <section class="ent">
     <div class="ent__inner container-x">
@@ -160,9 +174,9 @@ const serviceSchema = copy.services.map((s) => ({
         <p class="ent__note">{copy.availabilityNote}</p>
       </div>
 
-      <div class="ent__grid">
-        {copy.services.map((s) => (
-          <article class="card-glass ent__card">
+      {copy.services.map((s, i) => (
+        <article class="card-glass ent__card ent__service">
+          <div class="ent__body">
             <span class="section-label">{s.label}</span>
             <h2 class="ent__title">{s.title}</h2>
             <p class="ent__desc">{s.desc}</p>
@@ -174,14 +188,16 @@ const serviceSchema = copy.services.map((s) => ({
               {s.priceNote && <p class="ent__price-note">{s.priceNote}</p>}
               <a href={contactHref} class="btn-primary ent__button">{s.cta} →</a>
             </div>
-          </article>
-        ))}
-      </div>
+          </div>
+          {i === 0 ? <VpnDiagram locale={locale} /> : <ModelDiagram locale={locale} />}
+        </article>
+      ))}
 
       <article class="card-glass ent__card" id="company-os">
         <span class="section-label">{copy.product.label}</span>
         <h2 class="ent__title">{copy.product.title}</h2>
         <p class="ent__desc">{copy.product.desc}</p>
+        <CompanyOsFlow locale={locale} />
         <ul class="ent__points">
           {copy.product.points.map((point) => <li>{point}</li>)}
         </ul>
@@ -236,10 +252,50 @@ const serviceSchema = copy.services.map((s) => ({
     line-height: var(--lh-loose);
   }
 
-  .ent__grid {
+  .ent-hero {
+    position: relative;
+    padding-top: var(--space-9);
+    z-index: 2;
+  }
+
+  .ent-hero__inner {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .ent-hero__text {
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
+  }
+
+  .ent-hero__title {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    letter-spacing: -0.02em;
+  }
+
+  .ent-hero__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: screen;
+  }
+
+  .ent__card.ent__service {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .ent__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
   }
 
   .ent__card {
@@ -320,8 +376,23 @@ const serviceSchema = copy.services.map((s) => ({
     .ent__availability {
       font-size: var(--fs-h3);
     }
-    .ent__grid {
+    .ent-hero {
+      padding-top: var(--space-8);
+    }
+    .ent-hero__inner,
+    .ent__card.ent__service {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .ent-hero__title {
+      font-size: var(--fs-h3);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ent__card,
+    .ent__card:hover {
+      transition: none;
+      transform: none;
     }
   }
 </style>

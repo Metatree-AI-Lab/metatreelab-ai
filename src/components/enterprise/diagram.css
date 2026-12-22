@@ -1,0 +1,26 @@
+.diagram { display: flex; flex-direction: column; margin: 0; min-width: 0; font-size: var(--fs-body-sm); line-height: var(--lh-normal); }
+.diagram ul, .diagram ol { list-style: none; margin: 0; padding: 0; }
+.diagram__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.diagram__box, .diagram__group { border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: var(--space-3) var(--space-2); text-align: center; background: var(--bg-elevated); }
+.diagram__box { display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); }
+.diagram__box span, .diagram__caption { color: var(--text-tertiary); }
+.diagram__box--core, .diagram__group--core { border-color: var(--brand-primary); background: rgba(0, 229, 160, 0.07); }
+.diagram__group--core .diagram__caption { color: var(--brand-primary); font-weight: var(--fw-bold); }
+.diagram__lane { display: flex; flex-direction: column; }
+.diagram__lane .diagram__group { flex: 1; }
+.diagram__link { width: 1px; height: var(--space-4); margin-inline: auto; background: linear-gradient(var(--brand-primary), var(--brand-secondary)); position: relative; }
+.diagram__link::after { content: ''; position: absolute; bottom: 0; left: -3px; width: 7px; height: 7px; border-right: 1px solid var(--brand-secondary); border-bottom: 1px solid var(--brand-secondary); transform: rotate(45deg); transform-origin: center; }
+.diagram__caption { margin-bottom: var(--space-2); }
+.diagram__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.diagram__chips li { border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); background: var(--bg-glass); }
+.diagram__chips--four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.diagram__chips--stack { flex-direction: column; }
+.diagram--steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.diagram--steps li { position: relative; }
+.diagram--steps em { font-style: normal; font-family: var(--font-mono); color: var(--brand-primary); }
+.diagram--steps li + li::before { content: '→'; position: absolute; right: calc(100% + 0.4rem); top: 50%; translate: 0 -50%; color: var(--brand-primary); }
+@media (max-width: 767px) {
+  .diagram__chips--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .diagram--steps ol { grid-template-columns: minmax(0, 1fr); }
+  .diagram--steps li + li::before { content: '↓'; right: auto; left: 50%; top: auto; bottom: calc(100% + 0.1rem); translate: -50% 0.2rem; line-height: 1; }
+}
