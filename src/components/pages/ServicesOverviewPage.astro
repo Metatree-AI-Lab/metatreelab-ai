@@ -1,4 +1,6 @@
 ---
+import MacRates from '../enterprise/MacRates.astro';
+import { enterpriseServices, dedicatedPrice, sharedVpnQuote, prepayment } from '../../data/enterprise';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import EngagementModes from '../home/EngagementModes.astro';
@@ -39,7 +41,7 @@ const copy = locale === 'zh'
       brainCta: '看 playbook →',
       entLabel: '/ ENTERPRISE',
       entTitle: '企业服务',
-      entDesc: '企业全球 VPN、企业 AI 模型支持，以及 CompanyOS。全球可用，包括中国。',
+      entDesc: '基础 VPN（团队多席位）和单独 VPN（个人单账号）使用共享服务器。企业专属 VPN 独享服务器和固定 IP。另有远程 Mac、企业 AI 模型支持和 CompanyOS。',
       entCta: '了解企业服务 →',
     }
   : {
@@ -67,7 +69,7 @@ const copy = locale === 'zh'
       brainCta: 'See playbook →',
       entLabel: '/ ENTERPRISE',
       entTitle: 'Enterprise services',
-      entDesc: 'Enterprise global VPN, AI model support and CompanyOS. Available worldwide, including China.',
+      entDesc: 'Basic VPN for teams and Standalone VPN for individuals use shared servers. Dedicated VPN gives one company its own server and fixed IP. Also available: remote Mac access, AI model support and CompanyOS.',
       entCta: 'See services →',
     };
 
@@ -147,14 +149,21 @@ const servicesSchema = buildItemList(
 
   <section class="brain-callout">
     <div class="brain-callout__inner container-x">
-      <a href={localizedHref('/services/enterprise/', locale)} class="brain-callout__card">
-        <div class="brain-callout__body">
-          <span class="section-label">{copy.entLabel}</span>
-          <h2 class="brain-callout__title">{copy.entTitle}</h2>
-          <p class="brain-callout__desc">{copy.entDesc}</p>
-        </div>
-        <span class="brain-callout__cta">{copy.entCta}</span>
-      </a>
+      <div class="enterprise-rates card-glass">
+        <span class="section-label">{copy.entLabel}</span>
+        <h2 class="brain-callout__title"><a href={localizedHref('/services/enterprise/', locale)}>{copy.entTitle} →</a></h2>
+        <p>{copy.entDesc}</p>
+        <p>{prepayment[locale]}</p>
+        {enterpriseServices.filter(item => item.id !== 'remote-mac').map(item => (
+          <a class="offer" href={localizedHref('/services/enterprise/vpn/', locale)}>
+            <strong>{item[locale]} →</strong>
+            <span>{item.id === 'dedicated-vpn' ? dedicatedPrice + (locale === 'zh' ? ' / 网关 / 月' : ' per gateway per month') : sharedVpnQuote(locale)}</span>
+          </a>
+        ))}
+        <a class="offer" href={localizedHref('/services/enterprise/cloud-mac/', locale)}><strong>{locale === 'zh' ? '云端 Mac 怎么用，先点一遍看看' : 'How a cloud Mac works, with a walkthrough'} →</strong></a>
+        <MacRates locale={locale} />
+        <a href={localizedHref('/services/enterprise/', locale)}>{copy.entCta}</a>
+      </div>
     </div>
   </section>
 
@@ -196,6 +205,11 @@ const servicesSchema = buildItemList(
 </BaseLayout>
 
 <style>
+  .enterprise-rates { padding: clamp(var(--space-3), 4vw, var(--space-6)); display: grid; gap: var(--space-3); }
+  .enterprise-rates a { color: var(--brand-accent); }
+  .offer { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
+  .offer span { color: var(--text-primary); }
+
   /* ENTERPRISE BRAIN CALLOUT */
   .brain-callout {
     position: relative;

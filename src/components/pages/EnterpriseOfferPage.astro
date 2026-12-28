@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AccessDiagram from '../enterprise/VpnDiagram.astro';
+import MacRates from '../enterprise/MacRates.astro';
+import MacDemo from '../demo/MacDemo';
+import VpnDemo from '../demo/VpnDemo';
+import '../enterprise/diagram.css';
+import { localizedHref, siteConfig, type Locale } from '../../config/site';
+import { startLink } from '../../data/apply';
+import { macPage, vpnPage } from '../../data/enterprise-pages';
+import { buildFaq } from '../../lib/schema';
+
+interface Props {
+  locale: Locale;
+  offer: 'vpn' | 'cloud-mac';
+}
+
+const { locale, offer } = Astro.props;
+const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
+const vpn = offer === 'vpn';
+const copy = (vpn ? vpnPage : macPage)[locale];
+const { compare } = copy;
+// Chinese breaks after the colon, never inside a word.
+const titleParts = copy.title.split(/(?<=：)/);
+const plans = (['basic-vpn', 'team-vpn', 'dedicated-vpn'] as const).map(id => startLink(locale, id));
+const start = startLink(locale, vpn ? undefined : 'remote-mac');
+const other = vpn
+  ? { href: localizedHref('/services/enterprise/cloud-mac/', locale), text: t('也看看云端 Mac', 'See cloud Macs too') }
+  : { href: localizedHref('/services/enterprise/vpn/', locale), text: t('也看看企业 VPN', 'See business VPN too') };
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: copy.title,
+    description: copy.description,
+    url: new URL(Astro.url.pathname, siteConfig.url).toString(),
+    provider: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
+  },
+  buildFaq(copy.faq.items, locale),
+];
+---
+
+<BaseLayout title={copy.title} description={copy.description} locale={locale} path={Astro.url.pathname} schema={schema}>
+  <div class="offer container-x">
+    <header class="offer__hero">
+      <div class="offer__text">
+        <span class="section-label">{vpn ? '/ BUSINESS VPN' : '/ CLOUD MAC'}</span>
+        <h1>{titleParts.map(part => <span>{part}</span>)}</h1>
+        <p class="offer__lead">{copy.lead}</p>
+        <div class="offer__actions">
+          <a class="btn-primary" href={start.href}>{start.label} →</a>
+          <a class="btn-ghost" href="#demo">{copy.demo.title} ↓</a>
+          <a class="btn-ghost" href="#pricing">{t('看价格', 'See prices')}</a>
+        </div>
+        {start.note && <p>{start.note}</p>}
+      </div>
+      <AccessDiagram locale={locale} service={vpn ? 'dedicated-vpn' : 'remote-mac'} />
+    </header>
+
+    <section>
+      <h2>{copy.audience.title}</h2>
+      <ul class="offer__grid">
+        {copy.audience.items.map(item => <li class="card-glass"><h3>{item.title}</h3><p>{item.text}</p></li>)}
+      </ul>
+    </section>
+
+    {compare && (
+      <section id="compare">
+        <h2>{compare.title}</h2>
+        <p class="offer__intro">{compare.intro}</p>
+        <table>
+          <thead><tr><td></td>{compare.columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+          <tbody>
+            {compare.rows.map(row => (
+              <tr><th scope="row">{row.name}</th>{row.cells.map((cell, i) => <td data-name={compare.columns[i]}><span>{cell}</span></td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )}
+
+    <section id="how">
+      <h2>{copy.steps.title}</h2>
+      <p class="offer__intro">{copy.steps.intro}</p>
+      <ol class="offer__grid">
+        {copy.steps.items.map((item, i) => <li class="card-glass"><span class="offer__number">{String(i + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p>{item.text}</p></li>)}
+      </ol>
+    </section>
+
+    <section id="demo">
+      <h2>{copy.demo.title}</h2>
+      <p class="offer__intro">{copy.demo.intro}</p>
+      {vpn ? <VpnDemo client:visible locale={locale} /> : <MacDemo client:visible locale={locale} />}
+    </section>
+
+    <section id="manage">
+      <h2>{copy.manage.title}</h2>
+      <p class="offer__intro">{copy.manage.intro}</p>
+      <ul class="offer__grid">
+        {copy.manage.items.map(item => <li class="card-glass"><h3>{item.title}</h3><p>{item.text}</p></li>)}
+      </ul>
+    </section>
+
+    <section id="pricing">
+      <h2>{copy.pricing.title}</h2>
+      <p class="offer__intro">{copy.pricing.intro}</p>
+      {compare ? (
+        <div class="offer__actions">
+          {plans.map((plan, i) => <a class="btn-ghost" href={plan.href}>{plan.label}{t('：', ': ')}{compare.columns[i]} →</a>)}
+        </div>
+      ) : <MacRates locale={locale} />}
+    </section>
+
+    <section id="faq">
+      <h2>{copy.faq.title}</h2>
+      <div class="offer__faq">
+        {copy.faq.items.map(item => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
+      </div>
+    </section>
+
+    <section class="offer__cta">
+      <h2>{copy.cta.title}</h2>
+      <p class="offer__intro">{copy.cta.text}{t('', ' ')}{start.note}</p>
+      <div class="offer__actions">
+        <a class="btn-primary" href={start.href}>{start.label} →</a>
+        <a class="btn-ghost" href={other.href}>{other.text} →</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .offer { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-8); }
+  .offer__hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: var(--space-7); }
+  .offer__text { display: grid; gap: var(--space-4); }
+  h1 { font-size: var(--fs-h2); line-height: var(--lh-snug); text-wrap: balance; }
+  h1 span { display: inline-block; }
+  h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
+  h3 { font-size: var(--fs-body-lg); line-height: var(--lh-snug); }
+  .offer__lead { font-size: var(--fs-body-lg); max-width: 68rem; }
+  .offer__intro { max-width: 80rem; }
+  .offer > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); scroll-margin-top: 11rem; }
+  .offer__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .offer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .offer__grid li { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); }
+  .offer__number { font-family: var(--font-mono); color: var(--brand-primary); }
+  .card-glass:hover { transform: none; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-top: 1px solid var(--border-strong); text-align: left; vertical-align: top; }
+  thead th, thead td { border-top: 0; }
+  tbody th { width: 18%; font-weight: var(--fw-regular); color: var(--text-secondary); }
+
+  .offer__faq details { border-top: 1px solid var(--border-strong); }
+  .offer__faq summary { padding-block: var(--space-3); font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); cursor: pointer; }
+  .offer__faq p { max-width: 80rem; padding-bottom: var(--space-3); }
+  :is(a, summary):focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+
+  @media (max-width: 900px) {
+    .offer { gap: var(--space-7); padding-top: var(--space-7); }
+    .offer__hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+    h1 { font-size: 3.6rem; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody, tr { display: block; }
+    tr { padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
+    tbody th { display: block; width: auto; padding: 0 0 var(--space-2); border: 0; font-weight: var(--fw-semibold); color: var(--text-primary); }
+    td { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-3); padding: 0.4rem 0; border: 0; }
+    td::before { content: attr(data-name); color: var(--text-secondary); }
+  }
+</style>

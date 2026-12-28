@@ -38,7 +38,12 @@ pnpm preview
 
 # Type-check
 pnpm check
+
+# Unit tests
+pnpm test
 ```
+
+The VPN and cloud Mac pages take applications only. To open self-service, set `SELF_SERVICE_PATH` in `src/config/switches.ts`; buttons and copy follow.
 
 ## Project structure
 

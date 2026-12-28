@@ -261,6 +261,8 @@ type BreadcrumbLabels = {
   services_digital_employee: string;
   services_property: string;
   services_enterprise: string;
+  services_vpn: string;
+  services_cloud_mac: string;
   use_cases: string;
   work: string;
   consultants: string;
@@ -300,7 +302,11 @@ export function breadcrumbsForPath(
         trail.push({ name: labels.use_cases, path: '/services/digital-employee/use-cases/' });
       }
     }
-    if (segments[1] === 'enterprise') trail.push({ name: labels.services_enterprise, path: '/services/enterprise/' });
+    if (segments[1] === 'enterprise') {
+      trail.push({ name: labels.services_enterprise, path: '/services/enterprise/' });
+      if (segments[2] === 'vpn') trail.push({ name: labels.services_vpn, path: '/services/enterprise/vpn/' });
+      if (segments[2] === 'cloud-mac') trail.push({ name: labels.services_cloud_mac, path: '/services/enterprise/cloud-mac/' });
+    }
     if (segments[1] === 'property') trail.push({ name: labels.services_property, path: '/services/property/' });
     return trail;
   }
@@ -341,6 +347,15 @@ export function buildItemList<T>(
       position: i + 1,
       item: builder(item),
     })),
+  };
+}
+
+export function buildFaq(items: { q: string; a: string }[], locale: Locale) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: inLanguage(locale),
+    mainEntity: items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
 }
 

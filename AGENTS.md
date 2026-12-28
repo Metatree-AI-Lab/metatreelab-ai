@@ -24,7 +24,7 @@ Follow the existing code style: TypeScript with Astro single-file components, ES
 Use the existing path aliases from `tsconfig.json`: `~/` and `@/` both point to `src/`.
 
 ## Testing Guidelines
-There is no dedicated automated test suite yet. Treat `pnpm check` as the minimum validation step and use `pnpm preview` to manually verify both `/` and `/zh/` routes, navigation, forms, and layout changes. When adding data-driven content, verify the affected pages build without schema or routing errors.
+Unit tests sit next to their source as `*.test.ts` and run with `pnpm test`. Treat `pnpm check` as the minimum validation step and use `pnpm preview` to manually verify both `/` and `/zh/` routes, navigation, forms, and layout changes. When adding data-driven content, verify the affected pages build without schema or routing errors.
 
 ## Commit & Pull Request Guidelines
 Recent history uses Conventional Commit style such as `feat: add fonts, work detail pages, real contact info`. Continue with prefixes like `feat:`, `fix:`, and `docs:`. Keep commits focused and descriptive.

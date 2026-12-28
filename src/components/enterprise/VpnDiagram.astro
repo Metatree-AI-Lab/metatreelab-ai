@@ -1,55 +1,55 @@
 ---
 import type { Locale } from '../../config/site';
+import type { enterpriseServices } from '../../data/enterprise';
 
 interface Props {
   locale: Locale;
+  service: (typeof enterpriseServices)[number]['id'];
 }
 
-const { locale } = Astro.props;
-
-const c = locale === 'zh'
-  ? {
-      alt: '网络结构：各国办公室和远程员工经悉尼、新加坡、东京、首尔节点，连到同一个公司网络',
-      offices: '不同国家的办公室',
-      remote: '远程员工',
-      nodes: 'VPN 节点',
-      cities: ['悉尼', '新加坡', '东京', '首尔'],
-      network: '同一个公司网络',
-      resources: ['内部系统', '文件', '代码仓库'],
-    }
-  : {
-      alt: 'Network layout: offices in different countries and remote staff reach one company network through Sydney, Singapore, Tokyo or Seoul nodes',
-      offices: 'Offices in different countries',
-      remote: 'Remote staff',
-      nodes: 'VPN nodes',
-      cities: ['Sydney', 'Singapore', 'Tokyo', 'Seoul'],
-      network: 'One company network',
-      resources: ['Internal systems', 'Files', 'Code repositories'],
-    };
+const { locale, service } = Astro.props;
+const zh = locale === 'zh';
+const staff = zh ? ['办公室员工', '远程员工'] : ['Office staff', 'Remote staff'];
+const flows = {
+  'team-vpn': {
+    inputs: staff,
+    access: zh ? '每人一个 VPN 账号' : 'Individual VPN accounts',
+    result: zh ? '共享区域出口' : 'Shared regional exit',
+    items: zh ? ['共享服务器', '企业统一管理'] : ['Shared server', 'Company-managed seats'],
+  },
+  'basic-vpn': {
+    inputs: zh ? ['个人申请'] : ['Individual application'],
+    access: zh ? '1 个个人账号' : '1 personal account',
+    result: zh ? '共享区域出口' : 'Shared regional exit',
+    items: zh ? ['共享服务器'] : ['Shared server'],
+  },
+  'dedicated-vpn': {
+    inputs: staff,
+    access: zh ? '独享服务器 · 固定出口 IPv4' : 'Exclusive server · Fixed outbound IPv4',
+    result: zh ? '按 IP 白名单开放访问' : 'Access via IP allowlist',
+    items: zh ? ['客户系统', '代码仓库'] : ['Client systems', 'Code repositories'],
+  },
+  'remote-mac': {
+    inputs: zh ? ['按需独享', '长期预留'] : ['Exclusive on demand', 'Long-term reservation'],
+    access: zh ? '远程 Mac' : 'Remote Mac',
+    result: zh ? 'macOS 开发环境' : 'macOS development environment',
+    items: zh ? ['Xcode', 'iOS 构建', '自动化'] : ['Xcode', 'iOS builds', 'Automation'],
+  },
+};
+const flow = flows[service];
 ---
 
-<figure class="diagram" aria-label={c.alt}>
-  <div class="diagram__row">
-    <div class="diagram__box">
-      <strong>{c.offices}</strong>
-    </div>
-    <div class="diagram__box">
-      <strong>{c.remote}</strong>
-      <span>Mac · Windows · iPhone · Android</span>
-    </div>
+<figure class="diagram" aria-label={flow.access}>
+  <div class:list={[flow.inputs.length > 1 && 'diagram__row']}>
+    {flow.inputs.map((input) => <div class="diagram__box"><strong>{input}</strong></div>)}
   </div>
   <div class="diagram__link" aria-hidden="true"></div>
-  <div class="diagram__group">
-    <p class="diagram__caption">{c.nodes}</p>
-    <ul class="diagram__chips diagram__chips--four">
-      {c.cities.map((city) => <li>{city}</li>)}
-    </ul>
-  </div>
+  <div class="diagram__box"><strong>{flow.access}</strong></div>
   <div class="diagram__link" aria-hidden="true"></div>
   <div class="diagram__group diagram__group--core">
-    <p class="diagram__caption">{c.network}</p>
+    <p class="diagram__caption">{flow.result}</p>
     <ul class="diagram__chips">
-      {c.resources.map((r) => <li>{r}</li>)}
+      {flow.items.map((item) => <li>{item}</li>)}
     </ul>
   </div>
 </figure>

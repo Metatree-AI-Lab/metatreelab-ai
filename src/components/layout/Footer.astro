@@ -22,6 +22,8 @@ const year = new Date().getFullYear();
       <div class="footer__nav">
         <a href={localizedHref('/services/', locale)}>{t.nav.services}</a>
         <a href={localizedHref('/services/enterprise/', locale)}>{t.breadcrumbs.services_enterprise}</a>
+        <a href={localizedHref('/services/enterprise/vpn/', locale)}>{t.breadcrumbs.services_vpn}</a>
+        <a href={localizedHref('/services/enterprise/cloud-mac/', locale)}>{t.breadcrumbs.services_cloud_mac}</a>
         <a href={localizedHref('/work/', locale)}>{t.nav.work}</a>
         <a href={localizedHref('/about/', locale)}>{t.nav.about}</a>
         <a href={localizedHref('/contact/', locale)}>{t.nav.contact}</a>
@@ -143,7 +145,8 @@ const year = new Date().getFullYear();
   .footer__meta,
   .footer__links {
     display: flex;
-    gap: var(--space-5);
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
   }
 
   .footer__icon-link {

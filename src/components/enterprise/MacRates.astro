@@ -1,0 +1,77 @@
+---
+import MacCalculator from './MacCalculator.astro';
+import type { Locale } from '../../config/site';
+import { startLink, whenOpen } from '../../data/apply';
+import { australianMac, auTerm, macAvailability, macDiscounts, macGroups, macHours, macIncluded, macRegions, macStartRule, macTrafficRule, macUnusedRule, startingLabel } from '../../data/enterprise';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
+const start = (model: string) => startLink(locale, 'remote-mac', model);
+const monthly = start(australianMac.id);
+const rules = [
+  ...whenOpen([], [t('自助开机和关机还没开放。下面是小时数的计费规则，怎么开机、暂停和关机，开通时和你说清楚。','You cannot start or stop a Mac yourself yet. These are the rules for counting hours; we explain how to start, pause and shut down when we set it up.')]),
+  t(`按小时预付，${macHours.min} 小时起，要几小时定几小时。小时数只能用在你选的机房和机型上。`,`Hours are prepaid, from ${macHours.min} hours, in any whole number. Hours can only be used for the location and model you choose.`),
+  macDiscounts[locale],
+  t('能连上才开始算时间，开机等待和关机清理都不算。','Time counts only once you can connect. Waiting for startup and cleanup does not count.') + (locale === 'zh' ? '' : ' ') + macStartRule[locale],
+  t('可以随时暂停。暂停时不扣小时数，机器给你留着，接着用时不用重新开机。','You can pause at any time. A pause uses no hours, the Mac stays yours, and you can resume without starting it again.'),
+  t(`满 ${macHours.windowHours} 小时的时候，你正在用就接着用，按实际时间扣；正在暂停就自动关机。`,`After ${macHours.windowHours} hours, a Mac in use keeps running and the actual time counts. A paused Mac shuts down.`),
+  t(`连续几天都要用，可以保留机器，第二天不用重新开机。从第二个 ${macHours.windowHours} 小时起，每 ${macHours.windowHours} 小时最少扣 ${macHours.minPerStart} 小时，不满 ${macHours.windowHours} 小时按比例算。`,`Using it several days in a row? The Mac can be kept for you, so you skip the next startup. From the second ${macHours.windowHours} hours on, each ${macHours.windowHours} hours uses at least ${macHours.minPerStart} hours, or a proportional share if you shut down earlier.`),
+  t('比如定 24 小时，上午用 3 小时，暂停，下午再用 5 小时，一共扣 8 小时。剩下 16 小时改天接着用。','For example, take 24 hours, use 3 in the morning, pause, and use 5 in the afternoon. That uses 8 hours. The other 16 are there for another day.'),
+  t(`小时数用完会先暂停，等你 ${macHours.graceMinutes} 分钟加小时数，不加就关机，不会欠费。`,`When your hours run out, the Mac pauses for ${macHours.graceMinutes} minutes so you can add more, then shuts down. You owe nothing.`) + (locale === 'zh' ? '' : ' ') + macUnusedRule[locale],
+  t(`关机后文件保留 ${macHours.keepDataDays} 天，之后清掉，清掉前会提醒你。重要文件还是自己备份一份。`,`Your files are kept for ${macHours.keepDataDays} days after shutdown, then deleted. We remind you first. Keep your own backup of important files.`),
+  t('开机要等机器准备好，关机后也要清理完才能再开，中途休息用暂停就好。','A Mac needs time to get ready, and after shutdown it is cleaned before it can start again. For a break, use pause.'),
+  t(`没有空机、开机失败或机器出故障，都不扣小时数，已经扣的会退回。机器按时租好后你再取消，最少扣 ${macHours.minPerStart} 小时。`,`If no Mac is available, a startup fails or the Mac breaks down, no hours are used, and any already taken are returned. If you cancel after a Mac has been reserved for you on time, at least ${macHours.minPerStart} hours are used.`),
+  t('你选的机型一直没有空机时，可以免费换成同价或更低价的机型。','If your model stays unavailable, you can move your hours to one at the same or a lower price, free of charge.'),
+  t('云端 Mac 用于软件开发和测试，使用前需要同意 Apple 的许可条款。','Cloud Macs are for software development and testing. You need to accept Apple’s licence terms before use.'),
+];
+---
+<section class="mac-rates">
+  <h3>{t('云端 Mac','Cloud Mac')}</h3>
+  <p><strong>{t('价格包含什么','What the price includes')}</strong></p>
+  <p>{macIncluded[locale]}</p>
+  <p>{macTrafficRule[locale]}</p>
+  <ul>{rules.map(rule => <li>{rule}</li>)}</ul>
+  <p>{macAvailability[locale]}{t('',' ')}{monthly.note}</p>
+  {macGroups.map(group => (
+    <h4 class="region">{group[locale]}</h4>
+    <div class="models">
+      {group.macs.map(model => (
+        <article class="model">
+          <h5>{group.regions.length > 1 && macRegions[model.region][locale] + ' · '}{model.name}</h5>
+          <div class="totals">
+            {[[t('每小时','Per hour'), model.hourly], [startingLabel[locale], model.starting]].map(([label, price]) => (
+              <div>
+                <p>{label}</p>
+                {price.split(' / ').map(amount => <span>{amount}</span>)}
+              </div>
+            ))}
+          </div>
+          <a href={start(model.id).href}>{start(model.id).label}{t('：',': ')}{macRegions[model.region][locale]} {model.name} →</a>
+        </article>
+      ))}
+    </div>
+  ))}
+  <MacCalculator locale={locale} />
+  <article class="model">
+    <h3>{australianMac[locale]}</h3>
+    <p>{t('放在澳洲的实体 Mac，由一位客户独用。按月固定收费，不用算小时数。','A physical Mac in Australia for one customer only. The rate is fixed per month, with no hours to count.')}</p>
+    <strong>{australianMac.monthly} {t(' / 月','per month')}</strong>
+    <p>{auTerm[locale]}</p>
+    <a href={monthly.href}>{monthly.label}{t('：',': ')}{australianMac[locale]} →</a>
+  </article>
+</section>
+<style>
+  .mac-rates, .model { display: grid; gap: var(--space-3); min-width: 0; }
+  .models { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,29rem),1fr)); gap: var(--space-3); }
+  .model { padding: var(--space-3); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); gap: var(--space-2); align-content: start; }
+  .model strong { font-size: clamp(var(--fs-body),1.45vw,var(--fs-h4)); font-variant-numeric: tabular-nums; }
+  .model span { font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+  .model a { color: var(--brand-accent); padding-block: var(--space-2); }
+  .totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: end; }
+  .totals span { display: block; }
+  .region { margin-top: var(--space-3); }
+  h3, h4, h5 { font-size: var(--fs-h4); font-weight: var(--fw-bold); }
+  ul { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.25em; list-style: disc; }
+  p, li { color: var(--text-secondary); line-height: var(--lh-normal); }
+  .model p { color: var(--text-primary); }
+</style>

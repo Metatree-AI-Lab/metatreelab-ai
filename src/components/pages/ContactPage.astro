@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import { siteConfig, type Locale } from '../../config/site';
+import { applyLabel, applyNote } from '../../data/apply';
 import { buildContactPage, buildLocalBusiness } from '../../lib/schema';
 
 interface Props {
@@ -25,7 +26,7 @@ const copy = locale === 'zh'
         { value: 'ai-build', label: 'AI Build Track（RAG / Agent / LLM 应用）' },
         { value: 'ai-adopt', label: 'AI Adopt Track（Claude Cowork / OpenClaw / 工作流）' },
         { value: 'property', label: 'Property Marketing（开发商网站 / 楼盘页）' },
-        { value: 'enterprise-services', label: '企业服务（全球 VPN / AI 模型支持）' },
+        { value: 'enterprise-services', label: '企业服务（VPN / 远程 Mac / AI 模型支持）' },
         { value: 'other', label: '其他 / 还不确定' },
       ],
       messageLabel: '项目简介',
@@ -52,7 +53,7 @@ const copy = locale === 'zh'
         { value: 'ai-build', label: 'AI Build Track (RAG / Agent / LLM apps)' },
         { value: 'ai-adopt', label: 'AI Adopt Track (Claude Cowork / OpenClaw / Workflows)' },
         { value: 'property', label: 'Property Marketing (Developer sites / Landing pages)' },
-        { value: 'enterprise-services', label: 'Enterprise services (Global VPN / AI model support)' },
+        { value: 'enterprise-services', label: 'Enterprise services (VPN / Remote Mac / AI model support)' },
         { value: 'other', label: 'Other / Not sure yet' },
       ],
       messageLabel: 'Project brief',
@@ -105,6 +106,8 @@ const contactSchema = [
   />
 
   <script>
+    import { enterpriseServices, sharedVpnQuote, dedicatedPrice, macQuote, prepayment } from '../../data/enterprise';
+
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
     const statusEl = document.getElementById('form-status') as HTMLElement | null;
@@ -114,9 +117,64 @@ const contactSchema = [
       const thanksUrl = form.dataset.thanks ?? '/thanks/';
 
       // Preselect the service when a page links here with ?service=<value>.
-      const wanted = new URLSearchParams(window.location.search).get('service');
+      const params = new URLSearchParams(window.location.search);
+      const wanted = params.get('service');
       const select = document.getElementById('services') as HTMLSelectElement;
+      const showSubmit = () => {
+        const applying = select.value === 'enterprise-services';
+        submitBtn.textContent = `↓ ${applying ? form.dataset.apply : form.dataset.send}`;
+        document.getElementById('apply-note')!.hidden = !applying;
+      };
       if (wanted && [...select.options].some((o) => o.value === wanted)) select.value = wanted;
+      showSubmit();
+      select.addEventListener('change', showSubmit);
+
+      // Keep the existing API category and carry the chosen service in the editable brief.
+      const offering = wanted === 'enterprise-services'
+        ? enterpriseServices.find(({ id }) => id === params.get('offering'))
+        : undefined;
+      const brief = document.getElementById('description') as HTMLTextAreaElement;
+      const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+      const company = document.getElementById('companyName') as HTMLInputElement;
+      const seats = document.getElementById('team-seats') as HTMLInputElement;
+      const plan = document.getElementById('vpn-application')!;
+      const isTeam = offering?.id === 'team-vpn';
+      const isPersonal = offering?.id === 'basic-vpn';
+      if (offering) {
+        const request = lang === 'zh'
+          ? `我想申请${offering.zh}。`
+          : `I would like to apply for ${offering.en}.`;
+        let prefix = offering.id === 'dedicated-vpn'
+          ? [request, dedicatedPrice + (lang === 'zh' ? ' / 网关 / 月' : ' per gateway per month'), ...offering.included[lang], ''].join('\n')
+          : `${request}\n`;
+        if (isTeam || isPersonal) {
+          const quote = sharedVpnQuote(lang);
+          const title = isTeam
+            ? (lang === 'zh' ? '申请基础 VPN（团队）' : 'Basic VPN for teams · Application')
+            : (lang === 'zh' ? '申请单独 VPN（个人）· 1 个账号' : 'Standalone VPN for individuals · 1 account');
+          prefix = `${title} · ${quote}\n`;
+        }
+        if (offering.id === 'remote-mac') {
+          prefix = [request, ...macQuote(lang, params.get('model'), params.get('hours')), ''].join('\n');
+        }
+        plan.textContent = prefix + prepayment[lang];
+        function showOffering() {
+          const active = select.value === 'enterprise-services';
+          plan.hidden = !active;
+          company.disabled = active && isPersonal;
+          company.required = !company.disabled;
+          document.getElementById('company-field')!.hidden = company.disabled;
+          seats.required = active && isTeam;
+          seats.disabled = !seats.required;
+          if (seats.required) company.pattern = '.*\\S.*';
+          else company.removeAttribute('pattern');
+          document.getElementById('team-seats-field')!.hidden = seats.disabled;
+          if (active && !brief.value) brief.value = prefix;
+          if (!active && brief.value === prefix) brief.value = '';
+        }
+        showOffering();
+        select.addEventListener('change', showOffering);
+      }
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -126,12 +184,18 @@ const contactSchema = [
         statusEl.textContent = '';
 
         const body = {
-          companyName: (document.getElementById('companyName') as HTMLInputElement).value,
+          source: 'metatree',
+          locale: lang,
+          // The inquiry API requires a contact entity even for an individual.
+          companyName: company.disabled
+            ? (document.getElementById('contactName') as HTMLInputElement).value.trim()
+            : company.value.trim(),
           contactName: (document.getElementById('contactName') as HTMLInputElement).value,
           email: (document.getElementById('email') as HTMLInputElement).value,
           phone: (document.getElementById('phone') as HTMLInputElement).value || undefined,
           services: [(document.getElementById('services') as HTMLSelectElement).value || 'other'],
-          description: (document.getElementById('description') as HTMLTextAreaElement).value,
+          description: seats.disabled ? brief.value :
+            `${lang === 'zh' ? '使用人数' : 'Employees'}: ${seats.valueAsNumber}\n${brief.value}`,
         };
 
         try {
@@ -145,14 +209,16 @@ const contactSchema = [
             window.location.href = thanksUrl;
           } else {
             const data = await res.json().catch(() => ({}));
-            statusEl.textContent = (data as { message?: string }).message || 'Something went wrong. Please email us directly.';
+            statusEl.textContent = res.status === 429
+              ? (lang === 'zh' ? '提交太频繁了，请过几分钟再试，或者直接发邮件给我们。' : 'Too many attempts. Please wait a few minutes, or email us directly.')
+              : (data as { message?: string }).message || (lang === 'zh' ? '没有发送成功，请再试一次，或者直接发邮件给我们。' : 'Something went wrong. Please email us directly.');
             submitBtn.disabled = false;
-            submitBtn.textContent = '↓ Send';
+            showSubmit();
           }
         } catch {
-          statusEl.textContent = 'Network error. Please email us directly.';
+          statusEl.textContent = lang === 'zh' ? '网络连不上，请再试一次，或者直接发邮件给我们。' : 'Network error. Please email us directly.';
           submitBtn.disabled = false;
-          submitBtn.textContent = '↓ Send';
+          showSubmit();
         }
       });
     }
@@ -170,8 +236,11 @@ const contactSchema = [
             id="contact-form"
             data-api={API_URL}
             data-thanks={thanksUrl}
+            data-send={copy.submit}
+            data-apply={applyLabel[locale]}
           >
             <div class="field">
+              <strong id="vpn-application" hidden></strong>
               <label for="contactName" class="field__label">{copy.nameLabel}</label>
               <input
                 id="contactName"
@@ -193,7 +262,7 @@ const contactSchema = [
               />
             </div>
 
-            <div class="field">
+            <div class="field" id="company-field">
               <label for="companyName" class="field__label">{copy.companyLabel}</label>
               <input
                 id="companyName"
@@ -202,6 +271,11 @@ const contactSchema = [
                 class="field__input"
                 autocomplete="organization"
               />
+            </div>
+
+            <div class="field" id="team-seats-field" hidden>
+              <label for="team-seats" class="field__label">{locale === 'zh' ? '使用人数（每人一个席位）' : 'Number of employees (one seat each)'}</label>
+              <input id="team-seats" type="number" inputmode="numeric" min="1" step="1" disabled class="field__input" />
             </div>
 
             <div class="field">
@@ -235,8 +309,9 @@ const contactSchema = [
               <button type="submit" class="btn-primary contact__submit" id="submit-btn">
                 ↓ {copy.submit}
               </button>
-              <span class="contact__status" id="form-status"></span>
+              <span class="contact__status" id="form-status" role="status"></span>
             </div>
+            <p id="apply-note" hidden>{applyNote[locale]}</p>
           </form>
         </div>
 
@@ -325,6 +400,9 @@ const contactSchema = [
     position: absolute !important;
     left: -9999px !important;
   }
+
+  #vpn-application { white-space: pre-line; line-height: var(--lh-normal); }
+  .field[hidden] { display: none; }
 
   .field {
     display: flex;

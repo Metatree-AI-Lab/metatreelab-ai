@@ -1,6 +1,7 @@
 ---
 import { localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
+import { homeEntry } from '../../data/enterprise-pages';
 
 interface Props {
   locale: Locale;
@@ -10,6 +11,7 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 
 const aiHref = localizedHref('/services/ai/', locale);
+const entry = homeEntry[locale];
 const propertyHref = localizedHref('/services/property/', locale);
 ---
 
@@ -65,6 +67,19 @@ const propertyHref = localizedHref('/services/property/', locale);
           <span class="split__cta-arrow">→</span>
         </div>
       </a>
+
+      <!-- Business VPN and cloud Mac -->
+      <div class="split__card split__card--wide" data-reveal>
+        <div class="split__head">
+          <span class="split__tag">[ C ]</span>
+          <h3 class="split__title">{entry.title}</h3>
+        </div>
+        <p class="split__subtitle">{entry.subtitle}</p>
+        <div class="split__links">
+          <a class="btn-primary" href={localizedHref('/services/enterprise/vpn/', locale)}>{entry.vpn} →</a>
+          <a class="btn-primary" href={localizedHref('/services/enterprise/cloud-mac/', locale)}>{entry.mac} →</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -108,7 +123,11 @@ const propertyHref = localizedHref('/services/property/', locale);
     min-height: 44rem;
   }
 
-  .split__card:hover {
+  .split__card--wide { grid-column: 1 / -1; min-height: 0; }
+  .split__links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .split__links a { text-transform: none; }
+
+  .split__card:not(.split__card--wide):hover {
     transform: translateY(-4px);
   }
 
