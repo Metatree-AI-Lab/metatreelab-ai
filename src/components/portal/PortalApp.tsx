@@ -6,7 +6,9 @@ import { ApiError, client, fetchFile, notOpen, streamer, type AdminPlan, type Bi
 import { withConsent } from './actions';
 import { emailProblem, endedBy, endedText, origin, refusedText, type Ended } from './account';
 import { Ledger } from './ledger';
-import { clearSession, readSession, saveSession, type Session } from './session';
+import { clearOrder } from './payment';
+import { forgetPurchase } from './purchase';
+import { changedAccount, clearSession, readSession, saveSession, watchSession, type Session } from './session';
 import { errorText } from './errors';
 import { allPlans, money, planIds } from './text';
 import { Lang, useConfirm, useLang } from './ui';
@@ -73,20 +75,31 @@ const about: Partial<Record<string, { zh: string; en: string }>> = {
   status: { zh: '各地区现在能不能用', en: 'Whether each location is working' },
 };
 
-function useQuery(): [URLSearchParams, Go] {
+/** The session, after dropping what this tab still holds of another account: its open payment and its unfinished purchase. */
+function settled(session: Session): Session {
+  if (!changedAccount(session.token)) return session;
+  clearOrder();
+  forgetPurchase();
+  const query = new URLSearchParams(location.search);
+  for (const name of ['paid', 'via', 'cancelled']) query.delete(name);
+  history.replaceState(null, '', location.pathname + (query.size ? '?' + query : ''));
+  return session;
+}
+
+function useQuery(): [URLSearchParams, Go, () => void] {
   const [query, setQuery] = useState(() => new URLSearchParams(location.search));
+  const sync = useCallback(() => setQuery(new URLSearchParams(location.search)), []);
   useEffect(() => {
-    const sync = () => setQuery(new URLSearchParams(location.search));
     addEventListener('popstate', sync);
     return () => removeEventListener('popstate', sync);
-  }, []);
+  }, [sync]);
   const go = useCallback<Go>((next, replace = false) => {
     const url = '?' + new URLSearchParams(next);
     history[replace ? 'replaceState' : 'pushState'](null, '', url);
     setQuery(new URLSearchParams(url));
     if (!replace) scrollTo(0, 0);
   }, []);
-  return [query, go];
+  return [query, go, sync];
 }
 
 export default function PortalApp({ locale, api }: { locale: Locale; api: string }) {
@@ -103,24 +116,40 @@ function Portal({ api }: { api: string }) {
   const { lang, t } = useLang();
   const [[session, ended], setState] = useState<[Session | null, Ended]>(() => {
     const saved = readSession();
-    return saved === 'expired' ? [null, 'expired'] : [saved, null];
+    return saved === 'expired' ? [null, 'expired'] : [saved && settled(saved), null];
   });
-  const [query, go] = useQuery();
-  const end = useCallback((why: Ended) => { clearSession(); setState([null, why]); }, []);
-  const begin = ({ accessToken, expiresIn }: SignedIn) =>
-    setState([saveSession({ token: accessToken, expiresAt: Date.now() + expiresIn * 1000 }), null]);
+  const [query, go, sync] = useQuery();
+  const show = useCallback((next: Session) => { setState([settled(next), null]); sync(); }, [sync]);
+  /** With `token`, only that session ends. Another tab may have signed in again since, and then this one follows. */
+  const end = useCallback((why: Ended, token?: string) => {
+    const saved = token ? readSession() : null;
+    if (saved && saved !== 'expired' && saved.token !== token) return show(saved);
+    clearSession();
+    setState([null, why]);
+  }, [show]);
+  const begin = ({ accessToken, expiresIn }: SignedIn) => show(saveSession({ token: accessToken, expiresAt: Date.now() + expiresIn * 1000 }));
   // Kept here only, so the token is not left in the address or the history.
   const [token] = useState(() => linked.includes(query.get('view') ?? '') ? query.get('token') ?? '' : '');
   useEffect(() => { if (query.has('token')) go({ view: query.get('view') ?? '' }, true); }, [query, go]);
 
   useEffect(() => {
     if (!session) return;
-    const timer = setTimeout(() => end('expired'), Math.min(session.expiresAt - Date.now(), 2 ** 31 - 1));
+    const timer = setTimeout(() => end('expired', session.token), Math.min(session.expiresAt - Date.now(), 2 ** 31 - 1));
     return () => clearTimeout(timer);
   }, [session, end]);
 
-  // A link from the email works whoever is signed in.
+  // Every tab shows the same account, and none after signing out in one of them.
   const asked = query.get('view');
+  useEffect(() => watchSession(() => {
+    const saved = readSession();
+    const next = saved === 'expired' ? null : saved;
+    if (next?.token === session?.token) return;
+    // Someone filling in the registration keeps what they typed.
+    if (next) { if (session || asked !== 'register') show(next); }
+    else setState([null, session!.expiresAt <= Date.now() ? 'expired' : 'elsewhere']);
+  }), [session, asked, show]);
+
+  // A link from the email works whoever is signed in.
   const page = asked === 'set-password' ? 'set' : asked === 'accept-invite' ? 'invite' : session ? (asked === 'password' ? 'password' : 'portal')
     : asked === 'register' ? 'register' : asked === 'forgot-password' ? 'forgot' : 'login';
   useEffect(() => {
@@ -163,7 +192,7 @@ function Portal({ api }: { api: string }) {
   const signOut = () => { end(null); go({}, true); };
   if (page === 'password') return (
     <Shell query={query} action={<button type="button" className="mp-link" onClick={signOut}>{t('退出登录', 'Sign out')}</button>}>
-      <ChangeView api={api} token={session.token} expired={() => end('expired')} cancel={() => go({ view: 'settings' })} done={() => { go({}, true); end('changed'); }} />
+      <ChangeView api={api} token={session.token} expired={() => end('expired', session.token)} cancel={() => go({ view: 'settings' })} done={() => { go({}, true); end('changed'); }} />
     </Shell>
   );
   return <Workspace key={session.token} api={api} token={session.token} query={query} go={go} end={end} account={{ switchHref: otherPage(lang, query), signOut }} />;
@@ -239,7 +268,7 @@ type Data = { company: string } & Extra & (
   | { member: Partial<Record<PlanId, MemberPlan>>; macs: Macs | null }
   | { admin: Pick<Admin, 'plans' | 'company' | 'personal' | 'macs' | 'people' | 'billing'> });
 
-function Workspace({ api, token, query, go, end, account }: { api: string; token: string; query: URLSearchParams; go: Go; end: (why: Ended) => void; account: Account }) {
+function Workspace({ api, token, query, go, end, account }: { api: string; token: string; query: URLSearchParams; go: Go; end: (why: Ended, token?: string) => void; account: Account }) {
   const { lang, t } = useLang();
   const [data, setData] = useState<Data>();
   const [notice, setNotice] = useState<{ text: string; bad: boolean }>();
@@ -261,7 +290,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
       } catch (error) {
         const answered = error instanceof ApiError && (error.code === 'TERMS_NOT_ACCEPTED' || (error.status === 403 && error.code.startsWith('AI_')));
         if (alive.current && error instanceof ApiError && !answered && (error.status === 401 || error.status === 403))
-          end(error.status === 401 ? 'expired' : endedBy(await send<Me>('/business/auth/me').catch(() => null)));
+          end(error.status === 401 ? 'expired' : endedBy(await send<Me>('/business/auth/me').catch(() => null)), token);
         throw error;
       }
     };
@@ -272,7 +301,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
       return await client(api, token)<T>(path);
     } catch (error) {
       if (error instanceof ApiError && (error.status === 403 || error.status === 404 || error.detail.code === 'NOT_OPEN')) return null;
-      if (alive.current && error instanceof ApiError && error.status === 401) end('expired');
+      if (alive.current && error instanceof ApiError && error.status === 401) end('expired', token);
       throw error;
     }
   }, [api, token, end]);

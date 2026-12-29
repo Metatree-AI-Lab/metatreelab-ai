@@ -21,6 +21,12 @@ export function dropPurchase() {
   try { sessionStorage.removeItem(KEY); } catch { /* Nothing was kept. */ }
 }
 
+/** Another account must not go on with it: a plan that was paid for opens by itself. */
+export function forgetPurchase() {
+  dropPurchase();
+  try { sessionStorage.removeItem('metatree-applicant'); } catch { /* Nothing was kept. */ }
+}
+
 /** What the portal already knows, so nobody types it again on the contact page. Left out of the address. */
 export function keepApplicant(applicant: { email?: string; company?: string }) {
   try { sessionStorage.setItem('metatree-applicant', JSON.stringify(applicant)); } catch { /* Then it is typed again. */ }

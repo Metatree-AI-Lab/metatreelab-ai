@@ -6,7 +6,7 @@ import type { T } from './text';
 export const origin = (locale: Locale) => ({ source: 'metatree' as const, locale });
 
 /** Why the sign-in page is shown again. */
-export type Ended = 'expired' | 'denied' | 'suspended-admin' | 'suspended-member' | 'registered' | 'reset' | 'changed' | null;
+export type Ended = 'expired' | 'elsewhere' | 'denied' | 'suspended-admin' | 'suspended-member' | 'registered' | 'reset' | 'changed' | null;
 
 /** The server refuses in the same way whoever was switched off, so the account itself is asked. */
 export function endedBy(me: Me | null): Ended {
@@ -19,6 +19,8 @@ export type Message = { text: string; contact?: boolean };
 export function endedText(ended: Ended, t: T): Message | undefined {
   switch (ended) {
     case 'expired': return { text: t('登录已过期，请重新登录。', 'Your session has expired. Please sign in again.') };
+    // In another tab: signed out there, or the server ended it there.
+    case 'elsewhere': return { text: t('你在别的标签页退出了登录，或登录已失效，请重新登录。', 'You signed out in another tab, or your session ended. Please sign in again.') };
     case 'denied': return { text: t('这个账号没有访问权限，请联系企业管理员。', 'This account does not have access. Please contact your company administrator.') };
     case 'suspended-admin': return { text: t('企业账号已暂停，请联系我们。', 'This business account is suspended. Please contact us.'), contact: true };
     case 'suspended-member': return { text: t('企业账号已暂停，请联系企业管理员。', 'This business account is suspended. Please contact your company administrator.') };

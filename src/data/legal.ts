@@ -449,7 +449,7 @@ export const privacy: Record<Locale, LegalPage> = {
           '员工账号由企业管理员提供员工的姓名和邮箱，我们把设置密码的链接发到员工邮箱。',
           '登录时，我们记录最近一次登录时间。为了防止撞库，我们还记录登录失败次数，其中账号和来源只保存哈希值，到期自动清除。',
           '你同意服务条款和隐私政策时，我们记录是谁、什么时候、同意了哪一版。',
-          '登录凭证只存在你浏览器当前的标签页里，关掉标签页就没有了。',
+          '登录凭证存在你的浏览器里，同一个浏览器的各个标签页共用，最多 7 天有效。你退出登录时会删除；到期后不能再用，下次打开企业门户时会清除。',
         ],
       },
       {
@@ -620,7 +620,7 @@ export const privacy: Record<Locale, LegalPage> = {
           'For employee accounts, your company administrator gives us each employee’s name and email address, and we email the employee a link to set a password.',
           'When you sign in, we record the time of your latest sign-in. To guard against credential stuffing, we also count failed sign-ins. For this we store the account and source only as hashes, and they are cleared automatically when they expire.',
           'When you agree to the terms of service and the privacy policy, we record who agreed, when, and to which version.',
-          'Your sign-in token is held only in your current browser tab and is gone once you close the tab.',
+          'Your sign-in token is kept in your browser, shared by its tabs, and is valid for up to 7 days. It is removed when you sign out. Once it expires it no longer works, and it is cleared the next time you open the business portal.',
         ],
       },
       {
