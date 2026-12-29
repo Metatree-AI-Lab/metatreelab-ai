@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccessDiagram from '../enterprise/VpnDiagram.astro';
+import AiDiagram from '../enterprise/AiDiagram.astro';
+import AiModels from '../enterprise/AiModels.astro';
 import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
 import DedicatedMac from '../enterprise/DedicatedMac.astro';
 import MacRates from '../enterprise/MacRates.astro';
@@ -30,6 +32,9 @@ const service = offer === 'vpn' ? undefined : offerById(offer);
 // Chinese breaks after the colon, never inside a word.
 const titleParts = copy.title.split(/(?<=：)/);
 const start = startLink(locale, service?.apply.offering, service?.apply.model);
+const isAi = offer === 'ai-membership';
+const wanted = service?.apply.offering ?? 'dedicated-vpn';
+const vpnOrMac = wanted === 'ai-membership' ? 'dedicated-vpn' : wanted;
 const isMac = offer === 'cloud-mac' || offer === 'dedicated-mac';
 const others: Record<keyof typeof offerPages, OfferId[]> = {
   'vpn': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
@@ -38,6 +43,7 @@ const others: Record<keyof typeof offerPages, OfferId[]> = {
   'dedicated-vpn': ['basic-vpn', 'team-vpn', 'cloud-mac'],
   'cloud-mac': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
   'dedicated-mac': ['cloud-mac', 'team-vpn', 'dedicated-vpn'],
+  'ai-membership': ['team-vpn', 'dedicated-vpn', 'cloud-mac'],
 };
 
 const schema = [
@@ -57,7 +63,7 @@ const schema = [
   <div class="offer container-x">
     <header class:list={['offer__hero', offer === 'dedicated-mac' && 'offer__hero--text']}>
       <div class="offer__text">
-        <span class="section-label">{isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
+        <span class="section-label">{isAi ? '/ AI MEMBERSHIP' : isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
         <h1>{titleParts.map(part => <span>{part}</span>)}</h1>
         <p class="offer__lead">{copy.lead}</p>
         <CurrencySwitch locale={locale} />
@@ -73,7 +79,7 @@ const schema = [
         </div>
         {service && start.note && <p>{start.note}</p>}
       </div>
-      {offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={service?.apply.offering ?? 'dedicated-vpn'} />}
+      {isAi ? <AiDiagram locale={locale} /> : offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={vpnOrMac} />}
     </header>
 
     {offer === 'dedicated-vpn' && <VpnRegions locale={locale} />}
@@ -126,6 +132,14 @@ const schema = [
             ))}
           </tbody>
         </table>
+      </section>
+    )}
+
+    {isAi && (
+      <section id="models">
+        <h2>{t('能用哪些模型', 'Which models you can use')}</h2>
+        <p class="offer__intro">{t('高一档包含低一档的全部模型。', 'Each plan also includes every model of the plans below it.')}</p>
+        <AiModels locale={locale} />
       </section>
     )}
 

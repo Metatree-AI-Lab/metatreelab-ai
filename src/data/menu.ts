@@ -1,5 +1,5 @@
 import type { Locale } from '../config/site';
-import { priceFrom } from './enterprise';
+import { aiPriceFrom, priceFrom } from './enterprise';
 import { offerById, type OfferId } from './offers';
 import { services } from './services';
 
@@ -46,6 +46,11 @@ export const serviceMenu: MenuGroup[] = [
         ...offer('dedicated-mac', offerById('dedicated-mac').title),
         text: { zh: '一位客户独用一台实体机，按月固定价', en: 'A physical Mac for one customer at a fixed monthly price' },
         price: priceFrom.australianMac,
+      },
+      {
+        ...offer('ai-membership', offerById('ai-membership').title),
+        text: { zh: '员工一人一个席位，用量看得见', en: 'One seat per person, with usage you can see' },
+        price: { zh: `${aiPriceFrom} / 月起`, en: `From ${aiPriceFrom} per month` },
       },
       {
         path: '/services/enterprise/',

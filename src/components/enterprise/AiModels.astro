@@ -1,0 +1,41 @@
+---
+import { siteConfig, type Locale } from '../../config/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
+const url = new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toString();
+---
+{/* The list changes with availability, so it is read from the server. Without an answer the sentence stays. */}
+<div class="models" data-url={url} data-image={t('（生成图片）', ' (images)')} data-separator={t('、', ', ')} data-from={t(' 起', ' and up')}>
+  <p>{t('注册后在「AI 会员」页能看到当前可用的模型。', 'After you sign up, the AI membership page lists the models available now.')}</p>
+  <dl hidden></dl>
+</div>
+<script>
+  type Catalogue = { plans?: { id: string; name: string }[]; models?: { name: string; kind: string; from: string }[] };
+  document.querySelectorAll<HTMLElement>('.models').forEach(async box => {
+    const { url = '', image, separator, from } = box.dataset;
+    const answer: Catalogue | undefined = await fetch(url, { credentials: 'omit' }).then(r => (r.ok ? r.json() : undefined)).catch(() => undefined);
+    if (!answer?.plans?.length || !answer.models?.length) return;
+    const list = box.querySelector('dl')!;
+    for (const plan of answer.plans) {
+      const models = answer.models.filter(model => model.from === plan.id);
+      if (!models.length) continue;
+      const row = document.createElement('div');
+      const name = document.createElement('dt');
+      const cell = document.createElement('dd');
+      name.textContent = plan.name + from;
+      cell.textContent = models.map(model => model.name + (model.kind === 'image' ? image : '')).join(separator);
+      row.append(name, cell);
+      list.append(row);
+    }
+    list.hidden = false;
+    box.querySelector('p')!.hidden = true;
+  });
+</script>
+<style is:global>
+  .models dl { margin: 0; }
+  .models dl div { display: grid; grid-template-columns: 18% minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
+  .models dt { font-weight: var(--fw-semibold); }
+  .models dd { margin: 0; color: var(--text-secondary); }
+  @media (max-width: 900px) { .models dl div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } }
+</style>

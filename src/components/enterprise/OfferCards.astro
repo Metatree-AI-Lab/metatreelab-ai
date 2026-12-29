@@ -17,7 +17,7 @@ const anchor = (id: OfferId) => (id === 'cloud-mac' ? 'remote-mac' : id);
 const shown = offers.filter(offer => !only || only.includes(offer.id));
 const all = shown.length === offers.length;
 ---
-<div class:list={['cards', all && 'cards--all']}>
+<div class="cards">
   {shown.map(offer => (
     <div class="card" id={anchor(offer.id)}>
       {offer.id === 'dedicated-mac' && (
@@ -36,9 +36,6 @@ const all = shown.length === offers.length;
 </div>
 <style>
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-  .cards--all { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cards--all .card { grid-column: span 2; }
-  .cards--all .card:nth-child(n + 4) { grid-column: span 3; }
   .card { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); scroll-margin-top: 11rem; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
   .card:hover { border-color: var(--brand-primary); }
   /* The title link covers the card, and the link to the locations sits above it. */
@@ -58,7 +55,6 @@ const all = shown.length === offers.length;
   .price > span { font-size: var(--fs-body-sm); }
   .more { color: var(--brand-accent); font-weight: var(--fw-semibold); }
   @media (max-width: 899px) {
-    .cards, .cards--all { grid-template-columns: minmax(0, 1fr); }
-    .cards--all .card, .cards--all .card:nth-child(n + 4) { grid-column: auto; }
+    .cards { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

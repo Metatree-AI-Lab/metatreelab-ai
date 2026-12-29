@@ -1,9 +1,9 @@
 import type { Locale } from '../config/site';
 import type { Offering } from './apply';
-import { australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, sharedPrice } from './enterprise';
+import { aiMembership, aiPriceFrom, australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, sharedPrice } from './enterprise';
 
 type Text = Record<Locale, string>;
-export type OfferId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn' | 'cloud-mac' | 'dedicated-mac';
+export type OfferId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn' | 'cloud-mac' | 'dedicated-mac' | 'ai-membership';
 export type Offer = {
   id: OfferId;
   path: string;
@@ -87,6 +87,19 @@ export const offers: Offer[] = [
     price: { zh: australianMac.monthly, en: australianMac.monthly },
     per: { zh: `每月。${auTerm.zh}`, en: `per month. ${auTerm.en}` },
     apply: { offering: 'remote-mac', model: australianMac.id },
+  },
+  {
+    id: 'ai-membership',
+    path: '/services/enterprise/ai/',
+    title: { zh: aiMembership.zh, en: aiMembership.en },
+    line: { zh: '给员工开通 AI 对话和图片生成，一人一个席位', en: 'AI chat and image generation for your staff, one seat each' },
+    includes: {
+      zh: ['每个席位每月有自己的积分', '管理员可以设上限、看用量、收回席位', '聊天内容公司看不到'],
+      en: ['Each seat has its own monthly credits', 'Admins set limits, see usage and take seats back', 'Your company cannot read the chats'],
+    },
+    price: { zh: `${aiPriceFrom} 起`, en: `From ${aiPriceFrom}` },
+    per: { zh: '每个席位每月', en: 'per seat per month' },
+    apply: { offering: 'ai-membership' },
   },
 ];
 export const offerById = (id: OfferId) => offers.find(offer => offer.id === id)!;

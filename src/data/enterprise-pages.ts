@@ -2,6 +2,7 @@ import type { Locale } from '../config/site';
 import { applyNote, whenOpen } from './apply';
 // Prices and rules come from enterprise.ts. No numbers are written out here.
 import { auTerm, australianMac, macDiskGb, macHours, macTraffic, macTrafficRule, macUnusedRule } from './enterprise';
+import { aiPage } from './ai-page';
 import { offerById, type OfferId } from './offers';
 import { dedicatedMacPage, dedicatedVpnPage, personalVpnPage, teamVpnPage, vpnPage } from './offer-pages';
 
@@ -180,15 +181,16 @@ export const offerPages: Record<OfferId | 'vpn', Record<Locale, PageCopy>> = {
   'dedicated-vpn': dedicatedVpnPage,
   'cloud-mac': macPage,
   'dedicated-mac': dedicatedMacPage,
+  'ai-membership': aiPage,
 };
 
 export const homeEntry: Record<Locale, { title: string; subtitle: string }> = {
   zh: {
-    title: '企业 VPN 和云端 Mac',
-    subtitle: '团队上网的账号有人管，手边没有 Mac 也能做 iOS 开发。',
+    title: '企业 VPN、云端 Mac 和 AI 会员',
+    subtitle: '团队上网和用 AI 的账号有人管，手边没有 Mac 也能做 iOS 开发。',
   },
   en: {
-    title: 'Business VPN and cloud Macs',
-    subtitle: 'Keep your team’s VPN access in order, and build for iOS without owning a Mac.',
+    title: 'Business VPN, cloud Macs and AI membership',
+    subtitle: 'Keep your team’s VPN and AI access in order, and build for iOS without owning a Mac.',
   },
 };
