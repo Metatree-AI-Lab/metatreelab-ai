@@ -1,9 +1,11 @@
-import { useState, type SubmitEvent } from 'react';
-import { count, perTerm, priceOf, termName, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
+import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { aboutModel, groupModels, roughly } from '../../data/ai-models';
+import { count, modelsOf, perTerm, priceOf, termName, usesOf, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
 import type { Person } from './api';
 import { day, money } from './text';
 import type { Page } from './types';
-import { Badge, Card, Shortage, Table, useLang } from './ui';
+import { dropPurchase, keepPurchase, keptPurchase } from './purchase';
+import { Badge, Card, Table, useLang } from './ui';
 
 /** Seats of the company: buying, handing out, limits and renewal. No requests in here. */
 export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview; people: Person[] | null; tools: Page; actions: AiSeatActions }) {
@@ -39,8 +41,9 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
 
   return (
     <div className="mp-grid">
-      <Buy plans={plans} balance={ai.balanceCents ?? 0} tools={tools} actions={actions} />
-      <Card wide title={t('席位', 'Seats')} action={<span className="mp-small">{t(`共 ${seats.length} 个，${seats.filter(seat => !seat.userId).length} 个没分配`, `${seats.length} in total, ${seats.filter(seat => !seat.userId).length} free`)}</span>}>
+      <Buy plans={plans} models={ai.models} balance={ai.balanceCents ?? 0} tools={tools} actions={actions} />
+      <Models plans={plans} models={ai.models} />
+      <Card wide title={t('席位', 'Seats')} action={seats.length > 0 && <span className="mp-small">{t(`共 ${seats.length} 个`, `${seats.length} in total`)}{seats.some(seat => !seat.userId) && t(`，${seats.filter(seat => !seat.userId).length} 个没分配`, `, ${seats.filter(seat => !seat.userId).length} free`)}</span>}>
         {seats.length ? <Table label={t('席位', 'Seats')} rows={seats} id={seat => seat.id} columns={[
           { name: t('员工', 'Employee'), cell: seat => !people ? label(seat.userId) : (
             <select aria-label={t('选择员工', 'Choose an employee')} value={seat.userId ?? ''} disabled={tools.busy} onChange={event => void assign(seat, event.target.value || null)}>
@@ -51,12 +54,12 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
           ) },
           { name: t('档位', 'Plan'), cell: seat => <><b>{seat.name}</b><small>{termName(seat.term, t)}</small></> },
           { name: t('本月积分', 'Credits this month'), number: true, cell: seat => <>{count(seat.used)} / {count(seat.credits)}<small>{t(`${day(seat.monthEnd, lang)} 重新算`, `Start again ${day(seat.monthEnd, lang)}`)}</small></> },
-          { name: t('图片', 'Images'), number: true, cell: seat => seat.images ? `${seat.imagesUsed} / ${seat.images}` : '—' },
+          ...(seats.some(seat => seat.images) ? [{ name: t('图片', 'Images'), number: true, cell: (seat: AiSeatRow) => seat.images ? `${seat.imagesUsed} / ${seat.images}` : t('不含', 'Not included') }] : []),
           { name: t('续费', 'Renewal'), cell: seat => <span className="mp-actions-left">
             <Badge good={seat.autoRenew}>{seat.autoRenew ? t(`${day(seat.paidUntil, lang)} 续 ${money(seat.renewCents)}`, `${money(seat.renewCents)} on ${day(seat.paidUntil, lang)}`) : t(`${day(seat.paidUntil, lang)} 到期`, `Ends ${day(seat.paidUntil, lang)}`)}</Badge>
             <button type="button" className="mp-link" disabled={tools.busy} onClick={() => void renewal(seat, !seat.autoRenew)}>{seat.autoRenew ? t('不再续费', 'Do not renew') : t('恢复续费', 'Renew again')}</button>
           </span> },
-          { name: t('升级', 'Upgrade'), cell: seat => seat.upgrades.length ? (
+          ...(seats.some(seat => seat.upgrades.length) ? [{ name: t('升级', 'Upgrade'), cell: (seat: AiSeatRow) => seat.upgrades.length ? (
             <select aria-label={t('升级这个席位', 'Upgrade this seat')} value="" disabled={tools.busy} onChange={event => {
               const option = seat.upgrades.find(item => item.plan === event.target.value);
               if (option) void upgrade(seat, option.plan, option.cents);
@@ -64,8 +67,9 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
               <option value="">{t('选择档位', 'Choose a plan')}</option>
               {seat.upgrades.map(item => <option key={item.plan} value={item.plan}>{plans.find(plan => plan.id === item.plan)?.name}（{money(item.cents)}）</option>)}
             </select>
-          ) : '—' },
+          ) : t('已是最高档', 'Highest plan') }] : []),
         ]} /> : <p className="mp-empty">{t('还没有席位。买了之后在这里分给员工。', 'No seats yet. Buy some, then give them to employees here.')}</p>}
+        <p>{t('员工怎么用：用自己的账号登录这个门户，打开「AI」页，选好模型就能对话，不用装软件。', 'How employees use it: they sign in to this portal with their own account, open the AI page, choose a model and start chatting. Nothing to install.')} <button type="button" className="mp-link" onClick={() => tools.go({ view: 'ai' })}>{t('打开 AI 对话', 'Open AI chat')} →</button></p>
         <ul className="mp-points mp-small">
           <li>{t('席位先从余额扣款再开通，余额不够就不开通，也不会欠费。', 'Seats are paid from your balance before they open. If it does not cover them, nothing opens and nothing is owed.')}</li>
           <li>{t('到期时余额不够，这个席位就停用，员工和密钥马上不能用。', 'If your balance does not cover a renewal, that seat ends and the employee and their keys stop at once.')}</li>
@@ -74,50 +78,75 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
         </ul>
       </Card>
       <Limits ai={ai} people={active} tools={tools} actions={actions} />
-      <Models plans={plans} models={ai.models} />
     </div>
   );
 }
 
-function Buy({ plans, balance, tools, actions }: { plans: AiPlan[]; balance: number; tools: Page; actions: AiSeatActions }) {
+/** Buying on one screen: the plan, how many people, the total, one button. */
+function Buy({ plans, models, balance, tools, actions }: { plans: AiPlan[]; models: AiModel[]; balance: number; tools: Page; actions: AiSeatActions }) {
   const { t } = useLang();
-  const [id, setId] = useState<AiPlanId>('plus');
-  const [term, setTerm] = useState<AiTerm>('month');
-  const [text, setText] = useState('1');
+  const [kept] = useState(() => keptPurchase()?.ai && keptPurchase());
+  const [id, setId] = useState<AiPlanId>(kept?.ai?.plan ?? 'plus');
+  const [term, setTerm] = useState<AiTerm>(kept?.ai?.term ?? 'month');
+  const [seats, setSeats] = useState(kept?.seats ?? 1);
   const plan = plans.find(item => item.id === id) ?? plans[0];
+  const unit = plan ? priceOf(plan, term) : 0;
+  const total = unit * seats;
+  const missing = Math.max(0, total - balance);
+  const buy = () => {
+    // Forgotten first: whatever happens, it is not sent a second time by itself.
+    dropPurchase();
+    return tools.act(() => actions.buy(plan!.id, term, seats, unit), t(`${seats} 个席位已开通，在下面分给员工。`, `${seats} ${seats === 1 ? 'seat is' : 'seats are'} open. Give them to employees below.`));
+  };
+  // Paid for this just now: finish what the button said.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!kept?.paid || !plan || missing || tools.busy || resumed.current) return;
+    resumed.current = true;
+    void buy();
+  }, [plan, missing, tools.busy]);
   if (!plan) return null;
-  const quantity = /^\d{1,2}$/.test(text) ? Number(text) : 0;
-  const valid = quantity >= 1 && quantity <= 50;
-  const unit = priceOf(plan, term);
-  const total = unit * quantity;
-  async function submit(event: SubmitEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (!valid || !await tools.ask({
-      title: t(`买 ${quantity} 个 ${plan.name} 席位？`, `Buy ${quantity} ${plan.name} ${quantity === 1 ? 'seat' : 'seats'}?`),
-      body: t(`现在从余额扣 ${money(total)}。到期前余额够就自动续费，随时可以关掉。`, `${money(total)} is taken from your balance now. Seats renew automatically while your balance covers them, and you can turn that off at any time.`),
-      action: t(`付 ${money(total)}`, `Pay ${money(total)}`),
-    })) return;
-    await tools.act(() => actions.buy(plan.id, term, quantity, unit), t(`${quantity} 个席位已开通，在下面分给员工。`, `${quantity} ${quantity === 1 ? 'seat is' : 'seats are'} open. Give them to employees below.`));
+    if (!missing) return void buy();
+    keepPurchase({ ai: { plan: plan!.id, name: plan!.name, term }, seats, missingCents: missing });
+    tools.go({ view: 'topups' });
   }
+  const step = (by: number) => setSeats(now => Math.min(50, Math.max(1, now + by)));
   return (
-    <Card wide title={t('买席位', 'Buy seats')} action={<span className="mp-small">{t(`余额 ${money(balance)}`, `Balance ${money(balance)}`)}</span>}>
-      <form className="mp-form" onSubmit={submit}>
-        <fieldset className="mp-choice mp-four"><legend>{t('档位', 'Plan')}</legend>
-          <div className="mp-options">{plans.map(item => (
-            <label key={item.id} className="mp-option"><input type="radio" name="ai-plan" checked={item.id === plan.id} onChange={() => setId(item.id)} />
-              <span><b>{item.name}</b> {perTerm(priceOf(item, term), term, t)}<small>{t(`每月 ${count(item.credits)} 积分`, `${count(item.credits)} credits a month`)}{item.images > 0 && t(`，含 ${item.images} 张图`, `, up to ${item.images} images`)}</small></span>
-            </label>
-          ))}</div>
-        </fieldset>
-        <div className="mp-tabs" role="group" aria-label={t('付款周期', 'Billing')}>
-          {(['month', 'year'] as const).map(value => <button key={value} type="button" aria-pressed={value === term} onClick={() => setTerm(value)}>{termName(value, t)}</button>)}
-        </div>
-        <label className="mp-short">{t('席位数（1 到 50）', 'Seats (1 to 50)')}<input inputMode="numeric" value={text} aria-invalid={!valid || undefined} onChange={event => setText(event.target.value)} /></label>
-        <p className="mp-strong">{t('合计 ', 'Total ')}<b>{valid ? money(total) : '—'}</b></p>
-        {valid && <Shortage need={total} balance={balance} topUp={() => tools.go({ view: 'topups' })} />}
-        <button className="mp-button mp-main" disabled={tools.busy || !valid || balance < total}>{t('购买', 'Buy')}</button>
-      </form>
-    </Card>
+    <form className="mp-card mp-wide mp-buy" onSubmit={submit}>
+      <header><h2>{t('选一个档位', 'Choose a plan')}</h2><p>{t('一个席位给一位员工用。', 'One seat is for one employee.')}</p></header>
+      <div className="mp-tabs" role="group" aria-label={t('付款周期', 'Billing')}>
+        {(['month', 'year'] as const).map(value => <button key={value} type="button" aria-pressed={value === term} onClick={() => setTerm(value)}>{termName(value, t)}</button>)}
+      </div>
+      <div className="mp-choices mp-ai-plans">{plans.map(item => {
+        const uses = usesOf(item, plans, models);
+        return (
+          <button key={item.id} type="button" className="mp-choice-card" aria-pressed={item.id === plan.id} onClick={() => setId(item.id)}>
+            <span className="mp-choice-name"><b>{item.name}</b></span>
+            <span className="mp-choice-price"><strong>{money(priceOf(item, term))}</strong> {term === 'year' ? t('/ 年', 'a year') : t('/ 月', 'a month')}</span>
+            <span>{t(`每月 ${count(item.credits)} 积分`, `${count(item.credits)} credits a month`)}{item.images > 0 && t(`，最多 ${item.images} 张图`, `, up to ${item.images} images`)}</span>
+            {uses.length > 0 && <span className="mp-ai-uses">{t('只用一个模型，每月大约能问', 'Questions a month with one model, roughly')}{uses.map(use => <span key={use.name}>{use.name} <b>{t(`${count(use.times)} 次`, count(use.times))}</b></span>)}</span>}
+            <small>{t('可用模型：', 'Models: ')}{modelsOf(item.id, plans, models).map(model => model.name).join(t('、', ', '))}</small>
+          </button>
+        );
+      })}</div>
+      <div className="mp-people">
+        <span><b id="ai-seats">{t('几个人用', 'How many people?')}</b><small>{t('每人一个席位，积分各用各的', 'One seat each, with its own credits')}</small></span>
+        <span className="mp-stepper" role="group" aria-labelledby="ai-seats">
+          <button type="button" aria-label={t('减少一人', 'One fewer')} disabled={seats <= 1} onClick={() => step(-1)}>−</button>
+          <output aria-live="polite">{seats}</output>
+          <button type="button" aria-label={t('增加一人', 'One more')} disabled={seats >= 50} onClick={() => step(1)}>+</button>
+        </span>
+      </div>
+      <dl className="mp-sum">
+        <div><dt>{term === 'year' ? t('每年合计', 'Total per year') : t('每月合计', 'Total per month')}</dt><dd>{money(total)}</dd></div>
+        <div><dt>{t('现在余额', 'Your balance')}</dt><dd>{money(balance)}</dd></div>
+        {missing > 0 && <div><dt>{t('还差', 'Still needed')}</dt><dd className="mp-missing">{money(missing)}</dd></div>}
+      </dl>
+      <button className="mp-button mp-main mp-big" disabled={tools.busy}>{missing ? t(`充值并开通，还差 ${money(missing)}`, `Top up and open, ${money(missing)} to go`) : t(`开通 ${seats} 个 ${plan.name}，扣 ${money(total)}`, `Open ${seats} ${plan.name} for ${money(total)}`)}</button>
+      <p className="mp-small">{missing ? t('钱到账后自动开通，不用再点。', 'It opens by itself once the money arrives.') : t('付完马上能用。', 'It works as soon as you pay.')} {t('到期从余额自动续费，随时可以关掉。', 'It renews from your balance, and you can turn that off any time.')}</p>
+    </form>
   );
 }
 
@@ -150,18 +179,24 @@ function Limits({ ai, people, tools, actions }: { ai: AiOverview; people: Person
   );
 }
 
-export function Models({ plans, models }: { plans: Pick<AiPlan, 'id' | 'name'>[]; models: AiModel[] }) {
-  const { t } = useLang();
-  const level = (id: string) => plans.findIndex(plan => plan.id === id);
+function Models({ plans, models }: { plans: Pick<AiPlan, 'id' | 'name'>[]; models: AiModel[] }) {
+  const { lang, t } = useLang();
+  const names = (from: AiPlanId) => plans.slice(Math.max(0, plans.findIndex(plan => plan.id === from))).map(plan => plan.name);
   if (!models.length) return null;
   return (
-    <Card wide title={t('现在能用的模型', 'Models you can use now')}>
-      <Table label={t('现在能用的模型', 'Models you can use now')} rows={models} id={model => model.id} columns={[
-        { name: t('模型', 'Model'), cell: model => <b>{model.name}</b> },
-        { name: t('用途', 'For'), cell: model => model.kind === 'image' ? t('生成图片', 'Images') : t('对话和写作', 'Chat and writing') },
-        { name: t('哪些档位能用', 'Included in'), cell: model => plans.filter((_, n) => n >= level(model.from)).map(plan => plan.name).join(t('、', ', ')) },
-      ]} />
-      <p className="mp-small">{t('模型会随供应情况增减，以这里为准。', 'Models come and go with availability. This list is always current.')}</p>
+    <Card wide title={t('每个模型能做什么', 'What each model is for')}>
+      <div className="mp-models">{groupModels(models).map(group => (
+        <section key={group.id}><h3>{group[lang]}</h3>
+          <ul>{group.models.map(model => (
+            <li key={model.id}>
+              <b>{model.name}</b>
+              <span>{aboutModel(model)[lang]}</span>
+              <small>{model.credits && (model.kind === 'image' ? t(`一张约 ${count(roughly(model.credits))} 积分 · `, `About ${count(roughly(model.credits))} credits an image · `) : t(`一次问答约 ${count(roughly(model.credits))} 积分 · `, `About ${count(roughly(model.credits))} credits a question · `))}{names(model.from).length === plans.length ? t('四档都能用', 'In every plan') : t(`${names(model.from).join('、')} 能用`, `In ${names(model.from).join(', ')}`)}</small>
+            </li>
+          ))}</ul>
+        </section>
+      ))}</div>
+      {models.some(model => model.credits) && <p className="mp-small">{t('按问一千多字、答一千字左右估算。对话越长，每次用的积分越多；换个话题就新开一个对话，更省。', 'Estimated for a question and an answer of about a page each. Longer chats use more credits each time, so start a new one for a new topic.')}</p>}
     </Card>
   );
 }

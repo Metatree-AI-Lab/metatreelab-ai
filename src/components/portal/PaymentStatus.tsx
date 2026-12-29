@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError, type Provider } from './api';
 import { clearOrder, nextCheck, paymentText, readOrder, type PaymentCheck } from './payment';
-import { keepPurchase, keptPurchase } from './purchase';
+import { keepPurchase, keptPurchase, placeOf } from './purchase';
 import { money } from './text';
 import type { Tools } from './types';
 import { Card, useLang } from './ui';
@@ -57,7 +57,7 @@ export default function PaymentStatus({ id, provider, balanceCents, tools: { req
           const purchase = keptPurchase();
           if (!purchase?.missingCents) return;
           keepPurchase({ ...purchase, paid: true });
-          go({ view: 'vpn', plan: purchase.plan });
+          go(placeOf(purchase));
         }, () => {});
         return;
       }

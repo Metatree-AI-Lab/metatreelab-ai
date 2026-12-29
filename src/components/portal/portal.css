@@ -406,3 +406,15 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
   .mp-kinds img { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
   .mp-kinds span { padding: 1rem 1.2rem 1.2rem; }
 }
+
+/* AI membership: the plans with their models, and what each model is for. */
+.mp-ai-plans { width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.mp-ai-uses { display: grid; gap: 0.2rem; padding-block: var(--space-1); color: var(--text-secondary); font-size: var(--fs-body-sm); }
+.mp-ai-uses > span { display: flex; justify-content: space-between; gap: var(--space-2); }
+.mp-ai-uses b { color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mp-models { width: 100%; display: grid; gap: var(--space-4); }
+.mp-models h3 { margin: 0; color: var(--brand-accent); font-size: var(--fs-body); font-weight: var(--fw-semibold); }
+.mp .mp-models ul { margin: 0; padding: 0; list-style: none; }
+.mp .mp-models li { display: grid; grid-template-columns: 20rem minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-bottom: 1px solid var(--border-hairline); }
+.mp-models small { color: var(--text-secondary); font-size: var(--fs-body-sm); }
+@media (max-width: 900px) { .mp .mp-models li { grid-template-columns: minmax(0, 1fr); } }

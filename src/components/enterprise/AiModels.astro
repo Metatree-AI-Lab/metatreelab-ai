@@ -6,36 +6,42 @@ const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
 const url = new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toString();
 ---
 {/* The list changes with availability, so it is read from the server. Without an answer the sentence stays. */}
-<div class="models" data-url={url} data-image={t('（生成图片）', ' (images)')} data-separator={t('、', ', ')} data-from={t(' 起', ' and up')}>
+<div class="models" data-url={url} data-locale={locale}>
   <p>{t('注册后在「AI 会员」页能看到当前可用的模型。', 'After you sign up, the AI membership page lists the models available now.')}</p>
-  <dl hidden></dl>
+  <div hidden></div>
 </div>
 <script>
-  type Catalogue = { plans?: { id: string; name: string }[]; models?: { name: string; kind: string; from: string }[] };
+  import { aboutModel, groupModels, roughly } from '../../data/ai-models';
+  type Catalogue = { plans?: { id: string; name: string }[]; models?: { id: string; name: string; kind: string; from: string; credits?: number }[] };
+  const element = (tag: string, text = '') => Object.assign(document.createElement(tag), { textContent: text });
   document.querySelectorAll<HTMLElement>('.models').forEach(async box => {
-    const { url = '', image, separator, from } = box.dataset;
-    const answer: Catalogue | undefined = await fetch(url, { credentials: 'omit' }).then(r => (r.ok ? r.json() : undefined)).catch(() => undefined);
+    const lang = box.dataset.locale === 'zh' ? 'zh' : 'en';
+    const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);
+    const answer: Catalogue | undefined = await fetch(box.dataset.url!, { credentials: 'omit' }).then(r => (r.ok ? r.json() : undefined)).catch(() => undefined);
     if (!answer?.plans?.length || !answer.models?.length) return;
-    const list = box.querySelector('dl')!;
-    for (const plan of answer.plans) {
-      const models = answer.models.filter(model => model.from === plan.id);
-      if (!models.length) continue;
-      const row = document.createElement('div');
-      const name = document.createElement('dt');
-      const cell = document.createElement('dd');
-      name.textContent = plan.name + from;
-      cell.textContent = models.map(model => model.name + (model.kind === 'image' ? image : '')).join(separator);
-      row.append(name, cell);
-      list.append(row);
+    const list = box.querySelector('div')!;
+    for (const group of groupModels(answer.models)) {
+      const rows = element('ul');
+      for (const model of group.models) {
+        const row = element('li');
+        const plan = answer.plans.findIndex(item => item.id === model.from);
+        const where = plan <= 0 ? t('四档都能用', 'In every plan') : answer.plans.slice(plan).map(item => item.name).join(t('、', ', '));
+        const cost = !model.credits ? '' : model.kind === 'image'
+          ? t(`一张约 ${roughly(model.credits).toLocaleString('en')} 积分 · `, `About ${roughly(model.credits).toLocaleString('en')} credits an image · `)
+          : t(`一次问答约 ${roughly(model.credits).toLocaleString('en')} 积分 · `, `About ${roughly(model.credits).toLocaleString('en')} credits a question · `);
+        row.append(element('b', model.name), element('span', aboutModel(model)[lang]), element('small', cost + where));
+        rows.append(row);
+      }
+      list.append(element('h3', group[lang]), rows);
     }
     list.hidden = false;
     box.querySelector('p')!.hidden = true;
   });
 </script>
 <style is:global>
-  .models dl { margin: 0; }
-  .models dl div { display: grid; grid-template-columns: 18% minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
-  .models dt { font-weight: var(--fw-semibold); }
-  .models dd { margin: 0; color: var(--text-secondary); }
-  @media (max-width: 900px) { .models dl div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); } }
+  .models h3 { margin: var(--space-4) 0 0; color: var(--brand-accent); font-size: var(--fs-body); font-weight: var(--fw-semibold); }
+  .models ul { margin: 0; padding: 0; list-style: none; }
+  .models li { display: grid; grid-template-columns: 22rem minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-bottom: 1px solid var(--border-strong); }
+  .models span, .models small { color: var(--text-secondary); font-size: inherit; }
+  @media (max-width: 900px) { .models li { grid-template-columns: minmax(0, 1fr); } }
 </style>

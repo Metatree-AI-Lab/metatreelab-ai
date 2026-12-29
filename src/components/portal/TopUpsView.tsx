@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { prepayment } from '../../data/enterprise';
 import { legalVersions } from './actions';
 import type { Provider } from './api';
-import { dropPurchase, keptPurchase } from './purchase';
+import { dropPurchase, keptPurchase, placeOf } from './purchase';
 import { isOpen } from './billing';
 import Consent from './Consent';
 import { isSpending } from './ledger';
@@ -31,6 +31,7 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
   const [order] = useState(readOrder);
   const [purchase, setPurchase] = useState(keptPurchase);
   const missing = purchase?.missingCents;
+  const buying = purchase && (purchase.ai ? t(` AI 会员 ${purchase.ai.name}，${purchase.seats} 个席位`, `AI membership ${purchase.ai.name}, ${purchase.seats} ${purchase.seats === 1 ? 'seat' : 'seats'}`) : planName(purchase.plan, lang));
   const first = missing ? Math.min(ledger.topUp?.max ?? missing, Math.max(ledger.topUp?.min ?? 0, missing)) : order ? order.cents : 10_000;
   const [amount, setAmount] = useState(String(first / 100));
   const [own, setOwn] = useState(!QUICK.includes(first / 100));
@@ -116,9 +117,9 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
     <div className="mp-grid">
       {following && <PaymentStatus key={following.id} id={following.id} provider={following.via} balanceCents={ledger.balanceCents} tools={tools}
         failed={() => setFollowing({ ...following, failed: true })} leave={() => setFollowing(null)} />}
-      {choosing && purchase && <Card wide title={t(`正在开通${planName(purchase.plan, lang)}`, `Opening ${planName(purchase.plan, lang)}`)}>
+      {choosing && purchase && <Card wide title={t(`正在开通${buying}`, `Opening ${buying}`)}>
         <p>{missing ? t(`还差 ${money(missing)}，金额已经填好。到账后自动开通，不用再点。`, `${money(missing)} is still needed, and the amount is filled in. The plan opens by itself once the money arrives.`) : t('先选几个人用，再按差的金额充值。', 'Choose the number of people first, then top up what is missing.')}</p>
-        <div className="mp-actions-left"><button type="button" className={missing ? 'mp-link' : 'mp-button mp-main'} onClick={() => tools.go({ view: 'vpn', plan: purchase.plan })}>{missing ? t('← 回到 VPN', '← Back to the VPN') : t('去选人数', 'Choose the number') + ' →'}</button>
+        <div className="mp-actions-left"><button type="button" className={missing ? 'mp-link' : 'mp-button mp-main'} onClick={() => tools.go(placeOf(purchase))}>{missing ? purchase.ai ? t('← 回到 AI 会员', '← Back to AI membership') : t('← 回到 VPN', '← Back to the VPN') : t('去选人数', 'Choose the number') + ' →'}</button>
         <button type="button" className="mp-link" onClick={() => { dropPurchase(); setPurchase(null); }}>{t('只充值，不开通', 'Only top up')}</button></div>
       </Card>}
       {choosing && query.has('new') && !purchase && ledger.balanceCents <= 0 && <Card wide title={t('账号已建好，先充值', 'Your account is ready. Top up first')}>
