@@ -5,7 +5,7 @@ import { money, translate, type T } from './text.ts';
 export type AiPlanId = 'starter' | 'plus' | 'pro' | 'max';
 export type AiTerm = 'month' | 'year';
 export type AiPlan = { id: AiPlanId; name: string; credits: number; images: number; monthCents: number; yearCents: number };
-export type AiModel = { id: string; name: string; kind: 'text' | 'image'; from: AiPlanId; /** Of one ordinary question with its answer, or of one image. */ credits?: number };
+export type AiModel = { id: string; name: string; kind: 'text' | 'image'; from: AiPlanId };
 export type AiSeat = {
   id: string; plan: AiPlanId; name: string; term: AiTerm;
   userId: string | null; assignedAt: string | null; autoRenew: boolean;

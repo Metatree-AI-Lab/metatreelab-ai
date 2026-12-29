@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
-import { aboutModel, groupModels, roughly } from '../../data/ai-models';
+import { aboutModel, groupModels } from '../../data/ai-models';
 import { count, modelsOf, perTerm, priceOf, termName, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
 import type { Person } from './api';
 import { day, money } from './text';
@@ -187,12 +187,11 @@ function Models({ plans, models }: { plans: Pick<AiPlan, 'id' | 'name'>[]; model
             <li key={model.id}>
               <b>{model.name}</b>
               <span>{aboutModel(model)[lang]}</span>
-              <small>{model.credits && (model.kind === 'image' ? t(`一张约 ${count(roughly(model.credits))} 积分 · `, `About ${count(roughly(model.credits))} credits an image · `) : t(`一次问答约 ${count(roughly(model.credits))} 积分 · `, `About ${count(roughly(model.credits))} credits a question · `))}{names(model.from).length === plans.length ? t('四档都能用', 'In every plan') : t(`${names(model.from).join('、')} 能用`, `In ${names(model.from).join(', ')}`)}</small>
+              <small>{names(model.from).length === plans.length ? t('四档都能用', 'In every plan') : t(`${names(model.from).join('、')} 能用`, `In ${names(model.from).join(', ')}`)}</small>
             </li>
           ))}</ul>
         </section>
       ))}</div>
-      {models.some(model => model.credits) && <p className="mp-small">{t('按问一千多字、答一千字左右估算。对话越长，每次用的积分越多；换个话题就新开一个对话，更省。', 'Estimated for a question and an answer of about a page each. Longer chats use more credits each time, so start a new one for a new topic.')}</p>}
     </Card>
   );
 }

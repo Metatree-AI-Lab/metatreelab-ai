@@ -11,8 +11,8 @@ const url = new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toStr
   <div hidden></div>
 </div>
 <script>
-  import { aboutModel, groupModels, roughly } from '../../data/ai-models';
-  type Catalogue = { plans?: { id: string; name: string }[]; models?: { id: string; name: string; kind: string; from: string; credits?: number }[] };
+  import { aboutModel, groupModels } from '../../data/ai-models';
+  type Catalogue = { plans?: { id: string; name: string }[]; models?: { id: string; name: string; kind: string; from: string }[] };
   const element = (tag: string, text = '') => Object.assign(document.createElement(tag), { textContent: text });
   document.querySelectorAll<HTMLElement>('.models').forEach(async box => {
     const lang = box.dataset.locale === 'zh' ? 'zh' : 'en';
@@ -26,10 +26,7 @@ const url = new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toStr
         const row = element('li');
         const plan = answer.plans.findIndex(item => item.id === model.from);
         const where = plan <= 0 ? t('四档都能用', 'In every plan') : answer.plans.slice(plan).map(item => item.name).join(t('、', ', '));
-        const cost = !model.credits ? '' : model.kind === 'image'
-          ? t(`一张约 ${roughly(model.credits).toLocaleString('en')} 积分 · `, `About ${roughly(model.credits).toLocaleString('en')} credits an image · `)
-          : t(`一次问答约 ${roughly(model.credits).toLocaleString('en')} 积分 · `, `About ${roughly(model.credits).toLocaleString('en')} credits a question · `);
-        row.append(element('b', model.name), element('span', aboutModel(model)[lang]), element('small', cost + where));
+        row.append(element('b', model.name), element('span', aboutModel(model)[lang]), element('small', where));
         rows.append(row);
       }
       list.append(element('h3', group[lang]), rows);

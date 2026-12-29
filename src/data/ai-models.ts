@@ -14,7 +14,7 @@ type About = { group: ModelGroup; zh: string; en: string };
 
 const families: [RegExp, About][] = [
   [/^claude-opus-/, { group: 'deep', zh: '写代码、改程序，读长文档后做分析', en: 'Writing and fixing code, and analysing long documents' }],
-  [/^claude-fable-/, { group: 'deep', zh: '最难的推理和步骤很多的任务，用的积分也最多', en: 'The hardest reasoning and tasks with many steps, for the most credits' }],
+  [/^claude-fable-/, { group: 'deep', zh: '最难的推理和步骤很多的任务', en: 'The hardest reasoning and tasks with many steps' }],
   [/^gpt-.*-astra$/, { group: 'deep', zh: '复杂的程序、网页设计和资料研究', en: 'Complex code, web page design and research' }],
   [/^claude-sonnet-/, { group: 'daily', zh: '写邮件和方案、翻译、总结会议记录', en: 'Emails, proposals, translation and meeting summaries' }],
   [/^gpt-.*-(sol|terra)$/, { group: 'daily', zh: '日常提问、写作、整理表格和写小段代码', en: 'Everyday questions, writing, tidying tables and short pieces of code' }],
@@ -30,10 +30,6 @@ export function aboutModel({ id, kind }: { id: string; kind: string }): About {
 /** Only the groups that have models, in the order above; the server's order stays within each. */
 export const groupModels = <M extends { id: string; kind: string }>(models: M[]) =>
   modelGroups.map(group => ({ ...group, models: models.filter(model => aboutModel(model).group === group.id) })).filter(group => group.models.length);
-
-const digits = (value: number) => 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
-/** An estimate shows two digits. */
-export const roughly = (credits: number) => Math.round(credits / digits(credits)) * digits(credits);
 
 /** Shown wherever the models or the accounts are offered. */
 export const noDistillation = {

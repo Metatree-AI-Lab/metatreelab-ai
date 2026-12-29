@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aboutModel, groupModels, roughly } from './ai-models.ts';
+import { aboutModel, groupModels } from './ai-models.ts';
 
 const text = (id: string) => ({ id, kind: 'text' });
 test('new versions of known models are described without a change here', () => {
@@ -11,8 +11,4 @@ test('new versions of known models are described without a change here', () => {
 test('groups without models are left out and the order of the server stays', () => {
   const groups = groupModels([text('claude-opus-5-6'), text('gpt-6-luna'), text('gpt-6.3-astra')]);
   assert.deepEqual(groups.map(group => [group.id, group.models.map(model => model.id)]), [['deep', ['claude-opus-5-6', 'gpt-6.3-astra']], ['fast', ['gpt-6-luna']]]);
-});
-test('an estimate shows two digits', () => {
-  assert.equal(roughly(19_000), 19_000);
-  assert.equal(roughly(4753), 4800);
 });
