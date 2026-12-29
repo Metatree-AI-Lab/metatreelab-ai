@@ -12,7 +12,7 @@ import LandiqShots from '../../components/showcase/LandiqShots.astro';
   <section class="showcase">
     <div class="showcase__header container-x">
       <div class="showcase__meta">
-        <span class="section-label">/ SHOWCASE — A PRODUCT WE BUILT</span>
+        <span class="section-label">SHOWCASE — A PRODUCT WE BUILT</span>
         <h1 class="showcase__title">LandIQ — AI Property Development Platform</h1>
         <p class="showcase__subtitle">
           LandIQ is our own product. It helps property development teams check planning data, track sites and ask questions of their planning documents. These are its screens.
@@ -30,13 +30,13 @@ import LandiqShots from '../../components/showcase/LandiqShots.astro';
     </div>
 
     <div class="showcase__cta container-x">
-      <div class="showcase__cta-card">
+      <div class="showcase__cta-card panel panel--brand">
         <h2 class="showcase__cta-title">Want to build a product like this?</h2>
         <p class="showcase__cta-desc">
           Tell us about your workflow and the problem you want to solve, and we’ll work out how to build it.
         </p>
         <a href="/contact/" class="btn-primary">
-          ↓ Get in touch
+          Get in touch
         </a>
       </div>
     </div>
@@ -55,7 +55,7 @@ import LandiqShots from '../../components/showcase/LandiqShots.astro';
     justify-content: space-between;
     align-items: flex-end;
     gap: var(--space-5);
-    padding-block: var(--space-8) var(--space-5);
+    padding-block: 5.6rem 3.2rem;
     flex-wrap: wrap;
   }
 
@@ -67,7 +67,7 @@ import LandiqShots from '../../components/showcase/LandiqShots.astro';
   }
 
   .showcase__title {
-    font-size: var(--fs-h2);
+    font-size: var(--fs-h1);
     font-weight: var(--fw-bold);
     letter-spacing: -0.02em;
   }
@@ -90,14 +90,9 @@ import LandiqShots from '../../components/showcase/LandiqShots.astro';
   }
 
   .showcase__cta-card {
-    padding: var(--space-6);
-    background: linear-gradient(135deg, rgba(0, 229, 160, 0.04), rgba(0, 180, 216, 0.04));
-    border: 1px solid rgba(0, 229, 160, 0.2);
-    border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    max-width: 64rem;
   }
 
   .showcase__cta-title {

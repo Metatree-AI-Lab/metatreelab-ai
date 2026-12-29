@@ -1,0 +1,22 @@
+---
+import PhoneIcon from '../ui/PhoneIcon.astro';
+import VpnMap from './VpnMap';
+/** The picture of a service in the menu of a phone. */
+interface Props { path: string }
+const id = Astro.props.path.split('/').at(-2)!;
+const photos: Record<string, string> = { 'cloud-mac': 'mac-studio.webp', 'dedicated-mac': 'macbook-pro.webp' };
+---
+<span class:list={['thumb', `thumb--${id}`]} aria-hidden="true">
+  {id === 'vpn' ? <VpnMap /> : id === 'ai-setup' ? <PhoneIcon name="wechat" size={40} /> : id === 'ai' ? <><b>Claude</b><b>GPT</b></>
+    : photos[id] ? <img src={`/enterprise/${photos[id]}`} alt="" width="960" height="720" loading="lazy" decoding="async" /> : <PhoneIcon name="chat" size={34} />}
+</span>
+<style>
+  .thumb { position: relative; display: grid; place-content: center; width: 84px; height: 84px; overflow: hidden; border-radius: var(--r-tile); background: radial-gradient(120% 90% at 75% 0, #11513d, #0a1512 80%); color: var(--brand-primary); }
+  img { width: 84px; height: 84px; object-fit: cover; }
+  .thumb--ai { align-content: center; justify-content: start; padding-left: 12px; color: #f2f6f4; font-size: 17px; line-height: 1.3; }
+  .thumb--ai b { font-weight: 700; }
+  .thumb--ai b + b { color: var(--brand-primary); }
+  .thumb--ai-setup { background: var(--brand-primary); color: #00140e; }
+  .thumb--vpn { place-content: start; }
+  .thumb--vpn :global(.vmap) { width: 118px; margin: -4px 0 0 -26px; }
+</style>

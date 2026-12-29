@@ -1,0 +1,106 @@
+/* The signed-in pages on phones, with the look of the public ones: four dark surfaces, one accent, no lines around things. */
+.mp-map { display: none; }
+@media (max-width: 900px) {
+  .mp-frame {
+    --bg-base: #060908; --bg-elevated: #101513; --s1: #101513; --s2: #19201d; --s3: #26302c; --mp-field: #19201d;
+    --text-primary: #f2f6f4; --text-secondary: #c2cec8; --text-tertiary: #a3b0aa;
+    --fs-body: 1.6rem; --fs-body-lg: 1.8rem; --fs-body-sm: 1.6rem; --fs-label: 1.4rem;
+    --border-strong: rgba(214, 240, 229, 0.14); --border-hairline: rgba(214, 240, 229, 0.08);
+    --r-card: 28px; --r-tile: 18px; --gutter: 20px; --tabs: calc(66px + env(safe-area-inset-bottom));
+    background: var(--bg-base); color: var(--text-primary); padding-bottom: var(--tabs); -webkit-tap-highlight-color: transparent;
+  }
+  .mp-frame .mp-main-area { position: relative; isolation: isolate; padding: 12px var(--gutter) 28px; }
+
+  /* The top, and the menu as a sheet from the bottom. */
+  .mp-frame .mp-side { border: 0; background: #0b100e; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .mp-frame .mp-side-top { min-height: 56px; padding: env(safe-area-inset-top) var(--gutter) 0; }
+  .mp-frame .mp-side-top img { height: 30px; }
+  .mp-frame .mp-side-open { inset: auto 0 0; max-height: 88dvh; padding-bottom: var(--tabs); border-radius: var(--r-card) var(--r-card) 0 0; background: var(--s1); box-shadow: 0 0 0 100vmax rgba(3, 6, 5, 0.72); }
+  .mp-frame .mp-side-open .mp-side-top { padding-top: 14px; }
+  .mp-frame .mp-side-open + .mp-main-area { padding-top: 68px; }
+  .mp-frame .mp-burger { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--s3); font-size: 15px; font-weight: 600; }
+  .mp-frame .mp-side-company { border: 0; border-radius: var(--r-tile); background: var(--s2); }
+  .mp-frame .mp-nav a { border-radius: 14px; }
+  .mp-frame .mp-nav a[aria-current] { background: var(--s3); color: var(--text-primary); }
+  .mp-frame .mp-side-foot { border: 0; }
+  .mp-frame .mp-tabbar { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border: 0; background: #161c1a; }
+  .mp-frame .mp-tabbar > * { min-height: 54px; font-size: 14px; letter-spacing: -0.02em; transition: scale 0.2s var(--ease-out); }
+  .mp-frame .mp-tabbar > :active { scale: 0.94; }
+
+  /* Words. */
+  .mp-frame h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; }
+  .mp-frame h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .mp-frame .mp-heading { align-items: flex-start; margin-bottom: 20px; }
+
+  /* Surfaces and buttons. */
+  .mp-frame .mp-card { padding: 22px 20px; border: 0; border-radius: var(--r-card); background: var(--s1); }
+  .mp-frame .mp-button { min-height: 50px; padding: 0 22px; border: 0; border-radius: 25px; background: var(--s3); font-weight: 600; transition: scale 0.2s var(--ease-out), background 0.2s; }
+  .mp-frame .mp-button:active:not(:disabled) { transform: none; scale: 0.97; }
+  .mp-frame .mp-main { min-height: 54px; border-radius: 27px; background: var(--brand-primary); color: #00140e; font-size: 17px; font-weight: 700; }
+  .mp-frame .mp-main:disabled { opacity: 1; background: var(--s3); color: var(--text-secondary); }
+  .mp-frame :is(input:not([type='radio'], [type='checkbox']), select, textarea) { border-color: transparent; border-radius: 16px; background-color: var(--s2); }
+
+  /* Talking to a model: the question and the choice of model in one field. */
+  .mp-frame .mp-ask { gap: 0; padding: 6px 6px 10px; border-radius: 22px; background: var(--s2); }
+  .mp-frame .mp-ask textarea, .mp-frame .mp-ask textarea:focus { border: 0; background: none; box-shadow: none; resize: none; }
+  .mp-frame .mp-ask:focus-within { box-shadow: 0 0 0 2px var(--brand-primary); }
+  .mp-frame .mp-ask .mp-actions-left { display: contents; }
+  .mp-frame .mp-ask .mp-actions { margin-left: auto; }
+  .mp-frame .mp-ask .mp-main { min-height: 44px; font-size: 16px; }
+  .mp-frame .mp-model { gap: 8px; }
+  .mp-frame .mp-ask .mp-bar { padding: 0 8px; }
+  .mp-frame .mp-model select { min-height: 44px; padding-block: 0; border-radius: 22px; background-color: var(--s3); font-weight: 600; }
+
+  /* VPN: the map behind the first screen, then plan, country and price. */
+  .mp-frame .mp-vpn { gap: 14px; }
+  .mp-frame .mp-map { display: block; position: absolute; top: 0; left: 0; right: 0; z-index: -1; height: 300px; overflow: hidden; background: radial-gradient(120% 90% at 75% 0, #0d3a2c, #060908 72%) #060908; }
+  .mp-frame .mp-map .vmap { width: 60%; margin: 6px 0 0 40%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%); mask-image: linear-gradient(90deg, transparent, #000 32%); }
+  .mp-frame .mp-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #060908); }
+  .mp-frame .mp-main-area:has(.mp-map) .mp-heading { min-height: 168px; }
+  .mp-frame .mp-choices { gap: 10px; }
+  .mp-frame .mp-choice-card { position: relative; gap: 2px; padding: 16px; border: 0; border-radius: var(--r-tile); background: var(--s1); transition: background 0.25s, scale 0.2s var(--ease-out); }
+  .mp-frame :is(.mp-choice-card, button.mp-country)::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--brand-primary); border-radius: inherit; opacity: 0; scale: 1.04; transition: opacity 0.2s, scale 0.35s var(--ease-out); pointer-events: none; }
+  .mp-frame :is(.mp-choice-card, button.mp-country)[aria-pressed='true'] { background: #0f2a21; }
+  .mp-frame :is(.mp-choice-card, button.mp-country)[aria-pressed='true']::after { opacity: 1; scale: 1; }
+  .mp-frame :is(.mp-choice-card, button.mp-country):active { scale: 0.97; }
+  .mp-frame .mp-choice-name { font-size: 16px; }
+  .mp-frame .mp-choice-price { color: var(--text-secondary); font-size: 14px; }
+  .mp-frame .mp-choice-price strong { display: inline; color: var(--text-primary); font-size: 28px; letter-spacing: -0.03em; }
+  .mp-frame .mp-choice-card > span:nth-of-type(3) { color: var(--text-secondary); font-size: 14px; line-height: 1.45; }
+  .mp-frame .mp-choice-card small { display: none; }
+  .mp-frame .mp-buy { gap: 16px; padding: 8px 0 0; border-radius: 0; background: none; }
+  .mp-frame .mp-buy > header h2 { font-size: 24px; letter-spacing: -0.02em; }
+  .mp-frame .mp-countries { gap: 10px; }
+  .mp-frame .mp-country { position: relative; flex-wrap: nowrap; display: grid; grid-template-columns: 42px auto minmax(0, 1fr); align-content: center; gap: 0 6px; min-height: 66px; padding: 10px 12px; border: 0; border-radius: var(--r-tile); background: var(--s1); transition: background 0.25s, scale 0.2s var(--ease-out); }
+  .mp-frame .mp-flag { width: 42px; height: 42px; border-radius: 50%; }
+  .mp-frame .mp-country .mp-flag { grid-row: 1 / 3; }
+  .mp-frame .mp-country-name { display: contents; }
+  .mp-frame .mp-country-name b { grid-area: 1 / 2 / 2 / 4; margin-left: 6px; }
+  .mp-frame .mp-country > .mp-country-name:last-child b:only-child { grid-row: 1 / 3; }
+  .mp-frame :is(.mp-country-name small, .mp-country-ms) { grid-row: 2; }
+  .mp-frame .mp-country-name small, .mp-frame .mp-country-name:has(b:only-child) + .mp-country-ms { margin-left: 6px !important; }
+  .mp-frame .mp-country-name b { font-size: 16px; white-space: nowrap; }
+  .mp-frame .mp-country-name small { font-size: 14px; }
+  .mp-frame .mp-country-ms { margin: 0; font-size: 14px; }
+  .mp-frame .mp-stepper { border: 0; border-radius: 24px; background: var(--s2); }
+  /* The price and the button stay above the tabs. */
+  .mp-frame .mp-paybar { position: sticky; bottom: var(--tabs); z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; justify-self: stretch; max-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 10px var(--gutter); background: #161c1a; }
+  .mp-frame .mp-paybar .mp-sum { display: grid; gap: 2px; padding: 0; border: 0; }
+  .mp-frame .mp-sum > div { display: flex; align-items: baseline; gap: 6px; }
+  .mp-frame .mp-sum dt { font-size: 14px; white-space: nowrap; }
+  .mp-frame .mp-sum dd { color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+  .mp-frame .mp-sum > div:first-child { flex-direction: row-reverse; justify-content: flex-end; }
+  .mp-frame .mp-sum > div:first-child dd { color: var(--text-primary); font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .mp-frame .mp-sum .mp-missing { color: #ffb454; }
+  .mp-frame .mp-paybar .mp-big { width: 100%; min-height: 50px; padding: 6px 16px; border-radius: 25px; font-size: 16px; line-height: 1.25; }
+  .mp-frame .mp-offer { background: var(--s1); }
+  .mp-frame .mp-offer > strong { font-size: 20px; }
+  .mp-frame .mp-offer .mp-button { width: 100%; }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .mp-frame .mp-side-open { animation: mp-sheet 0.42s var(--ease-out); }
+  .mp-frame .mp-main-area > * { animation: mp-rise 0.4s var(--ease-out) backwards; }
+  @keyframes mp-sheet { from { translate: 0 100%; } }
+  @keyframes mp-rise { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .mp-frame *, .mp-frame *::before, .mp-frame *::after { transition: none !important; } }

@@ -1,5 +1,4 @@
 ---
-import '../../styles/enterprise-phone.css';
 import Prices from './Prices.astro';
 /** On phones: the price and the main button at the bottom once the first one has scrolled away. */
 interface Props { price: string; note?: string; href: string; label: string }
@@ -28,6 +27,9 @@ const { price, note, href, label } = Astro.props;
     if (link && link.pathname === location.pathname) reveal(link.hash);
   });
   reveal(location.hash)?.scrollIntoView();
+
+  // The header turns solid as soon as the page moves.
+  const top = document.querySelector('.nav-top');
 
   // The bar gives way to the first main button and to every part that has its own.
   const bar = document.querySelector<HTMLElement>('.phonebar')!;

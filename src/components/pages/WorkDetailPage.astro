@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import ProjectThumbnail from '../ui/ProjectThumbnail.astro';
 import { localizedHref, type Locale } from '../../config/site';
-import { categoryLabel, tagLabel, type ProjectEntry } from '../../data/projects';
+import { categoryLabel, type ProjectEntry } from '../../data/projects';
 import { buildCreativeWork } from '../../lib/schema';
 
 interface Props {
@@ -37,7 +37,6 @@ const copy = locale === 'zh'
       page: 'Work',
     };
 
-const tags = project.tags.map(tag => tagLabel(tag, locale));
 ---
 
 <BaseLayout
@@ -47,272 +46,61 @@ const tags = project.tags.map(tag => tagLabel(tag, locale));
   path={Astro.url.pathname}
   schema={buildCreativeWork(project, locale)}
 >
-  <section class="detail">
-    <div class="detail__inner container-x">
-      <!-- Back link -->
-      <a href={localizedHref('/work/', locale)} class="detail__back section-label">
-        {copy.back}
-      </a>
-
-      <!-- Header -->
-      <div class="detail__header">
-        <div class="detail__tags">
-          {tags.map((t) => <span class="detail__tag">{t}</span>)}
-        </div>
-        <h1 class="detail__title">{project.name}</h1>
-        <p class="detail__summary">{project.summary[locale]}</p>
-      </div>
-
-      <!-- Cover area -->
-      <div class="detail__cover">
-        <ProjectThumbnail project={project} variant="detail" />
-      </div>
-
-      <!-- Meta grid -->
-      <div class="detail__meta-grid">
-        <div class="detail__meta-block">
-          <span class="section-label">{copy.client}</span>
-          <p class="detail__meta-value">{project.client}</p>
-        </div>
-        <div class="detail__meta-block">
-          <span class="section-label">{copy.year}</span>
-          <p class="detail__meta-value">{project.year}</p>
-        </div>
-        <div class="detail__meta-block">
-          <span class="section-label">{copy.category}</span>
-          <p class="detail__meta-value">{categoryLabel[project.category][locale]}</p>
-        </div>
-        {
-          project.url && (
-            <div class="detail__meta-block">
-              <span class="section-label">{copy.link}</span>
-              <a href={project.url} target="_blank" rel="noreferrer" class="detail__ext-link">
-                {copy.visit}
-              </a>
-            </div>
-          )
-        }
-      </div>
-
-      <!-- Stack -->
-      {
-        project.stack && project.stack.length > 0 && (
-          <div class="detail__section">
-            <span class="section-label">/ {copy.stack.toUpperCase()}</span>
-            <div class="detail__stack-list">
-              {project.stack.map((s) => (
-                <span class="detail__stack-tag">{s}</span>
-              ))}
-            </div>
-          </div>
-        )
-      }
-
-      <!-- Outcomes -->
-      {
-        project.outcomes && project.outcomes[locale] && (
-          <div class="detail__section">
-            <span class="section-label">/ {copy.outcomes.toUpperCase()}</span>
-            <ul class="detail__outcomes">
-              {project.outcomes[locale].map((o) => (
-                <li>{o}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
+  <article class="detail container-x">
+    <a href={localizedHref('/work/', locale)} class="detail__back">{copy.back}</a>
+    <header>
+      <h1>{project.name}</h1>
+      <p>{project.summary[locale]}</p>
+    </header>
+    <div class="detail__cover"><ProjectThumbnail project={project} /></div>
+    <div class="detail__body">
+      {project.outcomes && project.outcomes[locale] && (
+        <section>
+          <h2>{copy.outcomes}</h2>
+          <ul class="checks">{project.outcomes[locale].map((o) => <li>{o}</li>)}</ul>
+        </section>
+      )}
+      <aside class="panel">
+        <dl>
+          <div><dt>{copy.client}</dt><dd>{project.client}</dd></div>
+          <div><dt>{copy.year}</dt><dd>{project.year}</dd></div>
+          <div><dt>{copy.category}</dt><dd>{categoryLabel[project.category][locale]}</dd></div>
+          {project.stack && project.stack.length > 0 && <div><dt>{copy.stack}</dt><dd>{project.stack.join(locale === 'zh' ? '、' : ', ')}</dd></div>}
+        </dl>
+        {project.url && <a href={project.url} target="_blank" rel="noreferrer" class="btn-ghost">{copy.visit}</a>}
+      </aside>
     </div>
-  </section>
+  </article>
 
   <CtaFooter locale={locale} />
 </BaseLayout>
 
 <style>
-  .detail {
-    position: relative;
-    padding-block: var(--space-8);
-    z-index: 2;
-  }
-
-  .detail__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    max-width: 96rem;
-  }
-
-  .detail__back {
-    color: var(--text-tertiary);
-    transition: color var(--dur-normal) var(--ease-out);
-    align-self: flex-start;
-  }
-
-  .detail__back:hover {
-    color: var(--brand-primary);
-  }
-
-  .detail__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .detail__tags {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  .detail__tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    padding: var(--space-1) var(--space-2);
-    background: rgba(0, 229, 160, 0.08);
-    color: var(--brand-primary);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .detail__title {
-    font-size: var(--fs-display);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.03em;
-    line-height: var(--lh-tight);
-  }
-
-  .detail__summary {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    max-width: 72rem;
-    line-height: var(--lh-normal);
-  }
-
-  /* Cover placeholder */
-  .detail__cover {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  /* Meta grid */
-  .detail__meta-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-    border-top: 1px solid var(--border-hairline);
-    border-bottom: 1px solid var(--border-hairline);
-  }
-
-  .detail__meta-block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-4) var(--space-4) 0;
-    border-right: 1px solid var(--border-hairline);
-  }
-
-  .detail__meta-block:last-child {
-    border-right: none;
-  }
-
-  .detail__meta-value {
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    color: var(--text-primary);
-  }
-
-  .detail__ext-link {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--brand-primary);
-  }
-
-  .detail__ext-link:hover {
-    color: var(--brand-accent);
-  }
-
-  /* Stack tags */
-  .detail__section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .detail__stack-list {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  .detail__stack-tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-pill);
-    color: var(--text-secondary);
-  }
-
-  /* Outcomes */
-  .detail__outcomes {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .detail__outcomes li {
-    font-size: var(--fs-body);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    padding-left: var(--space-4);
-    position: relative;
-  }
-
-  .detail__outcomes li::before {
-    content: '✓';
-    position: absolute;
-    left: 0;
-    color: var(--brand-primary);
-    font-weight: var(--fw-bold);
-  }
-
-  @media (max-width: 991px) {
-    .detail__title {
-      font-size: var(--fs-h1);
-    }
-    .detail__meta-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .detail__meta-block:nth-child(2) {
-      border-right: none;
-    }
-    .detail__meta-block:nth-child(n + 3) {
-      border-top: 1px solid var(--border-hairline);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .detail__title {
-      font-size: var(--fs-h2);
-    }
-    .detail__meta-grid {
-      grid-template-columns: 1fr;
-    }
-    .detail__meta-block {
-      border-right: none;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-    .detail__meta-block:last-child {
-      border-bottom: none;
-    }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4rem; padding-block: 3.2rem 0; }
+  .detail__back { justify-self: start; display: inline-flex; align-items: center; min-height: 4.4rem; color: var(--text-secondary); }
+  header { display: grid; gap: 1.6rem; max-width: 84rem; margin-top: -2.4rem; }
+  h1 { font-size: 6.4rem; line-height: 1.1; letter-spacing: -0.03em; }
+  header p { max-width: 68rem; font-size: 2rem; line-height: 1.55; }
+  .detail__cover { overflow: hidden; border-radius: 3.2rem; }
+  .detail__body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 6.4rem; padding-top: 2.4rem; }
+  .detail__body > aside:only-child { grid-column: 1 / -1; }
+  h2 { margin-bottom: 2.4rem; font-size: var(--fs-h2); }
+  .checks { font-size: 1.8rem; }
+  dl { display: grid; gap: 2rem; margin: 0; }
+  dt { color: var(--text-tertiary); font-size: 1.5rem; }
+  dd { margin: 0.2rem 0 0; font-size: 1.8rem; font-weight: 500; }
+  aside .btn-ghost { width: 100%; margin-top: 2.8rem; }
+  @media (max-width: 900px) {
+    .detail { gap: 22px; padding-top: 6px; }
+    header { gap: 10px; margin-top: -14px; }
+    header p { font-size: 17px; }
+    .detail__cover { border-radius: var(--r-card); }
+    .detail__body { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 6px; }
+    h2 { margin-bottom: 14px; }
+    .checks { font-size: 16px; }
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    dd { font-size: 16px; }
+    dl > div:nth-child(4) { grid-column: 1 / -1; }
+    aside .btn-ghost { margin-top: 20px; }
   }
 </style>

@@ -21,6 +21,8 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
+import '../../styles/demo-page.css';
+import PhoneIcon from '../ui/PhoneIcon.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
 
@@ -35,7 +37,6 @@ type Bi = { en: string; zh: string };
 
 const copy = zh
   ? {
-      sectionLabel: '/ DEMO — 中介省心营销大脑',
       title: '一套房的全部营销，AI 几秒帮你写完——还提醒你别漏跟进客户。',
       subtitle:
         '左边把这套房的卖点和客户动态填一次，右边 AI 立刻帮你写好挂牌、小红书、朋友圈、楼书，还排好该先打给谁。过去请文案加美工要一两天、几百刀，现在几秒搞定、几乎不花钱。',
@@ -48,9 +49,9 @@ const copy = zh
       pipeWorking: '写作中',
       pipeDone: '已写好',
       caps: [
-        { id: 'classify', icon: '🗂️', label: '帮你记客户', desc: '谁来看过、谁想买、出多少，自动记好' },
-        { id: 'generate', icon: '✍️', label: '帮你写文案', desc: '挂牌 / 小红书 / 朋友圈 / 楼书，一次全出' },
-        { id: 'assign', icon: '📌', label: '提醒你跟进', desc: '该先打给谁、为什么，不漏单' },
+        { id: 'classify', icon: '', label: '帮你记客户', desc: '谁来看过、谁想买、出多少，自动记好' },
+        { id: 'generate', icon: '', label: '帮你写文案', desc: '挂牌 / 小红书 / 朋友圈 / 楼书，一次全出' },
+        { id: 'assign', icon: '', label: '提醒你跟进', desc: '该先打给谁、为什么，不漏单' },
       ],
       capsLabel: '这套系统帮你做三件事',
       inputTag: '你只需填这两块',
@@ -62,12 +63,12 @@ const copy = zh
       briefTone: '语气',
       outputTitle: 'AI 帮你写好的',
       outputTag: '挂牌 / 小红书 / 朋友圈 / 楼书，全自动',
-      regenerate: '↻ 重新生成',
+      regenerate: '重新生成',
       regenerating: 'AI 写作中…',
       assignedTo: '先打给',
       cloneNote: '开新房不用从头来——套用上一套的设定，几秒生成一整套新内容。一年几十套房，省下的文案、美工和漏掉的客户，就是一大笔钱。',
       note: '接到你公司后，用的是你自己的房源库、带看记录和微信',
-      explainLabel: '/ 这套东西帮你省什么',
+      explainLabel: '这套东西帮你省什么',
       explainTitle: '少请一个文案、不漏一个客户——一套房的营销，几秒钟搞定',
       explainPoints: [
         '一套房 5 个渠道的文案，过去请人写要一两天，现在 AI 几秒全出',
@@ -80,7 +81,6 @@ const copy = zh
       backToHub: '← 回到全部在线体验',
     }
   : {
-      sectionLabel: '/ DEMO — The Agency’s Marketing Brain',
       title: 'All the marketing for a listing, written by AI in seconds — and it reminds you who to chase.',
       subtitle:
         'Fill in this property’s selling points and client activity once on the left; on the right the AI instantly writes the listing, RED post, WeChat and brochure, and lines up who to call first. What used to take a copywriter and a designer a day or two and hundreds of dollars now takes seconds — for next to nothing.',
@@ -93,9 +93,9 @@ const copy = zh
       pipeWorking: 'Writing',
       pipeDone: 'Done',
       caps: [
-        { id: 'classify', icon: '🗂️', label: 'Remembers clients', desc: 'Who viewed, who’s keen, what they offered — logged' },
-        { id: 'generate', icon: '✍️', label: 'Writes your copy', desc: 'Listing / RED / WeChat / brochure, all at once' },
-        { id: 'assign', icon: '📌', label: 'Reminds you to chase', desc: 'Who to call first, and why — no lost deals' },
+        { id: 'classify', icon: '', label: 'Remembers clients', desc: 'Who viewed, who’s keen, what they offered — logged' },
+        { id: 'generate', icon: '', label: 'Writes your copy', desc: 'Listing / RED / WeChat / brochure, all at once' },
+        { id: 'assign', icon: '', label: 'Reminds you to chase', desc: 'Who to call first, and why — no lost deals' },
       ],
       capsLabel: 'Three things this does for you',
       inputTag: 'You just fill these two',
@@ -107,12 +107,12 @@ const copy = zh
       briefTone: 'Tone',
       outputTitle: 'Written for you by AI',
       outputTag: 'Listing / RED / WeChat / brochure — automatic',
-      regenerate: '↻ Regenerate',
+      regenerate: 'Regenerate',
       regenerating: 'AI writing…',
       assignedTo: 'Call',
       cloneNote: 'New listing? No starting over — reuse the last one’s setup and get a full new set of content in seconds. Over dozens of listings a year, the copywriting, design and missed clients you save add up fast.',
       note: 'Set up for your agency, it works from your own listings, viewing notes and WeChat',
-      explainLabel: '/ What this saves you',
+      explainLabel: 'What this saves you',
       explainTitle: 'One fewer copywriter, not one lost client — a listing’s marketing done in seconds',
       explainPoints: [
         'Copy for 5 channels that took a person a day or two — AI does it in seconds',
@@ -127,17 +127,17 @@ const copy = zh
 
 // ---- record group + output channel metadata (labels are bilingual) ----
 const recordGroups: { id: string; icon: string; label: Bi }[] = [
-  { id: 'inspections', icon: '👀', label: { en: 'Viewings', zh: '带看' } },
-  { id: 'enquiries', icon: '📨', label: { en: 'Enquiries', zh: '询盘买家' } },
-  { id: 'vendor', icon: '🤝', label: { en: 'Vendor', zh: '业主' } },
-  { id: 'offers', icon: '💰', label: { en: 'Offers', zh: '出价' } },
+  { id: 'inspections', icon: '', label: { en: 'Viewings', zh: '带看' } },
+  { id: 'enquiries', icon: '', label: { en: 'Enquiries', zh: '询盘买家' } },
+  { id: 'vendor', icon: '', label: { en: 'Vendor', zh: '业主' } },
+  { id: 'offers', icon: '', label: { en: 'Offers', zh: '出价' } },
 ];
 
 const channelMeta: { id: string; icon: string; label: Bi }[] = [
-  { id: 'listing', icon: '📄', label: { en: 'Listing copy', zh: '挂牌文案' } },
-  { id: 'xhs', icon: '📕', label: { en: 'RED post', zh: '小红书' } },
-  { id: 'wechat', icon: '💬', label: { en: 'WeChat moments', zh: '朋友圈' } },
-  { id: 'brochure', icon: '📘', label: { en: 'Brochure', zh: '楼书' } },
+  { id: 'listing', icon: '', label: { en: 'Listing copy', zh: '挂牌文案' } },
+  { id: 'xhs', icon: '', label: { en: 'RED post', zh: '小红书' } },
+  { id: 'wechat', icon: '', label: { en: 'WeChat moments', zh: '朋友圈' } },
+  { id: 'brochure', icon: '', label: { en: 'Brochure', zh: '楼书' } },
 ];
 
 // ---- the 3 projects ----
@@ -425,9 +425,9 @@ const description = zh
 ---
 
 <BaseLayout title={zh ? '在线体验 · 中介营销大脑' : 'Demo · Agency Marketing Brain'} description={description} locale={locale}>
-  <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
+  <PageHero title={copy.title} subtitle={copy.subtitle} />
 
-  <section class="am">
+  <section class="am demo-page">
     <div class="am__inner container-x">
       <a href={hubHref} class="am__back">{copy.backToHub}</a>
 
@@ -435,30 +435,27 @@ const description = zh
       <div class="am__projects" id="am-projects" role="tablist" aria-label="projects">
         {projectsLocalized.map((p, i) => (
           <button class={`am__proj${i === 0 ? ' is-on' : ''}`} type="button" data-proj={p.id} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>
-            <span class="am__proj-icon">🏠</span>
             <span class="am__proj-name">{p.chip}</span>
             <span class="am__proj-status">{p.status}</span>
           </button>
         ))}
       </div>
 
-      <!-- Pipeline motif: design.md + records → 🧠 LLM → generated -->
+      <!-- Pipeline motif: design.md + records → LLM → generated -->
       <div class="am__pipe card-glass" aria-hidden="true">
         <div class="pl">
           <div class="pl__you" id="am-pin">
-            <span class="pl__you-icon">📥</span>
             <span class="pl__you-label">{copy.pipeInput}</span>
           </div>
           <div class="pl__link pl__link--h" data-link="in"><i></i><i></i><i></i></div>
           <div class="pl__brain" id="am-brain">
-            <span class="pl__brain-icon">🧠</span>
+            <PhoneIcon name="lightning" size={30} class="pl__brain-icon" />
             <span class="pl__brain-name">{copy.pipeBrain}</span>
-            <span class="pl__brain-core"><span class="pl__brain-core-spark">✦</span>{copy.pipeLlm}<span class="pl__brain-core-note">{copy.pipeLlmNote}</span></span>
+            <span class="pl__brain-core">{copy.pipeLlm}<span class="pl__brain-core-note">{copy.pipeLlmNote}</span></span>
             <span class="pl__brain-state" id="am-state">{copy.pipeIdle}</span>
           </div>
           <div class="pl__link pl__link--h" data-link="out"><i></i><i></i><i></i></div>
           <div class="pl__you" id="am-pout">
-            <span class="pl__you-icon">📤</span>
             <span class="pl__you-label">{copy.pipeOutput}</span>
           </div>
         </div>
@@ -483,12 +480,12 @@ const description = zh
         <!-- LEFT: INPUT — file tree -->
         <aside class="am__left card-glass">
           <header class="am__panel-head">
-            <span class="am__tree-root">🏠 <span id="am-tree-root">{first.chip}</span></span>
+            <span class="am__tree-root"> <span id="am-tree-root">{first.chip}</span></span>
             <span class="am__panel-tag">{copy.inputTag}</span>
           </header>
 
           <div class="am__file">
-            <div class="am__file-label">📝 {copy.designLabel}</div>
+            <div class="am__file-label">{copy.designLabel}</div>
             <div class="am__brief" id="am-brief">
               <div class="am__brief-row"><span class="am__brief-k">{copy.briefPos}</span><span class="am__brief-v" data-brief="positioning">{first.brief.positioning}</span></div>
               <div class="am__brief-row"><span class="am__brief-k">{copy.briefBuyer}</span><span class="am__brief-v" data-brief="buyer">{first.brief.buyer}</span></div>
@@ -502,7 +499,7 @@ const description = zh
           </div>
 
           <div class="am__file">
-            <div class="am__file-label">📇 {copy.recordsLabel}</div>
+            <div class="am__file-label">{copy.recordsLabel}</div>
             <div class="am__records" id="am-records"></div>
           </div>
         </aside>
@@ -510,13 +507,12 @@ const description = zh
         <!-- RIGHT: OUTPUT — generated -->
         <div class="am__right card-glass">
           <header class="am__panel-head">
-            <span class="am__tree-root">✨ {copy.outputTitle}</span>
+            <span class="am__tree-root">{copy.outputTitle}</span>
             <span class="am__panel-tag">{copy.outputTag}</span>
             <button class="am__regen" id="am-regen" type="button">{copy.regenerate}</button>
           </header>
 
           <div class="am__writing" id="am-writing" hidden>
-            <span class="am__writing-spark">✦</span>
             <span class="am__writing-text">{copy.regenerating}</span>
             <span class="am__dots"><i></i><i></i><i></i></span>
           </div>
@@ -530,11 +526,11 @@ const description = zh
       </div>
 
       <!-- Clone note -->
-      <p class="am__clone">📋 {copy.cloneNote}</p>
+      <p class="am__clone">{copy.cloneNote}</p>
 
       <!-- Explainer -->
       <div class="am__explain">
-        <span class="section-label">{copy.explainLabel}</span>
+        <h2 class="section-title">{copy.explainLabel}</h2>
         <h2 class="am__explain-title">{copy.explainTitle}</h2>
         <ul class="am__points">
           {copy.explainPoints.map((p) => <li>{p}</li>)}
@@ -547,7 +543,7 @@ const description = zh
     </div>
   </section>
 
-  <CtaFooter locale={locale} sectionNumber="03" />
+  <CtaFooter locale={locale} />
 </BaseLayout>
 
 <script is:inline define:vars={{
@@ -683,7 +679,7 @@ const description = zh
       head.className = 'am__card-head';
       var label = document.createElement('span');
       label.className = 'am__card-label';
-      label.textContent = '📌 follow-ups.md · ' + (labels.assignedTo === 'To' ? 'AI follow-ups' : 'AI 派跟进');
+      label.textContent = 'follow-ups.md · ' + (labels.assignedTo === 'To' ? 'AI follow-ups' : 'AI 派跟进');
       head.appendChild(label);
       card.appendChild(head);
 
@@ -696,12 +692,12 @@ const description = zh
         th.className = 'am__task-head';
         var to = document.createElement('span');
         to.className = 'am__task-to';
-        to.textContent = '🧠 ' + labels.assignedTo + ' ' + f.to;
+        to.textContent = ' ' + labels.assignedTo + ' ' + f.to;
         th.appendChild(to);
         if (f.level === 'hot') {
           var hot = document.createElement('span');
           hot.className = 'am__task-flag';
-          hot.textContent = '🔴';
+          hot.textContent = '';
           th.appendChild(hot);
         }
         task.appendChild(th);
@@ -842,7 +838,7 @@ const description = zh
   document.addEventListener('astro:after-swap', initAgencyMemory);
 </script>
 
-<style>
+<style is:global>
   .am { padding-block: var(--space-7) var(--space-9); }
   .am__back {
     display: inline-block; font-family: var(--font-mono); font-size: var(--fs-body-sm);
@@ -856,7 +852,7 @@ const description = zh
     display: flex; align-items: center; gap: var(--space-2);
     font-family: var(--font-sans); font-size: var(--fs-body-sm); color: var(--text-primary);
     padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill);
-    background: var(--bg-base); border: 1px solid var(--border-hairline);
+    background: var(--bg-base); border: 1px solid transparent;
     cursor: pointer; transition: all var(--dur-fast) var(--ease-out);
   }
   .am__proj:hover { border-color: var(--brand-primary); transform: translateY(-1px); }
@@ -867,8 +863,7 @@ const description = zh
   .am__proj-icon { font-size: 1rem; line-height: 1; }
   .am__proj-name { font-weight: var(--fw-semibold); }
   .am__proj.is-on .am__proj-name { color: var(--brand-primary); }
-  .am__proj-status {
-    font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-tertiary);
+  .am__proj-status { font-size: var(--fs-micro); color: var(--text-tertiary);
     padding-left: var(--space-2); border-left: 1px solid var(--border-hairline);
   }
 
@@ -878,7 +873,7 @@ const description = zh
   .pl__you {
     display: flex; align-items: center; gap: var(--space-2);
     padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
-    background: var(--bg-base); border: 1px solid var(--border-hairline);
+    background: var(--bg-base); border: 1px solid transparent;
   }
   .pl__you-icon { font-size: 1.3rem; line-height: 1; }
   .pl__you-label { font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary); }
@@ -915,21 +910,19 @@ const description = zh
   .pl__brain {
     display: flex; flex-direction: column; align-items: center; gap: 0.15rem;
     padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg);
-    background: var(--bg-elevated); border: 1px solid var(--border-strong);
+    background: var(--bg-elevated); border: 1px solid transparent;
     transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
   }
   .pl__brain-icon { font-size: 1.8rem; line-height: 1; }
   .pl__brain-name { font-weight: var(--fw-semibold); color: var(--text-primary); font-size: var(--fs-body-sm); }
-  .pl__brain-state {
-    font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-tertiary);
-    text-transform: uppercase; letter-spacing: 0.06em;
+  .pl__brain-state { font-size: var(--fs-micro); color: var(--text-tertiary); letter-spacing: 0.06em;
   }
   .pl__brain-core {
     display: inline-flex; align-items: center; gap: 0.3rem; margin: 0.25rem 0 0.1rem;
     padding: 0.22rem 0.65rem; font-family: var(--font-mono); font-size: var(--fs-micro);
     font-weight: var(--fw-semibold); letter-spacing: 0.04em; color: var(--text-primary);
     border-radius: var(--radius-pill);
-    border: 1px solid color-mix(in srgb, var(--brand-secondary) 45%, transparent);
+    border: 1px solid transparent;
     background: color-mix(in srgb, var(--brand-secondary) 9%, transparent);
     transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
   }
@@ -944,14 +937,13 @@ const description = zh
   /* ===== capability strip ===== */
   .am__caps { border-radius: var(--radius-lg); padding: var(--space-4); margin-bottom: var(--space-4); }
   .am__caps-label {
-    display: block; font-family: var(--font-mono); font-size: var(--fs-micro);
-    text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary); margin-bottom: var(--space-2);
+    display: block; font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: 0.06em; color: var(--text-tertiary); margin-bottom: var(--space-2);
   }
   .am__caps-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
   .am__cap {
     display: flex; flex-direction: column; gap: 0.15rem;
     padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
-    border: 1px solid var(--border-hairline); background: var(--bg-base);
+    border: 1px solid transparent; background: var(--bg-base);
     transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
   }
   .am__cap.is-active { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary), var(--shadow-glow); }
@@ -969,13 +961,10 @@ const description = zh
     padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-hairline); background: var(--bg-elevated);
   }
   .am__tree-root { font-family: var(--font-mono); font-size: var(--fs-body-sm); font-weight: var(--fw-semibold); color: var(--text-primary); }
-  .am__panel-tag {
-    font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase;
-    letter-spacing: 0.06em; color: var(--text-tertiary); margin-right: auto;
+  .am__panel-tag { font-size: var(--fs-micro); text-transform: uppercase; color: var(--text-tertiary); margin-right: auto;
   }
-  .am__regen {
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary);
-    background: none; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm);
+  .am__regen { font-size: var(--fs-body-sm); color: var(--text-secondary);
+    background: none; border: 1px solid transparent; border-radius: var(--radius-sm);
     padding: 0.25rem 0.7rem; cursor: pointer; transition: all var(--dur-fast) var(--ease-out);
   }
   .am__regen:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
@@ -984,8 +973,7 @@ const description = zh
   /* ----- LEFT: file tree ----- */
   .am__left { padding-bottom: var(--space-3); }
   .am__file { padding: var(--space-3) var(--space-4) 0; }
-  .am__file-label {
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--brand-primary);
+  .am__file-label { font-size: var(--fs-body-sm); color: var(--brand-primary);
     margin-bottom: var(--space-2);
   }
   .am__brief {
@@ -993,9 +981,7 @@ const description = zh
     display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-2);
   }
   .am__brief-row { display: flex; flex-direction: column; gap: 0.2rem; }
-  .am__brief-k {
-    font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase;
-    letter-spacing: 0.05em; color: var(--text-tertiary);
+  .am__brief-k { font-size: var(--fs-micro); text-transform: uppercase; color: var(--text-tertiary);
   }
   .am__brief-v { font-size: var(--fs-body-sm); color: var(--text-secondary); line-height: 1.5; }
   .am__sell { margin: 0.1rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.2rem; }
@@ -1007,14 +993,12 @@ const description = zh
     max-height: 26rem; overflow-y: auto;
   }
   .am__rgroup {
-    border-radius: var(--radius-md); border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md); border: 1px solid transparent;
     background: var(--bg-base); padding: var(--space-2) var(--space-3);
     transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
   }
   .am__rgroup.is-active { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary), var(--shadow-glow); }
-  .am__rgroup-head {
-    font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase;
-    letter-spacing: 0.05em; color: var(--brand-secondary); margin-bottom: var(--space-2);
+  .am__rgroup-head { font-size: var(--fs-micro); text-transform: uppercase; color: var(--brand-secondary); margin-bottom: var(--space-2);
   }
   .am__rrow {
     display: flex; flex-direction: column; gap: 0.3rem;
@@ -1023,11 +1007,10 @@ const description = zh
   .am__rrow:first-of-type { border-top: none; padding-top: 0; }
   .am__rrow-text { font-size: var(--fs-body-sm); color: var(--text-secondary); line-height: 1.45; }
   .am__rtags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-  .am__rtag {
-    font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--brand-primary);
+  .am__rtag { font-size: var(--fs-micro); color: var(--brand-primary);
     padding: 0.1rem 0.45rem; border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--brand-primary) 9%, transparent);
-    border: 1px solid color-mix(in srgb, var(--brand-primary) 22%, transparent);
+    border: 1px solid transparent;
   }
 
   /* ----- RIGHT: generated output ----- */
@@ -1037,8 +1020,7 @@ const description = zh
   }
   .am__writing {
     display: inline-flex; align-items: center; gap: var(--space-2);
-    margin: var(--space-3) var(--space-4) 0;
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--brand-primary);
+    margin: var(--space-3) var(--space-4) 0; font-size: var(--fs-body-sm); color: var(--brand-primary);
   }
   .am__writing-spark { display: inline-block; animation: am-spin 1.4s linear infinite; }
   .am__dots i {
@@ -1049,16 +1031,11 @@ const description = zh
   .am__dots i:nth-child(3) { animation-delay: 0.4s; }
 
   .am__card {
-    border-radius: var(--radius-md); border: 1px solid var(--border-hairline); background: var(--bg-base);
+    border-radius: var(--radius-md); border: 1px solid transparent; background: var(--bg-base);
     overflow: hidden; opacity: 0; transform: translateY(6px);
     transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
   }
   .am__card.is-in { opacity: 1; transform: none; }
-  .am__card[data-channel="listing"] { border-left: 3px solid var(--brand-secondary); }
-  .am__card[data-channel="xhs"] { border-left: 3px solid #ff4d6d; }
-  .am__card[data-channel="wechat"] { border-left: 3px solid #07c160; }
-  .am__card[data-channel="brochure"] { border-left: 3px solid var(--brand-accent); }
-  .am__card[data-channel="follow-ups"] { border-left: 3px solid var(--brand-primary); }
   .am__card-head {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
     padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-hairline); background: var(--bg-elevated);
@@ -1072,7 +1049,7 @@ const description = zh
   .am__task {
     display: flex; flex-direction: column; gap: 0.3rem;
     padding: var(--space-3); border-radius: var(--radius-md);
-    border: 1px solid color-mix(in srgb, var(--brand-secondary) 28%, transparent);
+    border: 1px solid transparent;
     border-left: 3px solid var(--brand-secondary);
     background: color-mix(in srgb, var(--brand-secondary) 6%, transparent);
   }
@@ -1082,9 +1059,7 @@ const description = zh
     background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
   }
   .am__task-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-  .am__task-to {
-    font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--brand-secondary);
-    text-transform: uppercase; letter-spacing: 0.05em;
+  .am__task-to { font-size: var(--fs-micro); color: var(--brand-secondary); letter-spacing: 0.05em;
   }
   .am__task.is-hot .am__task-to { color: var(--brand-primary); }
   .am__task-flag { font-size: 0.7rem; line-height: 1; }
@@ -1110,11 +1085,11 @@ const description = zh
   .am__explain-title { font-size: var(--fs-h3); font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--text-primary); margin: var(--space-2) 0 var(--space-4); }
   .am__points { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
   .am__points li { position: relative; padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.55; }
-  .am__points li::before { content: '✓'; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
+  .am__points li::before { content: ''; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
   .am__try {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4);
     margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-md);
-    background: var(--bg-glass); border: 1px solid var(--border-hairline);
+    background: var(--bg-glass); border: 1px solid transparent;
   }
   .am__try p { margin: 0; font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); color: var(--text-primary); }
 

@@ -11,14 +11,12 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ THANKS',
       title: '收到了。',
       subtitle: '我们会在一周内回复你。这段时间你可以先看看我们做过的东西。',
       back: '回首页',
       work: '查看作品',
     }
   : {
-      sectionLabel: '/ THANKS',
       title: 'Got it.',
       subtitle: "We'll get back to you within a week. While you wait, take a look at what we've shipped.",
       back: 'Back home',
@@ -34,7 +32,6 @@ const copy = locale === 'zh'
   noindex
 >
   <PageHero
-    sectionLabel={copy.sectionLabel}
     title={copy.title}
     subtitle={copy.subtitle}
   />

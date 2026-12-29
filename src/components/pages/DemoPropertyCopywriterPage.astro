@@ -15,6 +15,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
+import '../../styles/demo-page.css';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
 
@@ -27,7 +28,6 @@ const zh = locale === 'zh';
 
 const copy = zh
   ? {
-      sectionLabel: '/ DEMO — AI 地产文案生成',
       title: '选一套房、选个语气，一键生成全渠道营销文案。',
       subtitle:
         '挂牌描述、小红书帖、朋友圈短文、卖点清单——AI 几秒钟全写好。切换「专业 / 热情」语气，文案的口吻立刻不一样。选套房，点「一键生成」试试。',
@@ -35,27 +35,27 @@ const copy = zh
       toneLabel: '语气',
       toneProfessional: '专业',
       toneWarm: '热情',
-      propLabel: '选择房源 ▾',
+      propLabel: '选择房源',
       specBeds: '卧室',
       specBaths: '浴室',
       specCar: '车位',
       specLand: '占地',
       specPrice: '价格指引',
       specSuburb: '区域',
-      generateBtn: '✨ 一键生成',
-      regenerate: '↺ 重新生成',
+      generateBtn: '一键生成',
+      regenerate: '重新生成',
       writing: 'AI 撰写中…',
       copyBtn: '复制',
       copied: '已复制',
       emptyHint: '选好房源和语气，点「一键生成」，看 AI 几秒钟写出四套营销文案。',
       channels: {
-        listing: { icon: '📄', label: '挂牌文案' },
-        red: { icon: '📕', label: '小红书帖' },
-        wechat: { icon: '💬', label: '微信朋友圈' },
-        points: { icon: '✅', label: '卖点清单' },
+        listing: { icon: '', label: '挂牌文案' },
+        red: { icon: '', label: '小红书帖' },
+        wechat: { icon: '', label: '微信朋友圈' },
+        points: { icon: '', label: '卖点清单' },
       },
       note: '接到你公司后，按你自己的房源信息来写',
-      explainLabel: '/ 这能帮你省下什么',
+      explainLabel: '这能帮你省下什么',
       explainTitle: '一套房源，几秒钟出全渠道文案——不用再对着空白文档发愁',
       explainPoints: [
         '挂牌、小红书、朋友圈、卖点一次生成，不用一个渠道一个渠道地重写',
@@ -68,7 +68,6 @@ const copy = zh
       backToHub: '← 回到全部在线体验',
     }
   : {
-      sectionLabel: '/ DEMO — AI Listing Copywriter',
       title: 'Pick a property, pick a tone — generate all your marketing copy in one click.',
       subtitle:
         'Listing description, a RED (小红书) post, a WeChat-moments blurb, a selling-points list — written by AI in seconds. Switch between Professional and Warm and the voice changes instantly. Pick a property and hit Generate.',
@@ -76,27 +75,27 @@ const copy = zh
       toneLabel: 'Tone',
       toneProfessional: 'Professional',
       toneWarm: 'Warm',
-      propLabel: 'Choose a property ▾',
+      propLabel: 'Choose a property',
       specBeds: 'Beds',
       specBaths: 'Baths',
       specCar: 'Car',
       specLand: 'Land',
       specPrice: 'Price guide',
       specSuburb: 'Suburb',
-      generateBtn: '✨ Generate',
-      regenerate: '↺ Regenerate',
+      generateBtn: 'Generate',
+      regenerate: 'Regenerate',
       writing: 'Writing…',
       copyBtn: 'Copy',
       copied: 'Copied',
       emptyHint: 'Pick a property and a tone, hit Generate, and watch AI write four pieces of marketing copy in seconds.',
       channels: {
-        listing: { icon: '📄', label: 'Listing' },
-        red: { icon: '📕', label: 'RED post' },
-        wechat: { icon: '💬', label: 'WeChat moments' },
-        points: { icon: '✅', label: 'Selling points' },
+        listing: { icon: '', label: 'Listing' },
+        red: { icon: '', label: 'RED post' },
+        wechat: { icon: '', label: 'WeChat moments' },
+        points: { icon: '', label: 'Selling points' },
       },
       note: 'Set up for your agency, it writes from your own listings',
-      explainLabel: '/ What this saves you',
+      explainLabel: 'What this saves you',
       explainTitle: 'One property, every channel, in seconds — no more staring at a blank doc',
       explainPoints: [
         'Listing, RED, WeChat and selling points all at once — no rewriting per channel',
@@ -113,8 +112,7 @@ const copy = zh
 const propsRaw = [
   {
     id: 'coastal',
-    emoji: '🏖️',
-    gradient: 'linear-gradient(135deg, #0a2a3a, #00637a 60%, #00b4d8)',
+    gradient: 'linear-gradient(135deg, #0a2a3a, #00637a 60%, #00b981)',
     name: { en: 'Coastal 3-Bed House', zh: '滨海三房别墅' },
     chip: { en: 'Coastal 3-bed', zh: '滨海三房别墅' },
     suburb: { en: 'Brighton, VIC', zh: '墨尔本 Brighton' },
@@ -162,7 +160,6 @@ const propsRaw = [
   },
   {
     id: 'school',
-    emoji: '🏫',
     gradient: 'linear-gradient(135deg, #0a2f24, #00795c 60%, #00e5a0)',
     name: { en: 'School-Zone 2-Bed Apartment', zh: '学区两房公寓' },
     chip: { en: 'School-zone 2-bed', zh: '学区两房公寓' },
@@ -211,8 +208,7 @@ const propsRaw = [
   },
   {
     id: 'cbd',
-    emoji: '🏙️',
-    gradient: 'linear-gradient(135deg, #1a1030, #4b2a8a 55%, #00b4d8)',
+    gradient: 'linear-gradient(135deg, #1a1030, #4b2a8a 55%, #00b981)',
     name: { en: 'CBD Studio Apartment', zh: 'CBD 单间公寓' },
     chip: { en: 'CBD studio', zh: 'CBD 单间公寓' },
     suburb: { en: 'Melbourne CBD', zh: '墨尔本市中心' },
@@ -265,7 +261,6 @@ const channelOrder: ChannelId[] = ['listing', 'red', 'wechat', 'points'];
 
 const properties = propsRaw.map((p) => ({
   id: p.id,
-  emoji: p.emoji,
   gradient: p.gradient,
   name: p.name[locale],
   chip: p.chip[locale],
@@ -303,9 +298,9 @@ const description = zh
 ---
 
 <BaseLayout title={zh ? '在线体验 · AI 地产文案生成' : 'Demo · AI Listing Copywriter'} description={description} locale={locale}>
-  <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
+  <PageHero title={copy.title} subtitle={copy.subtitle} />
 
-  <section class="pc">
+  <section class="pc demo-page">
     <div class="pc__inner container-x">
       <a href={hubHref} class="pc__back">{copy.backToHub}</a>
 
@@ -320,12 +315,8 @@ const description = zh
           </div>
 
           <div class="pc__card" id="pc-card">
-            <div class="pc__photo" id="pc-photo" style={`background:${properties[0].gradient}`}>
-              <span class="pc__photo-emoji" id="pc-photo-emoji">{properties[0].emoji}</span>
-              <span class="pc__photo-tag">PHOTO</span>
-            </div>
             <h3 class="pc__card-name" id="pc-card-name">{properties[0].name}</h3>
-            <p class="pc__card-suburb" id="pc-card-suburb">📍 {properties[0].suburb}</p>
+            <p class="pc__card-suburb" id="pc-card-suburb">{properties[0].suburb}</p>
             <div class="pc__specs" id="pc-specs">
               <div class="pc__spec"><span class="pc__spec-k">{copy.specBeds}</span><span class="pc__spec-v" data-spec="beds">{properties[0].beds}</span></div>
               <div class="pc__spec"><span class="pc__spec-k">{copy.specBaths}</span><span class="pc__spec-v" data-spec="baths">{properties[0].baths}</span></div>
@@ -358,7 +349,6 @@ const description = zh
             <p class="pc__empty" id="pc-empty">{copy.emptyHint}</p>
 
             <div class="pc__writing" id="pc-writing" hidden>
-              <span class="pc__writing-spark">✦</span>
               <span class="pc__writing-text">{copy.writing}</span>
               <span class="pc__dots"><i></i><i></i><i></i></span>
             </div>
@@ -375,7 +365,7 @@ const description = zh
 
       <!-- Explainer -->
       <div class="pc__explain">
-        <span class="section-label">{copy.explainLabel}</span>
+        <h2 class="section-title">{copy.explainLabel}</h2>
         <h2 class="pc__explain-title">{copy.explainTitle}</h2>
         <ul class="pc__points">
           {copy.explainPoints.map((p) => <li>{p}</li>)}
@@ -388,7 +378,7 @@ const description = zh
     </div>
   </section>
 
-  <CtaFooter locale={locale} sectionNumber="03" />
+  <CtaFooter locale={locale} />
 </BaseLayout>
 
 <script is:inline define:vars={{
@@ -397,6 +387,7 @@ const description = zh
   labels: {
     writing: copy.writing,
     generateBtn: copy.generateBtn,
+    regenerate: copy.regenerate,
     copyBtn: copy.copyBtn,
     copied: copy.copied,
   },
@@ -414,8 +405,6 @@ const description = zh
     var empty = document.getElementById('pc-empty');
     var writing = document.getElementById('pc-writing');
     var blocks = document.getElementById('pc-blocks');
-    var photo = document.getElementById('pc-photo');
-    var photoEmoji = document.getElementById('pc-photo-emoji');
     var cardName = document.getElementById('pc-card-name');
     var cardSuburb = document.getElementById('pc-card-suburb');
     var specs = document.getElementById('pc-specs');
@@ -442,10 +431,8 @@ const description = zh
     function applyProperty(id) {
       var p = byId[id];
       if (!p) return;
-      if (photo) photo.style.background = p.gradient;
-      if (photoEmoji) photoEmoji.textContent = p.emoji;
       if (cardName) cardName.textContent = p.name;
-      if (cardSuburb) cardSuburb.textContent = '📍 ' + p.suburb;
+      if (cardSuburb) cardSuburb.textContent = ' ' + p.suburb;
       setSpec('beds', p.beds);
       setSpec('baths', p.baths);
       setSpec('car', p.car);
@@ -488,7 +475,7 @@ const description = zh
       var copyBtn = document.createElement('button');
       copyBtn.className = 'pc__copy';
       copyBtn.type = 'button';
-      copyBtn.textContent = '⧉ ' + labels.copyBtn;
+      copyBtn.textContent = ' ' + labels.copyBtn;
       head.appendChild(label);
       head.appendChild(copyBtn);
       block.appendChild(head);
@@ -506,10 +493,10 @@ const description = zh
       copyBtn.addEventListener('click', function () {
         var text = getText();
         function flash() {
-          copyBtn.textContent = '✓ ' + labels.copied;
+          copyBtn.textContent = ' ' + labels.copied;
           copyBtn.classList.add('is-copied');
           t(function () {
-            copyBtn.textContent = '⧉ ' + labels.copyBtn;
+            copyBtn.textContent = ' ' + labels.copyBtn;
             copyBtn.classList.remove('is-copied');
           }, 1400);
         }
@@ -662,7 +649,7 @@ const description = zh
   document.addEventListener('astro:after-swap', initPropertyCopywriter);
 </script>
 
-<style>
+<style is:global>
   .pc { padding-block: var(--space-7) var(--space-9); }
 
   .pc__back {
@@ -686,15 +673,13 @@ const description = zh
     flex-direction: column;
     gap: var(--space-4);
   }
-  .pc__panel-tag {
-    font-family: var(--font-mono); font-size: var(--fs-micro);
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tertiary);
+  .pc__panel-tag { font-size: var(--fs-micro); letter-spacing: 0.08em; color: var(--text-tertiary);
   }
   .pc__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .pc__chip {
     font-family: var(--font-sans); font-size: var(--fs-body-sm); color: var(--text-primary);
     padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill);
-    background: var(--bg-base); border: 1px solid var(--border-hairline);
+    background: var(--bg-base); border: 1px solid transparent;
     cursor: pointer; transition: all var(--dur-fast) var(--ease-out);
   }
   .pc__chip:hover { border-color: var(--brand-primary); color: var(--brand-primary); transform: translateY(-1px); }
@@ -705,32 +690,10 @@ const description = zh
 
   .pc__card {
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     background: var(--bg-base);
     padding: var(--space-3);
     display: flex; flex-direction: column; gap: var(--space-2);
-  }
-  .pc__photo {
-    position: relative;
-    height: 8.5rem;
-    border-radius: var(--radius-sm);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-    transition: background var(--dur-normal) var(--ease-out);
-  }
-  .pc__photo::after {
-    content: '';
-    position: absolute; inset: 0;
-    background: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.12), transparent 60%);
-    pointer-events: none;
-  }
-  .pc__photo-emoji { font-size: 3.4rem; line-height: 1; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.35)); }
-  .pc__photo-tag {
-    position: absolute; top: 0.5rem; right: 0.6rem;
-    font-family: var(--font-mono); font-size: var(--fs-micro); letter-spacing: 0.12em;
-    color: rgba(255,255,255,0.8);
-    background: rgba(0,0,0,0.35); border-radius: var(--radius-sm);
-    padding: 0.1rem 0.45rem;
   }
   .pc__card-name {
     font-size: var(--fs-body-lg); font-weight: var(--fw-bold);
@@ -747,23 +710,19 @@ const description = zh
     padding: var(--space-2);
     border-radius: var(--radius-sm);
     background: var(--bg-elevated);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
   }
   .pc__spec--wide { grid-column: 1 / -1; }
-  .pc__spec-k {
-    font-family: var(--font-mono); font-size: var(--fs-micro);
-    text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-tertiary);
+  .pc__spec-k { font-size: var(--fs-micro); letter-spacing: 0.05em; color: var(--text-tertiary);
   }
   .pc__spec-v { font-size: var(--fs-body-sm); font-weight: var(--fw-semibold); color: var(--text-primary); }
 
   .pc__tone { display: flex; flex-direction: column; gap: var(--space-2); }
-  .pc__tone-label {
-    font-family: var(--font-mono); font-size: var(--fs-micro);
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tertiary);
+  .pc__tone-label { font-size: var(--fs-micro); letter-spacing: 0.08em; color: var(--text-tertiary);
   }
   .pc__tone-toggle {
     display: inline-flex; padding: 0.25rem; gap: 0.25rem;
-    border-radius: var(--radius-pill); border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-pill); border: 1px solid transparent;
     background: var(--bg-base); width: fit-content;
   }
   .pc__tone-btn {
@@ -799,8 +758,7 @@ const description = zh
   .pc__empty { color: var(--text-tertiary); font-size: var(--fs-body-sm); line-height: 1.6; margin: 0; }
 
   .pc__writing {
-    display: inline-flex; align-items: center; gap: var(--space-2);
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--brand-primary);
+    display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-body-sm); color: var(--brand-primary);
   }
   .pc__writing-spark { display: inline-block; animation: pc-spin 1.4s linear infinite; }
   .pc__dots i {
@@ -814,17 +772,13 @@ const description = zh
   .pc__blocks { display: flex; flex-direction: column; gap: var(--space-3); }
   .pc__block {
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     background: var(--bg-base);
     overflow: hidden;
     opacity: 0; transform: translateY(6px);
     transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
   }
   .pc__block.is-in { opacity: 1; transform: none; }
-  .pc__block[data-channel="red"] { border-left: 3px solid #ff4d6d; }
-  .pc__block[data-channel="wechat"] { border-left: 3px solid #07c160; }
-  .pc__block[data-channel="listing"] { border-left: 3px solid var(--brand-secondary); }
-  .pc__block[data-channel="points"] { border-left: 3px solid var(--brand-primary); }
 
   .pc__block-head {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
@@ -833,9 +787,8 @@ const description = zh
     background: var(--bg-elevated);
   }
   .pc__block-label { font-size: var(--fs-body-sm); font-weight: var(--fw-semibold); color: var(--text-primary); }
-  .pc__copy {
-    font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-tertiary);
-    background: none; border: 1px solid var(--border-hairline); border-radius: var(--radius-sm);
+  .pc__copy { font-size: var(--fs-micro); color: var(--text-tertiary);
+    background: none; border: 1px solid transparent; border-radius: var(--radius-sm);
     padding: 0.2rem 0.55rem; cursor: pointer;
     transition: all var(--dur-fast) var(--ease-out);
   }
@@ -857,7 +810,7 @@ const description = zh
   }
   .pc__sell li.is-in { opacity: 1; transform: none; }
   .pc__sell li::before {
-    content: '✓'; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold);
+    content: ''; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold);
   }
 
   .pc__appfoot {
@@ -879,11 +832,11 @@ const description = zh
     position: relative; padding-left: var(--space-5);
     color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.55;
   }
-  .pc__points li::before { content: '✓'; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
+  .pc__points li::before { content: ''; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
   .pc__try {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4);
     margin-top: var(--space-6); padding: var(--space-5);
-    border-radius: var(--radius-md); background: var(--bg-glass); border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md); background: var(--bg-glass); border: 1px solid transparent;
   }
   .pc__try p { margin: 0; font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); color: var(--text-primary); }
 

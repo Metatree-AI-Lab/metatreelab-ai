@@ -13,23 +13,17 @@ const adoptServices = services.filter(s => s.track === 'adopt');
 ---
 
 <div class="slide-inner">
-  <span class="slide-label">{slide.label}</span>
 
   <h2 class="slide-title" data-deck-reveal>{slide.title[locale]}</h2>
 
   <div class="adopt-grid">
     {adoptServices.map((svc) => (
       <div class="adopt-card deck-card" data-deck-reveal>
-        {svc.flagship && <span class="adopt-flag">{locale === 'zh' ? '主打' : 'FLAGSHIP'}</span>}
-        <h3 class="adopt-name">{svc.title[locale]}</h3>
+        {svc.flagship && <span class="adopt-flag">{locale === 'zh' ? '主打' : 'Flagship'}</span>}
+        <h3 class="adopt-name">{svc.title[locale].replace(' 🦞', '')}</h3>
         <p class="adopt-desc">{svc.subtitle[locale]}</p>
         <div class="adopt-meta">
           <span class="adopt-dur">{durationLabel(svc, locale)}</span>
-          <div class="adopt-tags">
-            {svc.tags.filter(tag => tag !== 'flagship' && tag !== 'retainer').slice(0, 3).map((tag) => (
-              <span class="adopt-tag">{tag}</span>
-            ))}
-          </div>
         </div>
       </div>
     ))}
@@ -39,7 +33,7 @@ const adoptServices = services.filter(s => s.track === 'adopt');
 <style>
   .adopt-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: clamp(1.2rem, 2cqi, 2rem);
     margin-top: clamp(2.4rem, 4cqi, 4rem);
   }
@@ -49,11 +43,11 @@ const adoptServices = services.filter(s => s.track === 'adopt');
     gap: 0.8rem;
   }
   .adopt-flag {
-    font-family: var(--font-mono);
-    font-size: clamp(0.8rem, 1cqi, 1rem);
+    
+    font-size: clamp(1.4rem, 1cqi, 1.6rem);
     color: var(--brand-primary);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    
+    
   }
   .adopt-name {
     font-size: clamp(1.4rem, 2cqi, 2rem);
@@ -63,7 +57,7 @@ const adoptServices = services.filter(s => s.track === 'adopt');
     line-height: 1.2;
   }
   .adopt-desc {
-    font-size: clamp(1rem, 1.3cqi, 1.3rem);
+    font-size: clamp(1.4rem, 1.3cqi, 1.6rem);
     color: var(--text-secondary);
     line-height: 1.5;
     margin: 0;
@@ -77,8 +71,8 @@ const adoptServices = services.filter(s => s.track === 'adopt');
     border-top: 1px solid var(--border-hairline);
   }
   .adopt-dur {
-    font-family: var(--font-mono);
-    font-size: clamp(0.9rem, 1.1cqi, 1.1rem);
+    
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
     color: var(--text-muted);
   }
   .adopt-tags {
@@ -86,8 +80,8 @@ const adoptServices = services.filter(s => s.track === 'adopt');
     gap: 0.6rem;
   }
   .adopt-tag {
-    font-family: var(--font-mono);
-    font-size: clamp(0.8rem, 0.9cqi, 0.9rem);
+    
+    font-size: clamp(1.4rem, 0.9cqi, 1.6rem);
     color: var(--text-tertiary);
     background: rgba(255,255,255,0.04);
     padding: 0.2rem 0.6rem;

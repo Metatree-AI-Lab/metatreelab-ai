@@ -26,7 +26,6 @@ const recurringIdsJson = JSON.stringify([...RECURRING_IDS]);
   path={Astro.url.pathname}
 >
   <PageHero
-    sectionLabel={q.sectionLabel}
     title={q.title}
     subtitle={q.subtitle}
   />
@@ -36,12 +35,9 @@ const recurringIdsJson = JSON.stringify([...RECURRING_IDS]);
       <div class="quote__grid">
         <!-- LEFT: Category selector cards -->
         <div class="quote__builder" id="quote-builder">
-          {allCategories.map((cat, idx) => (
+          {allCategories.map((cat) => (
             <div class="quote__category" data-category={cat.id} data-reveal>
               <div class="quote__cat-header">
-                <span class="quote__cat-step">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
                 <div class="quote__cat-title-wrap">
                   <h2 class="quote__cat-title">{cat.title[locale]}</h2>
                   <p class="quote__cat-subtitle">{cat.subtitle[locale]}</p>
@@ -88,14 +84,13 @@ const recurringIdsJson = JSON.stringify([...RECURRING_IDS]);
         <!-- RIGHT: Sticky summary -->
         <aside class="quote__summary" id="quote-summary">
           <div class="quote__summary-inner">
-            <span class="section-label">/ {q.summary.toUpperCase()}</span>
+            <h2>{q.summary}</h2>
 
             <div class="quote__summary-list" id="summary-list">
               <p class="quote__summary-empty" id="summary-empty">{q.noItems}</p>
             </div>
 
-            <div class="quote__summary-divider"></div>
-
+            
             <div class="quote__summary-totals">
               <div class="quote__total-row">
                 <span class="quote__total-label">{q.oneOff}</span>
@@ -112,7 +107,7 @@ const recurringIdsJson = JSON.stringify([...RECURRING_IDS]);
             </div>
 
             <a href={contactHref} class="btn-primary quote__cta" id="quote-cta">
-              ↓ {q.ctaButton}
+              {q.ctaButton}
             </a>
 
             <button class="btn-ghost quote__reset" id="quote-reset" type="button">
@@ -256,393 +251,56 @@ const recurringIdsJson = JSON.stringify([...RECURRING_IDS]);
 </script>
 
 <style>
-  /* ===== Layout ===== */
-  .quote {
-    position: relative;
-    padding-block: var(--space-6) var(--space-10);
-    z-index: 2;
-  }
-
-  .quote__grid {
-    display: grid;
-    grid-template-columns: 1fr 38rem;
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  /* ===== Category blocks ===== */
-  .quote__category {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    margin-bottom: var(--space-5);
-  }
-
-  .quote__cat-header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
-  }
-
-  .quote__cat-step {
-    font-family: var(--font-mono);
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    color: var(--brand-primary);
-    opacity: 0.3;
-    line-height: 1;
-    flex-shrink: 0;
-    min-width: 4rem;
-  }
-
-  .quote__cat-title-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    flex: 1;
-  }
-
-  .quote__cat-title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-  }
-
-  .quote__cat-subtitle {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .quote__cat-badge {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 0.3rem 0.8rem;
-    border-radius: var(--radius-pill);
-    flex-shrink: 0;
-    margin-top: 0.3rem;
-  }
-
-  .quote__cat-badge--single {
-    color: var(--brand-secondary);
-    background: rgba(0, 180, 216, 0.1);
-    border: 1px solid rgba(0, 180, 216, 0.2);
-  }
-
-  /* ===== Items ===== */
-  .quote__items {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .quote__item {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition:
-      border-color var(--dur-normal) var(--ease-out),
-      background var(--dur-normal) var(--ease-out);
-  }
-
-  .quote__item:hover {
-    border-color: var(--border-strong);
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  .quote__item.is-selected {
-    border-color: var(--brand-primary);
-    background: rgba(0, 229, 160, 0.05);
-  }
-
-  .quote__input {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-    pointer-events: none;
-  }
-
-  /* Custom checkbox / radio */
-  .quote__item-check {
-    position: relative;
-    flex-shrink: 0;
-    width: 2.2rem;
-    height: 2.2rem;
-    border: 2px solid var(--border-strong);
-    border-radius: 0.4rem;
-    margin-top: 0.1rem;
-    transition:
-      border-color var(--dur-fast) var(--ease-out),
-      background var(--dur-fast) var(--ease-out);
-  }
-
-  [data-mode="single"] .quote__item-check {
-    border-radius: 50%;
-  }
-
-  .quote__item.is-selected .quote__item-check {
-    border-color: var(--brand-primary);
-    background: var(--brand-primary);
-  }
-
-  .quote__item.is-selected .quote__item-check::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 1rem;
-    height: 0.6rem;
-    border-left: 2px solid #000;
-    border-bottom: 2px solid #000;
-    transform: translate(-50%, -65%) rotate(-45deg);
-  }
-
-  /* Item content */
-  .quote__item-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .quote__item-label {
-    font-size: var(--fs-body);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    line-height: var(--lh-tight);
-  }
-
-  .quote__item-benefit {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-relaxed);
-  }
-
-  .quote__item-price {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body);
-    font-weight: var(--fw-bold);
-    color: var(--brand-primary);
-    white-space: nowrap;
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-  }
-
-  /* ===== Sticky summary ===== */
-  .quote__summary {
-    position: sticky;
-    top: 10rem;
-  }
-
-  .quote__summary-inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-  }
-
-  .quote__summary-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-height: 4rem;
-    max-height: 40rem;
-    overflow-y: auto;
-  }
-
-  .quote__summary-empty {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-muted);
-    text-align: center;
-    padding: var(--space-4) 0;
-  }
-
-  .quote__summary-divider {
-    height: 1px;
-    background: var(--border-hairline);
-  }
-
-  /* Summary items (JS-injected) */
-  :global(.quote__summary-item) {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-  }
-
-  :global(.quote__summary-item-name) {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    flex: 1;
-    min-width: 0;
-  }
-
-  :global(.quote__recurring-tag) {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--brand-secondary);
-    background: rgba(0, 180, 216, 0.1);
-    border: 1px solid rgba(0, 180, 216, 0.2);
-    border-radius: var(--radius-pill);
-    padding: 0.1rem 0.5rem;
-    margin-left: 0.4rem;
-    vertical-align: middle;
-  }
-
-  :global(.quote__summary-item-price) {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    font-weight: var(--fw-semibold);
-    color: var(--text-primary);
-    white-space: nowrap;
-  }
-
-  /* Totals */
-  .quote__summary-totals {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .quote__total-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .quote__total-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-tertiary);
-  }
-
-  .quote__total-value {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    color: var(--text-primary);
-  }
-
-  .quote__total-row--recurring .quote__total-value {
-    color: var(--brand-secondary);
-  }
-
-  .quote__total-row--grand {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-    margin-top: var(--space-1);
-  }
-
-  .quote__total-grand {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    background: var(--gradient-brand);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* CTA & Reset */
-  .quote__cta {
-    text-align: center;
-    width: 100%;
-    display: block;
-  }
-
-  .quote__reset {
-    align-self: center;
-    font-size: var(--fs-label);
-    padding: var(--space-2) var(--space-4);
-  }
-
-  /* Disclaimer */
-  .quote__disclaimer {
-    padding: var(--space-4);
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-  }
-
-  .quote__disclaimer strong {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-tertiary);
-    display: block;
-    margin-bottom: var(--space-2);
-  }
-
-  .quote__disclaimer p {
-    font-size: var(--fs-body-sm);
-    color: var(--text-muted);
-    line-height: var(--lh-relaxed);
-  }
-
-  /* ===== Mobile ===== */
-  @media (max-width: 991px) {
-    .quote__grid {
-      grid-template-columns: 1fr;
-    }
-
-    .quote__summary {
-      position: relative;
-      top: 0;
-      order: -1;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .quote__category {
-      padding: var(--space-4);
-    }
-
-    .quote__cat-step {
-      font-size: var(--fs-h3);
-      min-width: 3rem;
-    }
-
-    .quote__cat-title {
-      font-size: var(--fs-h4);
-    }
-
-    .quote__item {
-      padding: var(--space-3);
-    }
-
-    .quote__item-price {
-      position: absolute;
-      top: var(--space-3);
-      right: var(--space-3);
-    }
-
-    .quote__item-body {
-      padding-right: 7rem;
-    }
+  .quote { position: relative; z-index: 2; padding-bottom: 4rem; }
+  .quote__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(30rem, 36rem); align-items: start; gap: 4rem; }
+  .quote__builder { display: grid; gap: 5.6rem; }
+  .quote__cat-header { display: flex; align-items: start; justify-content: space-between; gap: 2rem; margin-bottom: 2rem; }
+  .quote__cat-title { font-size: 2.8rem; line-height: 1.25; }
+  .quote__cat-subtitle { margin-top: 0.4rem; }
+  .quote__cat-badge { flex: none; padding: 0.4rem 1.4rem; border-radius: 1.8rem; background: var(--s2); font-size: 1.4rem; font-weight: 500; }
+  .quote__items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+  .quote__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .quote__item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 1.4rem; padding: 2rem; border-radius: var(--r-tile); background: var(--s1); cursor: pointer; transition: background-color 0.25s, scale 0.2s var(--ease-out); }
+  .quote__item:hover { background: var(--s2); }
+  .quote__item:active { scale: 0.985; }
+  .quote__item::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--brand-primary); border-radius: inherit; opacity: 0; scale: 1.03; transition: opacity 0.2s, scale 0.35s var(--ease-out); pointer-events: none; }
+  .quote__item.is-selected { background: var(--selected); }
+  .quote__item.is-selected::after { opacity: 1; scale: 1; }
+  .quote__item:has(:focus-visible) { outline: 2px solid var(--brand-accent); outline-offset: 4px; }
+  .quote__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .quote__item-check { position: relative; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--s3); transition: background-color 0.2s; }
+  .quote__item.is-selected .quote__item-check { background: var(--brand-primary); }
+  .quote__item.is-selected .quote__item-check::after { content: ''; position: absolute; inset: 0.5rem; background: #00140e; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  .quote__item-body { display: grid; gap: 0.4rem; }
+  .quote__item-label { font-size: 1.7rem; font-weight: 600; line-height: 1.4; }
+  .quote__item-benefit { color: var(--text-secondary); font-size: 1.5rem; line-height: 1.5; }
+  .quote__item-price { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .quote__summary { position: sticky; top: 9.6rem; }
+  .quote__summary-inner { display: grid; gap: 1.6rem; padding: 2.8rem; border-radius: var(--r-card); background: radial-gradient(110% 100% at 85% 0, #11513d, #0d1f19 74%); }
+  .quote__summary-inner h2 { font-size: 2rem; }
+  .quote__summary-list { display: grid; gap: 0.8rem; max-height: 32vh; overflow-y: auto; }
+  .quote__summary-empty { font-size: 1.5rem; }
+  .quote__summary-list :global(.quote__summary-item) { display: flex; justify-content: space-between; gap: 1.6rem; font-size: 1.5rem; }
+  .quote__summary-list :global(.quote__summary-item-name) { color: var(--text-secondary); }
+  .quote__summary-list :global(.quote__summary-item-price) { font-variant-numeric: tabular-nums; }
+  .quote__summary-list :global(.quote__recurring-tag) { color: var(--text-tertiary); }
+  .quote__summary-totals { display: grid; gap: 0.6rem; padding-top: 1.6rem; border-top: 1px solid var(--border-strong); }
+  .quote__total-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1.6rem; }
+  .quote__total-label { color: var(--text-secondary); font-size: 1.5rem; }
+  .quote__total-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .quote__total-grand { font-size: 3.6rem; font-weight: 700; letter-spacing: -0.03em; }
+  .quote__cta, .quote__reset { width: 100%; }
+  .quote__disclaimer, .quote__disclaimer p { font-size: 1.4rem; line-height: 1.55; }
+  @media (max-width: 1199px) { .quote__grid { grid-template-columns: minmax(0, 1fr); } .quote__summary { position: static; } }
+  @media (max-width: 900px) {
+    .quote { padding-bottom: 0; }
+    .quote__grid { gap: 28px; }
+    .quote__builder { gap: 34px; }
+    .quote__cat-header { margin-bottom: 14px; }
+    .quote__cat-title { font-size: 22px; }
+    .quote__items { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .quote__item { gap: 12px; padding: 16px; }
+    .quote__item-label { font-size: 16px; }
+    .quote__summary-inner { padding: 24px 20px; }
   }
 </style>

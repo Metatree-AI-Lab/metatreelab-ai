@@ -1,0 +1,48 @@
+/* What the six live demos share: the tools look like the rest of the site, and stay easy to tap. */
+.demo-page { padding-block: 0 !important; }
+.demo-page [class*="icon"]:empty, .demo-page [class*="mark"]:empty { display: none !important; }
+.demo-page [class$="__back"] { display: inline-flex !important; align-items: center; min-height: 4.4rem; margin-bottom: 1.6rem !important; color: var(--brand-primary) !important; font-size: 1.6rem !important; font-weight: 600; }
+.demo-page .card-glass { border: 0; border-radius: var(--r-card); background: var(--s1); }
+.demo-page * { font-family: inherit; letter-spacing: normal; }
+.demo-page [class] { text-transform: none; }
+.demo-page button { min-height: 4.4rem; }
+.demo-page button:active { scale: 0.98; }
+.demo-page button:not(.btn-primary):not(.is-on):not(.is-active) { background: var(--s2); }
+.demo-page button:not(.btn-primary):not(.is-on):not(.is-active):hover { background: var(--s3); color: var(--text-primary); }
+.demo-page button:is(.is-on, .is-active) { border-color: transparent; background: var(--brand-primary); color: #00140e; box-shadow: none; }
+.demo-page button:is(.is-on, .is-active) * { color: inherit; }
+/* The working picture: sources, the AI in the middle, the result. */
+.demo-page [class^="pl__"] { box-shadow: none; filter: none; }
+.demo-page :is(.pl__node, .pl__you) { min-height: 4.8rem; border-color: transparent; border-radius: 1.4rem; background: var(--s2); }
+.demo-page .pl__node.is-active { background: var(--selected); border-color: var(--brand-primary); }
+.demo-page .pl__brain { border-color: transparent; border-radius: var(--r-tile); background: radial-gradient(110% 120% at 85% 0, #11513d, #0d1f19 76%); }
+.demo-page .pl__brain-icon { color: var(--brand-primary); }
+.demo-page .pl__brain-core { border: 0; background: none; box-shadow: none; }
+.demo-page [class$="__points"] li::before { top: 0.4em; width: 1.7rem; height: 1.7rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+.demo-page .dx__check { display: inline-block; flex: none; width: 1.7rem; height: 1.7rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+.demo-page [class$="__cta"] { border: 0; border-radius: var(--r-card); background: radial-gradient(90% 130% at 100% 0, #11513d, #0d1f19 72%); }
+@media (max-width: 900px) {
+  .demo-page [class$="__cta"] { padding: 20px; }
+  .demo-page [class$="__cta"] .btn-primary { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .demo-page *, .demo-page *::before, .demo-page *::after { animation: none !important; transition: none !important; } }
+.demo-page button:is(.is-on, .is-active), .demo-page button:is(.is-on, .is-active) * { color: #00140e !important; }
+.demo-page button:is(.is-on, .is-active) { background: var(--brand-primary) !important; }
+.demo-page .dx__paper :is(.dx__k, .dx__brand-sub, .dx__lines th, .dx__lines td, .dx__v) { font-size: 1.4rem; text-transform: none; }
+.demo-page .dx__paper :is(.dx__k, .dx__brand-sub, .dx__lines th) { color: #555; }
+.demo-page .dx__paper-title { color: #00694e; }
+.demo-page [class$="__copy"] { margin-left: 1rem; padding: 0 1.4rem; border: 0; border-radius: 2.2rem; }
+.demo-page .am__task-flag:empty { width: 1rem; height: 1rem; border-radius: 50%; background: #ff6b81; }
+.demo-page [class$="__proj-status"] { opacity: 1; }
+.demo-page .am__clone { border: 0; background: var(--s1); }
+.demo-page [class*="pc__card"] { border: 0; }
+@media (max-width: 900px) {
+  .demo-page .pl { flex-direction: column !important; flex-wrap: nowrap !important; align-items: stretch !important; }
+  .demo-page .pl > * { width: 100% !important; }
+  .demo-page .pl__link { display: none !important; }
+  .demo-page .pl__you { justify-content: center; }
+}
+.demo-page * { font-family: inherit !important; }
+.demo-page :is(.pc__block, .am__block, .am__task, .sm__task, .am__file) { flex-shrink: 0; border: 0; }
+.demo-page [class$="__blocks"] > *, .demo-page [class$="__out"] > *, .demo-page [class$="__output"] > * { flex-shrink: 0; border: 0; }
+.demo-page :is(.am__card, .sm__mem, .sm__a) { flex-shrink: 0; border: 0; background: var(--s2); }

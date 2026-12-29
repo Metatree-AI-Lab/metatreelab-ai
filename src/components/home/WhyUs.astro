@@ -56,176 +56,66 @@ const diffs = locale === 'zh'
         icon: '🌐',
         heading: "Australia's largest AI talent network",
         subheading: '1000+ enterprise partners · Atlassian · Google · AWS',
-        desc: "We're not a small shop. JR Academy has built Australia's largest tech talent network — 1000+ enterprise partners spanning Google, AWS, Atlassian and more. Whatever expertise your project needs, we can source it from our network.",
+        desc: "We're not a small shop. JR Academy has built Australia's largest tech talent network, 1000+ enterprise partners spanning Google, AWS, Atlassian and more. Whatever expertise your project needs, we can source it from our network.",
       },
       {
         icon: '👔',
         heading: 'Our people work at top companies',
         subheading: 'Not freelancers picking up gigs',
-        desc: "Most software shops staff projects with junior developers. Our consultants and engineers come from Google, AWS, Big 4, and major banks — they bring enterprise-grade engineering standards to your project. The quality gap shows from day one.",
+        desc: "Most software shops staff projects with junior developers. Our consultants and engineers come from Google, AWS, Big 4, and major banks, they bring enterprise-grade engineering standards to your project. The quality gap shows from day one.",
       },
       {
         icon: '📊',
-        heading: 'Multiple tiers — startups to enterprise',
+        heading: 'Multiple tiers, startups to enterprise',
         subheading: '$2k quick starts to $200k+ enterprise architecture',
-        desc: "We don't just do small jobs. From $2k websites and $5k AI automations, to $50k custom AI platforms and $200k+ enterprise-grade multi-system integrations — we match the team and delivery standard to your scale. We've done the big builds. We've shipped the complex systems.",
+        desc: "We don't just do small jobs. From $2k websites and $5k AI automations, to $50k custom AI platforms and $200k+ enterprise-grade multi-system integrations, we match the team and delivery standard to your scale. We've done the big builds. We've shipped the complex systems.",
       },
       {
         icon: '🏭',
         heading: "We're an AI company ourselves",
         subheading: 'What we sell you is what we run',
-        desc: "JR Academy runs 10+ AI systems serving real users every day. We didn't learn AI to sell it — we built our business on it. That difference shows in the first week of working with us.",
+        desc: "JR Academy runs 10+ AI systems serving real users every day. We didn't learn AI to sell it, we built our business on it. That difference shows in the first week of working with us.",
       },
       {
         icon: '🎓',
         heading: 'Build, teach, and stay',
         subheading: "30+ AI trainers + proven curriculum",
-        desc: "Other firms build and leave — your team still can't use it. We're backed by Australia's largest AI education platform. We build your system, train your team to run it, and stay as your long-term AI partner.",
+        desc: "Other firms build and leave, your team still can't use it. We're backed by Australia's largest AI education platform. We build your system, train your team to run it, and stay as your long-term AI partner.",
       },
       {
         icon: '🔧',
         heading: 'We use AI to build AI',
         subheading: "That's why we're faster and cheaper",
-        desc: "Traditional firms charge by the hour and stack headcount. We use AI tools deeply — 1 week for us = 2 months for others. The savings go straight to you. Same quality, a fraction of the cost.",
+        desc: "Traditional firms charge by the hour and stack headcount. We use AI tools deeply, 1 week for us = 2 months for others. The savings go straight to you. Same quality, a fraction of the cost.",
       },
     ];
 ---
 
-<section class="wu">
-  <div class="wu__inner container-x">
-    <span class="section-label" data-reveal>/ 05 — {label}</span>
-
-    <div class="wu__header" data-reveal>
-      <h2 class="wu__title">
-        <span>{title[0]}</span>
-        <span>{title[1]}</span>
-      </h2>
-    </div>
-
-    <div class="wu__grid">
-      {diffs.map((d, idx) => (
-        <div class={`wu__card delay-${(idx % 3) + 1}`} data-reveal="3d">
-          <div class="wu__card-top">
-            <span class="wu__icon">{d.icon}</span>
-            <div>
-              <h3 class="wu__heading">{d.heading}</h3>
-              <span class="wu__subheading">{d.subheading}</span>
-            </div>
-          </div>
-          <p class="wu__desc">{d.desc}</p>
-        </div>
-      ))}
-    </div>
+<section class="part container-x">
+  <h2 class="section-title" data-reveal><span>{title[0]}</span> <span>{title[1]}</span></h2>
+  <div class="why">
+    {diffs.map((d, i) => (
+      <details open={i === 0} name="why">
+        <summary><span>{d.heading}</span><small>{d.subheading}</small></summary>
+        <p>{d.desc}</p>
+      </details>
+    ))}
   </div>
 </section>
 
 <style>
-  .wu {
-    position: relative;
-    padding-block: var(--space-9);
-    z-index: 2;
-  }
-
-  .wu__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .wu__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .wu__title {
-    font-size: var(--fs-h1);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-tight);
-    letter-spacing: -0.03em;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .wu__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-  }
-
-  .wu__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-5);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    transition:
-      border-color var(--dur-normal) var(--ease-out),
-      transform var(--dur-normal) var(--ease-out);
-  }
-
-  .wu__card:hover {
-    transform: translateY(-4px);
-    border-color: var(--border-strong);
-  }
-
-  .wu__card-top {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-  }
-
-  .wu__icon {
-    font-size: 2.4rem;
-    line-height: 1;
-    flex-shrink: 0;
-    margin-top: 0.2rem;
-  }
-
-  .wu__heading {
-    font-size: var(--fs-body);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    margin: 0;
-    line-height: var(--lh-snug);
-  }
-
-  .wu__subheading {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--brand-primary);
-    letter-spacing: 0.02em;
-    display: block;
-    margin-top: 0.2rem;
-  }
-
-  .wu__desc {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    margin: 0;
-  }
-
-  @media (max-width: 991px) {
-    .wu__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .wu__title {
-      font-size: var(--fs-h2);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .wu__grid {
-      grid-template-columns: 1fr;
-    }
-    .wu__title {
-      font-size: var(--fs-h3);
-    }
-  }
+  h2 span { display: inline-block; }
+  .why { display: grid; gap: 0.6rem; }
+  details { overflow: hidden; border-radius: 0.8rem; background: var(--s1); transition: background 0.3s; }
+  details:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0.8rem 0.8rem; }
+  details:last-child { border-radius: 0.8rem 0.8rem var(--radius-lg) var(--radius-lg); }
+  details[open] { background: var(--s2); }
+  summary { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 0.4rem 3.2rem; min-height: 7.6rem; padding: 1.8rem 7rem 1.8rem 3.2rem; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; position: absolute; top: calc(50% - 0.8rem); right: 3.2rem; width: 1rem; height: 1rem; border: solid var(--text-secondary); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.25s var(--ease-out); }
+  [open] > summary::after { rotate: 225deg; }
+  summary span { font-size: var(--fs-h4); font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+  small { color: var(--text-secondary); font-size: 1.6rem; }
+  details > p { max-width: 86rem; padding: 0 3.2rem 3.2rem; }
+  @media (max-width: 900px) { summary { grid-template-columns: minmax(0, 1fr); padding: 16px 52px 16px 20px; } summary::after { right: 22px; } details > p { padding: 0 20px 22px; } }
 </style>

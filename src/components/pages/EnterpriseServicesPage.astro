@@ -3,13 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BossFacts from '../enterprise/BossFacts.astro';
 import FoldButton from '../enterprise/FoldButton.astro';
 import PhoneBar from '../enterprise/PhoneBar.astro';
-import ServiceRows from '../enterprise/ServiceRows.astro';
-import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
-import OfferCards from '../enterprise/OfferCards.astro';
+import ServiceShelf from '../enterprise/ServiceShelf.astro';
 import AiModels from '../enterprise/AiModels.astro';
-import ModelDiagram from '../enterprise/ModelDiagram.astro';
-import CompanyOsFlow from '../enterprise/CompanyOsFlow.astro';
-import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { noDistillation } from '../../data/ai-models';
 import { startLink } from '../../data/apply';
@@ -25,16 +20,12 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ ENTERPRISE',
-      heroAlt: '深色地球上由绿色线条连接起来的网络节点',
       title: '企业 VPN、AI 会员和云端 Mac',
       description: '个人、团队和企业专属 VPN，云端 Mac、澳洲独立 Mac、AI 会员和 Claude / Codex 账号协助开通：各适合谁、多少钱、怎么开通，一页看清。',
-      choose: '你需要哪一种',
       compare: '三种 VPN 拿不准？放在一起比一比',
       availability: '申请时，先告诉我们团队在哪里',
       availabilityNote: '各地规定不一样。我们先确认你们那边能不能提供，再看服务器地区、Mac 机型和时间，都确认好了才收费。',
       models: {
-        label: '/ AI MODELS',
         title: '企业 AI 模型支持',
         desc: '把 AI 模型接进团队的工作，谁能用、能用多少由公司决定。',
         points: [
@@ -50,8 +41,8 @@ const copy = locale === 'zh'
         listLink: '看 AI 会员的档位和价格',
       },
       product: {
-        label: '/ PRODUCT',
         title: 'CompanyOS',
+        shot: 'CompanyOS 的「做营销」页面：四位专家和各项营销工作的步骤',
         desc: '给小公司老板和团队的 AI 营销工作台：先让它了解您的公司，再按每个账号的读者起草内容。目前提供 Mac 版。',
         points: [
           '公司记忆：记下卖什么、客户是谁、怎么说话、哪些话不能说',
@@ -72,16 +63,12 @@ const copy = locale === 'zh'
       can: '能做什么',
     }
   : {
-      sectionLabel: '/ ENTERPRISE',
-      heroAlt: 'Network nodes joined by green lines across a dark globe',
       title: 'Business VPN, AI membership and cloud Macs',
       description: 'Individual, team and dedicated VPNs, cloud Macs, a dedicated Mac in Australia, AI membership and Claude or Codex account setup: who each one suits, what it starts at and how to get it.',
-      choose: 'Which one do you need?',
       compare: 'Not sure which VPN? Compare the three',
       availability: 'When you apply, tell us where your team is',
       availabilityNote: 'Rules differ from place to place. We first check whether we can provide the service there, then the server region, Mac model and dates. You pay only after that is settled.',
       models: {
-        label: '/ AI MODELS',
         title: 'Enterprise AI model support',
         desc: 'Put AI models to work across your team, with the company deciding who can use them and how much.',
         points: [
@@ -97,8 +84,8 @@ const copy = locale === 'zh'
         listLink: 'See AI membership plans and prices',
       },
       product: {
-        label: '/ PRODUCT',
         title: 'CompanyOS',
+        shot: 'The marketing page of CompanyOS, with four AI experts and the steps of each job',
         desc: 'An AI marketing workspace for small business owners and their teams: it learns your company first, then drafts for the readers of each account. Currently available for Mac.',
         points: [
           'Company memory: what you sell, who buys, how you talk and what you never say',
@@ -119,6 +106,8 @@ const copy = locale === 'zh'
       can: 'What it does',
     };
 
+// Ids that older links to this page use.
+const anchors = ['basic-vpn', 'team-vpn', 'dedicated-vpn', 'remote-mac', 'dedicated-mac', 'ai-membership', 'ai-setup'];
 const COMPANY_OS_URL = 'https://companyos.jracademy.ai/';
 
 const hero = heroes.overview[locale];
@@ -141,26 +130,22 @@ const serviceSchema = [
   locale={locale}
   path={Astro.url.pathname}
   schema={serviceSchema}
-  phoneApp
 >
   <section class="ent-hero">
     <div class="ent-hero__inner container-x">
       <div class="ent-hero__text">
-        <span class="section-label not-phone">{copy.sectionLabel}</span>
         <h1 class="ent-hero__title">{hero.h1}</h1>
         <p class="ent__desc">{hero.lead}</p>
-        <div data-bar-off><ServiceRows locale={locale} /></div>
-        <CurrencySwitch locale={locale} />
       </div>
-      <img class="ent-hero__image not-phone" src="/enterprise/hero-network.webp" alt={copy.heroAlt} width="912" height="621" fetchpriority="high" />
+      <img class="ent-hero__photo" src="/enterprise/imac.webp" alt="" width="960" height="720" fetchpriority="high" />
     </div>
+    {anchors.map(id => <span class="ent-hero__anchor" id={id}></span>)}
+    <div class="container-x" data-bar-off><ServiceShelf locale={locale} /></div>
   </section>
 
   <section class="ent">
     <div class="ent__inner container-x">
-      <BossFacts locale={locale} facts={hero.facts} />
-      <h2 class="ent__title not-phone">{copy.choose}</h2>
-      <div class="not-phone"><OfferCards locale={locale} details /></div>
+      <BossFacts locale={locale} facts={hero.facts} brief={hero.brief} />
       <a class="ent__more" href={localizedHref('/services/enterprise/vpn/', locale)}>{copy.compare} →</a>
 
       <div class="ent__banner">
@@ -170,16 +155,14 @@ const serviceSchema = [
 
       <article class="card-glass ent__card ent__service" id="ai-models">
         <div class="ent__body">
-          <span class="section-label">{copy.models.label}</span>
           <h2 class="ent__title">{copy.models.title}</h2>
           <p class="ent__desc">{copy.models.desc}</p>
           <ul class="ent__points">
             {copy.models.points.map((point) => <li>{point}</li>)}
           </ul>
           <p class="ent__price">{copy.quote}</p>
-          <a href={contactHref} class="btn-primary ent__button">{copy.models.cta} →</a>
+          <a href={contactHref} class="btn-primary ent__button">{copy.models.cta}</a>
         </div>
-        <div class="not-phone"><ModelDiagram locale={locale} /></div>
         <div class="ent__models phone-fold">
           <h3>{copy.models.listTitle}</h3>
           <FoldButton title={copy.models.listTitle} />
@@ -190,10 +173,10 @@ const serviceSchema = [
       </article>
 
       <article class="card-glass ent__card" id="company-os">
-        <span class="section-label">{copy.product.label}</span>
+        <img class="ent__shot" src="/enterprise/company-os.webp" alt={copy.product.shot} width="1280" height="800" loading="lazy" decoding="async" />
+        <div class="ent__body">
         <h2 class="ent__title">{copy.product.title}</h2>
         <p class="ent__desc">{copy.product.desc}</p>
-        <div class="not-phone"><CompanyOsFlow locale={locale} /></div>
         <div class="ent__can phone-fold">
           <h3 class="only-phone">{copy.can}</h3>
           <FoldButton title={copy.can} />
@@ -204,7 +187,8 @@ const serviceSchema = [
         <p class="ent__price-note">{copy.product.note}</p>
         <div class="ent__actions">
           <a href={COMPANY_OS_URL} target="_blank" rel="noreferrer" class="btn-primary">{copy.product.site} ↗</a>
-          <a href={contactHref} class="btn-ghost">{copy.product.cta} →</a>
+          <a href={contactHref} class="btn-ghost">{copy.product.cta}</a>
+        </div>
         </div>
       </article>
 
@@ -219,176 +203,54 @@ const serviceSchema = [
 </BaseLayout>
 
 <style>
-  .ent__more { color: var(--brand-accent); padding-block: var(--space-2); }
+  .ent__more { justify-self: start; align-self: flex-start; color: var(--brand-primary); font-weight: var(--fw-semibold); padding-block: var(--space-2); }
+  .ent { position: relative; z-index: 2; padding-block: 7.2rem 0; }
+  .ent__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7.2rem; }
+  .ent__note { margin-top: 1.2rem; max-width: 76rem; font-size: 1.8rem; }
 
-  .ent {
-    position: relative;
-    padding-block: var(--space-6) var(--space-9);
-    z-index: 2;
-  }
+  /* The photo fills the right side and fades into the page. */
+  .ent-hero { position: relative; z-index: 2; }
+  .ent-hero__inner { position: relative; isolation: isolate; display: flex; align-items: center; min-height: min(52rem, 62vh); }
+  .ent-hero__photo { position: absolute; z-index: -2; right: 0; top: -8rem; width: min(82rem, 62%); height: calc(100% + 12rem); object-fit: cover; object-position: 50% 30%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 60%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(#000 60%, transparent); mask-composite: intersect; }
+  .ent-hero__text { display: grid; gap: 2rem; max-width: 60rem; }
+  .ent-hero__title { font-size: 5.6rem; font-weight: var(--fw-bold); line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+  .ent-hero__text .ent__desc { font-size: 1.9rem; }
+  .ent-hero__anchor { display: block; scroll-margin-top: 11rem; }
 
-  .ent__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .ent__banner {
-    padding: var(--space-6);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-lg);
-    background: rgba(0, 229, 160, 0.06);
-  }
-
-  .ent__note {
-    margin-top: var(--space-3);
-    max-width: 80rem;
-    color: var(--text-secondary);
-    line-height: var(--lh-loose);
-  }
-
-  .ent-hero {
-    position: relative;
-    padding-top: var(--space-9);
-    z-index: 2;
-  }
-
-  .ent-hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-5);
-  }
-
-  .ent-hero__text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .ent-hero__title {
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-snug);
-    letter-spacing: -0.02em;
-  }
-
-  .ent-hero__image {
-    display: block;
-    width: 100%;
-    height: auto;
-    mix-blend-mode: screen;
-  }
-
-  .ent__card.ent__service {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-6);
-  }
-
-  .ent__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .ent__models { grid-column: 1 / -1; display: grid; gap: var(--space-3); min-width: 0; }
-  .ent__models > h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
+  .ent__card { scroll-margin-top: 11rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4.8rem 6.4rem; padding: 5.6rem; border-radius: 3.2rem; }
+  #company-os { padding-left: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); overflow: hidden; background: radial-gradient(90% 120% at 100% 0, #11513d, #0d1f19 72%); }
+  .ent__shot { display: block; width: 100%; height: 100%; min-height: 48rem; object-fit: cover; object-position: 100% 0; border-radius: 0 1.8rem 1.8rem 0; }
+  .ent__card.ent__service { align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .ent__body { display: grid; justify-items: start; gap: 1.6rem; }
+  .ent__service .ent__body { position: sticky; top: 12rem; }
+  .ent__models { display: grid; gap: 1.2rem; min-width: 0; }
+  .ent__models > h3 { font-size: 2rem; line-height: 1.35; }
   .ent__rule { font-weight: var(--fw-semibold); }
+  .ent__title { font-size: var(--fs-h2); font-weight: var(--fw-bold); line-height: 1.2; text-wrap: balance; }
+  .ent__desc { color: var(--text-secondary); font-size: 1.8rem; line-height: 1.6; }
+  .ent__points { display: grid; gap: 1.2rem; margin: 0.8rem 0; padding: 0; list-style: none; }
+  .ent__points li { position: relative; padding-left: 3.2rem; color: var(--text-secondary); }
+  .ent__points li::before { content: ''; position: absolute; left: 0; top: 0.4rem; width: 1.8rem; height: 1.8rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  .ent__price { font-size: 2rem; font-weight: var(--fw-bold); color: var(--text-primary); }
+  .ent__price-note { font-size: 1.5rem; color: var(--text-secondary); }
+  .ent__actions { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 0.8rem; }
+  .ent__cta { display: grid; justify-items: start; gap: 1.6rem; padding-top: 2.4rem; }
+  .ent__cta .btn-primary { margin-top: 0.8rem; }
 
-  .ent__card {
-    scroll-margin-top: 11rem;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-6);
+  @media (max-width: 1199px) {
+    .ent-hero__title { font-size: 4.4rem; }
+    .ent__card, .ent__card.ent__service, #company-os { grid-template-columns: minmax(0, 1fr); padding: 4rem; }
+    .ent__shot { min-height: 0; aspect-ratio: 16 / 10; border-radius: 1.8rem; }
   }
-
-  .ent__title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-snug);
-  }
-
-  .ent__desc {
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .ent__points {
-    display: flex;
-    flex-direction: column;
-    list-style: none;
-    padding: 0;
-  }
-
-  .ent__points li {
-    padding-block: var(--space-2);
-    border-top: 1px solid var(--border-hairline);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .ent__price {
-    font-size: clamp(var(--fs-body), 2vw, var(--fs-h4));
-    font-weight: var(--fw-bold);
-  }
-
-  .ent__price-note {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-  }
-
-  .ent__button {
-    align-self: flex-start;
-    margin-top: var(--space-2);
-  }
-
-  .ent__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: var(--space-2);
-  }
-
-  .ent__cta {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-3);
-    padding-top: var(--space-7);
-  }
-
   @media (max-width: 900px) {
-    .ent { padding-block: 20px 0; }
-    .ent__inner { gap: 20px; }
-    .ent-hero { padding-top: 28px; }
-    .ent-hero__inner { grid-template-columns: minmax(0, 1fr); }
-    .ent-hero__text { gap: 14px; }
-    .ent-hero__title { font-size: 28px; }
     .ent__more { display: inline-flex; align-items: center; min-height: 44px; }
-    .ent__card.ent__service { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .ent__models.phone-fold { gap: 0; border-top: 1px solid var(--border-strong); }
-    .ent__cta { padding-top: 8px; }
-  }
-
-  @media (max-width: 767px) {
-    .ent__banner,
-    .ent__card {
-      padding: var(--space-4);
-    }
-    .ent-hero__inner,
-    .ent__card.ent__service {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ent__card,
-    .ent__card:hover {
-      transition: none;
-      transform: none;
-    }
+    .ent__card, .ent__card.ent__service, #company-os { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 20px; border-radius: var(--r-card); }
+    .ent__title { font-size: 24px; }
+    .ent__body, .ent__service .ent__body { position: static; justify-items: stretch; gap: 12px; }
+    .ent__points { margin: 0; }
+    .ent__note { font-size: 16px; }
+    .ent__models.phone-fold { gap: 0; border-top: 1px solid var(--border-hairline); }
+    .ent__shot { margin-bottom: 8px; border-radius: var(--r-tile); }
+    .ent-hero__photo { height: 400px; }
   }
 </style>

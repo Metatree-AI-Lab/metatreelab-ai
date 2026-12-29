@@ -13,7 +13,6 @@ const sorted = [...consultants].sort((a, b) => a.order - b.order);
 ---
 
 <div class="slide-inner">
-  <span class="slide-label">{slide.label}</span>
 
   <h2 class="slide-title" data-deck-reveal>{slide.title[locale]}</h2>
   <p class="slide-subtitle" data-deck-reveal>{t.deck.consultantsSubtitle}</p>
@@ -63,7 +62,7 @@ const sorted = [...consultants].sort((a, b) => a.order - b.order);
     border-radius: 50%;
     object-fit: cover;
     background: var(--bg-elevated);
-    border: 1px solid var(--border-hairline);
+    border: 0;
     transition: border-color 0.3s var(--ease-out), transform 0.3s var(--ease-out);
   }
   .consultant-chip:hover .consultant-avatar {
@@ -72,28 +71,28 @@ const sorted = [...consultants].sort((a, b) => a.order - b.order);
   }
   .consultant-name {
     font-family: var(--font-sans);
-    font-size: clamp(1rem, 1.2cqi, 1.3rem);
+    font-size: clamp(1.4rem, 1.2cqi, 1.6rem);
     font-weight: 600;
     color: var(--text-primary);
     line-height: 1.1;
     text-align: center;
   }
   .consultant-city {
-    font-family: var(--font-mono);
-    font-size: clamp(0.8rem, 0.95cqi, 1rem);
+    
+    font-size: clamp(1.4rem, 0.95cqi, 1.6rem);
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    
+    
     line-height: 1.1;
     text-align: center;
   }
   .consultants-meta {
     margin-top: clamp(1.6rem, 2.4cqi, 2.4rem);
-    font-family: var(--font-mono);
-    font-size: clamp(1rem, 1.2cqi, 1.3rem);
+    
+    font-size: clamp(1.4rem, 1.2cqi, 1.6rem);
     color: var(--text-tertiary);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    
+    
   }
 
   @media (max-width: 1199px) {

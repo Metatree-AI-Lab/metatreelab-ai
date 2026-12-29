@@ -22,7 +22,7 @@ const year = new Date().getFullYear();
         <p class="footer__tagline">{siteConfig.tagline[locale]}</p>
       </div>
 
-      <div class="footer__nav">
+      <div class="footer__nav footer__nav--wide">
         <a href={localizedHref('/services/enterprise/', locale)}>{t.breadcrumbs.services_enterprise}</a>
         <a href={localizedHref('/services/enterprise/vpn/', locale)}>{t.breadcrumbs.services_vpn}</a>
         {offers.map((offer) => <a href={localizedHref(offer.path, locale)}>{offer.title[locale]}</a>)}
@@ -82,93 +82,17 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer {
-    margin-top: var(--space-10);
-    padding-block: var(--space-7);
-    border-top: 1px solid var(--border-hairline);
-    position: relative;
-    z-index: 2;
-  }
-
-  .footer__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .footer__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-6);
-    flex-wrap: wrap;
-  }
-
-  .footer__brand {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    max-width: 40rem;
-  }
-
-  .footer__logo {
-    font-family: var(--font-sans);
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-  }
-
-  .footer__tagline {
-    color: var(--text-tertiary);
-    font-size: var(--fs-body-sm);
-  }
-
-  .footer__nav {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .footer__nav a {
-    color: var(--text-secondary);
-  }
-
-  .footer__nav a:hover {
-    color: var(--brand-primary);
-  }
-
-  .footer__bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border-hairline);
-    flex-wrap: wrap;
-  }
-
-  .footer__meta,
-  .footer__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
-  }
-
-  .footer__icon-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
-  .footer__icon-link svg {
-    opacity: 0.8;
-  }
-
-  .footer__icon-link:hover svg {
-    opacity: 1;
-  }
+  .footer { margin-top: var(--space-9); padding-block: var(--space-7) 4rem; background: #0b100e; }
+  .footer__inner { display: grid; gap: var(--space-6); }
+  .footer__top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) minmax(0, 0.7fr); gap: 4.8rem; }
+  .footer__brand { display: grid; align-content: start; gap: 0.8rem; }
+  .footer__logo { font-size: var(--fs-h4); font-weight: 700; letter-spacing: -0.02em; }
+  .footer__tagline { color: var(--text-tertiary); font-size: 1.6rem; }
+  .footer__nav { display: grid; align-content: start; gap: 1.2rem 3.2rem; font-size: 1.6rem; }
+  .footer__nav--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer a { color: var(--text-secondary); }
+  .footer a:hover { color: var(--brand-primary); }
+  .footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.6rem 4rem; }
+  .footer__meta, .footer__links { display: flex; flex-wrap: wrap; gap: 1.2rem 2.8rem; }
+  .footer__icon-link { display: inline-flex; align-items: center; gap: 0.35rem; }
 </style>

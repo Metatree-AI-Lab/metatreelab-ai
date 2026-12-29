@@ -8,7 +8,6 @@ const slide = deckSlides[8];
 ---
 
 <div class="slide-inner">
-  <span class="slide-label">{slide.label}</span>
 
   <h2 class="slide-title" data-deck-reveal>{slide.title[locale]}</h2>
 
@@ -40,7 +39,7 @@ const slide = deckSlides[8];
     position: relative;
   }
   .step-num {
-    font-family: var(--font-mono);
+    
     font-size: clamp(3rem, 5cqi, 5.6rem);
     font-weight: 700;
     color: var(--brand-primary);
@@ -59,7 +58,7 @@ const slide = deckSlides[8];
     left: 0;
     width: calc(100% + clamp(1.2rem, 2cqi, 2.4rem));
     height: 0.2rem;
-    background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+    background: var(--brand-primary);
     opacity: 0.3;
   }
   .step-title {
@@ -70,7 +69,7 @@ const slide = deckSlides[8];
     line-height: 1.2;
   }
   .step-desc {
-    font-size: clamp(1rem, 1.3cqi, 1.3rem);
+    font-size: clamp(1.4rem, 1.3cqi, 1.6rem);
     color: var(--text-secondary);
     line-height: 1.5;
     margin: 0;

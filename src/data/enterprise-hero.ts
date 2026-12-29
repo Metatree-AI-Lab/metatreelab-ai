@@ -6,7 +6,8 @@ import type { OfferId } from './offers';
  * The first screen of each enterprise page, written for the owner of a company: what it saves, how soon it works,
  * who runs it and who to ask. Prices are not repeated here. Everything said here has to be true today.
  */
-export type HeroCopy = { h1: string; lead: string; facts: { saves: string; ready: string; runs: string; help?: string } };
+type Facts = { saves: string; ready: string; runs: string; help?: string };
+export type HeroCopy = { h1: string; lead: string; facts: Facts; /** The same facts on phones, one short line each. */ brief?: Omit<Facts, 'help'> };
 export const factNames: Record<Locale, Record<keyof HeroCopy['facts'], string>> = {
   zh: { saves: '省什么事', ready: '多久能用', runs: '谁来管', help: '出问题找谁' },
   en: { saves: 'What it saves you', ready: 'How soon', runs: 'Who runs it', help: 'Who to ask' },
@@ -22,6 +23,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
         ready: '共享 VPN 和 AI 会员注册、充值后自己开通。其他几项先和我们确认，再付款。',
         runs: '你指定管理员，在后台给员工分席位、收回席位。',
       },
+      brief: { saves: 'VPN 和 AI 从公司余额扣，员工不用垫钱', ready: '共享 VPN 和 AI 自己开通，其他先确认再付款', runs: '你指定管理员，在后台分席位、收席位' },
     },
     en: {
       h1: 'VPN, AI and Macs for your company, in one place',
@@ -31,6 +33,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
         ready: 'Shared VPN and AI membership: sign up, top up and start them yourself. For the rest, we confirm with you before you pay.',
         runs: 'You choose the admin, who gives out seats and takes them back online.',
       },
+      brief: { saves: 'VPN and AI come off the company balance, not your staff', ready: 'Start shared VPN and AI yourself. We confirm the rest first', runs: 'Your admin gives out seats and takes them back' },
     },
   },
   'vpn': {
@@ -58,11 +61,13 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
       h1: '个人 VPN：一个人，一个账号',
       lead: '只有你自己用，不用填公司名。只连一个国家，选轻量版更省。',
       facts: { saves: '不用填公司资料，也不用管席位。', ready: '注册、充值，点“开通”，马上能用。', runs: '你自己，登录后台就能管。' },
+      brief: { saves: '不用填公司资料', ready: '注册、充值，点“开通”，马上能用', runs: '你自己在后台管' },
     },
     en: {
       h1: 'Personal VPN: one person, one account',
       lead: 'Just for you, with no company name needed. If you only use one country, Light costs less.',
       facts: { saves: 'No company details to fill in and no seats to manage.', ready: 'Sign up, top up and open it. It works right away.', runs: 'You do, from your own client portal.' },
+      brief: { saves: 'No company details to fill in', ready: 'Sign up, top up, open it, and it works', runs: 'You run it from your own portal' },
     },
   },
   'team-vpn': {
@@ -106,6 +111,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
         ready: whenOpen('买好时间就能开机，机器准备好就能连。', '先提交申请，不收钱。确认有机器、谈好总价，再付款开通。'),
         runs: '机器由我们准备，哪些人能用由你们定。',
       },
+      brief: { saves: '不用专门买 Mac，没用完的时间留着下次用', ready: whenOpen('买好时间就能开机，准备好就能连', '申请不收钱，确认有机器再付款'), runs: '机器我们准备，谁能用你们定' },
     },
     en: {
       h1: 'Cloud Mac: build iPhone apps without buying a Mac',
@@ -115,6 +121,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
         ready: whenOpen('Buy time, start the Mac, and connect once it is ready.', 'Apply first, free of charge. You pay after we confirm a Mac is available and agree the total.'),
         runs: 'We prepare the machine, and you decide who can use it.',
       },
+      brief: { saves: 'No Mac to buy, and unused time stays for next time', ready: whenOpen('Buy time, start it, and connect once it is ready', 'Applying is free. Pay once we confirm a Mac'), runs: 'We prepare the Mac, you decide who uses it' },
     },
   },
   'dedicated-mac': {

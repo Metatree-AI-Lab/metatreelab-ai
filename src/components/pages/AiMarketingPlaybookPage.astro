@@ -13,8 +13,6 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ PLAYBOOK · AI MARKETING',
-      eyebrow: '把 AI 用起来，靠的是搭流水线',
       title: '从手写 1 条小红书，到自动跑 4 个平台的营销流水线。',
       subtitle: '匠人学院的内容每天就是这套流水线做出来的。一共 4 步，外加第 5 步企业长期记忆。真正把 AI 用起来，不是偶尔问它一句，是搭好一条流水线。',
       heroMeta: ['4 步演进', '6 个 Claude Skill', '4 平台同步', '3 倍产出'],
@@ -24,11 +22,11 @@ const copy = locale === 'zh'
         '第 5 步：把整条流水线装进企业记忆系统',
       ],
 
-      thesisLabel: '/ 为什么说这才叫把 AI 用起来',
+      thesisLabel: '为什么说这才叫把 AI 用起来',
       thesisQuote: '把 AI 用起来，不是"问一句答一句"，是搭流水线。',
       thesisBody: '写一次提示词再复制粘贴，不算真正用起来。真正用起来是：选题、写作、配图、发布、追踪、学习整条自动跑，人只做决策和调整。这里把它拆成 4 步，每一步都能落地、能外包、能验收。第 5 步是最终形态：多条流水线共享同一个企业记忆层。',
 
-      stepsHeading: '/ 4 步走',
+      stepsHeading: '4 步走',
       stepsDesc: '从手工到企业化，每一步都对应 Metatree 的一个交付服务。你只要确认现在卡在哪一步，下一步就有现成的服务接上。',
 
       step1: {
@@ -145,7 +143,7 @@ const copy = locale === 'zh'
           skill: '/master-author',
           tagline: '所有版本只认这一份',
         },
-        variantsLayer: '第 2 层 · 各平台改写（每个平台一个 Skill，同时进行）',
+        variantsLayer: '各平台改写（每个平台一个 Skill，同时进行）',
         variants: [
           { icon: '𝕏', name: 'X', skill: '/x-variant', text: '280 字 · 开头钩子 + 拆成多条', image: '16:9 横图 · 关键数字大字报' },
           { icon: '📕', name: '小红书', skill: '/xhs-variant', text: '400-600 字 · emoji + 话题 + 痛点', image: '3:4 竖版 · 9 图集 · 标题大字' },
@@ -226,7 +224,7 @@ const copy = locale === 'zh'
         servicePill: { label: 'Metatree 交付', value: '企业级记忆平台 · Hermes Agent', href: '/services/digital-employee/' },
       },
 
-      whereHeading: '/ 你现在卡在哪一步？',
+      whereHeading: '你现在卡在哪一步？',
       whereDesc: '99% 的团队卡在第 1 步。我们不是让你一下跳到第 5 步，而是把你从你的现状推进到下一步 — 每一次推进都是一项具体的服务。',
       whereSteps: [
         { step: '第 1 → 2 步', from: '手写一条', to: '模板化每周自动跑', service: 'Claude Cowork 搭建', duration: '1-2 周' },
@@ -237,7 +235,7 @@ const copy = locale === 'zh'
       ],
       whereTable: ['演进', '从', '到', 'Metatree 交付', '周期'],
 
-      proofHeading: '/ 这不是 PPT，我们自己每天在跑',
+      proofHeading: '这不是 PPT，我们自己每天在跑',
       proofItems: [
         { label: '本案例源', text: '匠人学院（Metatree 母公司）的营销流水线：一份主稿加各平台改写，/master-author /xhs-variant /linkedin-variant /mp-variant /imagery-adapter /publisher 6 个 Claude Skill 每天在跑。' },
         { label: '内容产能', text: '从 1 人 4 小时手写 4 条，到 1 人 30 分钟跑 4 平台 12 条。3 倍产出，1/8 时间。' },
@@ -245,14 +243,12 @@ const copy = locale === 'zh'
         { label: '可复制', text: '这些 Claude Skill 是文件，不是 SaaS。装到你的 Claude Cowork 里就能用，离职带不走。' },
       ],
 
-      ctaHeading: '/ 30 分钟，看看你在哪一步',
+      ctaHeading: '30 分钟，看看你在哪一步',
       ctaBody: '我们一起看你现在卡在哪一步、需要哪条流水线、想要怎样的反馈循环。出来就是一份可执行的 4 周推进方案。',
       ctaButton: '预约 →',
       ctaButtonHref: '/contact/',
     }
   : {
-      sectionLabel: '/ PLAYBOOK · AI MARKETING',
-      eyebrow: 'CHAPTER 5 · AI ADOPTION IS NOT USING AI — IT IS BUILDING A PIPELINE',
       title: 'From one hand-written Xiaohongshu post to a 4-platform marketing pipeline that runs itself.',
       subtitle: 'This is the pipeline we use every day to ship content for JR Academy — four steps of evolution plus a Step 5 enterprise memory layer. This is what real AI Adoption looks like: not "using" AI, but building pipelines.',
       heroMeta: ['4-step ramp', '6 Claude Skills', '4 platforms', '3× output'],
@@ -262,15 +258,15 @@ const copy = locale === 'zh'
         'Step 5 = the whole pipeline lifted into an enterprise memory system',
       ],
 
-      thesisLabel: '/ THESIS · why this is what AI adoption actually looks like',
+      thesisLabel: 'Why this is what AI adoption actually looks like',
       thesisQuote: 'AI Adoption is not "using AI" — it is building pipelines.',
       thesisBody: 'One-shot prompting + copy/paste is not adoption. Real adoption means topic selection / drafting / imagery / publishing / tracking / learning all running on rails, with humans only making decisions and tuning. This playbook breaks that ramp into four concrete steps — each one is something you can scope, ship and verify. Step 5 is the endgame: multiple pipelines sharing a single enterprise memory layer.',
 
-      stepsHeading: '/ THE 4-STEP RAMP',
+      stepsHeading: 'Four steps',
       stepsDesc: 'From hand-cranking to enterprise-grade. Every step maps to a Metatree delivery. Identify where you are stuck — the next service is the one that unsticks you.',
 
       step1: {
-        badge: 'STEP 1',
+        badge: 'Step 1',
         badgeLabel: 'The way everyone knows',
         title: 'Type a prompt into ChatGPT and paste into Xiaohongshu',
         desc: 'This is what 99% of teams mean by "using AI" — one-shot, manual, single platform. Two minutes per post. Zero automation. Does not scale.',
@@ -291,7 +287,7 @@ const copy = locale === 'zh'
       },
 
       step2: {
-        badge: 'STEP 2',
+        badge: 'Step 2',
         badgeLabel: 'Templated automation',
         title: 'AI executes. You only decide.',
         desc: 'Configure once. Run weekly. Your job shifts from "writing posts" to "approving posts".',
@@ -308,7 +304,7 @@ const copy = locale === 'zh'
       },
 
       step3: {
-        badge: 'STEP 3',
+        badge: 'Step 3',
         badgeLabel: 'Auto topic discovery + multi-platform fan-out',
         title: 'Stop being a content creator — become a content architect.',
         desc: 'Five-layer pipeline + five Claude Skills. Topics stop coming from "what you feel like writing" and start coming from data. One topic, four platform-specific variants.',
@@ -372,18 +368,18 @@ const copy = locale === 'zh'
       },
 
       step35: {
-        badge: 'STEP 3.5',
+        badge: 'Step 3.5',
         badgeLabel: 'The JR Academy approach (upgraded pipeline)',
         title: '1 Master fans out to N platforms. Edit once, propagate everywhere.',
         desc: 'This is what JR Academy actually runs — not four parallel platform pipelines, but one Master + per-platform variant transformers. Single source of truth. Feedback flows back to Master. The next Master is data-driven.',
         master: {
           layer: 'LAYER 01 · SOURCE',
-          name: 'MASTER',
+          name: 'Master',
           detail: ['1 master article + 1 base asset pack', 'Full argument + data + cases', '1 base hi-res image set', 'Brand tone / compliance rules'],
           skill: '/master-author',
-          tagline: 'SINGLE SOURCE OF TRUTH',
+          tagline: 'The single source of truth',
         },
-        variantsLayer: 'LAYER 02 · VARIANT TRANSFORMERS (per-platform Skills · parallel)',
+        variantsLayer: 'One version per platform (per-platform Skills · parallel)',
         variants: [
           { icon: '𝕏', name: 'X', skill: '/x-variant', text: '280 chars · hook + thread breakdown', image: '16:9 · big-number poster' },
           { icon: '📕', name: 'Xiaohongshu', skill: '/xhs-variant', text: '400-600 chars · emoji + hashtags + pain', image: '3:4 portrait · 9-image set · big title' },
@@ -391,15 +387,15 @@ const copy = locale === 'zh'
           { icon: '📰', name: 'WeChat MP', skill: '/mp-variant', text: '1500-2500 chars · formatted + quotes + CTA', image: '900×500 header + body images' },
         ],
         publish: { layer: 'LAYER 03', name: 'Parallel Publish', detail: ['4-platform simultaneous publish', 'Schedule + offset peaks', 'Engagement ingest'], skill: '/publisher' },
-        feedbackBadge: 'FEEDBACK LOOP',
+        feedbackBadge: 'Feedback loop',
         feedbackText: '4-platform engagement → flows back to Master → AI learns "which hook / which image works on which platform" → next Master is data-driven',
-        vsBadge: 'VS STEP 3',
+        vsBadge: 'Compared with step 3',
         vsText: 'Edit one data point / hook / claim = 4 platforms updated simultaneously. This is a team-scale pipeline.',
         servicePill: { label: 'Metatree delivers', value: 'AI Agent Workflow Automation · Custom LLM Applications', href: '/services/ai/' },
       },
 
       step4: {
-        badge: 'STEP 4',
+        badge: 'Step 4',
         badgeLabel: 'Full pipeline + learning loop',
         title: 'A system that gets better on its own — this is an AI-native team.',
         desc: 'Five-node loop + central feedback hub. Engagement flows back, AI adjusts weights, the next round picks topics more accurately.',
@@ -433,7 +429,7 @@ const copy = locale === 'zh'
       },
 
       step5: {
-        badge: 'STEP 5',
+        badge: 'Step 5',
         badgeLabel: 'Enterprise long-term memory · beyond one pipeline',
         title: 'Lift the marketing pipeline into enterprise memory. The AI becomes a coworker.',
         desc: 'AI without memory = tool. AI with memory = coworker. Marketing is only the first pipeline — Step 5 unifies employees, knowledge base and business state into one memory layer that every pipeline shares.',
@@ -464,18 +460,18 @@ const copy = locale === 'zh'
         servicePill: { label: 'Metatree delivers', value: 'Enterprise Memory Platform · Hermes Agent', href: '/services/digital-employee/' },
       },
 
-      whereHeading: '/ Where are you stuck right now?',
+      whereHeading: 'Where are you stuck right now?',
       whereDesc: '99% of teams are stuck at Step 1. Our job is not to teleport you to Step 5 — it is to move you from your current step to the next one. Every move is a concrete service.',
       whereSteps: [
-        { step: 'STEP 1 → 2', from: 'Hand-written posts', to: 'Templated weekly auto-run', service: 'Claude Cowork Setup', duration: '1-2 weeks' },
-        { step: 'STEP 2 → 3', from: 'Templated', to: '5-layer pipeline + auto-topic', service: 'AI Agent Workflow Automation', duration: '2-4 weeks' },
-        { step: 'STEP 3 → 3.5', from: '4 parallel platform pipelines', to: 'Master/Variant single source', service: 'Custom LLM Applications', duration: '3-5 weeks' },
-        { step: 'STEP 3.5 → 4', from: 'Manual weight tuning', to: 'Self-improving feedback loop', service: 'Hermes Agent Implementation', duration: '1-3 weeks' },
-        { step: 'STEP 4 → 5', from: 'One pipeline', to: 'Enterprise memory across many', service: 'Enterprise Memory Platform', duration: '4-8 weeks' },
+        { step: 'Step 1 → 2', from: 'Hand-written posts', to: 'Templated weekly auto-run', service: 'Claude Cowork Setup', duration: '1-2 weeks' },
+        { step: 'Step 2 → 3', from: 'Templated', to: '5-layer pipeline + auto-topic', service: 'AI Agent Workflow Automation', duration: '2-4 weeks' },
+        { step: 'Step 3 → 3.5', from: '4 parallel platform pipelines', to: 'Master/Variant single source', service: 'Custom LLM Applications', duration: '3-5 weeks' },
+        { step: 'Step 3.5 → 4', from: 'Manual weight tuning', to: 'Self-improving feedback loop', service: 'Hermes Agent Implementation', duration: '1-3 weeks' },
+        { step: 'Step 4 → 5', from: 'One pipeline', to: 'Enterprise memory across many', service: 'Enterprise Memory Platform', duration: '4-8 weeks' },
       ],
       whereTable: ['Move', 'From', 'To', 'Metatree delivers', 'Cycle'],
 
-      proofHeading: '/ This is not slideware — we run it every day',
+      proofHeading: 'We run it every day',
       proofItems: [
         { label: 'Source case', text: 'JR Academy (Metatree\'s parent) — Master/Variant architecture + /master-author /xhs-variant /linkedin-variant /mp-variant /imagery-adapter /publisher (6 Claude Skills), running daily.' },
         { label: 'Content output', text: 'From 1 person × 4 hours hand-writing 4 posts, to 1 person × 30 min running 4 platforms × 12 posts. 3× output at 1/8 the time.' },
@@ -483,7 +479,7 @@ const copy = locale === 'zh'
         { label: 'Portable', text: 'These Claude Skills are files, not SaaS. Drop them into your Claude Cowork — your team owns them. Nobody walks out the door with them.' },
       ],
 
-      ctaHeading: '/ 30-min playbook session',
+      ctaHeading: '30-min playbook session',
       ctaBody: 'We look at where you are stuck, which pipeline you need, what feedback loop matters most. You leave with a concrete 4-week ramp plan.',
       ctaButton: 'Book →',
       ctaButtonHref: '/contact/',
@@ -500,398 +496,133 @@ const description = locale === 'zh'
   locale={locale}
   path={Astro.url.pathname}
 >
-  <PageHero
-    sectionLabel={copy.sectionLabel}
-    title={copy.title}
-    subtitle={copy.subtitle}
-    variant="split"
-    eyebrow={copy.eyebrow}
-    metaItems={copy.heroMeta}
-    railItems={copy.heroRail}
-  />
+  <PageHero title={copy.title} subtitle={copy.subtitle} metaItems={copy.heroMeta} />
 
-  <!-- THESIS -->
-  <section class="pb-thesis">
-    <div class="pb-thesis__inner container-x">
-      <span class="section-label">{copy.thesisLabel}</span>
-      <blockquote class="pb-thesis__quote">{copy.thesisQuote}</blockquote>
-      <p class="pb-thesis__body">{copy.thesisBody}</p>
+  <section class="container-x">
+    <div class="panel panel--brand pb__thesis">
+      <h2>{copy.thesisLabel}</h2>
+      <blockquote>{copy.thesisQuote}</blockquote>
+      <p>{copy.thesisBody}</p>
     </div>
   </section>
 
-  <!-- STEPS INTRO -->
-  <section class="pb-intro">
-    <div class="pb-intro__inner container-x">
-      <span class="section-label">{copy.stepsHeading}</span>
-      <p class="pb-intro__desc">{copy.stepsDesc}</p>
-    </div>
+  <section class="part container-x">
+    <div class="part__head pb__intro"><h2 class="section-title">{copy.stepsHeading}</h2><p>{copy.stepsDesc}</p></div>
+    <div class="part__head"><p class="pb__badge">{copy.step1.badge}{locale === 'zh' ? '：' : ': '}{copy.step1.badgeLabel}</p><h2 class="section-title">{copy.step1.title}</h2><p>{copy.step1.desc}</p></div>
+    <ol class="pb__row">{copy.step1.flow.map((n) => <li><h3>{n.label}</h3><p>{n.detail}</p></li>)}</ol>
+    <dl class="pb__stats">{copy.step1.stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
+    <p class="pb__hook">{copy.step1.hookLine}</p>
   </section>
 
-  <!-- STEP 1 -->
-  <section class="pb-step pb-step--1">
-    <div class="pb-step__inner container-x">
-      <div class="pb-step__head">
-        <span class="pb-step__badge">{copy.step1.badge} · {copy.step1.badgeLabel}</span>
-        <h2 class="pb-step__title">{copy.step1.title}</h2>
-        <p class="pb-step__desc">{copy.step1.desc}</p>
-      </div>
+  <section class="part container-x">
+    <div class="part__head"><p class="pb__badge">{copy.step2.badge}{locale === 'zh' ? '：' : ': '}{copy.step2.badgeLabel}</p><h2 class="section-title">{copy.step2.title}</h2><p>{copy.step2.desc}</p></div>
+    <ol class="pb__row pb__row--5">{copy.step2.stages.map((s) => <li><h3>{s.title}</h3><p>{s.detail}</p></li>)}</ol>
+    <div class="cards cards--2 pb__gap">
+      <div class="panel"><h3>{copy.step1.badge}</h3><p>{copy.step2.before}</p></div>
+      <div class="panel panel--brand"><h3>{copy.step2.badge}</h3><p>{copy.step2.after}</p></div>
+    </div>
+    {copy.step2.servicePill && <p class="pb__service">{copy.step2.servicePill.label}{locale === 'zh' ? '：' : ': '}<a class="link" href={localizedHref(copy.step2.servicePill.href, locale)}>{copy.step2.servicePill.value}</a></p>}
+  </section>
 
-      <div class="pb-flow">
-        {copy.step1.flow.map((n, i) => (
-          <Fragment>
-            <div class="pb-flow__node">
-              <div class="pb-flow__icon">{n.icon}</div>
-              <div class="pb-flow__label">{n.label}</div>
-              <div class="pb-flow__detail">{n.detail}</div>
-            </div>
-            {i < copy.step1.flow.length - 1 && <span class="pb-flow__arrow">→</span>}
-          </Fragment>
+  <section class="part container-x">
+    <div class="part__head"><p class="pb__badge">{copy.step3.badge}{locale === 'zh' ? '：' : ': '}{copy.step3.badgeLabel}</p><h2 class="section-title">{copy.step3.title}</h2><p>{copy.step3.desc}</p></div>
+    <dl class="pairs panel">
+      {copy.step3.layers.map((layer) => (
+        <div>
+          <dt>{layer.tagLabel}<span>Skill: {layer.skill}</span></dt>
+          <dd><ul class="pb__nodes">{layer.nodes.map((n) => <li><b>{n.label}</b>{n.hint && <span>{n.hint}</span>}</li>)}</ul></dd>
+        </div>
+      ))}
+    </dl>
+    {copy.step3.servicePill && <p class="pb__service">{copy.step3.servicePill.label}{locale === 'zh' ? '：' : ': '}<a class="link" href={localizedHref(copy.step3.servicePill.href, locale)}>{copy.step3.servicePill.value}</a></p>}
+  </section>
+
+  <section class="part container-x">
+    <div class="part__head"><p class="pb__badge">{copy.step35.badge}{locale === 'zh' ? '：' : ': '}{copy.step35.badgeLabel}</p><h2 class="section-title">{copy.step35.title}</h2><p>{copy.step35.desc}</p></div>
+    <div class="pb__master">
+      <article class="panel panel--brand">
+        <h3>{copy.step35.master.name}</h3>
+        <ul class="checks">{copy.step35.master.detail.map((d) => <li>{d}</li>)}</ul>
+        <p>{copy.step35.master.tagline}</p>
+        <p class="pb__skill">Skill: {copy.step35.master.skill}</p>
+      </article>
+      <div class="pb__variants">
+        <p>{copy.step35.variantsLayer}</p>
+        {copy.step35.variants.map((v) => (
+          <article class="panel"><h3>{v.name}</h3><p>{v.text}</p><p>{v.image}</p><p class="pb__skill">Skill: {v.skill}</p></article>
         ))}
       </div>
+      <article class="panel">
+        <h3>{copy.step35.publish.name}</h3>
+        <ul class="checks">{copy.step35.publish.detail.map((d) => <li>{d}</li>)}</ul>
+        <p class="pb__skill">Skill: {copy.step35.publish.skill}</p>
+      </article>
+    </div>
+    <ul class="words pb__gap">
+      <li><h3>{copy.step35.feedbackBadge}</h3><p>{copy.step35.feedbackText}</p></li>
+      <li><h3>{copy.step35.vsBadge}</h3><p>{copy.step35.vsText}</p></li>
+    </ul>
+    {copy.step35.servicePill && <p class="pb__service">{copy.step35.servicePill.label}{locale === 'zh' ? '：' : ': '}<a class="link" href={localizedHref(copy.step35.servicePill.href, locale)}>{copy.step35.servicePill.value}</a></p>}
+  </section>
 
-      <div class="pb-stats">
-        {copy.step1.stats.map((s) => (
-          <div class="pb-stat">
-            <span class="pb-stat__label">{s.label}</span>
-            <span class="pb-stat__value">{s.value}</span>
-          </div>
-        ))}
-      </div>
+  <section class="part container-x">
+    <div class="part__head"><p class="pb__badge">{copy.step4.badge}{locale === 'zh' ? '：' : ': '}{copy.step4.badgeLabel}</p><h2 class="section-title">{copy.step4.title}</h2><p>{copy.step4.desc}</p></div>
+    <div class="panel pb__loop">
+      <ol>{copy.step4.nodes.map((n) => <li><h3>{n.label}</h3><p>{n.sub}</p></li>)}</ol>
+      <p><b>{copy.step4.feedbackHubName}</b> {copy.step4.feedbackHubDetail}</p>
+    </div>
+    <div class="cards cards--2 pb__gap">
+      {copy.step4.compare.map((c, i) => (
+        <article class:list={['panel', i > 0 && 'panel--brand']}>
+          <h3>{c.team}</h3>
+          <ul class="checks">{c.detail.map((d) => <li>{d}</li>)}</ul>
+          <dl class="pb__facts">
+            <div><dt>{locale === 'zh' ? '用时' : 'Time'}</dt><dd>{c.time}</dd></div>
+            <div><dt>{locale === 'zh' ? '产出' : 'Output'}</dt><dd>{c.output}</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+    {copy.step4.servicePill && <p class="pb__service">{copy.step4.servicePill.label}{locale === 'zh' ? '：' : ': '}<a class="link" href={localizedHref(copy.step4.servicePill.href, locale)}>{copy.step4.servicePill.value}</a></p>}
+  </section>
 
-      <p class="pb-step__hook">↓ {copy.step1.hookLine}</p>
+  <section class="part container-x">
+    <div class="part__head"><p class="pb__badge">{copy.step5.badge}{locale === 'zh' ? '：' : ': '}{copy.step5.badgeLabel}</p><h2 class="section-title">{copy.step5.title}</h2><p>{copy.step5.desc}</p></div>
+    <h3 class="pb__sub">{locale === 'zh' ? '记住什么' : 'What it remembers'}</h3>
+    <ul class="words">{copy.step5.inputs.map((input) => <li><h4>{input.title}</h4><ul class="checks">{input.items.map((it) => <li>{it}</li>)}</ul></li>)}</ul>
+    <div class="panel panel--brand pb__gap">
+      <h3 class="pb__sub">{locale === 'zh' ? '能做什么' : 'What it does with it'}</h3>
+      <ul class="words pb__out">{copy.step5.outputs.map((o) => <li><h4>{o.title}</h4><p>{o.example}</p></li>)}</ul>
+    </div>
+    {copy.step5.servicePill && <p class="pb__service">{copy.step5.servicePill.label}{locale === 'zh' ? '：' : ': '}<a class="link" href={localizedHref(copy.step5.servicePill.href, locale)}>{copy.step5.servicePill.value}</a></p>}
+  </section>
+
+  <section class="part container-x">
+    <div class="part__head"><h2 class="section-title">{copy.whereHeading}</h2><p>{copy.whereDesc}</p></div>
+    <div class="pb__table panel" role="table">
+      <div role="row">{copy.whereTable.map((h) => <span role="columnheader">{h}</span>)}</div>
+      {copy.whereSteps.map((row) => (
+        <div role="row">
+          <b role="cell">{row.step}</b>
+          <span role="cell" data-label={copy.whereTable[1]}>{row.from}</span>
+          <span role="cell" data-label={copy.whereTable[2]}>{row.to}</span>
+          <span role="cell" data-label={copy.whereTable[3]}>{row.service}</span>
+          <span role="cell" data-label={copy.whereTable[4]}>{row.duration}</span>
+        </div>
+      ))}
     </div>
   </section>
 
-  <!-- STEP 2 -->
-  <section class="pb-step pb-step--2">
-    <div class="pb-step__inner container-x">
-      <div class="pb-step__head">
-        <span class="pb-step__badge pb-step__badge--accent">{copy.step2.badge} · {copy.step2.badgeLabel}</span>
-        <h2 class="pb-step__title">{copy.step2.title}</h2>
-        <p class="pb-step__desc">{copy.step2.desc}</p>
-      </div>
-
-      <div class="pb-pipeline pb-pipeline--5col">
-        {copy.step2.stages.map((s, i) => (
-          <Fragment>
-            <div class="pb-pipeline__stage">
-              <span class="pb-pipeline__tag">{s.tag}</span>
-              <h3 class="pb-pipeline__title">{s.title}</h3>
-              <p class="pb-pipeline__detail">{s.detail}</p>
-              <span class="pb-pipeline__index">0{i + 1}</span>
-            </div>
-            {i < copy.step2.stages.length - 1 && <span class="pb-pipeline__arrow">→</span>}
-          </Fragment>
-        ))}
-      </div>
-
-      <div class="pb-compare">
-        <div class="pb-compare__col pb-compare__col--before">
-          <span class="pb-compare__tag">BEFORE · STEP 1</span>
-          <p>{copy.step2.before}</p>
-        </div>
-        <div class="pb-compare__col pb-compare__col--after">
-          <span class="pb-compare__tag">NOW · STEP 2</span>
-          <p>{copy.step2.after}</p>
-        </div>
-      </div>
-
-      {copy.step2.servicePill && (
-        <a href={localizedHref(copy.step2.servicePill.href, locale)} class="pb-pill">
-          <span class="pb-pill__label">{copy.step2.servicePill.label}</span>
-          <span class="pb-pill__value">{copy.step2.servicePill.value}</span>
-          <span class="pb-pill__arrow">→</span>
-        </a>
-      )}
-    </div>
+  <section class="part container-x">
+    <h2 class="section-title">{copy.proofHeading}</h2>
+    <ul class="words">{copy.proofItems.map((item) => <li><h3>{item.label}</h3><p>{item.text}</p></li>)}</ul>
   </section>
 
-  <!-- STEP 3 -->
-  <section class="pb-step pb-step--3">
-    <div class="pb-step__inner container-x">
-      <div class="pb-step__head">
-        <span class="pb-step__badge pb-step__badge--accent">{copy.step3.badge} · {copy.step3.badgeLabel}</span>
-        <h2 class="pb-step__title">{copy.step3.title}</h2>
-        <p class="pb-step__desc">{copy.step3.desc}</p>
-      </div>
-
-      <div class="pb-layers">
-        {copy.step3.layers.map((layer) => (
-          <div class="pb-layer">
-            <div class="pb-layer__head">
-              <span class="pb-layer__tag">LAYER {layer.tag}</span>
-              <h3 class="pb-layer__title">{layer.tagLabel}</h3>
-              <span class="pb-layer__skill">SKILL · {layer.skill}</span>
-            </div>
-            <div class="pb-layer__nodes">
-              {layer.nodes.map((n) => (
-                <div class="pb-layer__node">
-                  <span class="pb-layer__node-name">{n.label}</span>
-                  {n.hint && <span class="pb-layer__node-hint">{n.hint}</span>}
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div class="pb-signature">{copy.step3.signature}</div>
-
-      {copy.step3.servicePill && (
-        <a href={localizedHref(copy.step3.servicePill.href, locale)} class="pb-pill">
-          <span class="pb-pill__label">{copy.step3.servicePill.label}</span>
-          <span class="pb-pill__value">{copy.step3.servicePill.value}</span>
-          <span class="pb-pill__arrow">→</span>
-        </a>
-      )}
-    </div>
-  </section>
-
-  <!-- STEP 3.5 — Master / Variant -->
-  <section class="pb-step pb-step--35">
-    <div class="pb-step__inner container-x">
-      <div class="pb-step__head">
-        <span class="pb-step__badge pb-step__badge--flagship">{copy.step35.badge} · {copy.step35.badgeLabel}</span>
-        <h2 class="pb-step__title">{copy.step35.title}</h2>
-        <p class="pb-step__desc">{copy.step35.desc}</p>
-      </div>
-
-      <div class="pb-mv">
-        <!-- Master -->
-        <div class="pb-mv__master">
-          <span class="pb-mv__layer">{copy.step35.master.layer}</span>
-          <h3 class="pb-mv__master-title">📄 {copy.step35.master.name}</h3>
-          <ul class="pb-mv__list">
-            {copy.step35.master.detail.map((d) => <li>· {d}</li>)}
-          </ul>
-          <div class="pb-mv__skill">
-            <span class="pb-mv__skill-label">SKILL</span>
-            <span class="pb-mv__skill-value">{copy.step35.master.skill}</span>
-          </div>
-          <span class="pb-mv__truth">{copy.step35.master.tagline}</span>
-        </div>
-
-        <!-- Variants -->
-        <div class="pb-mv__variants">
-          <span class="pb-mv__layer">{copy.step35.variantsLayer}</span>
-          {copy.step35.variants.map((v) => (
-            <div class="pb-mv__variant">
-              <div class="pb-mv__variant-id">
-                <span class="pb-mv__variant-icon">{v.icon}</span>
-                <span class="pb-mv__variant-name">{v.name}</span>
-                <span class="pb-mv__variant-skill">{v.skill}</span>
-              </div>
-              <div class="pb-mv__variant-spec">
-                <span class="pb-mv__spec-label">TEXT</span>
-                <span>{v.text}</span>
-              </div>
-              <div class="pb-mv__variant-spec">
-                <span class="pb-mv__spec-label">IMAGE</span>
-                <span>{v.image}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <!-- Publish -->
-        <div class="pb-mv__publish">
-          <span class="pb-mv__layer">{copy.step35.publish.layer}</span>
-          <h3 class="pb-mv__publish-title">🚀 {copy.step35.publish.name}</h3>
-          <ul class="pb-mv__list">
-            {copy.step35.publish.detail.map((d) => <li>· {d}</li>)}
-          </ul>
-          <div class="pb-mv__skill">
-            <span class="pb-mv__skill-label">SKILL</span>
-            <span class="pb-mv__skill-value">{copy.step35.publish.skill}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="pb-mv__footer">
-        <div class="pb-mv__feedback">
-          <span class="pb-mv__feedback-badge">{copy.step35.feedbackBadge}</span>
-          <span>{copy.step35.feedbackText}</span>
-        </div>
-        <div class="pb-mv__vs">
-          <span class="pb-mv__vs-badge">{copy.step35.vsBadge}</span>
-          <span>{copy.step35.vsText}</span>
-        </div>
-      </div>
-
-      {copy.step35.servicePill && (
-        <a href={localizedHref(copy.step35.servicePill.href, locale)} class="pb-pill">
-          <span class="pb-pill__label">{copy.step35.servicePill.label}</span>
-          <span class="pb-pill__value">{copy.step35.servicePill.value}</span>
-          <span class="pb-pill__arrow">→</span>
-        </a>
-      )}
-    </div>
-  </section>
-
-  <!-- STEP 4 — full pipeline + feedback loop -->
-  <section class="pb-step pb-step--4">
-    <div class="pb-step__inner container-x">
-      <div class="pb-step__head">
-        <span class="pb-step__badge pb-step__badge--accent">{copy.step4.badge} · {copy.step4.badgeLabel}</span>
-        <h2 class="pb-step__title">{copy.step4.title}</h2>
-        <p class="pb-step__desc">{copy.step4.desc}</p>
-      </div>
-
-      <div class="pb-loop">
-        <div class="pb-loop__cycle">
-          {copy.step4.nodes.map((n, i) => (
-            <Fragment>
-              <div class="pb-loop__node">
-                <span class="pb-loop__num">0{i + 1}</span>
-                <span class="pb-loop__label">{n.label}</span>
-                <span class="pb-loop__sub">{n.sub}</span>
-              </div>
-              {i < copy.step4.nodes.length - 1 && <span class="pb-loop__arrow">↻</span>}
-            </Fragment>
-          ))}
-        </div>
-        <div class="pb-loop__hub">
-          <span class="pb-loop__hub-tag">{copy.step4.feedbackHubLabel}</span>
-          <span class="pb-loop__hub-name">{copy.step4.feedbackHubName}</span>
-          <span class="pb-loop__hub-detail">{copy.step4.feedbackHubDetail}</span>
-        </div>
-      </div>
-
-      <div class="pb-compare-grid">
-        {copy.step4.compare.map((c, i) => (
-          <div class={`pb-compare-card pb-compare-card--${i === 0 ? 'before' : 'after'}`}>
-            <span class="pb-compare-card__side">{c.side}</span>
-            <h3 class="pb-compare-card__team">{c.team}</h3>
-            <ul class="pb-compare-card__list">
-              {c.detail.map((d) => <li>· {d}</li>)}
-            </ul>
-            <div class="pb-compare-card__metrics">
-              <div class="pb-compare-card__metric">
-                <span class="pb-compare-card__metric-label">{locale === 'zh' ? '用时' : 'TIME'}</span>
-                <span class="pb-compare-card__metric-value">{c.time}</span>
-              </div>
-              <div class="pb-compare-card__metric">
-                <span class="pb-compare-card__metric-label">{locale === 'zh' ? '产出' : 'OUTPUT'}</span>
-                <span class="pb-compare-card__metric-value">{c.output}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {copy.step4.servicePill && (
-        <a href={localizedHref(copy.step4.servicePill.href, locale)} class="pb-pill">
-          <span class="pb-pill__label">{copy.step4.servicePill.label}</span>
-          <span class="pb-pill__value">{copy.step4.servicePill.value}</span>
-          <span class="pb-pill__arrow">→</span>
-        </a>
-      )}
-    </div>
-  </section>
-
-  <!-- STEP 5 — Enterprise Memory -->
-  <section class="pb-step pb-step--5">
-    <div class="pb-step__inner container-x">
-      <div class="pb-step__head">
-        <span class="pb-step__badge pb-step__badge--flagship">{copy.step5.badge} · {copy.step5.badgeLabel}</span>
-        <h2 class="pb-step__title">{copy.step5.title}</h2>
-        <p class="pb-step__desc">{copy.step5.desc}</p>
-      </div>
-
-      <div class="pb-mem">
-        <div class="pb-mem__col pb-mem__col--inputs">
-          <span class="section-label">{locale === 'zh' ? '输入 · 3 层' : 'INPUT · 3 LAYERS'}</span>
-          {copy.step5.inputs.map((input) => (
-            <div class="pb-mem__input">
-              <span class="pb-mem__input-tag">{input.tag}</span>
-              <h4 class="pb-mem__input-title">{input.title}</h4>
-              <ul class="pb-mem__list">
-                {input.items.map((it) => <li>· {it}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div class="pb-mem__brain" aria-hidden="true">
-          <div class="pb-brain">
-            <span class="pb-brain__label">{copy.step5.brainLabel}</span>
-          </div>
-        </div>
-
-        <div class="pb-mem__col pb-mem__col--outputs">
-          <span class="section-label">{locale === 'zh' ? '产出 · 4 件事' : 'OUTPUT · 4 ACTIONS'}</span>
-          {copy.step5.outputs.map((output) => (
-            <div class="pb-mem__output">
-              <div class="pb-mem__output-top">
-                <span class="pb-mem__output-icon">{output.icon}</span>
-                <h4 class="pb-mem__output-title">{output.title}</h4>
-              </div>
-              <p class="pb-mem__output-example">{output.example}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {copy.step5.servicePill && (
-        <a href={localizedHref(copy.step5.servicePill.href, locale)} class="pb-pill">
-          <span class="pb-pill__label">{copy.step5.servicePill.label}</span>
-          <span class="pb-pill__value">{copy.step5.servicePill.value}</span>
-          <span class="pb-pill__arrow">→</span>
-        </a>
-      )}
-    </div>
-  </section>
-
-  <!-- WHERE ARE YOU STUCK -->
-  <section class="pb-where">
-    <div class="pb-where__inner container-x">
-      <span class="section-label">{copy.whereHeading}</span>
-      <p class="pb-where__desc">{copy.whereDesc}</p>
-
-      <div class="pb-where__table" role="table">
-        <div class="pb-where__row pb-where__row--head" role="row">
-          {copy.whereTable.map((h) => (
-            <span class="pb-where__cell pb-where__cell--head" role="columnheader">{h}</span>
-          ))}
-        </div>
-        {copy.whereSteps.map((row) => (
-          <div class="pb-where__row" role="row">
-            <span class="pb-where__cell pb-where__cell--step" role="cell">{row.step}</span>
-            <span class="pb-where__cell" role="cell">{row.from}</span>
-            <span class="pb-where__cell" role="cell">{row.to}</span>
-            <span class="pb-where__cell pb-where__cell--service" role="cell">{row.service}</span>
-            <span class="pb-where__cell pb-where__cell--duration" role="cell">{row.duration}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- PROOF -->
-  <section class="pb-proof">
-    <div class="pb-proof__inner container-x">
-      <span class="section-label">{copy.proofHeading}</span>
-      <div class="pb-proof__grid">
-        {copy.proofItems.map((item) => (
-          <div class="pb-proof__card">
-            <span class="pb-proof__label">{item.label}</span>
-            <p class="pb-proof__text">{item.text}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="pb-cta">
-    <div class="pb-cta__inner container-x">
-      <div class="pb-cta__card">
-        <div class="pb-cta__body">
-          <span class="section-label">{copy.ctaHeading}</span>
-          <p class="pb-cta__text">{copy.ctaBody}</p>
-        </div>
-        <a href={localizedHref(copy.ctaButtonHref, locale)} class="btn-primary pb-cta__btn">{copy.ctaButton}</a>
-      </div>
+  <section class="part container-x">
+    <div class="panel panel--brand pb__cta">
+      <h2 class="section-title">{copy.ctaHeading}</h2>
+      <p>{copy.ctaBody}</p>
+      <a href={localizedHref(copy.ctaButtonHref, locale)} class="btn-primary">{copy.ctaButton}</a>
     </div>
   </section>
 
@@ -900,1042 +631,75 @@ const description = locale === 'zh'
 </BaseLayout>
 
 <style>
-  /* SHARED */
-  .pb-thesis,
-  .pb-intro,
-  .pb-step,
-  .pb-where,
-  .pb-proof,
-  .pb-cta {
-    position: relative;
-    z-index: 2;
-  }
-
-  .pb-step {
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .pb-step__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .pb-step__head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    max-width: 96rem;
-  }
-
-  .pb-step__badge {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.12em;
-    color: var(--text-tertiary);
-    text-transform: uppercase;
-    align-self: flex-start;
-    padding: 4px 10px;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.4);
-  }
-
-  .pb-step__badge--accent {
-    color: var(--brand-primary);
-    border-color: var(--brand-primary);
-    background: rgba(0, 229, 160, 0.08);
-  }
-
-  .pb-step__badge--flagship {
-    color: var(--brand-accent);
-    border-color: var(--brand-accent);
-    background: linear-gradient(90deg, rgba(0, 229, 160, 0.18), rgba(0, 180, 216, 0.12));
-  }
-
-  .pb-step__title {
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-    line-height: var(--lh-snug);
-    color: var(--text-primary);
-  }
-
-  .pb-step__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 80rem;
-  }
-
-  /* THESIS */
-  .pb-thesis {
-    padding-block: var(--space-8);
-  }
-  .pb-thesis__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    max-width: 100rem;
-  }
-  .pb-thesis__quote {
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-    line-height: var(--lh-snug);
-    color: var(--text-primary);
-    border-left: 3px solid var(--brand-primary);
-    padding-left: var(--space-4);
-    margin: 0;
-  }
-  .pb-thesis__body {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 80rem;
-  }
-
-  /* INTRO */
-  .pb-intro {
-    padding-block: var(--space-5) var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-  .pb-intro__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .pb-intro__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 96rem;
-  }
-
-  /* STEP 1 — flow */
-  .pb-flow {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-  .pb-flow__node {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .pb-flow__icon {
-    font-size: 3.6rem;
-    line-height: 1;
-  }
-  .pb-flow__label {
-    font-weight: var(--fw-bold);
-    font-size: var(--fs-body-lg);
-    color: var(--text-primary);
-  }
-  .pb-flow__detail {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-  .pb-flow__arrow {
-    align-self: center;
-    font-family: var(--font-mono);
-    font-size: var(--fs-h3);
-    color: var(--text-tertiary);
-  }
-
-  .pb-stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-2);
-  }
-  .pb-stat {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    border: 2px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.4);
-  }
-  .pb-stat__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--text-tertiary);
-    text-transform: uppercase;
-  }
-  .pb-stat__value {
-    font-size: var(--fs-body);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-
-  .pb-step__hook {
-    align-self: flex-start;
-    margin: var(--space-2) 0 0;
-    padding: var(--space-3) var(--space-5);
-    background: var(--brand-primary);
-    color: #000;
-    font-weight: var(--fw-bold);
-    font-size: var(--fs-body-lg);
-    border-radius: var(--radius-sm);
-  }
-
-  /* STEP 2 — 5-stage pipeline */
-  .pb-pipeline {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-  .pb-pipeline__stage {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    position: relative;
-    min-height: 18rem;
-  }
-  .pb-pipeline__tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-    padding: 2px 6px;
-    background: rgba(0, 229, 160, 0.12);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-sm);
-    align-self: flex-start;
-  }
-  .pb-pipeline__title {
-    font-size: var(--fs-body-lg);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-pipeline__detail {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-  .pb-pipeline__index {
-    margin-top: auto;
-    font-family: var(--font-mono);
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--brand-primary);
-  }
-  .pb-pipeline__arrow {
-    align-self: center;
-    font-family: var(--font-mono);
-    font-size: var(--fs-h4);
-    color: var(--text-tertiary);
-  }
-
-  .pb-compare {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-  .pb-compare__col {
-    padding: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .pb-compare__col--before {
-    background: rgba(255, 80, 80, 0.06);
-    border-right: 1px solid var(--border-hairline);
-  }
-  .pb-compare__col--after {
-    background: rgba(0, 229, 160, 0.06);
-  }
-  .pb-compare__tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.12em;
-  }
-  .pb-compare__col--before .pb-compare__tag { color: #ff8080; }
-  .pb-compare__col--after .pb-compare__tag { color: var(--brand-primary); }
-  .pb-compare__col p {
-    font-size: var(--fs-body);
-    font-weight: var(--fw-medium);
-    color: var(--text-primary);
-  }
-
-  /* STEP 3 — 5 horizontal layers */
-  .pb-layers {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .pb-layer {
-    display: grid;
-    grid-template-columns: 22rem 1fr;
-    gap: 0;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .pb-layer__head {
-    background: linear-gradient(135deg, rgba(0, 229, 160, 0.12), rgba(0, 180, 216, 0.08));
-    padding: var(--space-3) var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    justify-content: center;
-    border-right: 1px solid var(--border-hairline);
-  }
-  .pb-layer__tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-  }
-  .pb-layer__title {
-    font-size: var(--fs-body-lg);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-layer__skill {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--brand-accent);
-    background: rgba(0, 0, 0, 0.5);
-    padding: 2px 6px;
-    border-radius: var(--radius-sm);
-    align-self: flex-start;
-  }
-  .pb-layer__nodes {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-2);
-    padding: var(--space-3);
-    flex-wrap: wrap;
-  }
-  .pb-layer__node {
-    flex: 1 1 16rem;
-    min-width: 14rem;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.4);
-  }
-  .pb-layer__node-name {
-    font-weight: var(--fw-bold);
-    font-size: var(--fs-body-sm);
-    color: var(--text-primary);
-  }
-  .pb-layer__node-hint {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--text-tertiary);
-  }
-
-  .pb-signature {
-    align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.16em;
-    color: var(--brand-primary);
-    padding: var(--space-2) var(--space-4);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 229, 160, 0.08);
-    text-transform: uppercase;
-  }
-
-  /* STEP 3.5 — Master/Variant */
-  .pb-mv {
-    display: grid;
-    grid-template-columns: 22rem 1fr 18rem;
-    gap: var(--space-3);
-    align-items: stretch;
-  }
-  .pb-mv__layer {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--brand-accent);
-    text-transform: uppercase;
-  }
-  .pb-mv__master {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 2px solid var(--brand-primary);
-    border-radius: var(--radius-md);
-    background: linear-gradient(180deg, rgba(0, 229, 160, 0.1), rgba(0, 0, 0, 0.5));
-  }
-  .pb-mv__master-title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
-  }
-  .pb-mv__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-  .pb-mv__list li {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-  .pb-mv__skill {
-    margin-top: var(--space-2);
-    padding: var(--space-2);
-    background: rgba(0, 0, 0, 0.5);
-    border-left: 3px solid var(--brand-primary);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .pb-mv__skill-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-  }
-  .pb-mv__skill-value {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-primary);
-    font-weight: var(--fw-bold);
-  }
-  .pb-mv__truth {
-    margin-top: auto;
-    align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.12em;
-    color: #000;
-    background: var(--brand-primary);
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
-  }
-
-  .pb-mv__variants {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .pb-mv__variant {
-    display: grid;
-    grid-template-columns: 12rem 1fr 1fr;
-    gap: 0;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    overflow: hidden;
-  }
-  .pb-mv__variant-id {
-    padding: var(--space-2) var(--space-3);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    background: rgba(0, 0, 0, 0.4);
-    border-right: 1px solid var(--border-hairline);
-  }
-  .pb-mv__variant-icon {
-    font-size: 2.4rem;
-    line-height: 1;
-  }
-  .pb-mv__variant-name {
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-mv__variant-skill {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--brand-accent);
-  }
-  .pb-mv__variant-spec {
-    padding: var(--space-2) var(--space-3);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    border-right: 1px dashed var(--border-hairline);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-  .pb-mv__variant-spec:last-child {
-    border-right: 0;
-  }
-  .pb-spec-label,
-  .pb-mv__spec-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--text-tertiary);
-  }
-
-  .pb-mv__publish {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--brand-secondary);
-    border-radius: var(--radius-md);
-    background: linear-gradient(180deg, rgba(0, 180, 216, 0.1), rgba(0, 0, 0, 0.5));
-  }
-  .pb-mv__publish-title {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-
-  .pb-mv__footer {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-  }
-  .pb-mv__feedback,
-  .pb-mv__vs {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
-    padding: var(--space-3);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-  .pb-mv__feedback {
-    background: rgba(0, 0, 0, 0.5);
-  }
-  .pb-mv__vs {
-    background: rgba(0, 229, 160, 0.06);
-  }
-  .pb-mv__feedback-badge,
-  .pb-mv__vs-badge {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: #000;
-    background: var(--brand-primary);
-    padding: 4px 8px;
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  .pb-mv__vs-badge {
-    background: var(--brand-accent);
-  }
-
-  /* STEP 4 — loop + compare */
-  .pb-loop {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .pb-loop__cycle {
-    display: flex;
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-  .pb-loop__node {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-3);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.4);
-    border-top: 3px solid var(--brand-primary);
-  }
-  .pb-loop__num {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--brand-primary);
-    letter-spacing: 0.12em;
-  }
-  .pb-loop__label {
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-loop__sub {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--text-tertiary);
-  }
-  .pb-loop__arrow {
-    align-self: center;
-    font-family: var(--font-mono);
-    color: var(--brand-primary);
-    font-size: var(--fs-h4);
-  }
-  .pb-loop__hub {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-5);
-    background: linear-gradient(90deg, rgba(0, 229, 160, 0.18), rgba(0, 180, 216, 0.12));
-    border: 1px dashed var(--brand-primary);
-    border-radius: var(--radius-md);
-  }
-  .pb-loop__hub-tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: #000;
-    background: var(--brand-accent);
-    padding: 4px 8px;
-    border-radius: var(--radius-sm);
-    letter-spacing: 0.12em;
-  }
-  .pb-loop__hub-name {
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    font-size: var(--fs-body-lg);
-  }
-  .pb-loop__hub-detail {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-  }
-
-  .pb-compare-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-3);
-  }
-  .pb-compare-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-hairline);
-  }
-  .pb-compare-card--before {
-    background: linear-gradient(180deg, rgba(255, 80, 80, 0.08), rgba(0, 0, 0, 0.4));
-  }
-  .pb-compare-card--after {
-    background: linear-gradient(180deg, rgba(0, 229, 160, 0.1), rgba(0, 0, 0, 0.4));
-    border-color: var(--brand-primary);
-  }
-  .pb-compare-card__side {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.12em;
-    align-self: flex-start;
-  }
-  .pb-compare-card--before .pb-compare-card__side { color: #ff8080; }
-  .pb-compare-card--after .pb-compare-card__side { color: var(--brand-primary); }
-  .pb-compare-card__team {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-compare-card__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-  .pb-compare-card__list li {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-  .pb-compare-card__metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-2);
-    margin-top: var(--space-2);
-  }
-  .pb-compare-card__metric {
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .pb-compare-card__metric-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--text-tertiary);
-  }
-  .pb-compare-card__metric-value {
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-
-  /* STEP 5 — Memory architecture */
-  .pb-mem {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: var(--space-4);
-    align-items: start;
-  }
-  .pb-mem__col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-  .pb-mem__input,
-  .pb-mem__output {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-hairline);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .pb-mem__input {
-    border-left: 3px solid var(--brand-primary);
-  }
-  .pb-mem__output {
-    border-left: 3px solid var(--brand-secondary);
-    background: rgba(0, 0, 0, 0.5);
-  }
-  .pb-mem__input-tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-  }
-  .pb-mem__input-title {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-mem__list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-  .pb-mem__list li {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-  .pb-mem__output-top {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-  .pb-mem__output-icon {
-    font-size: 2rem;
-    line-height: 1;
-  }
-  .pb-mem__output-title {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-mem__output-example {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--brand-accent);
-    line-height: var(--lh-normal);
-    padding-left: var(--space-3);
-    border-left: 2px solid var(--brand-secondary);
-  }
-  .pb-mem__brain {
-    align-self: center;
-    padding-top: var(--space-7);
-  }
-  .pb-brain {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 9.6rem;
-    height: 9.6rem;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, rgba(0, 229, 160, 0.2), rgba(0, 180, 216, 0.12));
-    border: 1px solid var(--brand-primary);
-    box-shadow: 0 0 60px rgba(0, 229, 160, 0.3), 0 0 120px rgba(0, 180, 216, 0.18);
-  }
-  .pb-brain::before,
-  .pb-brain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    border: 1px solid rgba(0, 229, 160, 0.4);
-    animation: pb-pulse 3.6s ease-out infinite;
-    pointer-events: none;
-  }
-  .pb-brain::after { animation-delay: 1.8s; }
-  @keyframes pb-pulse {
-    0% { transform: scale(1); opacity: 0.7; }
-    100% { transform: scale(1.5); opacity: 0; }
-  }
-  .pb-brain__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body);
-    font-weight: var(--fw-bold);
-    letter-spacing: 0.16em;
-    color: var(--text-primary);
-    text-transform: uppercase;
-  }
-
-  /* SERVICE PILL */
-  .pb-pill {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-md);
-    background: rgba(0, 229, 160, 0.06);
-    transition: background var(--dur-normal) var(--ease-out);
-  }
-  .pb-pill:hover { background: rgba(0, 229, 160, 0.14); }
-  .pb-pill__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-  }
-  .pb-pill__value {
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-  .pb-pill__arrow {
-    font-family: var(--font-mono);
-    color: var(--brand-primary);
-  }
-
-  /* WHERE TABLE */
-  .pb-where {
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-  }
-  .pb-where__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-  .pb-where__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 96rem;
-  }
-  .pb-where__table {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    margin-top: var(--space-3);
-  }
-  .pb-where__row {
-    display: grid;
-    grid-template-columns: 14rem 1fr 1fr 1.4fr 8rem;
-    gap: 0;
-    border-bottom: 1px solid var(--border-hairline);
-  }
-  .pb-where__row:last-child { border-bottom: 0; }
-  .pb-where__row--head {
-    background: rgba(0, 229, 160, 0.06);
-  }
-  .pb-where__cell {
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    border-right: 1px solid var(--border-hairline);
-    display: flex;
-    align-items: center;
-  }
-  .pb-where__cell:last-child { border-right: 0; }
-  .pb-where__cell--head {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-  }
-  .pb-where__cell--step {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.06em;
-    color: var(--brand-primary);
-    font-weight: var(--fw-bold);
-  }
-  .pb-where__cell--service {
-    color: var(--text-primary);
-    font-weight: var(--fw-bold);
-  }
-  .pb-where__cell--duration {
-    font-family: var(--font-mono);
-    color: var(--brand-accent);
-  }
-
-  /* PROOF */
-  .pb-proof {
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-  }
-  .pb-proof__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-  .pb-proof__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-3);
-  }
-  .pb-proof__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .pb-proof__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.06em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-  }
-  .pb-proof__text {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  /* CTA */
-  .pb-cta {
-    padding-block: var(--space-7);
-    border-top: 1px solid var(--border-hairline);
-  }
-  .pb-cta__card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: var(--space-5);
-    align-items: center;
-    padding: var(--space-5);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-lg);
-    background: linear-gradient(135deg, rgba(0, 229, 160, 0.08), rgba(0, 180, 216, 0.04));
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .pb-cta__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .pb-cta__text {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 80rem;
-  }
-  .pb-cta__btn { white-space: nowrap; }
-
-  /* RESPONSIVE */
+  .pb__thesis { display: grid; gap: 1.6rem; padding: 5.6rem; }
+  .pb__thesis h2 { font-size: 1.8rem; font-weight: 600; color: var(--brand-primary); }
+  .pb__thesis blockquote { max-width: 26ch; margin: 0; font-size: 4rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; }
+  .pb__thesis p { max-width: 76rem; }
+  .pb__intro { margin-bottom: 7.2rem; }
+  .part__head > .pb__badge { color: var(--brand-primary); font-size: 1.7rem; font-weight: 500; }
+  .pb__row, .pb__nodes, .pb__loop ol { margin: 0; padding: 0; list-style: none; }
+  .pb__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2rem; }
+  .pb__row--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pb__row li { display: grid; align-content: start; gap: 0.8rem; padding: 2.4rem; border-radius: var(--r-tile); background: var(--s1); }
+  .pb__row h3, .panel > h3 { font-size: 2rem; line-height: 1.35; }
+  .pb__row p { font-size: 1.6rem; }
+  .pb__stats { display: flex; flex-wrap: wrap; gap: 1.6rem 4.8rem; margin: 3.2rem 0 0; }
+  .pb__stats dt, .pb__facts dt { color: var(--text-tertiary); font-size: 1.5rem; }
+  .pb__stats dd, .pb__facts dd { margin: 0; font-weight: 600; }
+  .pb__hook { margin-top: 3.2rem; color: var(--text-primary); font-size: 2.2rem; font-weight: 500; }
+  .pb__gap { margin-top: 2rem; }
+  .words.pb__gap { margin-top: 4.8rem; }
+  .panel > * + * { margin-top: 1.4rem; }
+  .pb__service { margin-top: 3.2rem; }
+  .pairs dt span { display: block; margin-top: 0.4rem; color: var(--text-tertiary); font-size: 1.5rem; font-weight: 400; }
+  .pairs.panel > * { margin-top: 0; }
+  .pb__nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 2.4rem; }
+  .pb__nodes b { display: block; color: var(--text-primary); font-weight: 500; line-height: 1.4; }
+  .pb__nodes span, .pb__skill { color: var(--text-tertiary); font-size: 1.5rem; }
+  .pb__master { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); align-items: stretch; gap: 2rem; }
+  .pb__master > .panel { padding: 3.2rem; }
+  .pb__variants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+  .pb__variants > p { grid-column: 1 / -1; }
+  .pb__variants .panel { padding: 2.4rem; border-radius: var(--r-tile); }
+  .pb__variants .panel > * + * { margin-top: 0.8rem; }
+  .pb__loop ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.4rem; }
+  .pb__loop h3 { font-size: 1.9rem; }
+  .pb__loop > p { padding-top: 2.4rem; border-top: 1px solid var(--border-hairline); }
+  .pb__loop b { margin-right: 0.8rem; color: var(--text-primary); }
+  .pb__facts { display: grid; gap: 1rem; margin: 2.4rem 0 0; }
+  .pb__sub { margin-bottom: 2.4rem; font-size: 2.4rem; }
+  .words h4 { font-size: 1.9rem; }
+  .pb__out { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  .pb__table > * + * { margin-top: 0; }
+  .pb__table > div { display: grid; grid-template-columns: 0.8fr 1.5fr 1.5fr 1.8fr 0.9fr; gap: 2.4rem; padding-block: 1.6rem; color: var(--text-secondary); }
+  .pb__table > div:first-child { padding-top: 0; color: var(--text-tertiary); font-size: 1.5rem; }
+  .pb__table b { color: var(--text-primary); }
+  .pb__cta { padding: 5.6rem; }
+  .pb__cta .btn-primary { margin-top: 2.8rem; }
   @media (max-width: 1199px) {
-    .pb-mv {
-      grid-template-columns: 1fr;
-    }
-    .pb-mem {
-      grid-template-columns: 1fr;
-    }
-    .pb-mem__brain {
-      padding-top: 0;
-      justify-self: center;
-    }
-    .pb-where__row {
-      grid-template-columns: 12rem 1fr 1fr 1fr 7rem;
-    }
+    .pb__master { grid-template-columns: minmax(0, 1fr); }
+    .pb__row, .pb__row--5, .pb__loop ol { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
   }
-
-  @media (max-width: 991px) {
-    .pb-step__title { font-size: var(--fs-h3); }
-    .pb-thesis__quote { font-size: var(--fs-h3); }
-    .pb-flow { flex-direction: column; }
-    .pb-flow__arrow { transform: rotate(90deg); }
-    .pb-pipeline { flex-direction: column; }
-    .pb-pipeline__arrow { transform: rotate(90deg); }
-    .pb-stats { grid-template-columns: 1fr 1fr; }
-    .pb-layer { grid-template-columns: 1fr; }
-    .pb-layer__head { border-right: 0; border-bottom: 1px solid var(--border-hairline); }
-    .pb-loop__cycle { flex-direction: column; }
-    .pb-loop__arrow { transform: rotate(90deg); align-self: center; }
-    .pb-compare,
-    .pb-compare-grid,
-    .pb-mv__footer,
-    .pb-proof__grid { grid-template-columns: 1fr; }
-    .pb-mv__variant { grid-template-columns: 1fr; }
-    .pb-mv__variant-id { border-right: 0; border-bottom: 1px solid var(--border-hairline); }
-    .pb-mv__variant-spec { border-right: 0; border-bottom: 1px dashed var(--border-hairline); }
-  }
-
-  @media (max-width: 767px) {
-    .pb-cta__card { grid-template-columns: 1fr; }
-    .pb-where__table { display: block; overflow-x: auto; }
-    .pb-where__row { min-width: 64rem; }
+  @media (max-width: 900px) {
+    .pb__thesis, .pb__cta { padding: 24px 20px; }
+    .pb__thesis blockquote { font-size: 26px; }
+    .pb__intro { margin-bottom: 36px; }
+    .pb__row, .pb__row--5, .pb__loop ol, .pb__nodes, .pb__variants, .pb__out { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .pb__row li { gap: 2px; padding: 16px 18px; }
+    .pb__row h3, .pb__loop h3, .panel > h3 { font-size: 18px; }
+    .pb__loop ol, .pb__out, .pb__nodes { gap: 14px; }
+    .words > li { gap: 8px; }
+    .pb__master { gap: 12px; }
+    .pb__master > .panel, .pb__variants .panel { padding: 18px; }
+    .pb__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+    .pb__hook { margin-top: 20px; font-size: 19px; }
+    .words.pb__gap { margin-top: 28px; }
+    .pb__sub { margin-bottom: 14px; font-size: 20px; }
+    .pb__service { margin-top: 18px; }
+    .pb__table > div { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: 16px; }
+    .pb__table > div:first-child { display: none; }
+    .pb__table > div:nth-child(2) { padding-top: 0; }
+    .pb__table [data-label]::before { content: attr(data-label) '  '; color: var(--text-tertiary); }
+    .pb__cta .btn-primary { width: 100%; }
   }
 </style>

@@ -1,6 +1,5 @@
 ---
 import { localizedHref, type Locale } from '../../config/site';
-import { dedicatedMacs } from '../../data/dedicated-macs';
 import { offers, type OfferId } from '../../data/offers';
 import { vpnCountries } from '../../data/vpn-regions';
 import Prices from './Prices.astro';
@@ -20,11 +19,6 @@ const all = shown.length === offers.length;
 <div class="cards">
   {shown.map(offer => (
     <div class="card" id={anchor(offer.id)}>
-      {offer.id === 'dedicated-mac' && (
-        <div class="photos">
-          {dedicatedMacs.map(mac => <img src={mac.photo} alt={mac.name} width="960" height="720" loading="lazy" decoding="async" />)}
-        </div>
-      )}
       <h3><a class="open" href={localizedHref(offer.path, locale)}>{offer.title[locale]}</a></h3>
       <p>{offer.line[locale]}</p>
       {(details || (all && offer.id === 'cloud-mac')) && <ul>{offer.includes[locale].map(item => <li><Prices text={item} /></li>)}</ul>}
@@ -35,31 +29,29 @@ const all = shown.length === offers.length;
   ))}
 </div>
 <style>
-  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-  .card { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); scroll-margin-top: 11rem; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
-  .card:hover { border-color: var(--brand-primary); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 2rem; }
+  .card { position: relative; display: flex; flex-direction: column; gap: 1.2rem; padding: 3.2rem; scroll-margin-top: 11rem; color: var(--text-primary); background: var(--s1); border-radius: var(--r-card); transition: background-color var(--dur-fast) var(--ease-out); }
+  .card:hover { background: var(--s2); }
   /* The title link covers the card, and the link to the locations sits above it. */
   .open, .open:hover { color: inherit; }
-  .open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+  .open::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-card); }
   .open:focus-visible { outline: none; }
   .open:focus-visible::after { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
-  .places { position: relative; z-index: 1; justify-self: start; align-self: flex-start; padding-block: var(--space-1); color: var(--brand-accent); font-weight: var(--fw-semibold); }
-  .places:hover { text-decoration: underline; }
-  .places:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
-  .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: var(--space-2); }
-  .photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
-  h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
-  ul { display: grid; gap: var(--space-1); margin: 0; padding-left: 1.2em; list-style: disc; color: var(--text-secondary); }
-  .price { display: grid; margin-top: auto; padding-top: var(--space-2); }
-  .price strong { font-size: var(--fs-h3); line-height: var(--lh-snug); color: var(--text-primary); font-variant-numeric: tabular-nums; }
-  .price > span { font-size: var(--fs-body-sm); }
-  .more { color: var(--brand-accent); font-weight: var(--fw-semibold); }
-  /* A card alone in the last row fills it. */
-  .card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
-  @media (max-width: 899px) {
-    .cards { grid-template-columns: minmax(0, 1fr); }
-    .card { gap: 4px; padding: 16px; }
+  .places { position: relative; z-index: 1; align-self: flex-start; padding-block: var(--space-1); color: var(--brand-primary); font-weight: var(--fw-semibold); }
+  h3 { font-size: 2.4rem; line-height: 1.3; }
+  ul { display: grid; gap: 1rem; margin: 0.8rem 0; padding: 0; list-style: none; color: var(--text-secondary); }
+  li { position: relative; padding-left: 2.8rem; }
+  li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 1.6rem; height: 1.6rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  .price { display: grid; margin-top: auto; padding-top: 1.2rem; }
+  .price strong { font-size: 3rem; line-height: 1.25; letter-spacing: -0.02em; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .price > span { font-size: 1.5rem; }
+  .more { color: var(--brand-primary); font-weight: var(--fw-semibold); }
+  @media (max-width: 900px) {
+    .cards { gap: 12px; }
+    .card { gap: 4px; padding: 20px; }
+    h3 { font-size: 20px; }
     .card ul, .places { display: none; }
     .price { padding-top: 4px; }
+    .price strong { font-size: 24px; }
   }
 </style>

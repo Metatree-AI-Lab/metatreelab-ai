@@ -1,13 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AccessDiagram from '../enterprise/VpnDiagram.astro';
-import AiDiagram from '../enterprise/AiDiagram.astro';
 import BossFacts from '../enterprise/BossFacts.astro';
 import FoldButton from '../enterprise/FoldButton.astro';
 import PhoneBar from '../enterprise/PhoneBar.astro';
-import ServiceRows from '../enterprise/ServiceRows.astro';
+import ServiceArt from '../enterprise/ServiceArt.astro';
+import ServiceShelf from '../enterprise/ServiceShelf.astro';
 import AiModels from '../enterprise/AiModels.astro';
-import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
 import DedicatedMac from '../enterprise/DedicatedMac.astro';
 import MacRates from '../enterprise/MacRates.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
@@ -17,7 +15,6 @@ import WechatCard from '../enterprise/WechatCard.astro';
 import VpnRegions from '../enterprise/VpnRegions.astro';
 import MacDemo from '../demo/MacDemo';
 import VpnDemo from '../demo/VpnDemo';
-import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { noDistillation } from '../../data/ai-models';
 import { setupRefund, supportedPlaces } from '../../data/ai-setup-page';
@@ -45,11 +42,11 @@ const titleParts = hero.h1.split(/(?<=：)/);
 const start = startLink(locale, offer === 'vpn' ? 'team-vpn' : service?.apply.offering, service?.apply.model);
 const isAi = offer === 'ai-membership';
 const isSetup = offer === 'ai-setup';
-const wanted = service?.apply.offering ?? 'dedicated-vpn';
-const vpnOrMac = wanted === 'ai-membership' || wanted === 'ai-setup' ? 'dedicated-vpn' : wanted;
 const isPersonal = offer === 'basic-vpn';
 // On phones the choice comes first: the application needs a model and a length.
 const phoneStart = offer === 'cloud-mac' ? { href: '#pricing', label: t('选一台，看总价', 'Choose a Mac') } : isPersonal ? { href: '#plans', label: t('选套餐', 'Choose a plan') } : start;
+/** The setup page has a code to scan at the top instead. */
+const art = offer === 'ai-setup' ? undefined : offer === 'ai-membership' ? 'ai' : offer === 'cloud-mac' || offer === 'dedicated-mac' ? offer : 'vpn';
 const isMac = offer === 'cloud-mac' || offer === 'dedicated-mac';
 const others: Record<keyof typeof offerPages, OfferId[]> = {
   'vpn': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
@@ -76,26 +73,24 @@ const schema = [
 ];
 ---
 
-<BaseLayout title={copy.title} description={copy.description} locale={locale} path={Astro.url.pathname} schema={schema} phoneApp>
-  <div class="offer container-x">
-    <header class:list={['offer__hero', offer === 'dedicated-mac' && 'offer__hero--text']}>
+<BaseLayout title={copy.title} description={copy.description} locale={locale} path={Astro.url.pathname} schema={schema}>
+  <div class:list={['offer container-x', `offer--${offer}`]}>
+    <header class="offer__hero">
+      {art && <div class="offer__art"><ServiceArt id={art} locale={locale} eager /></div>}
       <div class="offer__text">
-        <span class="section-label not-phone">{isAi ? '/ AI MEMBERSHIP' : isSetup ? '/ ACCOUNT SETUP' : isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
         <h1>{titleParts.map(part => <span>{part}</span>)}</h1>
         <p class="offer__lead">{hero.lead}</p>
-        <CurrencySwitch locale={locale} />
-        {!service && <p class="offer__price only-phone"><strong><Prices text={priceFrom.sharedVpn[locale]} /></strong></p>}
+        {!service && <p class="offer__price"><strong><Prices text={priceFrom.sharedVpn[locale]} /></strong></p>}
         {service && (
           <p class="offer__price"><strong><Prices text={service.price[locale]} /></strong> <span><Prices text={service.per[locale]} /></span></p>
         )}
         {isSetup && <p class="offer__note">{setupRefund[locale]}</p>}
         <div class="offer__actions" data-bar-off>
           {service
-            ? <>{isPersonal ? <a class="btn-primary not-phone" href="#plans">{t('选套餐', 'Choose a plan')} ↓</a> : <a class="btn-primary not-phone" href={start.href}>{start.label}{!isSetup && ' →'}</a>}<a class="btn-primary only-phone" href={phoneStart.href}>{phoneStart.label}</a></>
-            : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')} ↓</a>}
-          {demo && <a class="btn-ghost not-phone" href="#demo">{demo.title} ↓</a>}
-          {offer === 'cloud-mac' && <a class="btn-ghost not-phone" href="#pricing">{t('选机型，看价格', 'Choose a model')} ↓</a>}
-          {offer === 'cloud-mac' && <a class="btn-ghost not-phone" href="#au-dedicated">{t('澳洲独立 Mac，按月租', 'Dedicated Mac by the month')} ↓</a>}
+            ? <>{isPersonal ? <a class="btn-primary not-phone" href="#plans">{t('选套餐', 'Choose a plan')}</a> : <a class="btn-primary not-phone" href={start.href}>{start.label}</a>}<a class="btn-primary only-phone" href={phoneStart.href}>{phoneStart.label}</a></>
+            : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')}</a>}
+          {demo && <a class="btn-ghost not-phone" href="#demo">{demo.title}</a>}
+          {offer === 'cloud-mac' && <a class="btn-ghost not-phone" href="#pricing">{t('选机型，看价格', 'Choose a model')}</a>}
         </div>
         {service && start.note && <p class="offer__note">{start.note}</p>}
         {isSetup && (
@@ -107,10 +102,10 @@ const schema = [
           </p>
         )}
       </div>
-      {isAi ? <div class="not-phone"><AiDiagram locale={locale} /></div> : isSetup ? <div data-bar-off><WechatCard locale={locale} /></div> : offer !== 'dedicated-mac' && <div class="not-phone"><AccessDiagram locale={locale} service={vpnOrMac} /></div>}
+      {isSetup && <div data-bar-off><WechatCard locale={locale} /></div>}
     </header>
 
-    <BossFacts locale={locale} facts={hero.facts} />
+    <BossFacts locale={locale} facts={hero.facts} brief={hero.brief} />
 
     {isPersonal && (
       <section id="plans">
@@ -140,9 +135,9 @@ const schema = [
     <section class="phone-fold">
       <h2>{copy.audience.title}</h2>
       <FoldButton title={copy.audience.title} />
-      <ul class="offer__grid">
+      <ul class:list={['offer__who', copy.audience.items.length === 4 && 'offer__who--4']}>
         {copy.audience.items.map(item => (
-          <li class="card-glass">
+          <li>
             <h3>{item.title}</h3>
             <p><Prices text={item.text} /></p>
             {item.href && <a class="offer__link" href={localizedHref(item.href, locale)}>{item.more} →</a>}
@@ -182,14 +177,14 @@ const schema = [
             ))}
           </ul>
         )}
-        <table class:list={[isAi && 'not-phone']}>
+        <div class:list={["offer__table", isAi && "not-phone"]}><table>
           <thead><tr><td></td>{compare.columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
           <tbody>
             {compare.rows.map(row => (
               <tr><th scope="row">{row.name}</th>{row.cells.map((cell, i) => <td data-name={compare.columns[i]}><span><Prices text={cell} /></span></td>)}</tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
     )}
 
@@ -206,8 +201,8 @@ const schema = [
     <section id="how">
       <h2>{copy.steps.title}</h2>
       <p class="offer__intro">{copy.steps.intro}</p>
-      <ol class="offer__grid offer__steps">
-        {copy.steps.items.map((item, i) => <li class="card-glass"><span class="offer__number">{String(i + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p><Prices text={item.text} /></p></li>)}
+      <ol class="offer__steps">
+        {copy.steps.items.map((item, i) => <li><span class="offer__number">{i + 1}</span><h3>{item.title}</h3><p><Prices text={item.text} /></p></li>)}
       </ol>
     </section>
 
@@ -238,7 +233,7 @@ const schema = [
         <h2>{manage.title}</h2>
         <FoldButton title={manage.title} />
         <p class="offer__intro">{manage.intro}</p>
-        <ul class="offer__grid">
+        <ul class:list={["offer__grid", manage.items.length % 3 === 1 && "offer__grid--2"]}>
           {manage.items.map(item => <li class="card-glass"><h3>{item.title}</h3><p>{item.text}</p></li>)}
         </ul>
       </section>
@@ -264,16 +259,15 @@ const schema = [
       <h2>{copy.cta.title}</h2>
       <p class="offer__intro">{copy.cta.text}{t('', ' ')}{start.note}</p>
       <div class="offer__actions">
-        {isPersonal ? <a class="btn-primary" href="#plans">{t('选套餐', 'Choose a plan')} ↑</a> : <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>}
-        <a class="btn-ghost" href={localizedHref('/services/enterprise/', locale)}>{t('看全部企业服务', 'See all enterprise services')} →</a>
+        {isPersonal ? <a class="btn-primary" href="#plans">{t('选套餐', 'Choose a plan')}</a> : <a class="btn-primary" href={start.href}>{start.label}</a>}
+        <a class="btn-ghost" href={localizedHref('/services/enterprise/', locale)}>{t('看全部企业服务', 'See all enterprise services')}</a>
       </div>
     </section>
 
     {service && (
       <section>
         <h2>{t('也可以看看', 'You may also want')}</h2>
-        <div class="not-phone"><OfferCards locale={locale} only={others[offer]} /></div>
-        <ServiceRows locale={locale} without={[service.path, ...(isSetup || service.path.includes('/vpn/') ? ['/services/enterprise/vpn/'] : [])]} />
+        <ServiceShelf small locale={locale} without={[service.path, ...(isSetup || service.path.includes('/vpn/') ? ['/services/enterprise/vpn/'] : [])]} />
       </section>
     )}
   </div>
@@ -283,69 +277,103 @@ const schema = [
 </BaseLayout>
 
 <style>
-  .offer { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-8); }
-  .offer__hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: var(--space-7); }
-  .offer__hero--text { grid-template-columns: minmax(0, 1fr); }
-  .offer__text { display: grid; gap: var(--space-4); }
-  h1 { font-size: var(--fs-h2); line-height: var(--lh-snug); text-wrap: balance; }
+  .offer { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9.6rem; padding-block: 3.2rem 0; }
+  .offer__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 6.4rem; }
+  .offer__art { grid-area: 1 / 2; height: min(54rem, 68vh); min-height: 42rem; }
+  .offer__art > :global(.art) { position: relative; height: 100%; border-radius: 3.2rem; }
+  .offer__art :global(.art--vpn) { display: grid; place-items: center; }
+  .offer__art :global(.art--vpn .vmap) { width: 88%; margin: 0; }
+  .offer__art :global(.art--ai .art__models) { padding: 4.4rem 4.8rem; }
+  .offer__art :global(.art--ai .art__models b) { font-size: 3.8rem; }
+  .offer__art :global(.art--ai > img) { top: auto; bottom: 4.4rem; left: 4.8rem; width: min(46rem, 80%); }
+  .offer__text { display: grid; grid-row: 1; gap: 2rem; }
+  h1 { font-size: 5rem; line-height: 1.14; text-wrap: balance; }
   h1 span { display: inline-block; }
-  h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
-  h3 { font-size: var(--fs-body-lg); line-height: var(--lh-snug); }
-  .offer__lead { font-size: var(--fs-body-lg); max-width: 68rem; }
-  .offer__price strong { font-size: var(--fs-h2); line-height: var(--lh-snug); color: var(--text-primary); font-variant-numeric: tabular-nums; }
-  .offer__link { color: var(--brand-accent); font-weight: var(--fw-semibold); padding-block: var(--space-1); }
-  .offer__list { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.25em; list-style: disc; font-size: var(--fs-body-lg); color: var(--text-secondary); }
-  .offer__list li::marker { color: var(--brand-primary); }
-  .offer__intro { max-width: 80rem; }
+  h2 { font-size: var(--fs-h2); line-height: 1.2; text-wrap: balance; }
+  h3 { font-size: 2rem; line-height: 1.35; letter-spacing: -0.01em; }
+  .offer__lead { font-size: 1.9rem; line-height: 1.6; max-width: 56rem; }
+  .offer__price strong { font-size: 4.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .offer__price > span { display: block; margin-top: 0.4rem; }
+  .offer__link { color: var(--brand-primary); font-weight: var(--fw-semibold); padding-block: var(--space-1); }
+  .offer__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 6.4rem; margin: 0; padding: 0; list-style: none; font-size: 1.8rem; color: var(--text-secondary); }
+  .offer__list li { position: relative; padding-left: 3.4rem; }
+  .offer__list li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 2rem; height: 2rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  .offer__intro { max-width: 76rem; font-size: 1.8rem; }
+  .offer :global(.models ul) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 44rem), 1fr)); gap: 0 6.4rem; }
   .offer__rule { font-weight: var(--fw-semibold); color: var(--text-primary); }
-  .offer > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); scroll-margin-top: 11rem; }
-  .offer__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .offer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-  .offer__grid li { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-md); }
-  .offer__number { font-family: var(--font-mono); color: var(--brand-primary); }
-  .card-glass:hover { transform: none; }
+  .offer > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.4rem; scroll-margin-top: 11rem; }
+  .offer__actions { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+  .offer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
+  .offer__grid li { display: grid; align-content: start; gap: 0.8rem; padding: 2.8rem; border-radius: var(--r-card); }
+  .offer__grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 44rem), 1fr)); }
+  /* Who it suits: words only, side by side. */
+  .offer__who { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 3.2rem 4.8rem; margin: 0; padding: 0; list-style: none; }
+  .offer__who--4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+  .offer__who li { display: grid; align-content: start; gap: 0.8rem; }
+  /* The steps: one surface, a number each. */
+  .offer__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 3.2rem 4rem; margin: 0; padding: 4rem; list-style: none; border-radius: var(--r-card); background: var(--s1); }
+  .offer__steps li { display: grid; align-content: start; gap: 0.8rem; }
+  .offer__number { display: grid; place-items: center; width: 4.4rem; height: 4.4rem; margin-bottom: 0.8rem; border-radius: 50%; background: var(--s3); color: var(--text-primary); font-weight: 700; }
 
+  .offer__table { padding: 1.2rem 3.2rem; border-radius: var(--r-card); background: var(--s1); }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-top: 1px solid var(--border-strong); text-align: left; vertical-align: top; }
-  thead th, thead td { border-top: 0; }
-  tbody th { width: 18%; font-weight: var(--fw-regular); color: var(--text-secondary); }
+  th, td { padding: 1.8rem 2.4rem 1.8rem 0; text-align: left; vertical-align: top; }
+  thead th { font-size: 2rem; font-weight: 700; }
+  tbody tr + tr :is(th, td) { border-top: 1px solid var(--border-hairline); }
+  tbody th { width: 18%; font-weight: var(--fw-regular); color: var(--text-tertiary); }
 
-  .offer__faq details { border-top: 1px solid var(--border-strong); }
-  .offer__faq summary { padding-block: var(--space-3); font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); cursor: pointer; }
-  .offer__faq p { max-width: 80rem; padding-bottom: var(--space-3); }
+  .offer__faq { display: grid; gap: 1.2rem; }
+  .offer__faq details { border-radius: var(--r-tile); background: var(--s1); }
+  .offer__faq summary { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 2rem 2.8rem; font-size: 1.8rem; font-weight: var(--fw-semibold); cursor: pointer; list-style: none; }
+  .offer__faq summary::-webkit-details-marker { display: none; }
+  .offer__faq summary::after { content: ''; flex: none; width: 1rem; height: 1rem; margin-right: 0.4rem; border: solid var(--text-secondary); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.25s var(--ease-out); }
+  .offer__faq details[open] summary::after { rotate: 225deg; }
+  .offer__faq p { max-width: 80rem; padding: 0 2.8rem 2.4rem; }
+  .offer__cta { padding: 5.6rem; border-radius: 3.2rem; background: radial-gradient(90% 140% at 85% 0, #11513d, #0d1f19 72%); }
   .offer__plans { margin: 0; padding: 0; list-style: none; }
-  .offer__plans li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 14px 16px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 14px; }
+  .offer__plans li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 14px 16px; background: var(--bg-elevated); border-radius: 14px; }
   .offer__plans li + li { margin-top: 8px; }
   .offer__plans strong { flex: 1; font-size: 18px; }
   .offer__plans b { font-size: 20px; font-variant-numeric: tabular-nums; }
   .offer__plans small { color: var(--text-secondary); font-size: 14px; font-weight: 400; }
   .offer__plans span:not(b span) { color: var(--text-secondary); font-size: 14px; }
   .offer__plans li > span:first-of-type { flex-basis: 100%; }
+  @media (max-width: 1199px) { .offer { gap: 7.2rem; } .offer__hero { gap: 4rem; } h1 { font-size: 4rem; } }
   :is(a, summary):focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
 
   @media (max-width: 900px) {
-    .offer { gap: 28px; padding-top: 28px; }
-    .offer__hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .offer__text { gap: 14px; }
-    .offer__price strong { font-size: 32px; }
+    .offer__hero { grid-template-columns: minmax(0, 1fr); }
+    .offer__art { grid-area: auto; min-height: 0; }
+    .offer__art > :global(.art) { height: auto; border-radius: 0; }
+    .offer__art :global(.art--vpn) { display: block; }
+    .offer__text { grid-row: auto; }
+    .offer__art :global(.art--ai .art__models) { padding: 76px 24px 0; }
+    .offer__art :global(.art--ai .art__models b) { font-size: 26px; }
+    .offer__art :global(.art--ai > img) { top: 196px; bottom: auto; left: 24px; width: 270px; }
     .offer__note, .offer__link { font-size: 14px; }
-    h1 { font-size: 30px; }
-    .offer > section { gap: 14px; scroll-margin-top: 9rem; }
-    /* Folded sections sit together as one list. */
-    .offer > .phone-fold { gap: 0; border-top: 1px solid var(--border-strong); }
-    .offer > .phone-fold.is-open { padding-bottom: 20px; }
-    .offer > .phone-fold + .phone-fold { margin-top: -28px; }
-    .offer__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .offer__grid li { gap: 2px; padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--border-hairline); border-radius: 0; box-shadow: none; backdrop-filter: none; }
-    .offer__steps li { grid-template-columns: 34px minmax(0, 1fr); }
+    .offer__grid.offer__grid, .offer__who.offer__who { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .offer__grid li { gap: 2px; padding: 0; background: none; border-radius: 0; }
+    .offer__who--4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+  .offer__who li { gap: 2px; }
+    .offer__intro { font-size: 16px; }
+    .offer__steps { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; background: none; border-radius: 0; }
     .offer__steps li p { grid-column: 2; }
-    .offer__list { font-size: 16px; }
-    .offer__faq summary { display: flex; align-items: center; min-height: 48px; padding-block: 8px; font-size: 16px; }
+    .offer__number { margin: 0; }
+    .offer__list { grid-template-columns: minmax(0, 1fr); gap: 10px; font-size: 16px; }
+    .offer__list li { padding-left: 28px; }
+    .offer__list li::before { top: 4px; width: 16px; height: 16px; }
+    .offer__faq { gap: 0; }
+    .offer__faq details { background: none; border-radius: 0; }
+    .offer__faq summary { min-height: 48px; padding: 8px 0; font-size: 16px; }
+    .offer__faq p { padding: 0 0 12px; }
+    .offer__table { padding: 0; background: none; border-radius: 0; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     table, tbody, tr { display: block; }
-    tr { padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
-    tbody th { display: block; width: auto; padding: 0 0 var(--space-2); border: 0; font-weight: var(--fw-semibold); color: var(--text-primary); }
-    td { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-3); padding: 0.4rem 0; border: 0; }
+    tr { padding-block: 14px; }
+    tr + tr { border-top: 1px solid var(--border-hairline); }
+    tbody tr :is(th, td), tbody tr + tr :is(th, td) { border: 0; }
+    tbody th { display: block; width: auto; padding: 0 0 8px; font-weight: var(--fw-semibold); color: var(--text-primary); }
+    td { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 4px 0; }
     td::before { content: attr(data-name); color: var(--text-secondary); }
   }
 </style>

@@ -14,18 +14,11 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ CONSULTANTS',
       title: '顾问团队。',
       subtitle: '澳洲各地 16 位资深工程师与顾问，随时可派出项目——覆盖 AI 工程、云与 DevOps、网络安全、房产营销与非技术行业的 IT 支持。',
-      eyebrow: 'AUSTRALIA-WIDE / 按需组队、按项目计费',
-      railItems: [
-        '价格仅供参考，实际按项目与工期议定',
-        '可按小时或按天交付，远程为主、墨尔本/悉尼可现场',
-        '所有顾问签署 NDA，代码与数据归客户所有',
-      ],
-      capabilitiesLabel: '/ CAPABILITIES',
       capabilitiesTitle: '团队综合能力，一览即知。',
       capabilitiesSubtitle: '16 位顾问合计覆盖的技术栈、云、AI 工具与认证——按组分类。',
+      experience: '做过什么',
       cityLabel: '城市',
       rateFrom: '起',
       hourUnit: '小时',
@@ -33,18 +26,11 @@ const copy = locale === 'zh'
       avatarAlt: (name: string) => `${name} 头像`,
     }
   : {
-      sectionLabel: '/ CONSULTANTS',
       title: 'Senior engineers, ready to deploy.',
       subtitle: '16 senior engineers and consultants across Australia — available per project. AI engineering, cloud & DevOps, cybersecurity, property marketing, and IT support for non-tech industries.',
-      eyebrow: 'AUSTRALIA-WIDE / Teams assembled per engagement',
-      railItems: [
-        'Rates are indicative — final pricing scoped per engagement',
-        'Hourly or day rate, remote-first with on-site in MEL/SYD',
-        'All consultants sign NDAs; code and data stay with the client',
-      ],
-      capabilitiesLabel: '/ CAPABILITIES',
       capabilitiesTitle: 'What the team can do, at a glance.',
       capabilitiesSubtitle: 'Combined stack, cloud, AI tooling and certifications across all 16 consultants — grouped for quick scanning.',
+      experience: 'Experience',
       cityLabel: 'City',
       rateFrom: 'From',
       hourUnit: 'hr',
@@ -375,7 +361,6 @@ const capabilityGroups: Array<{
 
 const fde = locale === 'zh'
   ? {
-      label: '/ DELIVERY MODEL — FORWARD DEPLOYED',
       role: '驻场工程师',
       tagline: '每一个真正上线的 AI 部署，背后都是这个角色。',
       body: 'AI 落地现在最火，但大多数项目都卡在"演示能跑"到"团队天天在用"之间。驻场工程师就是来填平这道鸿沟的：一名工程师驻进你的团队，把 AI 接进你真实的系统和工作流，做生产级加固，一直陪到它稳定运行，再交接给你。不是顾问、不是外包——是和你并肩把东西干上线的工程师。',
@@ -391,7 +376,6 @@ const fde = locale === 'zh'
       ctaSecondary: '看 AI 部署服务',
     }
   : {
-      label: '/ DELIVERY MODEL — FORWARD DEPLOYED',
       role: 'Forward Deployment Engineer',
       tagline: 'The role behind every AI deployment that actually ships.',
       body: 'AI deployment is the hottest thing in the room right now — but most projects stall in the gap between "the demo runs" and "the team uses it every day". A Forward Deployment Engineer closes that gap: one engineer embeds with your team, wires the AI into your real systems and workflows, hardens it for production, and stays until it is genuinely running — then hands it over. Not a consultant, not an outsourced ticket — an engineer who ships it live alongside you.',
@@ -445,137 +429,73 @@ const consultantsSchema = buildItemList(
   schema={consultantsSchema}
 >
   <PageHero
-    sectionLabel={copy.sectionLabel}
     title={copy.title}
     subtitle={copy.subtitle}
-    variant="editorial"
-    eyebrow={copy.eyebrow}
     metaItems={metaItems}
-    railItems={copy.railItems}
   />
 
-  <section class="capabilities">
-    <div class="capabilities__inner container-x">
-      <header class="capabilities__head">
-        <span class="section-label">{copy.capabilitiesLabel}</span>
-        <h2 class="capabilities__title">{copy.capabilitiesTitle}</h2>
-        <p class="capabilities__subtitle">{copy.capabilitiesSubtitle}</p>
-      </header>
-
-      <div class="capabilities__groups">
-        {
-          capabilityGroups.map((g) => (
-            <div class="capability-group">
-              <span class="capability-group__label">{g.label[locale]}</span>
-              <div class="capability-group__chips">
-                {g.items.map((item) => (
-                  <button
-                    type="button"
-                    class="capability-chip"
-                    data-explain={item.explain[locale]}
-                    aria-describedby="capability-popover"
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+  <section class="container-x">
+    <div class="people">
+      {sorted.map((c: ConsultantEntry) => (
+        <article class="person">
+          <header>
+            <img src={c.avatar} alt={copy.avatarAlt(c.name)} loading="lazy" width="180" height="180" />
+            <div>
+              <h2>{c.name}</h2>
+              <p>{c.city[locale]}</p>
             </div>
-          ))
-        }
-      </div>
-    </div>
-
-    <div
-      id="capability-popover"
-      class="capability-popover"
-      role="tooltip"
-      aria-hidden="true"
-    ></div>
-  </section>
-
-  <section class="fde">
-    <div class="fde__inner container-x">
-      <article class="fde-card">
-        <div class="fde-card__badge" aria-hidden="true">
-          <span class="fde-card__monogram">FDE</span>
-          <span class="fde-card__pulse"></span>
-        </div>
-
-        <div class="fde-card__body">
-          <span class="section-label fde-card__label">{fde.label}</span>
-          <h2 class="fde-card__role">{fde.role}</h2>
-          <p class="fde-card__tagline">{fde.tagline}</p>
-          <p class="fde-card__text">{fde.body}</p>
-
-          <ul class="fde-card__points">
-            {fde.points.map((p) => <li>{p}</li>)}
-          </ul>
-
-          <div class="fde-card__footer">
-            <span class="fde-card__rate">
-              <span class="fde-card__rate-label">{fde.rateLabel}</span>
-              <span class="fde-card__rate-value">{fde.rate}</span>
-            </span>
-            <div class="fde-card__actions">
-              <a href={localizedHref('/contact/', locale)} class="btn-primary">↓ {fde.ctaPrimary}</a>
-              <a href={localizedHref('/services/ai/', locale)} class="btn-ghost">{fde.ctaSecondary} →</a>
-            </div>
-          </div>
-        </div>
-      </article>
+          </header>
+          <p class="person__tags">{c.tags.slice(0, 3).join(locale === 'zh' ? '、' : ', ')}</p>
+          <p>{c.profile[locale]}</p>
+          {c.highlights[locale].length > 0 && (
+            <details open>
+              <summary>{copy.experience}</summary>
+              <ul class="checks">{c.highlights[locale].map((h) => <li>{h}</li>)}</ul>
+            </details>
+          )}
+          <p class="person__rate">{locale === 'en' && `${copy.rateFrom} `}<b>{formatRates(c.rates)}</b>{locale === 'zh' && ` ${copy.rateFrom}`}</p>
+        </article>
+      ))}
     </div>
   </section>
 
-  <section class="consultants">
-    <div class="consultants__inner container-x">
-      <div class="consultants__grid">
-        {
-          sorted.map((c: ConsultantEntry, idx) => (
-            <article class={`consultant-card delay-${(idx % 3) + 1}`} data-reveal="3d">
-              <div class="consultant-card__avatar">
-                <img src={c.avatar} alt={copy.avatarAlt(c.name)} loading="lazy" width="180" height="180" />
-              </div>
-
-              <div class="consultant-card__body">
-                <header class="consultant-card__head">
-                  <h3 class="consultant-card__name">{c.name}</h3>
-                  <span class="section-label consultant-card__city">{c.city[locale]}</span>
-                </header>
-
-                <div class="consultant-card__tags">
-                  {c.tags.slice(0, 3).map((t) => (
-                    <span class="consultant-card__tag">{t}</span>
-                  ))}
-                </div>
-
-                <p class="consultant-card__profile">{c.profile[locale]}</p>
-
-                {c.highlights[locale].length > 0 && (
-                  <ul class="consultant-card__highlights">
-                    {c.highlights[locale].map((h) => (
-                      <li>{h}</li>
-                    ))}
-                  </ul>
-                )}
-
-                <div class="consultant-card__meta">
-                  <span class="consultant-card__rate">
-                    <span class="consultant-card__rate-label">{copy.rateFrom}</span>
-                    <span class="consultant-card__rate-value">{formatRates(c.rates)}</span>
-                  </span>
-                </div>
-              </div>
-            </article>
-          ))
-        }
+  <section class="part container-x">
+    <article class="fde panel panel--brand">
+      <div>
+        <h2 class="section-title">{fde.role}</h2>
+        <p class="fde__line">{fde.tagline}</p>
+        <p>{fde.body}</p>
       </div>
-    </div>
+      <div>
+        <ul class="checks">{fde.points.map((p) => <li>{p}</li>)}</ul>
+        <p class="fde__rate">{locale === 'en' && `${fde.rateLabel} `}{fde.rate}</p>
+      </div>
+      <div class="fde__actions">
+        <a href={localizedHref('/contact/', locale)} class="btn-primary">{fde.ctaPrimary}</a>
+        <a href={localizedHref('/services/ai/', locale)} class="btn-ghost">{fde.ctaSecondary}</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="part container-x">
+    <div class="part__head"><h2 class="section-title">{copy.capabilitiesTitle}</h2><p>{copy.capabilitiesSubtitle}</p></div>
+    <dl class="pairs panel skills">
+      {capabilityGroups.map((g) => (
+        <div>
+          <dt>{g.label[locale]}</dt>
+          <dd>{g.items.map((item) => <button type="button" class="capability-chip" data-explain={item.explain[locale]} aria-describedby="capability-popover">{item.label}</button>)}</dd>
+        </div>
+      ))}
+    </dl>
+    <div id="capability-popover" class="capability-popover" role="tooltip" aria-hidden="true"></div>
   </section>
 
   <CtaFooter locale={locale} />
 </BaseLayout>
 
 <script>
+  // On a phone the experience starts folded, so the list of people stays short.
+  if (matchMedia('(max-width: 900px)').matches) document.querySelectorAll<HTMLDetailsElement>('.person details').forEach((item) => { item.open = false; });
   // Capability chip popover — explains each tech/cert chip on hover, focus, or tap.
   function initCapabilityPopover() {
     const popover = document.getElementById('capability-popover');
@@ -672,487 +592,40 @@ const consultantsSchema = buildItemList(
 </script>
 
 <style>
-  .capabilities {
-    position: relative;
-    padding-block: var(--space-7) var(--space-5);
-    z-index: 2;
-  }
-
-  .capabilities__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .capabilities__head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    max-width: 72rem;
-  }
-
-  .capabilities__title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-  }
-
-  .capabilities__subtitle {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .capabilities__groups {
-    display: grid;
-    grid-template-columns: minmax(14rem, 1fr) minmax(0, 4fr);
-    gap: var(--space-3) var(--space-5);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .capability-group {
-    display: contents;
-  }
-
-  .capability-group__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-tertiary);
-    padding-top: 0.4rem;
-  }
-
-  .capability-group__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px solid var(--border-hairline);
-  }
-
-  .capability-group:last-child .capability-group__chips {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  .capability-chip {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    padding: 0.4rem 1rem;
-    color: var(--text-secondary);
-    background: transparent;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-pill);
-    letter-spacing: 0.02em;
-    cursor: help;
-    transition: border-color var(--dur-normal) var(--ease-out), color var(--dur-normal) var(--ease-out);
-  }
-
-  .capability-chip:hover,
-  .capability-chip:focus-visible {
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
-    outline: none;
-  }
-
-  .capability-popover {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 60;
-    max-width: min(34rem, calc(100vw - 3rem));
-    padding: var(--space-3) var(--space-4);
-    background: rgba(12, 16, 20, 0.96);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-md);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 229, 160, 0.08);
-    color: var(--text-primary);
-    font-size: var(--fs-body-sm);
-    line-height: var(--lh-normal);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity var(--dur-fast) var(--ease-out),
-      visibility var(--dur-fast) var(--ease-out);
-  }
-
-  .capability-popover.is-visible {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  @media (max-width: 767px) {
-    .capabilities__groups {
-      grid-template-columns: 1fr;
-      gap: var(--space-4);
-    }
-
-    .capability-group__label {
-      padding-top: 0;
-    }
-
-    .capability-group__chips {
-      padding-bottom: var(--space-4);
-    }
-  }
-
-  /* ===== Forward Deployment Engineer — delivery model card ===== */
-  .fde {
-    position: relative;
-    padding-block: var(--space-5) 0;
-    z-index: 2;
-  }
-
-  .fde-card {
-    display: grid;
-    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
-    gap: var(--space-6);
-    align-items: stretch;
-    padding: var(--space-6);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 0 50px rgba(0, 229, 160, 0.1);
-    overflow: hidden;
-  }
-
-  .fde-card__badge {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-md);
-    background: linear-gradient(135deg, #00e5a0 0%, #00b4d8 100%);
-    min-height: 12rem;
-    overflow: hidden;
-  }
-
-  .fde-card__monogram {
-    font-family: var(--font-mono);
-    font-size: clamp(2.5rem, 5vw, 4rem);
-    font-weight: var(--fw-bold);
-    letter-spacing: 0.04em;
-    color: #00120c;
-    z-index: 2;
-  }
-
-  .fde-card__pulse {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35) 0%, transparent 55%);
-    animation: fdePulse 5s ease-in-out infinite;
-  }
-
-  @keyframes fdePulse {
-    0%, 100% { opacity: 0.5; transform: scale(1); }
-    50%      { opacity: 0.9; transform: scale(1.08); }
-  }
-
-  .fde-card__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .fde-card__label {
-    color: var(--brand-primary);
-  }
-
-  .fde-card__role {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-    margin-top: var(--space-1);
-  }
-
-  .fde-card__tagline {
-    font-size: var(--fs-body-lg);
-    color: var(--brand-primary);
-    line-height: var(--lh-normal);
-  }
-
-  .fde-card__text {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 60rem;
-    margin-top: var(--space-1);
-  }
-
-  .fde-card__points {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-2) 0 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-1) var(--space-4);
-  }
-
-  .fde-card__points li {
-    position: relative;
-    padding-left: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    line-height: 1.5;
-    color: var(--text-tertiary);
-  }
-
-  .fde-card__points li::before {
-    content: '→';
-    position: absolute;
-    left: 0;
-    color: var(--brand-primary);
-    font-family: var(--font-mono);
-  }
-
-  .fde-card__footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding-top: var(--space-4);
-    margin-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .fde-card__rate {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-  }
-
-  .fde-card__rate-label {
-    color: var(--text-muted);
-    text-transform: uppercase;
-    font-size: var(--fs-micro);
-    letter-spacing: 0.08em;
-  }
-
-  .fde-card__rate-value {
-    color: var(--brand-primary);
-    font-weight: var(--fw-medium);
-  }
-
-  .fde-card__actions {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  @media (max-width: 991px) {
-    .fde-card {
-      grid-template-columns: 1fr;
-      gap: var(--space-4);
-      padding: var(--space-5);
-    }
-
-    .fde-card__badge {
-      min-height: 7rem;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .fde-card__points {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .consultants {
-    position: relative;
-    padding-block: var(--space-7) var(--space-8);
-    z-index: 2;
-  }
-
-  .consultants__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .consultants__grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-4);
-  }
-
-  .consultant-card {
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition:
-      border-color var(--dur-normal) var(--ease-out),
-      transform var(--dur-normal) var(--ease-out),
-      box-shadow var(--dur-normal) var(--ease-out);
-  }
-
-  .consultant-card:hover {
-    border-color: var(--brand-primary);
-    transform: translateY(-4px);
-    box-shadow: 0 0 40px rgba(0, 229, 160, 0.1);
-  }
-
-  .consultant-card__avatar {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-bottom: 1px solid var(--border-hairline);
-    overflow: hidden;
-    background: var(--bg-elevated);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .consultant-card__avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .consultant-card__body {
-    padding: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    flex: 1;
-  }
-
-  .consultant-card__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-2);
-  }
-
-  .consultant-card__name {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-  }
-
-  .consultant-card__city {
-    color: var(--text-tertiary);
-    white-space: nowrap;
-  }
-
-  .consultant-card__tags {
-    display: flex;
-    gap: var(--space-1);
-    flex-wrap: wrap;
-  }
-
-  .consultant-card__tag {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    padding: 1px 6px;
-    color: var(--text-tertiary);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    transition: border-color var(--dur-normal) var(--ease-out), color var(--dur-normal) var(--ease-out);
-  }
-
-  .consultant-card:hover .consultant-card__tag {
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
-  }
-
-  .consultant-card__profile {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .consultant-card__highlights {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    flex: 1;
-  }
-
-  .consultant-card__highlights li {
-    position: relative;
-    padding-left: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    line-height: 1.5;
-    color: var(--text-tertiary);
-  }
-
-  .consultant-card__highlights li::before {
-    content: '→';
-    position: absolute;
-    left: 0;
-    color: var(--brand-primary);
-    font-family: var(--font-mono);
-  }
-
-  .consultant-card__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: var(--space-3);
-    margin-top: var(--space-2);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .consultant-card__rate {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-  }
-
-  .consultant-card__rate-label {
-    color: var(--text-muted);
-    text-transform: uppercase;
-    font-size: var(--fs-micro);
-    letter-spacing: 0.08em;
-  }
-
-  .consultant-card__rate-value {
-    color: var(--brand-primary);
-    font-weight: var(--fw-medium);
-  }
-
-  @media (max-width: 1199px) {
-    .consultants__grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (max-width: 991px) {
-    .consultants__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .consultants__grid {
-      grid-template-columns: 1fr;
-    }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 2rem; }
+  .person { display: flex; flex-direction: column; gap: 1.4rem; padding: 2.8rem; border-radius: var(--r-card); background: var(--s1); }
+  .person header { display: flex; align-items: center; gap: 1.8rem; }
+  .person img { flex: none; width: 9.6rem; height: 9.6rem; border-radius: 50%; object-fit: cover; }
+  .person h2 { font-size: 2.4rem; line-height: 1.25; }
+  .person header p, .person__tags { color: var(--text-tertiary); font-size: 1.5rem; }
+  .person__tags { color: var(--brand-primary); }
+  .person summary { display: flex; align-items: center; justify-content: space-between; min-height: 4.4rem; font-weight: 600; cursor: pointer; list-style: none; }
+  .person summary::-webkit-details-marker { display: none; }
+  .person summary::after { content: ''; width: 1rem; height: 1rem; margin-right: 0.6rem; border: solid var(--text-secondary); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.25s var(--ease-out); }
+  .person details[open] summary::after { rotate: 225deg; }
+  .person .checks { gap: 0.8rem; font-size: 1.5rem; }
+  .person .checks > :global(li)::before { top: 0.3rem; }
+  .person__rate { margin-top: auto; padding-top: 0.6rem; }
+  .person__rate b { color: var(--text-primary); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+  .fde { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.2rem 6.4rem; padding: 5.6rem; }
+  .fde > div { display: grid; align-content: start; gap: 1.6rem; }
+  .fde__line { color: var(--text-primary); font-size: 1.9rem; font-weight: 500; }
+  .fde__rate { margin-top: 0.8rem; color: var(--text-primary); font-size: 1.9rem; font-weight: 600; }
+  .fde > .fde__actions { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+  .skills dd { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .capability-chip { min-height: 4.4rem; padding: 0 1.6rem; border: 0; border-radius: 2.2rem; background: var(--s3); color: var(--text-primary); font-size: 1.5rem; cursor: help; transition: background-color 0.2s; }
+  .capability-chip:hover, .capability-chip:focus-visible { background: var(--brand-primary); color: #00140e; }
+  .capability-popover { position: fixed; top: 0; left: 0; z-index: 60; max-width: min(34rem, calc(100vw - 3rem)); padding: 1.6rem 2rem; border-radius: var(--r-tile); background: var(--s3); box-shadow: 0 1.6rem 4.8rem rgba(0, 14, 9, 0.7); color: var(--text-primary); font-size: 1.5rem; line-height: 1.5; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s, visibility 0.15s; }
+  .capability-popover.is-visible { opacity: 1; visibility: visible; }
+  @media (max-width: 900px) {
+    .people { gap: 12px; }
+    .person { gap: 8px; padding: 20px; }
+    .person header { gap: 14px; }
+    .person img { width: 72px; height: 72px; }
+    .person h2 { font-size: 21px; }
+    .fde { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px 20px; }
+    .fde > div { gap: 10px; }
+    .fde__line, .fde__rate { font-size: 17px; }
+    .fde__actions .btn-primary, .fde__actions .btn-ghost { width: 100%; }
   }
 </style>

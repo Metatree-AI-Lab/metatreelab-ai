@@ -13,12 +13,11 @@ const slide = deckSlides[12];
 <div class="slide-inner cta-slide">
   <div class="glow-bg cta-glow"></div>
 
-  <span class="slide-label">{slide.label}</span>
 
   <h2 class="slide-title cta-title" data-deck-reveal>{slide.title[locale]}</h2>
 
   <div class="cta-buttons" data-deck-reveal>
-    <a href="mailto:hello@jiangren.com.au" class="deck-btn-primary">{t.deck.bookCall} →</a>
+    <a href="mailto:hello@jiangren.com.au" class="deck-btn-primary">{t.deck.bookCall}</a>
     <a href={`mailto:${siteConfig.contact.email}`} class="deck-btn-ghost">{t.deck.sendEmail}</a>
   </div>
 
@@ -72,8 +71,8 @@ const slide = deckSlides[12];
     gap: 1.2rem;
   }
   .contact-item {
-    font-family: var(--font-mono);
-    font-size: clamp(1rem, 1.3cqi, 1.3rem);
+    
+    font-size: clamp(1.4rem, 1.3cqi, 1.6rem);
     color: var(--text-secondary);
   }
   .contact-divider {
@@ -84,17 +83,17 @@ const slide = deckSlides[12];
     gap: 2rem;
   }
   .contact-office {
-    font-family: var(--font-mono);
-    font-size: clamp(0.9rem, 1.1cqi, 1.1rem);
+    
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
     color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    
+    
   }
   .cta-url {
     margin-top: clamp(2.4rem, 3.5cqi, 4rem);
-    font-family: var(--font-mono);
-    font-size: clamp(1.2rem, 1.6cqi, 1.6rem);
+    
+    font-size: clamp(1.4rem, 1.6cqi, 1.6rem);
     color: var(--text-muted);
-    letter-spacing: 0.05em;
+    
   }
 </style>

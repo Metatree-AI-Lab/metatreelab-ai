@@ -2,7 +2,7 @@
 import { localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
 import { homeEntry } from '../../data/enterprise-pages';
-import { offers } from '../../data/offers';
+import ServiceShelf from '../enterprise/ServiceShelf.astro';
 
 interface Props {
   locale: Locale;
@@ -16,223 +16,46 @@ const entry = homeEntry[locale];
 const propertyHref = localizedHref('/services/property/', locale);
 ---
 
-<section class="split">
-  <div class="split__inner container-x">
-    <span class="section-label" data-reveal>{t.split.sectionLabel}</span>
-
-    <div class="split__grid">
-      <!-- AI Systems card -->
-      <a href={aiHref} class="split__card split__card--ai card-shimmer" data-reveal>
-        <div class="split__head">
-          <span class="split__tag">[ A ]</span>
-          <h3 class="split__title">{t.split.ai.title}</h3>
-          <span class="split__arrow">→</span>
-        </div>
-
-        <p class="split__subtitle">{t.split.ai.subtitle}</p>
-
-        <ul class="split__bullets">
-          {t.split.ai.bullets.map((b) => <li>· {b}</li>)}
-        </ul>
-
-        <div class="split__footer">
-          <span class="section-label">PROOF — {t.split.ai.proof}</span>
-        </div>
-
-        <div class="split__cta">
-          <span>{t.split.ai.cta}</span>
-          <span class="split__cta-arrow">→</span>
+<section class="part container-x">
+  <h2 class="section-title" data-reveal>{t.split.sectionLabel}</h2>
+  <div class="split">
+    {[{ ...t.split.ai, href: aiHref, shot: 'jracademy-ai' }, { ...t.split.property, href: propertyHref, shot: 'forma-property' }].map((card) => (
+      <a href={card.href} class="split__card" data-reveal>
+        <img src={`/work/${card.shot}.webp`} srcset={`/work/${card.shot}-s.webp 640w, /work/${card.shot}.webp 1200w`} sizes="(max-width: 900px) 92vw, 46vw" alt="" width="1200" height="648" loading="lazy" decoding="async" />
+        <div class="split__body">
+          <h3>{card.title}</h3>
+          <p>{card.subtitle}</p>
+          <ul>{card.bullets.map((b) => <li>{b}</li>)}</ul>
+          <p class="split__proof">{card.proof}</p>
+          <span class="link">{card.cta} →</span>
         </div>
       </a>
-
-      <!-- Property Marketing card -->
-      <a href={propertyHref} class="split__card split__card--property card-shimmer" data-reveal style="transition-delay: 0.2s">
-        <div class="split__head">
-          <span class="split__tag">[ B ]</span>
-          <h3 class="split__title">{t.split.property.title}</h3>
-          <span class="split__arrow">→</span>
-        </div>
-
-        <p class="split__subtitle">{t.split.property.subtitle}</p>
-
-        <ul class="split__bullets">
-          {t.split.property.bullets.map((b) => <li>· {b}</li>)}
-        </ul>
-
-        <div class="split__footer">
-          <span class="section-label">PROOF — {t.split.property.proof}</span>
-        </div>
-
-        <div class="split__cta">
-          <span>{t.split.property.cta}</span>
-          <span class="split__cta-arrow">→</span>
-        </div>
-      </a>
-
-      <!-- Business VPN and cloud Mac -->
-      <div class="split__card split__card--wide" data-reveal>
-        <div class="split__head">
-          <span class="split__tag">[ C ]</span>
-          <h3 class="split__title">{entry.title}</h3>
-        </div>
-        <p class="split__subtitle">{entry.subtitle}</p>
-        <div class="split__links">
-          {offers.map(offer => <a class="btn-primary" href={localizedHref(offer.path, locale)}>{offer.title[locale]} →</a>)}
-        </div>
-      </div>
-    </div>
+    ))}
   </div>
 </section>
 
+<section class="part container-x">
+  <div class="part__head" data-reveal>
+    <h2 class="section-title">{entry.title}</h2>
+    <p>{entry.subtitle}</p>
+  </div>
+  <ServiceShelf locale={locale} />
+</section>
+
 <style>
-  .split {
-    position: relative;
-    padding-block: var(--space-9);
-    z-index: 2;
-  }
-
-  .split__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .split__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-4);
-  }
-
-  .split__card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    color: var(--text-primary);
-    transition:
-      border-color var(--dur-normal) var(--ease-out),
-      transform var(--dur-normal) var(--ease-out),
-      box-shadow var(--dur-normal) var(--ease-out);
-    min-height: 44rem;
-  }
-
-  .split__card--wide { grid-column: 1 / -1; min-height: 0; }
-  .split__links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .split__links a { text-transform: none; }
-
-  .split__card:not(.split__card--wide):hover {
-    transform: translateY(-4px);
-  }
-
-  .split__card--ai:hover {
-    border-color: var(--brand-primary);
-    box-shadow: 0 0 60px rgba(0, 229, 160, 0.12);
-  }
-
-  .split__card--property:hover {
-    border-color: var(--text-primary);
-    box-shadow: 0 0 60px rgba(255, 255, 255, 0.08);
-  }
-
-  .split__head {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-  }
-
-  .split__tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--text-tertiary);
-    letter-spacing: 0.08em;
-  }
-
-  .split__title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-    flex: 1;
-  }
-
-  .split__arrow {
-    font-size: var(--fs-h4);
-    color: var(--text-tertiary);
-    transition:
-      transform var(--dur-normal) var(--ease-out),
-      color var(--dur-normal) var(--ease-out);
-  }
-
-  .split__card:hover .split__arrow {
-    transform: translateX(6px);
-    color: var(--text-primary);
-  }
-
-  .split__card--ai:hover .split__arrow {
-    color: var(--brand-primary);
-  }
-
-  .split__subtitle {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .split__bullets {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    flex: 1;
-  }
-
-  .split__bullets li {
-    letter-spacing: -0.005em;
-  }
-
-  .split__footer {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .split__cta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-primary);
-  }
-
-  .split__cta-arrow {
-    transition: transform var(--dur-normal) var(--ease-out);
-  }
-
-  .split__card:hover .split__cta-arrow {
-    transform: translateX(6px);
-  }
-
-  @media (max-width: 767px) {
-    .split__grid {
-      grid-template-columns: 1fr;
-    }
-    .split__card {
-      min-height: auto;
-      padding: var(--space-5);
-    }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  .split__card { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--s1); color: inherit; }
+  .split__card:hover { color: inherit; }
+  .split__card > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; object-position: 50% 0; transition: scale 0.6s var(--ease-out); }
+  .split__card:hover > img { scale: 1.03; }
+  .split__body { position: relative; display: grid; align-content: start; gap: 1.6rem; flex: 1; padding: 3.2rem 3.6rem 3.6rem; background: var(--s1); }
+  h3 { font-size: var(--fs-h3); letter-spacing: -0.02em; }
+  ul { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+  li { position: relative; padding-left: 2.8rem; color: var(--text-primary); }
+  li::before { content: ''; position: absolute; left: 0; top: 0.45em; width: 1.6rem; height: 1.6rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  .split__proof { color: var(--text-tertiary); }
+  @media (max-width: 900px) {
+    .split { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .split__body { gap: 12px; padding: 22px 20px 24px; }
   }
 </style>

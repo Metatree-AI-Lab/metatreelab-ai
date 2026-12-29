@@ -12,13 +12,12 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ AI DIGITAL EMPLOYEE · USE CASES',
       title: 'AI 数字员工：企业到底能用它做什么？',
       subtitle: '我们关心的不是"用了 AI"，是问题真的解决了。下面是 AI 数字员工在真实企业里跑起来的样子 — 按部门拆、按行业拆、按部署节奏拆。',
       backLink: '← 回到产品概览',
       backHref: '/services/digital-employee/',
 
-      departmentsHeading: '/ 按部门 — 每个团队都能装一个',
+      departmentsHeading: '按部门：每个团队都能装一个',
       departmentsIntro: '记忆层是横向基建，每个团队都能从同一套底座上长出属于自己的数字员工。',
       departments: [
         {
@@ -83,7 +82,7 @@ const copy = locale === 'zh'
         },
       ],
 
-      industriesHeading: '/ 按行业 — 我们最熟的几个场景',
+      industriesHeading: '按行业：我们最熟的几个场景',
       industriesIntro: '不是每个行业都需要一模一样的数字员工。下面是我们已经在做或正在推进的几个落地方向。',
       industries: [
         {
@@ -124,7 +123,7 @@ const copy = locale === 'zh'
         },
       ],
 
-      journeyHeading: '/ 部署旅程 — 从 0 到生产',
+      journeyHeading: '部署旅程：从 0 到生产',
       journeyIntro: '我们不建议一上来就做大工程。一个清晰的分阶段路径，每一步都有明确的决策点，决定继续还是停。',
       journeySteps: [
         {
@@ -150,7 +149,7 @@ const copy = locale === 'zh'
         },
       ],
 
-      faqHeading: '/ FAQ — 企业客户最常问的 6 个问题',
+      faqHeading: 'FAQ：企业客户最常问的 6 个问题',
       faqs: [
         {
           q: '这和 ChatGPT / Copilot 有什么区别？',
@@ -183,17 +182,16 @@ const copy = locale === 'zh'
       ctaButton: '联系我们聊一聊',
     }
   : {
-      sectionLabel: '/ AI DIGITAL EMPLOYEE · USE CASES',
       title: 'AI Digital Employee: what can enterprises actually do with it?',
       subtitle: "We don't sell 'AI capabilities' — we sell 'problems solved'. Here is what an AI digital employee looks like in real enterprises, broken down by department, by industry, and by deployment rhythm.",
       backLink: '← Back to product overview',
       backHref: '/services/digital-employee/',
 
-      departmentsHeading: '/ By department — every team gets one',
+      departmentsHeading: 'By department: every team gets one',
       departmentsIntro: 'The memory layer is horizontal infrastructure. Every team grows their own digital employee on top of the same foundation.',
       departments: [
         {
-          dept: 'CUSTOMER SERVICE',
+          dept: 'Customer service',
           roles: '24/7 response · Multilingual · Cross-session memory',
           tasks: [
             'Remembers every past interaction, order, and resolved complaint per customer',
@@ -203,7 +201,7 @@ const copy = locale === 'zh'
           memoryWhy: "The hardest problem in CS is new hires taking 3 months of tickets before they understand the business. The digital employee ships day-1 with all the history.",
         },
         {
-          dept: 'SALES / BD',
+          dept: 'Sales and business development',
           roles: 'Lead qualification · Automated follow-up · CRM auto-fill',
           tasks: [
             'Scores and tiers every new lead; gives sales a prioritised queue',
@@ -213,7 +211,7 @@ const copy = locale === 'zh'
           memoryWhy: 'Sales memory loss kills deals. The digital employee never forgets what a prospect said 3 months ago, and will not double-touch a lead already worked by a teammate.',
         },
         {
-          dept: 'HR & INTERNAL',
+          dept: 'HR and internal support',
           roles: 'Onboarding · Policy Q&A · Leave and approvals',
           tasks: [
             "Day-1 'buddy' for new hires — answers culture, process, and systems questions",
@@ -223,7 +221,7 @@ const copy = locale === 'zh'
           memoryWhy: 'Every company has a pile of undocumented tribal knowledge. The digital employee turns it into structured memory instead of depending on that one long-tenured employee.',
         },
         {
-          dept: 'FINANCE / OPS',
+          dept: 'Finance and operations',
           roles: 'Invoice processing · Expense pre-check · Approval routing',
           tasks: [
             'Invoice OCR + validation (tax ID, amount, supplier whitelist)',
@@ -233,7 +231,7 @@ const copy = locale === 'zh'
           memoryWhy: 'Finance rules change every year, but real judgment still lives in senior finance staff. The digital employee turns each decision into case-based memory that persists across tenure.',
         },
         {
-          dept: 'ENGINEERING',
+          dept: 'Engineering',
           roles: 'On-call assistant · Code review · Ticket triage',
           tasks: [
             'First-response on alerts: pulls logs, links past incidents, offers a starter diagnosis',
@@ -243,7 +241,7 @@ const copy = locale === 'zh'
           memoryWhy: "Engineering institutional memory lives in Slack screenshots and senior engineers' heads. The digital employee makes it searchable.",
         },
         {
-          dept: 'LEGAL / COMPLIANCE',
+          dept: 'Legal and compliance',
           roles: 'Contract review · Compliance Q&A · Audit prep',
           tasks: [
             'Flags deviations from standard clauses in third-party contracts',
@@ -254,11 +252,11 @@ const copy = locale === 'zh'
         },
       ],
 
-      industriesHeading: '/ By industry — the verticals we know best',
+      industriesHeading: 'By industry: the verticals we know best',
       industriesIntro: 'Not every industry needs the same digital employee. These are the verticals we have already delivered or are actively delivering into.',
       industries: [
         {
-          name: 'PROPERTY',
+          name: 'Property',
           context: 'JR Academy + Metatree serve multiple Australian developers',
           scenarios: [
             'Launch period: unified response across WeChat / email / website chat; remembers each buyer\'s floorplan preference and budget',
@@ -267,7 +265,7 @@ const copy = locale === 'zh'
           ],
         },
         {
-          name: 'FINANCE & WEALTH',
+          name: 'Finance and wealth',
           context: 'Requires compliance-grade response + long-term client relationships',
           scenarios: [
             'Client Q&A with portfolio history (past holdings, risk profile)',
@@ -276,7 +274,7 @@ const copy = locale === 'zh'
           ],
         },
         {
-          name: 'E-COMMERCE & RETAIL',
+          name: 'E-commerce and retail',
           context: 'High-volume support + customer lifecycle marketing',
           scenarios: [
             'Pre-sales consultation with cart and browse history in context',
@@ -285,7 +283,7 @@ const copy = locale === 'zh'
           ],
         },
         {
-          name: 'EDUCATION & TRAINING',
+          name: 'Education and training',
           context: 'JR Academy (our parent) already runs this in production as our reference',
           scenarios: [
             'Student success coach: remembers progress, blockers, career goals',
@@ -295,25 +293,25 @@ const copy = locale === 'zh'
         },
       ],
 
-      journeyHeading: '/ Deployment journey — from zero to production',
+      journeyHeading: 'Deployment journey: from zero to production',
       journeyIntro: 'We do not recommend starting big. A clear phased path with explicit go / no-go gates at every step.',
       journeySteps: [
         {
-          phase: 'PHASE 1 — PILOT',
+          phase: 'Pilot',
           duration: 'Weeks 1-3',
           what: '1 role · 1 channel · 1 starter memory layer',
           outcome: 'Real traffic feedback, validated business assumption, first ROI read',
           gate: 'Pass: proceed to Core. Fail: adjust scope or stop — loss is minimal.',
         },
         {
-          phase: 'PHASE 2 — CORE',
+          phase: 'Core',
           duration: 'Weeks 4-12',
           what: 'Multi-role · Multi-channel · Full three-layer memory · Cross-agent shared',
           outcome: 'Deployed across multiple teams, connected to Slack / Feishu / WeChat / CRM, memory begins to cross departments',
           gate: 'At end of 90-day ramp-up, decide whether to move to Retainer.',
         },
         {
-          phase: 'PHASE 3 — RETAINER',
+          phase: 'Retainer',
           duration: 'Month 4 onwards',
           what: 'Ongoing skill development · Memory curation · Eval regression · Quarterly review',
           outcome: 'The digital employee gets measurably sharper each month; memory compounds; evaluation metrics trend up',
@@ -321,7 +319,7 @@ const copy = locale === 'zh'
         },
       ],
 
-      faqHeading: '/ FAQ — the 6 questions enterprise buyers always ask',
+      faqHeading: 'FAQ: the 6 questions enterprise buyers always ask',
       faqs: [
         {
           q: 'How is this different from ChatGPT or Copilot?',
@@ -365,137 +363,65 @@ const description = locale === 'zh'
   locale={locale}
   path={Astro.url.pathname}
 >
-  <PageHero
-    sectionLabel={copy.sectionLabel}
-    title={copy.title}
-    subtitle={copy.subtitle}
-    variant="editorial"
-    eyebrow={locale === 'zh' ? '企业落地场景 / 按部门 + 行业 + 部署节奏' : 'Enterprise scenarios / by department + industry + deployment'}
-  />
+  <PageHero title={copy.title} subtitle={copy.subtitle} />
 
-  <!-- Back link -->
-  <section class="uc-back">
-    <div class="uc-back__inner container-x">
-      <a href={localizedHref(copy.backHref, locale)} class="uc-back__link">{copy.backLink}</a>
+  <section class="container-x">
+    <a href={localizedHref(copy.backHref, locale)} class="link uc__back">{copy.backLink}</a>
+  </section>
+
+  <section class="part container-x" id="departments">
+    <div class="part__head"><h2 class="section-title">{copy.departmentsHeading}</h2><p>{copy.departmentsIntro}</p></div>
+    <div class="uc__depts">
+      {copy.departments.map((d) => (
+        <article class="panel">
+          <h3>{d.dept}</h3>
+          <p class="uc__roles">{d.roles.replaceAll(' · ', locale === 'zh' ? '、' : ', ')}</p>
+          <ul class="checks">{d.tasks.map((t) => <li>{t}</li>)}</ul>
+          <p class="uc__why"><b>{locale === 'zh' ? '记忆层起了什么作用' : 'Why memory matters'}</b>{d.memoryWhy}</p>
+        </article>
+      ))}
     </div>
   </section>
 
-  <!-- DEPARTMENTS -->
-  <section class="uc-depts" id="departments">
-    <div class="uc-depts__inner container-x">
-      <div class="uc-depts__header">
-        <span class="section-label">{copy.departmentsHeading}</span>
-        <p class="uc-depts__intro">{copy.departmentsIntro}</p>
-      </div>
+  <section class="part container-x" id="industries">
+    <div class="part__head"><h2 class="section-title">{copy.industriesHeading}</h2><p>{copy.industriesIntro}</p></div>
+    <dl class="pairs panel">
+      {copy.industries.map((i) => (
+        <div>
+          <dt>{i.name}<span>{i.context}</span></dt>
+          <dd><ul class="checks">{i.scenarios.map((s) => <li>{s}</li>)}</ul></dd>
+        </div>
+      ))}
+    </dl>
+  </section>
 
-      <div class="uc-depts__grid">
-        {
-          copy.departments.map((d) => (
-            <article class="uc-dept">
-              <header class="uc-dept__head">
-                <span class="uc-dept__label">{d.dept}</span>
-                <p class="uc-dept__roles">{d.roles}</p>
-              </header>
-              <ul class="uc-dept__tasks">
-                {d.tasks.map((t) => <li>· {t}</li>)}
-              </ul>
-              <div class="uc-dept__memory">
-                <span class="section-label">{locale === 'zh' ? '记忆层起了什么作用' : 'Why memory matters'}</span>
-                <p>{d.memoryWhy}</p>
-              </div>
-            </article>
-          ))
-        }
-      </div>
+  <section class="part container-x" id="journey">
+    <div class="part__head"><h2 class="section-title">{copy.journeyHeading}</h2><p>{copy.journeyIntro}</p></div>
+    <ol class="uc__journey">
+      {copy.journeySteps.map((step) => (
+        <li class="panel">
+          <h3>{step.phase}</h3>
+          <p class="uc__roles">{step.duration}</p>
+          <p>{step.what}</p>
+          <p><b>{locale === 'zh' ? '产出' : 'Outcome'}</b>{step.outcome}</p>
+          <p><b>{locale === 'zh' ? '决策点' : 'Gate'}</b>{step.gate}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="part container-x" id="faq">
+    <h2 class="section-title">{copy.faqHeading}</h2>
+    <div class="uc__faq">
+      {copy.faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
     </div>
   </section>
 
-  <!-- INDUSTRIES -->
-  <section class="uc-industries" id="industries">
-    <div class="uc-industries__inner container-x">
-      <div class="uc-industries__header">
-        <span class="section-label">{copy.industriesHeading}</span>
-        <p class="uc-industries__intro">{copy.industriesIntro}</p>
-      </div>
-
-      <div class="uc-industries__grid">
-        {
-          copy.industries.map((i) => (
-            <article class="uc-industry">
-              <header class="uc-industry__head">
-                <h3 class="uc-industry__name">{i.name}</h3>
-                <p class="uc-industry__context">{i.context}</p>
-              </header>
-              <ul class="uc-industry__scenarios">
-                {i.scenarios.map((s) => <li>· {s}</li>)}
-              </ul>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- JOURNEY -->
-  <section class="uc-journey" id="journey">
-    <div class="uc-journey__inner container-x">
-      <div class="uc-journey__header">
-        <span class="section-label">{copy.journeyHeading}</span>
-        <p class="uc-journey__intro">{copy.journeyIntro}</p>
-      </div>
-
-      <div class="uc-journey__timeline">
-        {
-          copy.journeySteps.map((step, idx) => (
-            <div class="uc-step">
-              <div class="uc-step__marker">
-                <span class="uc-step__num">0{idx + 1}</span>
-              </div>
-              <div class="uc-step__body">
-                <div class="uc-step__top">
-                  <span class="uc-step__phase">{step.phase}</span>
-                  <span class="uc-step__duration">{step.duration}</span>
-                </div>
-                <p class="uc-step__what">{step.what}</p>
-                <div class="uc-step__row">
-                  <span class="section-label">{locale === 'zh' ? '产出' : 'Outcome'}</span>
-                  <p>{step.outcome}</p>
-                </div>
-                <div class="uc-step__row">
-                  <span class="section-label">{locale === 'zh' ? '决策点' : 'Gate'}</span>
-                  <p>{step.gate}</p>
-                </div>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="uc-faq" id="faq">
-    <div class="uc-faq__inner container-x">
-      <span class="section-label">{copy.faqHeading}</span>
-      <div class="uc-faq__list">
-        {
-          copy.faqs.map((f) => (
-            <details class="uc-faq__item">
-              <summary class="uc-faq__q">{f.q}</summary>
-              <p class="uc-faq__a">{f.a}</p>
-            </details>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="uc-cta">
-    <div class="uc-cta__inner container-x">
-      <h2 class="uc-cta__heading">{copy.ctaHeading}</h2>
-      <p class="uc-cta__desc">{copy.ctaDesc}</p>
-      <a href={localizedHref('/contact/', locale)} class="btn-primary uc-cta__btn">{copy.ctaButton} →</a>
+  <section class="part container-x">
+    <div class="panel panel--brand uc__cta">
+      <h2 class="section-title">{copy.ctaHeading}</h2>
+      <p>{copy.ctaDesc}</p>
+      <a href={localizedHref('/contact/', locale)} class="btn-primary">{copy.ctaButton}</a>
     </div>
   </section>
 
@@ -503,411 +429,35 @@ const description = locale === 'zh'
 </BaseLayout>
 
 <style>
-  /* BACK LINK */
-  .uc-back {
-    padding-block: var(--space-4);
-  }
-
-  .uc-back__link {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    transition: color var(--dur-normal) var(--ease-out);
-  }
-
-  .uc-back__link:hover {
-    color: var(--brand-primary);
-  }
-
-  /* SHARED */
-  section {
-    position: relative;
-    z-index: 2;
-  }
-
-  .uc-depts,
-  .uc-industries,
-  .uc-journey,
-  .uc-faq {
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  /* DEPARTMENTS */
-  .uc-depts__inner,
-  .uc-industries__inner,
-  .uc-journey__inner,
-  .uc-faq__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .uc-depts__header,
-  .uc-industries__header,
-  .uc-journey__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .uc-depts__intro,
-  .uc-industries__intro,
-  .uc-journey__intro {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    max-width: 72rem;
-    line-height: var(--lh-normal);
-  }
-
-  .uc-depts__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-  }
-
-  .uc-dept {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-5);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: border-color var(--dur-normal) var(--ease-out);
-  }
-
-  .uc-dept:hover {
-    border-color: var(--brand-primary);
-  }
-
-  .uc-dept__head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .uc-dept__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.08em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-    font-weight: var(--fw-bold);
-  }
-
-  .uc-dept__roles {
-    font-size: var(--fs-body);
-    color: var(--text-primary);
-    font-weight: var(--fw-medium);
-    line-height: var(--lh-snug);
-  }
-
-  .uc-dept__tasks {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .uc-dept__tasks li {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .uc-dept__memory {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .uc-dept__memory p {
-    font-size: var(--fs-body-sm);
-    color: var(--text-primary);
-    font-style: italic;
-    line-height: var(--lh-normal);
-  }
-
-  /* INDUSTRIES */
-  .uc-industries__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-4);
-  }
-
-  .uc-industry {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-5);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: border-color var(--dur-normal) var(--ease-out);
-  }
-
-  .uc-industry:hover {
-    border-color: var(--brand-primary);
-  }
-
-  .uc-industry__head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .uc-industry__name {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-  }
-
-  .uc-industry__context {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--brand-primary);
-    letter-spacing: 0.02em;
-  }
-
-  .uc-industry__scenarios {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .uc-industry__scenarios li {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  /* JOURNEY */
-  .uc-journey {
-    background: linear-gradient(180deg, rgba(0, 229, 160, 0.02) 0%, transparent 100%);
-  }
-
-  .uc-journey__timeline {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .uc-step {
-    display: grid;
-    grid-template-columns: 8rem 1fr;
-    gap: var(--space-5);
-    padding: var(--space-5);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: border-color var(--dur-normal) var(--ease-out);
-  }
-
-  .uc-step:hover {
-    border-color: var(--brand-primary);
-  }
-
-  .uc-step__marker {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-  }
-
-  .uc-step__num {
-    font-family: var(--font-mono);
-    font-size: var(--fs-h1);
-    font-weight: var(--fw-bold);
-    color: var(--brand-primary);
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-
-  .uc-step__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .uc-step__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-  }
-
-  .uc-step__phase {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.1em;
-    color: var(--text-primary);
-    font-weight: var(--fw-bold);
-    text-transform: uppercase;
-  }
-
-  .uc-step__duration {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--text-tertiary);
-    letter-spacing: 0.04em;
-  }
-
-  .uc-step__what {
-    font-size: var(--fs-body-lg);
-    color: var(--text-primary);
-    font-weight: var(--fw-medium);
-    line-height: var(--lh-normal);
-  }
-
-  .uc-step__row {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .uc-step__row p {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  /* FAQ */
-  .uc-faq__list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .uc-faq__item {
-    border-bottom: 1px solid var(--border-hairline);
-    padding-block: var(--space-4);
-  }
-
-  .uc-faq__q {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-semibold);
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
-    cursor: pointer;
-    list-style: none;
-    padding-right: var(--space-5);
-    position: relative;
-    transition: color var(--dur-normal) var(--ease-out);
-  }
-
-  .uc-faq__q::-webkit-details-marker {
-    display: none;
-  }
-
-  .uc-faq__q::after {
-    content: '+';
-    position: absolute;
-    right: 0;
-    top: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-regular);
-    color: var(--brand-primary);
-    line-height: 1;
-    transition: transform var(--dur-normal) var(--ease-out);
-  }
-
-  .uc-faq__item[open] .uc-faq__q::after {
-    content: '−';
-  }
-
-  .uc-faq__q:hover {
-    color: var(--brand-primary);
-  }
-
-  .uc-faq__a {
-    margin-top: var(--space-3);
-    font-size: var(--fs-body);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 72rem;
-  }
-
-  /* CTA */
-  .uc-cta {
-    padding-block: var(--space-9);
-    border-top: 1px solid var(--border-hairline);
-    text-align: center;
-  }
-
-  .uc-cta__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
-  .uc-cta__heading {
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-  }
-
-  .uc-cta__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    max-width: 52rem;
-  }
-
-  .uc-cta__btn {
-    margin-top: var(--space-3);
-  }
-
-  @media (max-width: 991px) {
-    .uc-depts__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .uc-depts__grid,
-    .uc-industries__grid {
-      grid-template-columns: 1fr;
-    }
-
-    .uc-step {
-      grid-template-columns: 1fr;
-      gap: var(--space-3);
-    }
-
-    .uc-step__marker {
-      justify-content: flex-start;
-    }
-
-    .uc-step__num {
-      font-size: var(--fs-h2);
-    }
-
-    .uc-cta__heading {
-      font-size: var(--fs-h3);
-    }
+  .uc__back { display: inline-flex; align-items: center; min-height: 4.4rem; }
+  .uc__depts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 48rem), 1fr)); gap: 2rem; }
+  .panel h3 { font-size: 2.4rem; }
+  .panel > * + * { margin-top: 1.4rem; }
+  .pairs.panel > * { margin-top: 0; }
+  .uc__roles { color: var(--brand-primary); }
+  .panel b { display: block; margin-bottom: 0.4rem; color: var(--text-primary); font-weight: 600; }
+  .uc__why { padding-top: 2rem; border-top: 1px solid var(--border-hairline); }
+  .panel > .uc__why { margin-top: 2.4rem; }
+  .pairs dt { font-size: 2.1rem; }
+  .pairs dt span { display: block; max-width: 40rem; margin-top: 0.6rem; color: var(--text-secondary); font-size: 1.6rem; font-weight: 400; line-height: 1.55; }
+  .uc__journey { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
+  .uc__faq { display: grid; gap: 1.2rem; }
+  .uc__faq details { border-radius: var(--r-tile); background: var(--s1); }
+  .uc__faq summary { display: flex; align-items: center; justify-content: space-between; gap: 2rem; min-height: 6.4rem; padding: 1.6rem 2.8rem; font-size: 1.8rem; font-weight: 600; cursor: pointer; list-style: none; }
+  .uc__faq summary::-webkit-details-marker { display: none; }
+  .uc__faq summary::after { content: ''; flex: none; width: 1rem; height: 1rem; border: solid var(--text-secondary); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.25s var(--ease-out); }
+  .uc__faq details[open] summary::after { rotate: 225deg; }
+  .uc__faq p { max-width: 80rem; padding: 0 2.8rem 2.4rem; }
+  .uc__cta { padding: 5.6rem; }
+  .uc__cta .btn-primary { margin-top: 2.8rem; }
+  @media (max-width: 1099px) { .uc__journey { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) {
+    .uc__depts, .uc__journey { gap: 12px; }
+    .panel h3 { font-size: 20px; }
+    .uc__faq { gap: 8px; }
+    .uc__faq summary { min-height: 56px; padding: 14px 18px; font-size: 16px; }
+    .uc__faq p { padding: 0 18px 18px; }
+    .uc__cta { padding: 24px 20px; }
+    .uc__cta .btn-primary { width: 100%; }
   }
 </style>

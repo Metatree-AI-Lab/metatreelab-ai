@@ -14,16 +14,15 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ ABOUT',
       title: 'AI 咨询与数字工作室',
       subtitle: '我们做两件事：给技术团队做 AI，给澳洲房产团队做营销。母公司在教育科技领域运营 5+ 年，所有 AI 能力都有线上产品作为证据。',
-      matrixHeading: '/ CAPABILITY × PROOF',
+      matrixHeading: '能做什么，在哪里跑着',
       matrixDesc: '我们说我们能做什么，每一项都有一个正在线上跑的产品作为证据。',
-      parentHeading: '/ BACKED BY JR ACADEMY',
+      parentHeading: '背后是匠人学院',
       parentDesc: 'Metatree Lab 不是个独立小工作室。我们背后是运营 5+ 年的匠人学院 — 一家面向全球华语学员的 AI 教育平台，在 AWS 上跑着 10+ 个 Lambda 微服务、3 款线上 AI 产品、一个多租户测评 SaaS 和一个生产级 RAG 系统。',
       parentCta: '访问匠人学院 →',
-      testimonialsHeading: '/ WHAT CLIENTS SAY',
-      principlesHeading: '/ HOW WE WORK',
+      testimonialsHeading: '客户怎么说',
+      principlesHeading: '我们怎么做事',
       principles: [
         { label: '先上线，再打磨', text: '我们更在乎能不能真正上线，而不是代码有多漂亮。能跑起来的丑方案永远比跑不起来的优雅方案有价值。' },
         { label: '每项能力都有证据', text: '我们不靠 PPT 讲故事。每项服务都能给你看一个正在线上运行的同类系统。' },
@@ -32,16 +31,15 @@ const copy = locale === 'zh'
       ],
     }
   : {
-      sectionLabel: '/ ABOUT',
       title: 'AI Consulting & Digital Studio',
       subtitle: 'We do two things: AI for teams that build, marketing for Australian property teams. Our parent has been operating in ed-tech for 5+ years, and every AI capability we claim is backed by a live product.',
-      matrixHeading: '/ CAPABILITY × PROOF',
+      matrixHeading: 'What we can do, and where it runs',
       matrixDesc: 'Every capability we claim has a live system to back it up.',
-      parentHeading: '/ BACKED BY JR ACADEMY',
+      parentHeading: 'Backed by JR Academy',
       parentDesc: 'Metatree Lab is not a standalone boutique. We are backed by JR Academy — a 5+ year old AI education platform serving global Chinese learners, running 10+ Lambda microservices on AWS, 3 live AI products, a multi-tenant assessment SaaS, and a production RAG system.',
       parentCta: 'Visit JR Academy →',
-      testimonialsHeading: '/ WHAT CLIENTS SAY',
-      principlesHeading: '/ HOW WE WORK',
+      testimonialsHeading: 'What clients say',
+      principlesHeading: 'How we work',
       principles: [
         { label: 'Ship first, polish second', text: 'We optimise for whether it runs in production, not whether the code is pretty. An ugly system in production always beats an elegant one that never ships.' },
         { label: 'Every capability has receipts', text: 'We do not pitch with slideware. For every service we sell, we can show you a live version running somewhere.' },
@@ -92,462 +90,76 @@ const description = locale === 'zh'
   path={Astro.url.pathname}
   schema={buildAboutPage(locale)}
 >
-  <PageHero
-    sectionLabel={copy.sectionLabel}
-    title={copy.title}
-    subtitle={copy.subtitle}
-    variant="stacked"
-    eyebrow={locale === 'zh' ? '有母公司支持，也有真实交付记录' : 'WHO WE ARE / Parent-backed studio with operating proof'}
-    metaItems={[
-      locale === 'zh' ? '匠人学院旗下' : 'Backed by JR Academy',
-      locale === 'zh' ? '5+ 年运营' : '5+ years operating',
-      locale === 'zh' ? 'AI 和房产营销两条线' : 'AI + Property dual practice',
-    ]}
-  />
+  <PageHero title={copy.title} subtitle={copy.subtitle}>
+    <div class="shots"><img class="shot" src="/work/jracademy-ai.webp" srcset="/work/jracademy-ai-s.webp 640w, /work/jracademy-ai.webp 1200w" sizes="(max-width: 900px) 92vw, 46vw" alt="" width="1200" height="648" fetchpriority="high" decoding="async" /><img class="shot" src="/work/sigmaq.webp" srcset="/work/sigmaq-s.webp 640w, /work/sigmaq.webp 1200w" sizes="(max-width: 900px) 92vw, 46vw" alt="" width="1200" height="648" fetchpriority="high" decoding="async" /></div>
+  </PageHero>
 
-  <!-- CAPABILITY × PROOF MATRIX -->
-  <section class="about-matrix">
-    <div class="about-matrix__inner container-x">
-      <div class="about-matrix__header">
-        <span class="section-label">{copy.matrixHeading}</span>
-        <p class="about-matrix__desc">{copy.matrixDesc}</p>
+  <section class="part container-x">
+    <div class="part__head"><h2 class="section-title">{copy.matrixHeading}</h2><p>{copy.matrixDesc}</p></div>
+    <dl class="pairs panel">{matrix.map((row) => <div><dt>{row.capability.replace(' 🦞', '')}</dt><dd>{row.proof}</dd></div>)}</dl>
+  </section>
+
+  <section class="part container-x">
+    <div class="parent panel panel--brand">
+      <div>
+        <h2 class="section-title">{copy.parentHeading}</h2>
+        <p>{copy.parentDesc}</p>
+        <a href={siteConfig.parent.url} target="_blank" rel="noreferrer" class="btn-ghost">{copy.parentCta}</a>
       </div>
-
-      <div class="matrix">
-        <div class="matrix__row matrix__row--head">
-          <div class="matrix__cap">CAPABILITY</div>
-          <div class="matrix__proof">PROOF IN PRODUCTION</div>
-        </div>
-        {
-          matrix.map((row) => (
-            <div class="matrix__row">
-              <div class="matrix__cap">/ {row.capability}</div>
-              <div class="matrix__proof">{row.proof}</div>
-            </div>
-          ))
-        }
+      <div class="partners">
+        <span class="partners__plate"><img src="/partners/aws-partner-network.png" alt="AWS Partner Network" width="679" height="187" loading="lazy" decoding="async" /></span>
+        <span><img src="/partners/openai-select-partner.webp" alt="OpenAI Select Partner" width="564" height="266" loading="lazy" decoding="async" /></span>
+        <span><img src="/partners/claude-partner-certified.svg" alt="Claude Certified Services Partner" width="120" height="120" loading="lazy" decoding="async" /></span>
+        <span><img src="/partners/csiro.svg" alt="CSIRO" width="98" height="98" loading="lazy" decoding="async" /></span>
       </div>
     </div>
   </section>
 
-  <!-- JR ACADEMY BACKING -->
-  <section class="parent">
-    <div class="parent__inner container-x">
-      <div class="parent__card">
-        <div class="parent__body">
-          <span class="section-label">{copy.parentHeading}</span>
-          <h2 class="parent__title">JR Academy · 匠人学院</h2>
-          <p class="parent__desc">{copy.parentDesc}</p>
-          <a
-            href={siteConfig.parent.url}
-            target="_blank"
-            rel="noreferrer"
-            class="btn-ghost"
-          >
-            {copy.parentCta}
-          </a>
-        </div>
-        <div class="parent__aside">
-          <span class="parent__badge-label section-label">
-            {locale === 'zh' ? '/ 合作伙伴' : '/ PARTNERS'}
-          </span>
-          <div class="parent__badges">
-            <div class="parent__badge">
-              <img
-                src="/partners/aws-partner-network.png"
-                alt="AWS Partner Network"
-                width="679"
-                height="187"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <img
-              class="parent__openai"
-              src="/partners/openai-select-partner.webp"
-              alt="OpenAI Select Partner"
-              width="564"
-              height="266"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              class="parent__claude"
-              src="/partners/claude-partner-certified.svg"
-              alt="Claude Certified Services Partner"
-              width="120"
-              height="120"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              class="parent__csiro"
-              src="/partners/csiro.svg"
-              alt="CSIRO"
-              width="98"
-              height="98"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
+  <section class="part container-x">
+    <h2 class="section-title">{copy.principlesHeading}</h2>
+    <div class="words words--2">{copy.principles.map((item) => <div><h3>{item.label}</h3><p>{item.text}</p></div>)}</div>
   </section>
 
-  <!-- PRINCIPLES -->
-  <section class="principles">
-    <div class="principles__inner container-x">
-      <span class="section-label">{copy.principlesHeading}</span>
-
-      <div class="principles__grid">
-        {
-          copy.principles.map((p, i) => (
-            <div class="principle">
-              <span class="principle__num section-label">/ {String(i + 1).padStart(2, '0')}</span>
-              <h3 class="principle__label">{p.label}</h3>
-              <p class="principle__text">{p.text}</p>
-            </div>
-          ))
-        }
+  {featuredTestimonials.length > 0 && (
+    <section class="part container-x">
+      <h2 class="section-title">{copy.testimonialsHeading}</h2>
+      <div class="cards cards--2">
+        {featuredTestimonials.map((item) => (
+          <figure class="quote panel">
+            <blockquote>{item.data.quote[locale]}</blockquote>
+            <figcaption><b>{item.data.author}</b><span>{item.data.role[locale]}</span></figcaption>
+          </figure>
+        ))}
       </div>
-    </div>
-  </section>
-
-  {
-    featuredTestimonials.length > 0 && (
-      <section class="testimonials">
-        <div class="testimonials__inner container-x">
-          <span class="section-label">{copy.testimonialsHeading}</span>
-
-          <div class="testimonials__grid">
-            {featuredTestimonials.map((t, i) => (
-              <figure class={`quote ${i % 2 === 0 ? 'quote--offset' : ''}`}>
-                <div class="quote__mark">"</div>
-                <blockquote class="quote__text">{t.data.quote[locale]}</blockquote>
-                <figcaption class="quote__meta">
-                  <div class="quote__author">{t.data.author}</div>
-                  <div class="quote__role">{t.data.role[locale]}</div>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-    )
-  }
+    </section>
+  )}
 
   <CtaFooter locale={locale} />
 </BaseLayout>
 
 <style>
-  .about-matrix {
-    position: relative;
-    padding-block: var(--space-8);
-    z-index: 2;
-  }
-
-  .about-matrix__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .about-matrix__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    margin-top: var(--space-2);
-  }
-
-  .matrix {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .matrix__row {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: var(--space-4);
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--border-hairline);
-    transition: background var(--dur-normal) var(--ease-out);
-  }
-
-  .matrix__row:not(.matrix__row--head):hover {
-    background: rgba(255, 255, 255, 0.015);
-  }
-
-  .matrix__row--head {
-    padding-block: var(--space-2);
-  }
-
-  .matrix__row--head .matrix__cap,
-  .matrix__row--head .matrix__proof {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .matrix__cap {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-semibold);
-    letter-spacing: -0.01em;
-  }
-
-  .matrix__proof {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    align-self: center;
-    line-height: var(--lh-normal);
-  }
-
-  /* Parent */
-  .parent {
-    position: relative;
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-    z-index: 2;
-  }
-
-  .parent__card {
-    position: relative;
-    padding: var(--space-7);
-    background: linear-gradient(
-      135deg,
-      rgba(0, 229, 160, 0.04),
-      rgba(0, 180, 216, 0.04)
-    );
-    border: 1px solid rgba(0, 229, 160, 0.2);
-    border-radius: var(--radius-lg);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-7);
-    flex-wrap: wrap;
-  }
-
-  .parent__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    flex: 1 1 32rem;
-    max-width: 72rem;
-  }
-
-  .parent__aside {
-    max-width: 50rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .parent__badge-label {
-    color: var(--text-muted);
-  }
-
-  .parent__badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #fff;
-    padding: var(--space-4) var(--space-5);
-    border-radius: var(--radius-md);
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.1),
-      0 12px 32px rgba(0, 0, 0, 0.3);
-  }
-
-  .parent__badge img {
-    display: block;
-    width: 184px;
-    height: auto;
-  }
-
-  .parent__badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-4);
-  }
-
-  .parent__csiro {
-    display: block;
-    width: 98px;
-    height: 98px;
-    border-radius: 50%;
-  }
-
-  .parent__openai {
-    display: block;
-    width: 216px;
-    height: auto;
-    padding: 6px;
-    background: #fff;
-    border-radius: var(--radius-md);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-  }
-
-  .parent__claude {
-    display: block;
-    width: 128px;
-    height: 128px;
-    border-radius: var(--radius-md);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-  }
-
-  .parent__title {
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-  }
-
-  .parent__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .parent .btn-ghost {
-    align-self: flex-start;
-    margin-top: var(--space-2);
-  }
-
-  /* Principles */
-  .principles {
-    position: relative;
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-    z-index: 2;
-  }
-
-  .principles__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .principles__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-5);
-    border-top: 1px solid var(--border-hairline);
-    padding-top: var(--space-5);
-  }
-
-  .principle {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .principle__num {
-    color: var(--text-tertiary);
-  }
-
-  .principle__label {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.01em;
-  }
-
-  .principle__text {
-    font-size: var(--fs-body);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  /* Testimonials */
-  .testimonials {
-    position: relative;
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-    z-index: 2;
-  }
-
-  .testimonials__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .testimonials__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-4);
-    align-items: flex-start;
-  }
-
-  .quote {
-    padding: var(--space-5);
-    margin: 0;
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .quote--offset {
-    margin-top: var(--space-5);
-  }
-
-  .quote__mark {
-    font-family: var(--font-sans);
-    font-size: 4.8rem;
-    font-weight: var(--fw-bold);
-    line-height: 1;
-    color: var(--brand-primary);
-    opacity: 0.6;
-    letter-spacing: -0.04em;
-  }
-
-  .quote__text {
-    font-size: var(--fs-body);
-    color: var(--text-primary);
-    line-height: var(--lh-loose);
-    font-style: italic;
-    margin: 0;
-  }
-
-  .quote__meta {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .quote__author {
-    font-size: var(--fs-body-sm);
-    color: var(--text-primary);
-    font-weight: var(--fw-semibold);
-  }
-
-  .quote__role {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-top: 2px;
-  }
-
-  @media (max-width: 991px) {
-    .matrix__row,
-    .principles__grid,
-    .testimonials__grid {
-      grid-template-columns: 1fr;
-    }
-    .matrix__row {
-      gap: var(--space-1);
-    }
-    .quote--offset { margin-top: 0; }
-    .parent__title { font-size: var(--fs-h3); }
+.parent { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 6.4rem; padding: 5.6rem; }
+  .parent > div:first-child { display: grid; justify-items: start; gap: 1.8rem; }
+  .parent p { font-size: 1.8rem; }
+  .partners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+  .partners span { display: grid; place-items: center; height: 14rem; padding: 2rem; border-radius: var(--r-tile); background: rgba(0, 0, 0, 0.32); }
+  .partners .partners__plate { background: #fff; }
+  .partners img { display: block; width: auto; max-width: 100%; height: auto; max-height: 9.6rem; object-fit: contain; }
+  .partners span:nth-child(n + 3) img { height: 9rem; }
+  .words--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quote { display: grid; gap: 2.4rem; margin: 0; }
+  blockquote { margin: 0; font-size: 2rem; line-height: 1.55; }
+  figcaption { display: grid; gap: 0.2rem; align-self: end; }
+  figcaption span { color: var(--text-tertiary); font-size: 1.5rem; }
+  @media (max-width: 900px) {
+    .parent { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 20px; }
+    .parent > div:first-child { gap: 12px; }
+    .parent p { font-size: 16px; }
+    .partners { gap: 10px; }
+    .partners span { height: 104px; padding: 14px; }
+    .partners span:nth-child(n + 3) img { height: 68px; }
+    .words--2 { grid-template-columns: minmax(0, 1fr); }
+    .quote { gap: 14px; }
+    blockquote { font-size: 17px; }
   }
 </style>

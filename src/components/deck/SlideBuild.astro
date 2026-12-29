@@ -14,7 +14,6 @@ const allBuild = services.filter(s => s.track === 'build');
 ---
 
 <div class="slide-inner">
-  <span class="slide-label">{slide.label}</span>
 
   <div class="build-layout">
     <div class="build-left">
@@ -62,29 +61,29 @@ const allBuild = services.filter(s => s.track === 'build');
     border-bottom: 1px solid var(--border-hairline);
   }
   .svc-name {
-    font-size: clamp(1.2rem, 1.6cqi, 1.6rem);
+    font-size: clamp(1.4rem, 1.6cqi, 1.6rem);
     color: var(--text-primary);
     font-weight: 500;
   }
   .svc-flag {
-    font-family: var(--font-mono);
-    font-size: clamp(0.8rem, 1cqi, 1rem);
+    
+    font-size: clamp(1.4rem, 1cqi, 1.6rem);
     color: var(--brand-primary);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    
+    
   }
   .svc-dur {
-    font-family: var(--font-mono);
-    font-size: clamp(0.9rem, 1.1cqi, 1.1rem);
+    
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
     color: var(--text-muted);
     margin-left: auto;
   }
   .proof-label {
-    font-family: var(--font-mono);
-    font-size: clamp(0.9rem, 1.1cqi, 1.1rem);
+    
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    
+    
     margin-bottom: 1.2rem;
   }
   .proof-name {
@@ -94,16 +93,16 @@ const allBuild = services.filter(s => s.track === 'build');
     margin-bottom: 0.8rem;
   }
   .proof-desc {
-    font-size: clamp(1.1rem, 1.4cqi, 1.4rem);
+    font-size: clamp(1.4rem, 1.4cqi, 1.6rem);
     color: var(--text-secondary);
     line-height: 1.5;
     margin-bottom: 1.6rem;
   }
   .proof-stack {
-    font-family: var(--font-mono);
-    font-size: clamp(0.9rem, 1.1cqi, 1.1rem);
+    
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
     color: var(--text-tertiary);
-    letter-spacing: 0.05em;
+    
   }
   @media (max-width: 767px) {
     .build-layout {

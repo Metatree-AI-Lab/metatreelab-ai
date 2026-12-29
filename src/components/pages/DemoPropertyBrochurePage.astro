@@ -7,6 +7,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
+import '../../styles/demo-page.css';
 import LandiqShots from '../showcase/LandiqShots.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
@@ -22,19 +23,18 @@ type Bi = { en: string; zh: string };
 
 const copy = zh
   ? {
-      sectionLabel: '/ DEMO — 投资路演 PPT 一键生成',
       title: '先看我们做的产品，再翻一套真实的路演 PPT。',
       subtitle:
         'LandIQ 是我们自己做的 AI 房产开发平台，下面是产品截图。切换到 AISA，可以直接翻看我们做的招生路演 PPT。接到你公司后，会读你自己的项目资料、套你的品牌来做。',
       pickLabel: '选一个真实项目',
       generating: 'AI 生成中…',
-      regenerate: '↻ 重新生成',
-      realBadge: '● 真实成品 · 可翻页',
+      regenerate: '重新生成',
+      realBadge: '真实成品 · 可翻页',
       previewName: 'AISA 招生路演 PPT',
       shotsName: 'LandIQ 产品截图',
       openNew: '↗ 新窗口打开',
       disclaimer: '这是真实项目的成品。接到你公司后，用你自己的项目资料和品牌模板来做',
-      explainLabel: '/ 这套系统帮你省什么',
+      explainLabel: '这套系统帮你省什么',
       explainTitle: '把「做一套投资路演 PPT」从一整周压缩到几秒钟',
       explainPoints: [
         '项目要点填一次，封面 / 痛点 / 方案 / 成果 / 联系页自动排成册',
@@ -47,19 +47,18 @@ const copy = zh
       backToHub: '← 回到全部在线体验',
     }
   : {
-      sectionLabel: '/ DEMO — Auto Pitch Deck',
       title: 'See a product we built, then flip through a real pitch deck.',
       subtitle:
         'LandIQ is our own AI property development platform, shown here in product screenshots. Switch to AISA to flip through an admissions deck we made. Set up for your company, it reads your own files and applies your brand.',
       pickLabel: 'Pick a real project',
       generating: 'AI generating…',
-      regenerate: '↻ Regenerate',
-      realBadge: '● Real deck · flip through it',
+      regenerate: 'Regenerate',
+      realBadge: 'Real deck · flip through it',
       previewName: 'AISA admissions deck',
       shotsName: 'LandIQ product screens',
       openNew: '↗ Open in new tab',
       disclaimer: 'This deck is from a real project. Set up for your company, it builds from your own files and brand',
-      explainLabel: '/ What this saves you',
+      explainLabel: 'What this saves you',
       explainTitle: 'Turns “build an investor deck” from a week into a few seconds',
       explainPoints: [
         'Drop the project in once — cover, problem, solution, traction & contact lay themselves out',
@@ -102,9 +101,9 @@ const description = zh
 ---
 
 <BaseLayout title={zh ? '在线体验 · 投资路演 PPT 一键生成' : 'Demo · Auto Pitch Deck'} description={description} locale={locale}>
-  <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
+  <PageHero title={copy.title} subtitle={copy.subtitle} />
 
-  <section class="pb">
+  <section class="pb demo-page">
     <div class="pb__inner container-x">
       <a href={hubHref} class="pb__back">{copy.backToHub}</a>
 
@@ -150,7 +149,6 @@ const description = zh
 
         <div class="pb__frame">
           <div class="pb__gen-overlay" id="pb-overlay" hidden>
-            <span class="pb__gen-spark">✦</span>
             <span class="pb__gen-text">{copy.generating}</span>
             <span class="pb__dots"><i></i><i></i><i></i></span>
           </div>
@@ -171,7 +169,7 @@ const description = zh
 
       <!-- Explainer -->
       <div class="pb__explain">
-        <span class="section-label">{copy.explainLabel}</span>
+        <h2 class="section-title">{copy.explainLabel}</h2>
         <h2 class="pb__explain-title">{copy.explainTitle}</h2>
         <ul class="pb__points">
           {copy.explainPoints.map((p) => <li>{p}</li>)}
@@ -184,7 +182,7 @@ const description = zh
     </div>
   </section>
 
-  <CtaFooter locale={locale} sectionNumber="03" />
+  <CtaFooter locale={locale} />
 </BaseLayout>
 
 <script is:inline define:vars={{ decksJson }}>
@@ -254,7 +252,7 @@ const description = zh
   document.addEventListener('astro:after-swap', initPitchDeck);
 </script>
 
-<style>
+<style is:global>
   .pb { padding-block: var(--space-7) var(--space-9); }
   .pb__back {
     display: inline-block; font-family: var(--font-mono); font-size: var(--fs-body-sm);
@@ -270,15 +268,13 @@ const description = zh
     margin-bottom: var(--space-4);
   }
   .pb__pick { display: flex; flex-direction: column; gap: var(--space-2); }
-  .pb__pick-label {
-    font-family: var(--font-mono); font-size: var(--fs-micro);
-    text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary);
+  .pb__pick-label { font-size: var(--fs-micro); letter-spacing: 0.06em; color: var(--text-tertiary);
   }
   .pb__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .pb__chip {
     display: flex; flex-direction: column; gap: 0.1rem; text-align: left;
     padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
-    background: var(--bg-base); border: 1px solid var(--border-hairline);
+    background: var(--bg-base); border: 1px solid transparent;
     cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
   }
   .pb__chip:hover { border-color: var(--brand-primary); }
@@ -300,10 +296,9 @@ const description = zh
   .pb__preview-left { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
   .pb__dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--brand-primary); box-shadow: 0 0 8px var(--brand-primary); }
   .pb__preview-name { font-weight: var(--fw-semibold); color: var(--text-primary); font-size: var(--fs-body-sm); }
-  .pb__real {
-    font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--brand-primary);
+  .pb__real { font-size: var(--fs-micro); color: var(--brand-primary);
     padding: 0.15rem 0.6rem; border-radius: var(--radius-pill);
-    border: 1px solid color-mix(in srgb, var(--brand-primary) 35%, transparent);
+    border: 1px solid transparent;
     background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
   }
   .pb__open { font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary); }
@@ -324,8 +319,7 @@ const description = zh
     position: absolute; inset: 0; z-index: 2;
     display: flex; align-items: center; justify-content: center; gap: var(--space-2);
     background: color-mix(in srgb, var(--bg-base) 90%, transparent);
-    backdrop-filter: blur(4px);
-    font-family: var(--font-mono); font-size: var(--fs-body); color: var(--brand-primary);
+    backdrop-filter: blur(4px); font-size: var(--fs-body); color: var(--brand-primary);
   }
   .pb__gen-spark { font-size: 1.4rem; animation: pb-spin 1.4s linear infinite; }
   .pb__dots i {
@@ -346,11 +340,11 @@ const description = zh
   .pb__explain-title { font-size: var(--fs-h3); font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--text-primary); margin: var(--space-2) 0 var(--space-4); }
   .pb__points { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
   .pb__points li { position: relative; padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.55; }
-  .pb__points li::before { content: '✓'; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
+  .pb__points li::before { content: ''; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
   .pb__try {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4);
     margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-md);
-    background: var(--bg-glass); border: 1px solid var(--border-hairline);
+    background: var(--bg-glass); border: 1px solid transparent;
   }
   .pb__try p { margin: 0; font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); color: var(--text-primary); }
 

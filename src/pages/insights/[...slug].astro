@@ -98,7 +98,7 @@ const breadcrumbSchema = buildBreadcrumb(
   <article class="post">
     <div class="post__inner container-x">
       <header class="post__header">
-        <a href="/insights/" class="post__back">/ INSIGHTS</a>
+        <a href="/insights/" class="post__back">← All articles</a>
         <h1 class="post__title">{entry.data.title}</h1>
         <div class="post__meta">
           <time datetime={pubDateIso}>{dateFmt.format(entry.data.pubDate)}</time>
@@ -110,11 +110,7 @@ const breadcrumbSchema = buildBreadcrumb(
         </div>
         {
           entry.data.tags.length > 0 && (
-            <div class="post__tags">
-              {entry.data.tags.map((tag) => (
-                <span class="post__tag">{tag}</span>
-              ))}
-            </div>
+            <p class="post__tags">{entry.data.tags.join(', ')}</p>
           )
         }
       </header>
@@ -136,7 +132,7 @@ const breadcrumbSchema = buildBreadcrumb(
               decoding="async"
             />
             <div class="post__author-body">
-              <span class="post__author-label">WRITTEN BY</span>
+              <span class="post__author-label">Written by</span>
               <a
                 class="post__author-name"
                 href={authorProfile.url}
@@ -176,15 +172,7 @@ const breadcrumbSchema = buildBreadcrumb(
     border-bottom: 1px solid var(--border-hairline);
   }
 
-  .post__back {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    text-decoration: none;
-    align-self: flex-start;
-  }
+  .post__back { display: inline-flex; align-items: center; min-height: 4.4rem; color: var(--brand-primary); font-size: 1.6rem; font-weight: 600; }
 
   .post__back:hover {
     color: var(--brand-primary);
@@ -201,27 +189,12 @@ const breadcrumbSchema = buildBreadcrumb(
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    font-family: var(--font-mono);
     font-size: var(--fs-body-sm);
     color: var(--text-tertiary);
   }
 
-  .post__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
+  .post__tags { color: var(--text-tertiary); font-size: 1.5rem; }
 
-  .post__tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 0.4rem 0.9rem;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-pill);
-  }
 
   .post__by a {
     color: var(--text-secondary);
@@ -249,7 +222,7 @@ const breadcrumbSchema = buildBreadcrumb(
     height: 4rem;
     flex: none;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     background: var(--bg-glass);
   }
 
@@ -260,14 +233,11 @@ const breadcrumbSchema = buildBreadcrumb(
   }
 
   .post__author-label {
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--text-tertiary);
   }
 
-  .post__author-name {
+  .post__author-name { display: inline-flex; align-items: center; min-height: 4.4rem;
     font-size: var(--fs-h4);
     font-weight: var(--fw-bold);
     letter-spacing: -0.01em;
@@ -359,7 +329,7 @@ const breadcrumbSchema = buildBreadcrumb(
   }
 
   .prose :global(blockquote) {
-    border-left: 2px solid var(--brand-primary);
+    
     padding-left: var(--space-4);
     margin: var(--space-5) 0;
     color: var(--text-primary);
@@ -412,16 +382,13 @@ const breadcrumbSchema = buildBreadcrumb(
     margin: var(--space-5) 0;
     padding: var(--space-4);
     background: var(--bg-glass);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
   }
 
   .prose :global(.chart figcaption) {
-    font-family: var(--font-mono);
     font-size: var(--fs-label);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--text-tertiary);
     margin-bottom: var(--space-4);
   }
@@ -458,12 +425,11 @@ const breadcrumbSchema = buildBreadcrumb(
     height: 100%;
     width: var(--val);
     border-radius: var(--radius-pill);
-    background: linear-gradient(90deg, #00e5a0, #00b4d8);
+    background: linear-gradient(90deg, #00e5a0, #00b981);
     box-shadow: 0 0 12px rgba(0, 229, 160, 0.25);
   }
 
   .prose :global(.bar-value) {
-    font-family: var(--font-mono);
     font-size: var(--fs-body-sm);
     font-weight: var(--fw-semibold);
     color: var(--text-primary);
@@ -485,7 +451,7 @@ const breadcrumbSchema = buildBreadcrumb(
     gap: var(--space-1);
     padding: var(--space-4);
     background: var(--bg-glass);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
   }
@@ -510,7 +476,7 @@ const breadcrumbSchema = buildBreadcrumb(
     border-collapse: collapse;
     margin: var(--space-5) 0;
     font-size: var(--fs-body-sm);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
     overflow: hidden;
   }
@@ -518,11 +484,8 @@ const breadcrumbSchema = buildBreadcrumb(
   .prose :global(thead th) {
     background: rgba(0, 229, 160, 0.10);
     color: var(--brand-accent);
-    font-family: var(--font-mono);
     font-size: var(--fs-label);
     font-weight: var(--fw-semibold);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     text-align: left;
   }
 
@@ -594,8 +557,8 @@ const breadcrumbSchema = buildBreadcrumb(
     margin: var(--space-5) 0;
     padding: var(--space-4);
     background: var(--bg-glass);
-    border: 1px solid var(--border-hairline);
-    border-left: 3px solid var(--brand-primary);
+    border: 1px solid transparent;
+    
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-card);
   }

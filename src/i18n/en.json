@@ -37,21 +37,21 @@
     "sectionLabel": "/ 01 — YOUR AI PARTNER",
     "title_line1": "Cut costs. Ship faster.",
     "title_line2": "AI that works.",
-    "subtitle": "Your competitors are already using AI to do in days what used to take months. We help you catch up — and pull ahead. No jargon, no endless planning. Just working systems that save you time and money.",
+    "subtitle": "Your competitors are already using AI to do in days what used to take months. We help you catch up and pull ahead. No jargon, no endless planning. Just working systems that save you time and money.",
     "cta_primary": "Get in touch",
     "cta_secondary": "See our work",
     "backing": "Strategy · Automation · Team Training · AI Agents · Property Marketing",
     "partner": "Claude Certified Services Partner"
   },
   "split": {
-    "sectionLabel": "/ 02 — HOW CAN WE HELP?",
+    "sectionLabel": "How can we help?",
     "ai": {
       "title": "AI for Your Business",
-      "subtitle": "Traditional consulting firms charge $200-500/hour with no guarantee of results. We offer flexible packages from $2k to $200k+ — from quick automations to full enterprise AI architecture. You pick the scope, we deliver a working system.",
+      "subtitle": "Traditional consulting firms charge $200-500/hour with no guarantee of results. We offer flexible packages from $2k to $200k+, from quick automations to full enterprise AI architecture. You pick the scope, we deliver a working system.",
       "bullets": [
-        "Automate repetitive tasks — save 20+ hours/week",
+        "Automate repetitive tasks: save 20+ hours/week",
         "AI assistants that answer customer questions instantly",
-        "Smart document processing — contracts, invoices, reports",
+        "Smart document processing: contracts, invoices, reports",
         "Internal knowledge search across all your files",
         "AI tools training for your whole team",
         "Custom AI software tailored to your workflow",
@@ -62,11 +62,11 @@
     },
     "property": {
       "title": "Property Marketing",
-      "subtitle": "Traditional agencies charge $15-30k and take 2-3 months. We deliver the same quality in days — AI-powered design and content production at a fraction of the cost.",
+      "subtitle": "Traditional agencies charge $15-30k and take 2-3 months. We deliver the same quality in days: AI-powered design and content production at a fraction of the cost.",
       "bullets": [
-        "Developer websites — live in days, not months",
-        "Pitch decks & investor presentations — 1-3 days",
-        "Marketing posters, flyers & brochures — same week",
+        "Developer websites: live in days, not months",
+        "Pitch decks & investor presentations: 1-3 days",
+        "Marketing posters, flyers & brochures: same week",
         "Brand identity & visual system",
         "Google / Meta / WeChat ad campaigns"
       ],
@@ -132,12 +132,12 @@
     "project": {
       "tag": "Fixed price",
       "title": "We build it for you",
-      "description": "Tell us the problem. We scope it, build it, and hand you a working system — on a fixed price and timeline. No surprises, no scope creep. You own everything we deliver."
+      "description": "Tell us the problem. We scope it, build it, and hand you a working system, on a fixed price and timeline. No surprises, no scope creep. You own everything we deliver."
     },
     "consultant": {
       "tag": "Ongoing support",
       "title": "We level up your team",
-      "description": "We work alongside your team to set up AI tools, redesign workflows, and train your people — until they can run it all independently. Think of us as your AI department, without the overhead."
+      "description": "We work alongside your team to set up AI tools, redesign workflows, and train your people, until they can run it all independently. Think of us as your AI department, without the overhead."
     }
   }
 }

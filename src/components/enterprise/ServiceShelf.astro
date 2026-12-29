@@ -1,0 +1,94 @@
+---
+import PhoneIcon from '../ui/PhoneIcon.astro';
+import Prices from './Prices.astro';
+import ServiceArt, { type ArtId } from './ServiceArt.astro';
+import { localizedHref, type Locale } from '../../config/site';
+import { serviceMenu } from '../../data/menu';
+/** The services as pictures: a row to swipe on phones, a wall of five on wider screens. */
+interface Props { locale: Locale; /** Paths to leave out. */ without?: string[]; /** Below another service: smaller, name and price only. */ small?: boolean }
+const { locale, without = [], small } = Astro.props;
+const order: ArtId[] = ['vpn', 'cloud-mac', 'ai', 'dedicated-mac', 'ai-setup'];
+const slug = (path: string) => path.split('/').at(-2)!;
+const cards = order.flatMap(id => serviceMenu[0].items.filter(item => slug(item.path) === id && !without.includes(item.path)).map(item => ({ ...item, id })));
+---
+<ul class:list={['shelf', small && 'shelf--small']} aria-label={locale === 'zh' ? '企业服务' : 'Enterprise services'}>
+  {cards.map(card => (
+    <li>
+      <a class={`shelf__card shelf__card--${card.id}`} href={localizedHref(card.path, locale)}>
+        <ServiceArt id={card.id} locale={locale} eager={!small && card.id === 'vpn'} />
+        <span class="shelf__text">
+          <strong>{card.title[locale]}</strong>
+          {!small && <span>{card.text?.[locale]}</span>}
+          <b><Prices text={card.price![locale]} /></b>
+        </span>
+        {!small && <span class="shelf__go"><PhoneIcon name="arrow" size={18} /></span>}
+      </a>
+    </li>
+  ))}
+</ul>
+{!small && <p class="shelf__dots" aria-hidden="true">{cards.map((_, i) => <i data-on={i === 0 ? '' : undefined}></i>)}</p>}
+<script>
+  // The card in front has its words; of the next one only the picture shows. The dots follow.
+  document.querySelectorAll('.shelf').forEach(shelf => {
+    const cards = [...shelf.children];
+    const dots = shelf.nextElementSibling?.matches('.shelf__dots') ? [...shelf.nextElementSibling.children] : [];
+    const watch = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.toggleAttribute('data-aside', entry.intersectionRatio < 0.6));
+      const front = cards.findIndex(card => !card.hasAttribute('data-aside'));
+      const last = shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 4;
+      dots.forEach((dot, i) => dot.toggleAttribute('data-on', i === (last ? cards.length - 1 : front)));
+    }, { root: shelf, threshold: [0, 0.6, 0.95, 1] });
+    cards.forEach(card => watch.observe(card));
+  });
+</script>
+<style>
+  .shelf { margin: 0; padding: 0; list-style: none; }
+  .shelf__text, .shelf__go, .shelf__card--ai :global(.art > *), .shelf__card--ai-setup :global(.art > *) { transition: opacity 0.3s; }
+  .shelf__card { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 40rem; padding: 20px; overflow: hidden; border-radius: var(--r-card); background: var(--s2); color: var(--text-primary); transition: scale 0.25s var(--ease-out); }
+  .shelf__card:active { scale: 0.975; }
+  .shelf__card :global(.art) { position: absolute; inset: 0; z-index: -2; }
+  .shelf__card::before { content: ''; position: absolute; inset: 54% 0 0; z-index: -1; background: linear-gradient(transparent, rgba(9, 14, 12, 0.9) 42%, #0b110f); }
+  .shelf__card--ai::before { inset: 64% 0 0; }
+  .shelf__card--vpn::before { inset: 66% 0 0; }
+  .shelf__text { display: grid; gap: 4px; flex: 1; min-width: 0; padding-right: 52px; }
+  strong { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+  .shelf__text > span { color: var(--text-secondary); font-size: 16px; line-height: 1.45; text-wrap: balance; }
+  b { margin-top: 6px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .shelf__go { position: absolute; right: 18px; bottom: 20px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-primary); color: #00140e; }
+  /* The one light card: a real code to scan. */
+  .shelf__card--ai-setup { background: var(--brand-primary); color: #00140e; }
+  .shelf__card--ai-setup::before { content: none; }
+  .shelf__card--ai-setup .shelf__text > span { color: #00382a; }
+  .shelf__card--ai-setup .shelf__go { background: #00140e; color: var(--brand-primary); }
+  @media (min-width: 901px) {
+    .shelf__dots { display: none; }
+    .shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2rem; }
+    li { grid-column: span 2; }
+    li:nth-child(-n + 2) { grid-column: span 3; }
+    .shelf__card { padding: 2.8rem; }
+    .shelf__card:hover { color: var(--text-primary); }
+    .shelf__card--ai-setup:hover { color: #00140e; }
+    .shelf__card :global(.art > img:not([width='620'])) { transition: scale 0.7s var(--ease-out); }
+    .shelf__card:hover :global(.art--cloud-mac > img), .shelf__card:hover :global(.art--dedicated-mac > img) { scale: 1.04; }
+    .shelf__card--vpn :global(.vmap) { width: 40rem; max-width: 74%; margin: -1rem 0 0 auto; }
+    .shelf__card--vpn::before { inset: 0 40% 0 0; background: linear-gradient(90deg, rgba(9, 14, 12, 0.85), transparent); }
+    .shelf--small { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
+    .shelf--small li { grid-column: auto; }
+    .shelf--small .shelf__card { height: 27rem; padding: 2.2rem; }
+    .shelf--small strong { font-size: 2.2rem; }
+  }
+  @media (max-width: 900px) {
+    .shelf__card { width: min(78vw, 320px); height: 396px; }
+    .shelf { display: flex; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--gutter); overscroll-behavior-x: contain; scrollbar-width: none; }
+    .shelf::-webkit-scrollbar { display: none; }
+    li[data-aside] :is(.shelf__text, .shelf__go), li[data-aside] .shelf__card--ai :global(.art > *), li[data-aside] .shelf__card--ai-setup :global(.art > *) { opacity: 0; }
+    .shelf__dots { display: flex; justify-content: center; gap: 8px; margin: 16px 0 0; }
+    .shelf__dots i { width: 8px; height: 8px; border-radius: 50%; background: #4a5751; transition: background 0.3s, scale 0.3s var(--ease-out); }
+    .shelf__dots i[data-on] { background: var(--brand-primary); scale: 1.25; }
+    li { flex: none; scroll-snap-align: start; }
+    .shelf--small .shelf__card { width: 212px; height: 252px; padding: 16px; }
+    .shelf--small .shelf__text { padding: 0; }
+    .shelf--small strong { font-size: 19px; }
+    .shelf--small b { margin: 0; color: inherit; font-size: 14px; }
+  }
+</style>

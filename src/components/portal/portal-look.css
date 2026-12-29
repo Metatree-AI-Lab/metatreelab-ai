@@ -1,0 +1,109 @@
+/* The look of the public pages on the signed-in and sign-in pages: layered dark surfaces, one accent, no lines around things. Phones add their own layout in portal-phone.css. */
+.mp {
+  --bg-base: #060908; --bg-elevated: #101513; --s1: #101513; --s2: #19201d; --s3: #26302c; --selected: #0f2a21; --mp-field: #19201d;
+  --text-primary: #f2f6f4; --text-secondary: #c2cec8; --text-tertiary: #a3b0aa;
+  --border-strong: rgba(214, 240, 229, 0.14); --border-hairline: rgba(214, 240, 229, 0.08);
+  --fs-body-sm: 1.5rem; --fs-label: 1.4rem; --fs-micro: 1.4rem;
+  background: var(--bg-base); color: var(--text-primary);
+}
+.mp .mp-money { border: 0; background: radial-gradient(90% 130% at 100% 0, #11513d, #0d1f19 72%); }
+.mp .mp-money h2 { color: var(--text-primary); }
+.mp .mp-empty { padding: 0; border: 0; border-radius: 0; color: var(--text-secondary); text-align: left; }
+.mp .mp-card { border: 0; border-radius: 2.8rem; background: var(--s1); }
+.mp .mp-card.mp-money { background: radial-gradient(90% 130% at 100% 0, #11513d, #0d1f19 72%); }
+.mp .mp-card .mp-card { border-radius: 1.8rem; background: var(--s2); }
+.mp .mp-button { padding-inline: 2.2rem; border: 0; border-radius: 3rem; background: var(--s3); font-weight: 600; transition: scale 0.2s var(--ease-out), background-color 0.2s; }
+.mp .mp-button:hover:not(:disabled) { background: #324039; }
+.mp .mp-button:active:not(:disabled) { transform: none; scale: 0.97; }
+.mp .mp-main { min-height: 5rem; background: var(--brand-primary); color: #00140e; }
+.mp .mp-main:hover:not(:disabled) { background: var(--brand-accent); }
+.mp .mp-main:disabled { opacity: 1; background: var(--s3); color: var(--text-secondary); }
+.mp :is(input:not([type='radio'], [type='checkbox']), select, textarea) { border-color: transparent; border-radius: 1.4rem; background-color: var(--s2); }
+.mp .mp-card :is(input:not([type='radio'], [type='checkbox']), select, textarea) { background-color: var(--s3); }
+.mp :is(input:not([type='radio'], [type='checkbox']), select, textarea):focus { outline: none; border-color: var(--brand-primary); box-shadow: none; }
+.mp [aria-invalid] { border-color: var(--mp-bad) !important; }
+.mp .mp-badge { padding: 0.3rem 1.2rem; border: 0; background: var(--s3); color: var(--text-primary); }
+.mp .mp-badge.mp-good { background: var(--selected); color: var(--brand-primary); }
+.mp .mp-tabs { padding: 0.5rem; border: 0; border-radius: 3rem; background: var(--s2); }
+.mp .mp-tabs button { padding-inline: 2rem; border-radius: 2.4rem; font-weight: 600; transition: background-color 0.2s, scale 0.2s var(--ease-out); }
+.mp .mp-tabs button:active { scale: 0.97; }
+.mp .mp-tabs button[aria-pressed='true'] { background: #3a4842; color: var(--text-primary); }
+.mp :is(.mp-notice, .mp-form-note) { border: 0; border-radius: 1.8rem; }
+.mp .mp-option { border-color: transparent; border-radius: 1.8rem; background: var(--s2); }
+.mp .mp-card .mp-option { background: var(--s3); }
+.mp .mp-option:has(input:checked) { border-color: var(--brand-primary); background: var(--selected); }
+
+.mp-auth .mp-glass { border: 0; background: rgba(22, 28, 26, 0.94); box-shadow: none; }
+.mp-auth .mp-login .mp-card { border-radius: 0; background: none; }
+.mp-auth :is(input:not([type='radio'], [type='checkbox']), select, textarea), .mp-auth .mp-login .mp-card :is(input:not([type='radio'], [type='checkbox']), select) { min-height: 5.4rem; padding-inline: 1.8rem; background-color: var(--s2); }
+.mp-auth label.mp-option, .mp-auth .mp-login .mp-card .mp-option { border-radius: 1.8rem; background: var(--s2); }
+.mp-auth .mp-login .mp-card .mp-option:has(input:checked) { background: var(--selected); }
+/* Two stops of the same pill: the one that signs in, and the one that leads to an account. */
+.mp-auth .mp-login .mp-button { min-height: 5.4rem; border-radius: 3rem; }
+.mp-auth .mp-digits span { border-color: transparent; border-radius: 1.4rem; background: var(--s2); }
+
+@media (min-width: 901px) {
+  .mp-frame { grid-template-columns: 28rem minmax(0, 1fr); }
+  .mp-frame .mp-side { border: 0; background: #0b100e; }
+  .mp-frame .mp-side-company { border: 0; border-radius: 1.8rem; background: var(--s1); padding: 1.6rem 1.8rem; }
+  .mp-frame .mp-side-company b { color: var(--text-primary); }
+  .mp-frame .mp-nav a { min-height: 4.4rem; border-radius: 1.4rem; font-size: 1.6rem; }
+  .mp-frame .mp-nav a[aria-current] { background: var(--s3); color: var(--text-primary); font-weight: 600; }
+  .mp-frame .mp-side-foot { border: 0; }
+  .mp-frame .mp-main-area { position: relative; isolation: isolate; padding: 4.8rem 5.6rem 8rem; background: none; }
+  .mp-frame h1 { font-size: 4.4rem; font-weight: 700; letter-spacing: -0.025em; }
+  .mp-frame h2 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.01em; }
+  .mp-frame .mp-heading { margin-bottom: 3.6rem; }
+  .mp-frame .mp-card { padding: 3.2rem; }
+  .mp-frame .mp-money { min-height: 30rem; }
+  .mp-frame .mp-huge { font-size: 6.4rem; font-weight: 700; letter-spacing: -0.035em; }
+
+  .mp-frame .mp-map { display: block; position: absolute; top: 0; right: 0; left: 0; z-index: -1; height: 46rem; overflow: hidden; background: radial-gradient(60% 90% at 88% 0, #0d3a2c, #060908 76%); }
+  .mp-frame .mp-map .vmap { position: absolute; top: 1.6rem; right: 5.6rem; width: 42rem; }
+  .mp-frame .mp-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 58%, #060908); }
+  .mp-frame .mp-main-area:has(.mp-map) .mp-heading { min-height: 22rem; align-items: flex-start; }
+  .mp-frame .mp-vpn { gap: 2rem; }
+  .mp-frame .mp-choice-card { position: relative; padding: 2.4rem 2.8rem; border: 0; border-radius: 2.8rem; background: var(--s1); transition: background-color 0.25s, scale 0.2s var(--ease-out); }
+  .mp-frame .mp-choice-card:hover { background: var(--s2); }
+  .mp-frame :is(.mp-choice-card, button.mp-country)::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--brand-primary); border-radius: inherit; opacity: 0; scale: 1.03; transition: opacity 0.2s, scale 0.35s var(--ease-out); pointer-events: none; }
+  .mp-frame :is(.mp-choice-card, button.mp-country)[aria-pressed='true'] { background: var(--selected); }
+  .mp-frame :is(.mp-choice-card, button.mp-country)[aria-pressed='true']::after { opacity: 1; scale: 1; }
+  .mp-frame :is(.mp-choice-card, button.mp-country):active { scale: 0.98; }
+  .mp-frame .mp-choice-price strong { font-size: 3.6rem; letter-spacing: -0.03em; }
+  .mp-frame .mp-country { position: relative; flex-wrap: nowrap; gap: 1.4rem; min-height: 7.6rem; padding: 1.4rem 1.8rem; border: 0; border-radius: 1.8rem; background: var(--s2); transition: background-color 0.25s, scale 0.2s var(--ease-out); }
+  .mp-frame button.mp-country:hover:not(:disabled) { background: var(--s3); }
+  .mp-frame .mp-flag { width: 4.4rem; height: 4.4rem; border-radius: 50%; }
+  .mp-frame .mp-ai-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-frame .mp-card .mp-choice-card { padding: 2.4rem; background: var(--s2); }
+  .mp-frame .mp-card .mp-choice-card:hover { background: var(--s3); }
+  .mp-frame .mp-card .mp-choice-card[aria-pressed='true'] { background: var(--selected); }
+  .mp-frame .mp-stepper { border: 0; border-radius: 3rem; background: var(--s3); }
+  .mp-frame .mp-main-area > * { animation: none; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .mp-frame .mp-main-area > * { animation: mp-in 0.4s var(--ease-out) backwards; }
+  @keyframes mp-in { from { opacity: 0; } }
+}
+@media (min-width: 1360px) { .mp-frame .mp-ai-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.mp-auth .mp-glass-logo { display: flex; align-items: center; min-height: 44px; }
+@media (max-width: 900px) { .mp-auth-view .vmap { display: none; } }
+.mp .ms-credit { font-size: 1.4rem; }
+.mp .mp-todo b { display: block; }
+.mp-country b { overflow-wrap: normal; }
+/* A card left alone in its row takes the whole row. */
+:is(.mp-grid > .mp-wide + .mp-card:last-child, .mp-grid > .mp-card:first-child:not(.mp-wide) + .mp-card + .mp-card:last-child) { grid-column: 1 / -1; }
+@media (min-width: 1200px) { .mp .mp-options.mp-quick { grid-template-columns: repeat(5, minmax(0, 1fr)) auto; } .mp .mp-quick .mp-option { padding-inline: 1.4rem; white-space: nowrap; } }
+@media (min-width: 901px) { .mp-frame .mp-country { gap: 1.2rem; padding: 1.4rem; } }
+.mp .mp-kinds button { border: 0; border-radius: 2.8rem; background: var(--s1); transition: background-color 0.25s, scale 0.2s var(--ease-out); }
+.mp .mp-kinds button:hover { background: var(--s2); }
+.mp .mp-kinds button:active { scale: 0.98; }
+.mp .mp-kinds button[aria-pressed='true'] { background: var(--selected); box-shadow: inset 0 0 0 3px var(--brand-primary); }
+@media (max-width: 900px) {
+  .mp .mp-tabs button { min-height: 44px; }
+  .mp .mp-link, .mp .mp-option a, .mp .mp-check a { position: relative; }
+  .mp .mp-link::after { content: ''; position: absolute; inset: 50% 0; height: 44px; transform: translateY(-50%); }
+  .mp .mp-options.mp-three { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .mp-frame .mp-main-area:has(.mp-map) .mp-heading p { max-width: 17rem; }
+}
+.mp-frame .mp-side > a:first-child, .mp-frame a:has(> img[src='/logo.png']) { display: inline-flex; align-items: center; min-height: 44px; }
+.mp .mp-dialog, .mp-dialog { border: 0; border-radius: 2.8rem; padding: 2.8rem; background: #19201d; }

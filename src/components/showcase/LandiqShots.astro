@@ -62,7 +62,7 @@ const enlarge = locale === 'zh' ? '查看大图' : 'View full size';
 <style>
   .lq { display: grid; gap: var(--space-6); }
   .lq__item { margin: 0; min-width: 0; }
-  .lq__item a { display: block; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); overflow: hidden; background: #fafaf8; }
+  .lq__item a { display: block; border: 1px solid transparent; border-radius: var(--radius-md); overflow: hidden; background: #fafaf8; }
   .lq__item a:hover, .lq__item a:focus-visible { border-color: var(--brand-primary); }
   .lq__item img { display: block; width: 100%; height: auto; }
   .lq__item figcaption { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-3); }

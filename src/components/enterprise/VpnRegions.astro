@@ -6,6 +6,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
+const flags: Record<string, string> = { Australia: 'au', Singapore: 'sg', Japan: 'jp', 'South Korea': 'kr', 'Hong Kong, China': 'hk', Malaysia: 'my', Indonesia: 'id', India: 'in', 'United States': 'us', Canada: 'ca', 'United Kingdom': 'gb', Germany: 'de', France: 'fr', Ireland: 'ie', Sweden: 'se', Spain: 'es', Brazil: 'br' };
 const copy = locale === 'zh'
   ? {
       title: '服务器可以放在哪里',
@@ -36,7 +37,7 @@ const copy = locale === 'zh'
         <h3>{region.name[locale]}</h3>
         <ul>
           {region.places.map(({ country, city }) => (
-            <li><strong>{country[locale]}</strong>{city && <> <span>{city[locale]}</span></>}</li>
+            <li>{flags[country.en] && <img src={`/flags/${flags[country.en]}.svg`} alt="" width="32" height="24" loading="lazy" decoding="async" />}<span><strong>{country[locale]}</strong>{city && <> <small>{city[locale]}</small></>}</span></li>
           ))}
         </ul>
       </div>
@@ -45,19 +46,23 @@ const copy = locale === 'zh'
   <ul class="notes">{copy.notes.map(note => <li>{note}</li>)}</ul>
 </section>
 <style>
-  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); scroll-margin-top: 11rem; }
-  h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
-  h3 { font-size: var(--fs-body-lg); line-height: var(--lh-snug); }
-  .count { font-size: var(--fs-body-lg); color: var(--text-primary); }
-  .region { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
-  .region:last-child { border-bottom: 1px solid var(--border-strong); }
-  .region ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); margin: 0; padding: 0; list-style: none; }
-  .region strong { color: var(--text-primary); font-weight: var(--fw-semibold); }
-  .region li span { display: inline-block; color: var(--text-secondary); }
-  .notes { display: grid; gap: var(--space-1); max-width: 80rem; margin: 0; padding-left: 1.25em; list-style: disc; color: var(--text-secondary); }
-  .notes li::marker { color: var(--brand-primary); }
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.4rem; scroll-margin-top: 11rem; }
+  h2 { font-size: var(--fs-h2); line-height: 1.2; }
+  h3 { margin-bottom: 1.2rem; color: var(--text-tertiary); font-size: 1.6rem; font-weight: 500; letter-spacing: 0; }
+  .count { font-size: 1.8rem; }
+  .regions { display: grid; gap: 3.2rem; padding: 4rem; border-radius: var(--r-card); background: var(--s1); }
+  .region ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+  .region li { display: flex; align-items: center; gap: 1.4rem; min-height: 6.4rem; padding: 1rem 1.6rem; border-radius: var(--r-tile); background: var(--s2); }
+  .region img { flex: none; width: 32px; height: 24px; border-radius: 5px; object-fit: cover; }
+  .region strong { display: block; color: var(--text-primary); font-weight: var(--fw-semibold); line-height: 1.35; }
+  .region small { display: block; color: var(--text-secondary); font-size: 1.4rem; line-height: 1.35; }
+  .notes { display: grid; gap: 0.8rem; max-width: 80rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); }
   @media (max-width: 900px) {
-    .region { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-    .region ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .count { font-size: 16px; }
+    .regions { gap: 20px; padding: 0; background: none; border-radius: 0; }
+    .region ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .region li { gap: 10px; padding: 10px 12px; }
+    .region img { width: 28px; height: 21px; }
+    .region strong { font-size: 15px; }
   }
 </style>

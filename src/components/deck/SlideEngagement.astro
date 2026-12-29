@@ -10,7 +10,6 @@ const slide = deckSlides[9];
 ---
 
 <div class="slide-inner">
-  <span class="slide-label">{slide.label}</span>
 
   <h2 class="slide-title" data-deck-reveal>{slide.title[locale]}</h2>
 
@@ -25,7 +24,7 @@ const slide = deckSlides[9];
 
     <!-- Consultant -->
     <div class="engage-card deck-card" data-deck-reveal>
-      <div class="engage-indicator" style="background: #00b4d8"></div>
+      <div class="engage-indicator" style="background: #00e5a0"></div>
       <span class="engage-tag engage-tag--consultant">{t.engagement.consultant.tag}</span>
       <h3 class="engage-name">{t.engagement.consultant.title}</h3>
       <p class="engage-desc">{t.engagement.consultant.description}</p>
@@ -51,10 +50,10 @@ const slide = deckSlides[9];
     border-radius: 2px;
   }
   .engage-tag {
-    font-family: var(--font-mono);
-    font-size: clamp(0.9rem, 1.1cqi, 1.1rem);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
+    
+    
     width: fit-content;
     padding: 0.2rem 0.6rem;
     border-radius: var(--radius-sm);
@@ -65,9 +64,9 @@ const slide = deckSlides[9];
     background: rgba(0, 229, 160, 0.08);
   }
   .engage-tag--consultant {
-    color: #00b4d8;
-    border: 1px solid #00b4d8;
-    background: rgba(0, 180, 216, 0.08);
+    color: #00e5a0;
+    border: 1px solid #00e5a0;
+    background: rgba(0, 229, 160, 0.08);
   }
   .engage-name {
     font-family: var(--font-sans);
@@ -78,7 +77,7 @@ const slide = deckSlides[9];
     line-height: 1.2;
   }
   .engage-desc {
-    font-size: clamp(1.1rem, 1.4cqi, 1.4rem);
+    font-size: clamp(1.4rem, 1.4cqi, 1.6rem);
     color: var(--text-secondary);
     line-height: 1.5;
     margin: 0;

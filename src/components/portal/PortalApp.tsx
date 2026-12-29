@@ -35,6 +35,8 @@ import TopUpsView from './TopUpsView';
 import { lastDays } from './usage';
 import VpnView from './VpnView';
 import './portal.css';
+import './portal-look.css';
+import './portal-phone.css';
 
 /** How the menu is ordered. */
 const groups: { zh?: string; en?: string; ids: string[] }[] = [
@@ -489,7 +491,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
       : memberView === 'speed' ? <SpeedView tools={tools} />
       : <MemberView plans={data.member} macs={data.macs} tools={tools} />);
   const shown = (id: View) => has(id) && (id !== 'billing' || data.admin.billing) && (id !== 'staff' || !data.admin.personal);
-  const menu = groups.map((group): MenuGroup => ({ name: group[lang], items: group.ids.flatMap(id => id === 'settings' ? [last] : shown(id as View) ? [{ id, name: views[id as View][lang] }] : []) }));
+  const menu = groups.map((group): MenuGroup => ({ name: group[lang], items: group.ids.flatMap(id => id === 'settings' ? [last] : shown(id as View) ? [{ id, name: views[id as View][lang] }] : []) })).filter(group => group.items.length);
   const Show = views[view].show;
   return framed(menu, view, <Show {...data.admin} ai={data.ai} monitor={data.monitor} speed={data.speed} api={api} ledger={ledger} query={query} tools={tools} />, <>
     <span className="mp-side-balance">{t('余额', 'Balance')} <b>{money(ledger.balanceCents)}</b></span>

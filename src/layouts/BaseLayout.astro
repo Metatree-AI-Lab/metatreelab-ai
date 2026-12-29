@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
+import '../styles/phone.css';
 import { siteConfig, type Locale } from '../config/site';
 import { useTranslations } from '../i18n';
 import { buildOrganization, buildWebSite, buildBreadcrumb, breadcrumbsForPath } from '../lib/schema';
@@ -9,7 +10,6 @@ import HomeScreen from '../components/seo/HomeScreen.astro';
 import Schema from '../components/seo/Schema.astro';
 import Nav from '../components/layout/Nav.astro';
 import Footer from '../components/layout/Footer.astro';
-import GridLines from '../components/layout/GridLines.astro';
 
 interface Props {
   title: string;
@@ -24,8 +24,6 @@ interface Props {
   ogImage?: string;
   /** Set true for English-only pages with no /zh counterpart (e.g. /insights/*). Omits the zh hreflang + og:locale:alternate. */
   enOnly?: boolean;
-  /** Laid out like an app on phones. See styles/enterprise-phone.css. */
-  phoneApp?: boolean;
 }
 
 const {
@@ -37,7 +35,6 @@ const {
   noindex = false,
   ogImage,
   enOnly = false,
-  phoneApp = false,
 } = Astro.props;
 
 const fullTitle = title === siteConfig.name
@@ -73,10 +70,10 @@ const allSchemas = [
 ---
 
 <!doctype html>
-<html lang={locale} class:list={[phoneApp && 'phone-app']}>
+<html lang={locale} class="phone-app">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content={'width=device-width, initial-scale=1.0' + (phoneApp ? ', viewport-fit=cover' : '')} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
     <title>{fullTitle}</title>
@@ -132,7 +129,7 @@ const allSchemas = [
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={fullTitle} />
 
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#060908" />
     <meta name="generator" content={Astro.generator} />
 
     <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
@@ -153,7 +150,7 @@ const allSchemas = [
     <Schema data={allSchemas} />
   </head>
   <body>
-    <GridLines />
+    <div class="nav-top" aria-hidden="true"></div>
     <Nav locale={locale} enOnly={enOnly || path === '/404/'} />
     <main>
       <slot />
@@ -161,6 +158,9 @@ const allSchemas = [
     <Footer locale={locale} />
 
     <script>
+      const top = document.querySelector('.nav-top')!;
+      new IntersectionObserver(([entry]) => document.documentElement.toggleAttribute('data-scrolled', !entry.isIntersecting)).observe(top);
+
       function initReveal() {
         const revealItems = document.querySelectorAll('[data-reveal]');
         

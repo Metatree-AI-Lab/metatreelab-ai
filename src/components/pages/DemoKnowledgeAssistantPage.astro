@@ -16,6 +16,8 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
+import '../../styles/demo-page.css';
+import PhoneIcon from '../ui/PhoneIcon.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
 
@@ -28,7 +30,6 @@ const zh = locale === 'zh';
 
 const copy = zh
   ? {
-      sectionLabel: '/ DEMO — 数字员工 · 知识助手',
       title: '问一句话，看 AI 从公司的「大脑」里把答案取出来。',
       subtitle:
         '左边是背后的运转：你的问题会从公司的文档库、数据库、记忆系统里实时检索；右边是结果——带出处的答案。点任意一个问题，看它跑起来。',
@@ -37,8 +38,8 @@ const copy = zh
       youLabel: '你',
       thinking: '正在检索公司文档…',
       sourceLabel: '来源',
-      promptsLabel: '点击一个问题试试 ▾',
-      restart: '↺ 重新开始',
+      promptsLabel: '点击一个问题试试',
+      restart: '重新开始',
       note: '接到你公司后，查的是你自己的文档库和数据库',
       // pipeline
       plSources: '公司数据源',
@@ -52,7 +53,7 @@ const copy = zh
       plDone: '已作答',
       plHits: (n: number) => `命中 ${n} 段`,
       nodes: { doc: '文档库', db: '业务数据库', mem: '记忆系统', kb: '知识库' },
-      explainLabel: '/ 刚才发生了什么',
+      explainLabel: '刚才发生了什么',
       explainTitle: '这不是聊天机器人，是会查公司资料的「数字员工」',
       explainPoints: [
         '它从你公司的文档、数据库、记忆系统里实时检索——不是凭空编',
@@ -65,7 +66,6 @@ const copy = zh
       backToHub: '← 回到全部在线体验',
     }
   : {
-      sectionLabel: '/ DEMO — Digital Employee · Knowledge Assistant',
       title: 'Ask a question — watch AI pull the answer from your company’s brain.',
       subtitle:
         'On the left, the machinery: your question is retrieved live from the company’s document store, database and memory system. On the right, the result — a sourced answer. Click any question to watch it run.',
@@ -74,8 +74,8 @@ const copy = zh
       youLabel: 'You',
       thinking: 'Searching company documents…',
       sourceLabel: 'Source',
-      promptsLabel: 'Click a question to try ▾',
-      restart: '↺ Start over',
+      promptsLabel: 'Click a question to try',
+      restart: 'Start over',
       note: 'Set up for your company, it answers from your own documents and databases',
       plSources: 'Company sources',
       plBrain: 'Digital employee',
@@ -88,7 +88,7 @@ const copy = zh
       plDone: 'Answered',
       plHits: (n: number) => `${n} passages matched`,
       nodes: { doc: 'Documents', db: 'Database', mem: 'Memory', kb: 'Knowledge base' },
-      explainLabel: '/ What just happened',
+      explainLabel: 'What just happened',
       explainTitle: 'Not a chatbot — a “digital employee” that looks things up',
       explainPoints: [
         'It retrieves live from your docs, database and memory system — nothing made up',
@@ -160,10 +160,10 @@ const qa = qaRaw.map((item) => ({
 const qaJson = JSON.stringify(qa);
 
 const nodeList = [
-  { id: 'doc', icon: '📚' },
-  { id: 'db', icon: '🗄️' },
-  { id: 'mem', icon: '🧠' },
-  { id: 'kb', icon: '🌐' },
+  { id: 'doc', icon: '' },
+  { id: 'db', icon: '' },
+  { id: 'mem', icon: '' },
+  { id: 'kb', icon: '' },
 ] as const;
 
 const contactHref = localizedHref('/contact/', locale);
@@ -175,9 +175,9 @@ const description = zh
 ---
 
 <BaseLayout title={zh ? '在线体验 · 数字员工知识助手' : 'Demo · Digital Employee Knowledge Assistant'} description={description} locale={locale}>
-  <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
+  <PageHero title={copy.title} subtitle={copy.subtitle} />
 
-  <section class="ka">
+  <section class="ka demo-page">
     <div class="ka__inner container-x">
       <a href={hubHref} class="ka__back">{copy.backToHub}</a>
 
@@ -200,10 +200,9 @@ const description = zh
             </div>
 
             <div class="pl__brain" id="pl-brain">
-              <span class="pl__brain-icon">🦞</span>
+              <PhoneIcon name="lightning" size={30} class="pl__brain-icon" />
               <span class="pl__brain-name">{copy.plBrain}</span>
-              <span class="pl__brain-core">
-                <span class="pl__brain-core-spark">✦</span>{copy.plLlm}
+              <span class="pl__brain-core">{copy.plLlm}
                 <span class="pl__brain-core-note">{copy.plLlmNote}</span>
               </span>
               <span class="pl__brain-state" id="pl-state">{copy.plIdle}</span>
@@ -215,7 +214,6 @@ const description = zh
             </div>
 
             <div class="pl__you" id="pl-you">
-              <span class="pl__you-icon">💬</span>
               <span class="pl__you-label">{copy.plYou}</span>
             </div>
           </div>
@@ -228,7 +226,7 @@ const description = zh
               <span class="ka__dot" aria-hidden="true"></span>
               <span class="ka__appname">{copy.appName}</span>
             </div>
-            <span class="ka__indexed">📚 {copy.indexed}</span>
+            <span class="ka__indexed">{copy.indexed}</span>
           </header>
 
           <div class="ka__transcript" id="ka-transcript" aria-live="polite"></div>
@@ -251,7 +249,7 @@ const description = zh
 
       <!-- Explainer -->
       <div class="ka__explain">
-        <span class="section-label">{copy.explainLabel}</span>
+        <h2 class="section-title">{copy.explainLabel}</h2>
         <h2 class="ka__explain-title">{copy.explainTitle}</h2>
         <ul class="ka__points">
           {copy.explainPoints.map((p) => <li>{p}</li>)}
@@ -264,7 +262,7 @@ const description = zh
     </div>
   </section>
 
-  <CtaFooter locale={locale} sectionNumber="03" />
+  <CtaFooter locale={locale} />
 </BaseLayout>
 
 <script is:inline define:vars={{
@@ -376,7 +374,7 @@ const description = zh
       const row = document.createElement('div');
       row.className = 'ka__msg ka__msg--ai';
       row.innerHTML =
-        '<span class="ka__who ka__who--ai">🦞</span>' +
+        '<span class="ka__who ka__who--ai">AI</span>' +
         '<div class="ka__bubble ka__bubble--thinking">' +
         '<span class="ka__think-text"></span>' +
         '<span class="ka__dots"><i></i><i></i><i></i></span></div>';
@@ -416,7 +414,7 @@ const description = zh
       t(function () {
         plGenerate();
         thinkingRow.innerHTML =
-          '<span class="ka__who ka__who--ai">🦞</span>' +
+          '<span class="ka__who ka__who--ai">AI</span>' +
           '<div class="ka__bubble ka__answer"></div>';
         const bubble = thinkingRow.querySelector('.ka__answer');
 
@@ -424,7 +422,7 @@ const description = zh
           const src = document.createElement('div');
           src.className = 'ka__source';
           src.innerHTML =
-            '<span class="ka__source-tag">▸ ' + labels.source + '</span>' +
+            '<span class="ka__source-tag"> ' + labels.source + '</span>' +
             '<span class="ka__source-doc"></span>';
           src.querySelector('.ka__source-doc').textContent = item.src;
           bubble.appendChild(src);
@@ -463,12 +461,11 @@ const description = zh
   document.addEventListener('astro:after-swap', initKnowledgeAssistant);
 </script>
 
-<style>
+<style is:global>
   .ka { padding-block: var(--space-7) var(--space-9); }
 
   .ka__back {
     display: inline-block;
-    font-family: var(--font-mono);
     font-size: var(--fs-body-sm);
     color: var(--text-tertiary);
     margin-bottom: var(--space-4);
@@ -498,10 +495,7 @@ const description = zh
   }
 
   .pl__coltag {
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--text-tertiary);
     margin-bottom: var(--space-1);
   }
@@ -520,7 +514,7 @@ const description = zh
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-md);
     background: var(--bg-base);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     transition: border-color var(--dur-normal) var(--ease-out),
       box-shadow var(--dur-normal) var(--ease-out),
       transform var(--dur-normal) var(--ease-out);
@@ -610,7 +604,7 @@ const description = zh
     padding: var(--space-3) var(--space-5);
     border-radius: var(--radius-lg);
     background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
+    border: 1px solid transparent;
     width: 100%;
     transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
   }
@@ -621,11 +615,8 @@ const description = zh
     font-size: var(--fs-body-sm);
   }
   .pl__brain-state {
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
     color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   /* LLM core — the "AI" inside the digital employee */
@@ -635,13 +626,11 @@ const description = zh
     gap: 0.35rem;
     margin: 0.35rem 0 0.1rem;
     padding: 0.28rem 0.75rem;
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
     font-weight: var(--fw-semibold);
-    letter-spacing: 0.04em;
     color: var(--text-primary);
     border-radius: var(--radius-pill);
-    border: 1px solid color-mix(in srgb, var(--brand-secondary) 45%, transparent);
+    border: 1px solid transparent;
     background: color-mix(in srgb, var(--brand-secondary) 9%, transparent);
     transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
   }
@@ -663,7 +652,6 @@ const description = zh
   .pl__brain.is-done .pl__brain-state { color: var(--brand-primary); }
 
   .pl__hits {
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
     color: var(--brand-primary);
     height: 0;
@@ -680,7 +668,7 @@ const description = zh
     padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-pill);
     background: var(--bg-base);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
     transition: border-color var(--dur-normal) var(--ease-out), box-shadow var(--dur-normal) var(--ease-out);
   }
   .pl__you-icon { font-size: 1.6rem; line-height: 1; }
@@ -737,7 +725,6 @@ const description = zh
   .ka__msg--user { align-self: flex-end; flex-direction: row-reverse; }
 
   .ka__who {
-    font-family: var(--font-mono);
     font-size: var(--fs-micro);
     color: var(--text-tertiary);
     padding-top: var(--space-2);
@@ -751,7 +738,7 @@ const description = zh
     font-size: var(--fs-body);
     line-height: 1.55;
     color: var(--text-primary);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid transparent;
   }
   .ka__msg--user .ka__bubble {
     background: color-mix(in srgb, var(--brand-primary) 14%, transparent);
@@ -761,8 +748,7 @@ const description = zh
 
   .ka__bubble--thinking {
     display: inline-flex; align-items: center;
-    color: var(--text-tertiary);
-    font-family: var(--font-mono); font-size: var(--fs-body-sm);
+    color: var(--text-tertiary); font-size: var(--fs-body-sm);
   }
   .ka__dots i {
     display: inline-block; width: 0.4rem; height: 0.4rem; margin-left: 0.25rem;
@@ -780,15 +766,12 @@ const description = zh
     transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
   }
   .ka__source.is-in { opacity: 1; transform: none; }
-  .ka__source-tag {
-    font-family: var(--font-mono); font-size: var(--fs-micro);
-    text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand-primary);
+  .ka__source-tag { font-size: var(--fs-micro); letter-spacing: 0.06em; color: var(--brand-primary);
   }
-  .ka__source-doc {
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary);
+  .ka__source-doc { font-size: var(--fs-body-sm); color: var(--text-secondary);
     padding: 0.2rem 0.7rem; border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--brand-primary) 22%, transparent);
+    border: 1px solid transparent;
   }
 
   .ka__prompts { padding: var(--space-4); border-top: 1px solid var(--border-hairline); background: var(--bg-elevated); }
@@ -801,7 +784,7 @@ const description = zh
   .ka__chip {
     font-family: var(--font-sans); font-size: var(--fs-body-sm); color: var(--text-primary);
     padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill);
-    background: var(--bg-base); border: 1px solid var(--border-hairline);
+    background: var(--bg-base); border: 1px solid transparent;
     cursor: pointer; transition: all var(--dur-fast) var(--ease-out);
   }
   .ka__chip:hover { border-color: var(--brand-primary); color: var(--brand-primary); transform: translateY(-1px); }
@@ -812,8 +795,7 @@ const description = zh
     padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-hairline);
   }
   .ka__note { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
-  .ka__restart {
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary);
+  .ka__restart { font-size: var(--fs-body-sm); color: var(--text-secondary);
     background: none; border: none; cursor: pointer;
   }
   .ka__restart:hover { color: var(--brand-primary); }
@@ -830,12 +812,12 @@ const description = zh
     color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.55;
   }
   .ka__points li::before {
-    content: '✓'; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold);
+    content: ''; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold);
   }
   .ka__try {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4);
     margin-top: var(--space-6); padding: var(--space-5);
-    border-radius: var(--radius-md); background: var(--bg-glass); border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md); background: var(--bg-glass); border: 1px solid transparent;
   }
   .ka__try p { margin: 0; font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); color: var(--text-primary); }
 

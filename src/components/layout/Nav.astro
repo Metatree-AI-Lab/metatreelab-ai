@@ -4,7 +4,10 @@ import { useTranslations } from '../../i18n';
 import { PORTAL_IN_PRODUCTION } from '../../config/switches.mjs';
 import { cloudMacLink, serviceMenu, vpnLink } from '../../data/menu';
 import Prices from '../enterprise/Prices.astro';
+import ServiceThumb from '../enterprise/ServiceThumb.astro';
+import CurrencyChip from '../enterprise/CurrencyChip.astro';
 import Logo from '../ui/Logo.astro';
+import PhoneIcon from '../ui/PhoneIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -60,6 +63,7 @@ const switchHref = enOnly
               {featured.items.map((item) => (
                 <>
                   <a class="mega__card" href={to(item.path)}>
+                    <ServiceThumb path={item.path} />
                     <strong>{item.title[locale]}</strong>
                     <span>{item.text?.[locale]}</span>
                     <span class="mega__price"><Prices text={item.price![locale]} /></span>
@@ -92,12 +96,14 @@ const switchHref = enOnly
     </ul>
 
     <div class="nav__right">
+      <CurrencyChip locale={locale} />
+      {login && <a href={login} class="nav__account only-phone" aria-label={t.nav.login}><PhoneIcon name="account" size={28} /></a>}
       <a href={switchHref} class="nav__locale" hreflang={otherLang} lang={otherLang} aria-label={t.locale.switchLabel} data-switch={enOnly ? undefined : ''}>
         {t.locale.switchTo}
       </a>
       {login && <a href={login} class="nav__login">{t.nav.login}</a>}
       <a href={to('/contact/')} class="btn-primary nav__book">
-        ↓ {t.nav.bookCall}
+        {t.nav.bookCall}
       </a>
 
       <!-- Menu button on narrow screens -->
@@ -120,7 +126,13 @@ const switchHref = enOnly
   <!-- Mobile drawer: the same menu as folding groups -->
   <div class="nav__drawer" id="nav-drawer">
     <div class="nav__drawer-inner">
-      {login && <a href={login} class="nav__drawer-link nav__drawer-link--login">{t.nav.login} <span aria-hidden="true">→</span></a>}
+      {login && <a href={login} class="nav__drawer-link nav__drawer-link--login not-phone">{t.nav.login} <span aria-hidden="true">→</span></a>}
+      {login && (
+        <div class="nav__enter only-phone">
+          <a href={login + '?view=register'}>{locale === 'zh' ? '注册' : 'Sign up'}</a>
+          <a href={login}>{t.nav.login}</a>
+        </div>
+      )}
       {serviceMenu.map((group) => (
         <details class="fold" open={group === featured}>
           <summary>{group.title[locale]}</summary>
@@ -128,6 +140,7 @@ const switchHref = enOnly
             {group.items.map((item) => item.price ? (
               <>
                 <a class="mega__card" href={to(item.path)}>
+                  <ServiceThumb path={item.path} />
                   <strong>{item.title[locale]}</strong>
                   <span>{item.text?.[locale]}</span>
                   <span class="mega__price"><Prices text={item.price[locale]} /></span>
@@ -145,7 +158,7 @@ const switchHref = enOnly
         {t.locale.switchLabel}
       </a>
       <a href={to('/contact/')} class="btn-primary nav__drawer-cta">
-        ↓ {t.nav.bookCall}
+        {t.nav.bookCall}
       </a>
     </div>
   </div>
@@ -216,6 +229,8 @@ const switchHref = enOnly
     document.body.style.overflow = open ? 'hidden' : '';
   };
   burger.addEventListener('click', () => setDrawer(!drawer.classList.contains('is-open')));
+  // Beside the sheet of a phone.
+  nav.addEventListener('click', (event) => { if (event.target === nav) setDrawer(false); });
   drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setDrawer(false)));
   // The drawer has no place on a wide screen.
   matchMedia('(min-width: 1024px)').addEventListener('change', () => setDrawer(false));
@@ -244,9 +259,8 @@ const switchHref = enOnly
 <style>
   .nav {
     position: sticky;
-    top: var(--space-3);
+    top: 0;
     z-index: 50;
-    padding-inline: var(--container-pad);
     pointer-events: none;
   }
 
@@ -260,14 +274,23 @@ const switchHref = enOnly
     gap: var(--space-3);
     max-width: var(--container-max);
     margin-inline: auto;
-    padding: 0 var(--space-4);
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    min-height: 7.2rem;
+    padding-inline: var(--space-7);
   }
+
+  /* Clear over a picture, solid once the page moves or a menu is open. */
+  .nav::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #0b100e;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  :global(html[data-scrolled]) .nav::after,
+  .nav:has(.is-open)::after { opacity: 1; }
 
   .nav__logo-link {
     flex: none;
@@ -294,20 +317,13 @@ const switchHref = enOnly
     padding: 0;
     background: none;
     border: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
+    font-family: inherit;
+    font-size: 1.6rem;
     color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     font-weight: var(--fw-medium);
     white-space: nowrap;
   }
 
-  :global(html[lang='zh']) .nav__link {
-    font-family: var(--font-sans-zh);
-    font-size: var(--fs-body-sm);
-    text-transform: none;
-  }
 
   .nav__link:hover,
   .nav__link[aria-expanded='true'] {
@@ -362,15 +378,15 @@ const switchHref = enOnly
 
   .mega {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.6fr);
     gap: var(--space-5);
     max-height: calc(100vh - 9rem);
+    box-shadow: 0 30px 60px rgba(0, 12, 8, 0.6);
     overflow-y: auto;
-    padding: var(--space-4);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
+    padding: var(--space-5);
+    background: var(--s1);
+    border: 1px solid transparent;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
   }
 
   .nav__more {
@@ -433,19 +449,22 @@ const switchHref = enOnly
 
   .mega__card {
     display: grid;
-    gap: 0.2rem;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-strong);
+    grid-template-columns: 8.4rem minmax(0, 1fr);
+    align-content: center;
+    gap: 0.2rem 1.6rem;
+    min-height: 8.4rem;
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
     font-size: var(--fs-body-sm);
     line-height: var(--lh-normal);
     color: var(--text-secondary);
-    transition: border-color var(--dur-fast) var(--ease-out);
-  }
+    }
+
+  .mega__card :global(.thumb) { grid-row: 1 / 4; }
+  .mega__card strong { align-self: end; }
 
   .mega__card:hover {
-    border-color: var(--brand-primary);
-    color: var(--text-secondary);
+    color: var(--text-primary);
   }
 
   .mega__card strong {
@@ -461,16 +480,15 @@ const switchHref = enOnly
 
   .mega__children a {
     padding: 0.6rem var(--space-1);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
+    border-radius: 2rem;
+    background: var(--s2);
     font-size: var(--fs-body-sm);
     text-align: center;
     color: var(--text-primary);
   }
 
   .mega__children a:hover {
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
+    background: var(--s3);
   }
 
   .mega__price {
@@ -486,12 +504,13 @@ const switchHref = enOnly
   }
 
   .nav__locale {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    padding: var(--space-2);
-    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    min-width: 4.4rem;
+    height: 4.4rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--text-primary);
   }
 
   .nav__locale:hover {
@@ -499,8 +518,8 @@ const switchHref = enOnly
   }
 
   .nav__login {
-    padding: var(--space-2);
-    font-size: var(--fs-body-sm);
+    padding: 1rem 1.2rem;
+    font-size: 1.6rem;
     font-weight: var(--fw-semibold);
     color: var(--text-primary);
     white-space: nowrap;
@@ -512,8 +531,9 @@ const switchHref = enOnly
   }
 
   .nav__book {
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--fs-label);
+    min-height: 4.4rem;
+    padding: 0 2rem;
+    font-size: 1.6rem;
     white-space: nowrap;
   }
 

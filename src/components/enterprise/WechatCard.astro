@@ -14,7 +14,7 @@ const email = 'hello@metatreelab.ai';
   <p>{t('不用微信？写信到 ', 'Not on WeChat? Email ')}<a class="wechat__mail" href={`mailto:${email}`}>{email}</a></p>
 </aside>
 <style>
-  .wechat { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5); text-align: center; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); scroll-margin-top: 11rem; }
+  .wechat { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5); text-align: center; background: var(--bg-elevated); border: 1px solid transparent; border-radius: var(--radius-lg); scroll-margin-top: 11rem; }
   .wechat:target { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary); }
   .wechat:focus { outline: none; }
   h2 { font-size: var(--fs-h4); line-height: var(--lh-snug); }

@@ -1,4 +1,5 @@
 import { byDay } from '../../data/enterprise';
+import VpnMap from '../enterprise/VpnMap';
 import type { PlanId } from './api';
 import { amountIn, isOpen } from './billing';
 import { heldUntil } from './hours';
@@ -47,7 +48,7 @@ export default function Overview({ plans, macs, ai, billing, ledger, tools }: Ad
   return (
     <div className="mp-grid">
       <section className="mp-card mp-money">
-        <img src="/enterprise/portal.webp" alt="" width="1240" height="930" />
+        <VpnMap />
         <h2>{t('余额', 'Balance')}</h2>
         <strong className="mp-huge">{money(ledger.balanceCents)}</strong>
         {ledger.heldCents > 0 && <p className="mp-small">{t(`另有 ${money(ledger.heldCents)} 冻结中`, `Another ${money(ledger.heldCents)} is held`)}</p>}
@@ -55,7 +56,7 @@ export default function Overview({ plans, macs, ai, billing, ledger, tools }: Ad
       </section>
       <Card title={t('待办', 'To do')}>
         {!todo && <p className="mp-empty">{t('没有要处理的事。7 天内没有套餐到期，6 小时内也没有机器会用完小时数。', 'Nothing to do. No plan ends within 7 days, and no Mac will run out of hours within 6 hours.')}</p>}
-        <ul className="mp-list">
+        <ul className="mp-list mp-todo">
           {profile && <li><span><b>{t('填开票资料', 'Enter your billing details')}</b> {t('填好才能在线充值', 'Needed before you can top up online')}</span><button type="button" className="mp-link" onClick={() => tools.go({ view: 'billing' })}>{t('去填写', 'Enter')} →</button></li>}
           {empty && <li><span><b>{t('余额是零', 'Your balance is empty')}</b> {t('服务都从余额扣款，先充值再开通', 'Services are paid from your balance, so top up first')}</span><button type="button" className="mp-link" onClick={() => tools.go({ view: 'topups' })}>{t('去充值', 'Top up')} →</button></li>}
           {unpaid.map(request => <li key={request.id}><span><b>{t(`付款单 ${request.number}`, `Payment request ${request.number}`)}</b> {amountIn(request.amountCents, request.currency)}</span><button type="button" className="mp-link" onClick={() => tools.go({ view: 'billing' })}>{t('查看收款账户', 'View account to pay')} →</button></li>)}

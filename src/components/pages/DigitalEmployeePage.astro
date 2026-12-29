@@ -1,10 +1,11 @@
 ---
+import ServiceList from '../ui/ServiceList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import EngagementModes from '../home/EngagementModes.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
-import { durationLabel, servicesByTrack, type ServiceEntry } from '../../data/services';
+import { servicesByTrack } from '../../data/services';
 import { buildItemList, buildService } from '../../lib/schema';
 
 interface Props {
@@ -15,10 +16,9 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ AI DIGITAL EMPLOYEE',
       title: '一个永远不会离职的员工。',
       subtitle: '入职一次、永久记忆、每次交互都让它更聪明 — 底层是企业级记忆系统，横跨 Slack / 飞书 / 微信 / Teams / CRM 部署。同一套记忆层驱动 Hermes、OpenClaw 和你自研的任何 Agent。',
-      pillarsHeading: '/ 为什么这是一条独立产品线',
+      pillarsHeading: '为什么这是一条独立产品线',
       pillars: [
         {
           label: '入职一次',
@@ -37,40 +37,36 @@ const copy = locale === 'zh'
           text: '同一套记忆层驱动 Hermes / OpenClaw / 自研 Agent — 客服、审批、CRM 跟进共享同一个"大脑"。',
         },
       ],
-      useCasesLabel: '/ USE CASES — 企业到底能拿它做什么',
       useCasesTitle: '部门场景 · 行业落地 · 部署旅程 · FAQ',
       useCasesDesc: '光讲产品不够。我们把 AI 数字员工在客服、销售、HR、财务、研发、法务 6 个部门的真实用法，以及房地产 / 金融 / 电商 / 教育 4 个行业的落地场景，拆到可执行的颗粒度。',
       useCasesCta: '查看企业应用详情 →',
-      servicesHeading: '/ SERVICES — 4 种方式把数字员工装进来',
-      archHeading: '/ ARCHITECTURE — 企业级记忆系统',
+      servicesHeading: '4 种方式把数字员工装进来',
+      archHeading: '企业级记忆系统',
       archDesc: '不是一段提示词加一个向量库拼起来的。三层记忆各管一摊，按用途选合适的存储。',
       archLayers: [
         {
-          layer: 'SHORT-TERM',
           name: '短期 / 工作记忆',
           desc: '当前会话上下文、正在处理的任务、活跃工具调用。',
           backend: '进程内存 / Redis',
         },
         {
-          layer: 'LONG-TERM',
           name: '长期 / 语义记忆',
           desc: '业务知识、SOP、历史决策、学到的事实。',
           backend: 'SQLite + FTS5 · pgvector',
         },
         {
-          layer: 'EPISODIC',
           name: '经历记忆',
           desc: '过往的交互记录、案例和可复用的 Skill。',
           backend: '图数据库 · 事件日志',
         },
       ],
-      agentsHeading: '/ 同一层记忆，驱动多个 Agent',
+      agentsHeading: '同一层记忆，驱动多个 Agent',
       agents: [
         { name: 'Hermes Agent', role: '会自己进步的多面手' },
         { name: 'OpenClaw 🦞', role: '自托管，原生微信 / 飞书' },
         { name: '自研 Agent', role: '你自研的任何 Agent' },
       ],
-      whyHeading: '/ WHY METATREE — 为什么我们能做这件事',
+      whyHeading: '为什么我们能做这件事',
       whyItems: [
         { label: '自己在跑', text: '我们团队每天用"Agent + 持久记忆 + 自动更新的 Skill"这套方式做匠人学院的产品 — 交付给你的就是我们自己用的架构。' },
         { label: '有自己的 AI 系统', text: '母公司匠人学院有 10+ 套生产 AI 系统（training-rag、SigmaQ、MCP 服务器、3 款线上 Chrome Agent），这些都是真实证据。' },
@@ -81,10 +77,9 @@ const copy = locale === 'zh'
       proof: '证据',
     }
   : {
-      sectionLabel: '/ AI DIGITAL EMPLOYEE',
       title: 'The employee that never leaves.',
       subtitle: 'Onboards once, remembers forever, gets sharper every interaction — built on an enterprise-grade memory system, deployed across Slack, Feishu, WeChat, Teams and your CRM. The same memory layer powers Hermes, OpenClaw, and any custom agents you run.',
-      pillarsHeading: '/ Why this is its own product line',
+      pillarsHeading: 'Why this is its own product line',
       pillars: [
         {
           label: 'Onboards once',
@@ -103,40 +98,36 @@ const copy = locale === 'zh'
           text: 'One memory layer powers Hermes / OpenClaw / your custom agents — support, approvals, CRM follow-ups all share the same mind.',
         },
       ],
-      useCasesLabel: '/ USE CASES — what enterprises can actually do with it',
       useCasesTitle: 'By department · by industry · by deployment rhythm · FAQ',
       useCasesDesc: "Product talk is not enough. We break down the digital employee's real usage across 6 departments (customer service, sales, HR, finance, engineering, legal) and 4 industries (property, finance, e-commerce, education) to executable granularity.",
       useCasesCta: 'See enterprise use cases →',
-      servicesHeading: '/ SERVICES — 4 ways to install it',
-      archHeading: '/ ARCHITECTURE — enterprise-grade memory system',
+      servicesHeading: '4 ways to install it',
+      archHeading: 'Enterprise-grade memory system',
       archDesc: 'Not one prompt glued to one vector DB. Three memory layers each doing distinct work, with the right backend per workload.',
       archLayers: [
         {
-          layer: 'SHORT-TERM',
           name: 'Short-term / working memory',
           desc: 'Current conversation context, in-flight tasks, active tool calls.',
           backend: 'In-process / Redis',
         },
         {
-          layer: 'LONG-TERM',
           name: 'Long-term / semantic memory',
           desc: 'Business knowledge, SOPs, past decisions, learned facts.',
           backend: 'SQLite + FTS5 · pgvector',
         },
         {
-          layer: 'EPISODIC',
           name: 'Episodic memory',
           desc: 'Past interaction traces, case studies, reusable skills.',
           backend: 'Graph DB · Event log',
         },
       ],
-      agentsHeading: '/ One memory layer, multiple agents',
+      agentsHeading: 'One memory layer, multiple agents',
       agents: [
         { name: 'Hermes Agent', role: 'Self-improving general-purpose' },
         { name: 'OpenClaw 🦞', role: 'Self-hosted, native WeChat / Feishu' },
         { name: 'Custom Agent', role: 'Anything you build yourself' },
       ],
-      whyHeading: '/ WHY METATREE — why we can actually build this',
+      whyHeading: 'Why we can actually build this',
       whyItems: [
         { label: 'We run it', text: 'Our team ships JR Academy daily with the exact pattern — agents + persistent memory + self-updating skills. What we deliver is what we use.' },
         { label: 'AI-asset-backed', text: 'Our parent JR Academy runs 10+ production AI systems (training-rag, SigmaQ, MCP servers, 3 live Chrome agents). These are live receipts, not slideware.' },
@@ -167,154 +158,43 @@ const digitalEmployeeSchema = buildItemList(
   path={Astro.url.pathname}
   schema={digitalEmployeeSchema}
 >
-  <PageHero
-    sectionLabel={copy.sectionLabel}
-    title={copy.title}
-    subtitle={copy.subtitle}
-    variant="split"
-    eyebrow={locale === 'zh' ? '企业级记忆系统 / 多个 Agent 共享大脑' : 'Enterprise memory system / Shared brain across agents'}
-    metaItems={[
-      locale === 'zh' ? '4 个子服务' : '4 service tiers',
-      locale === 'zh' ? '3 层记忆架构' : '3-layer memory',
-      locale === 'zh' ? '多个 Agent 共享' : 'Cross-agent shared',
-    ]}
-    railItems={
-      locale === 'zh'
-        ? ['入职一次，永久记忆', '记忆层多个 Agent 共享，不绑定框架', '既能端到端交付，也能只给你记忆底座']
-        : ['Onboard once, remember forever', 'Memory layer is framework-agnostic', 'Full build or memory-only — you pick']
-    }
-  />
+  <PageHero title={copy.title} subtitle={copy.subtitle}>
+    <img class="shot" src="/enterprise/company-os-memory.webp" alt={locale === 'zh' ? 'CompanyOS 的「公司记忆」页面' : 'The company memory page of CompanyOS'} width="1280" height="800" fetchpriority="high" decoding="async" />
+  </PageHero>
 
-  <!-- PILLARS -->
-  <section class="de-pillars">
-    <div class="de-pillars__inner container-x">
-      <span class="section-label">{copy.pillarsHeading}</span>
-      <div class="de-pillars__grid">
-        {
-          copy.pillars.map((p) => (
-            <div class="de-pillar">
-              <span class="de-pillar__label">{p.label}</span>
-              <p class="de-pillar__text">{p.text}</p>
-            </div>
-          ))
-        }
-      </div>
+  <section class="part container-x">
+    <h2 class="section-title">{copy.pillarsHeading}</h2>
+    <div class="words">{copy.pillars.map((item) => <div><h3>{item.label}</h3><p>{item.text}</p></div>)}</div>
+  </section>
+
+  <section class="part container-x">
+    <h2 class="section-title">{copy.servicesHeading}</h2>
+    <ServiceList services={digitalEmployeeServices} locale={locale} included={copy.deliverables} proof={copy.proof} />
+  </section>
+
+  <section class="part container-x">
+    <div class="uses panel panel--brand">
+      <h2 class="section-title">{copy.useCasesTitle}</h2>
+      <p>{copy.useCasesDesc}</p>
+      <a href={localizedHref('/services/digital-employee/use-cases/', locale)} class="btn-primary">{copy.useCasesCta}</a>
     </div>
   </section>
 
-  <!-- USE CASES CTA -->
-  <section class="de-usecases-cta">
-    <div class="de-usecases-cta__inner container-x">
-      <div class="de-usecases-cta__card">
-        <div class="de-usecases-cta__body">
-          <span class="section-label">{copy.useCasesLabel}</span>
-          <h2 class="de-usecases-cta__title">{copy.useCasesTitle}</h2>
-          <p class="de-usecases-cta__desc">{copy.useCasesDesc}</p>
-        </div>
-        <a href={localizedHref('/services/digital-employee/use-cases/', locale)} class="btn-primary de-usecases-cta__btn">
-          {copy.useCasesCta}
-        </a>
-      </div>
+  <section class="part container-x">
+    <div class="part__head"><h2 class="section-title">{copy.archHeading}</h2><p>{copy.archDesc}</p></div>
+    <div class="layers">
+      {copy.archLayers.map((layer) => <div class="panel"><h3>{layer.name}</h3><p>{layer.desc}</p><p class="layers__where">{layer.backend}</p></div>)}
     </div>
   </section>
 
-  <!-- SERVICES -->
-  <section class="de-services">
-    <div class="de-services__inner container-x">
-      <div class="de-services__header">
-        <span class="section-label">{copy.servicesHeading}</span>
-      </div>
-
-      <div class="de-services__list">
-        {
-          digitalEmployeeServices.map((s: ServiceEntry) => (
-            <article id={s.slug} class={`de-service ${s.flagship ? 'de-service--flagship' : ''}`}>
-              <div class="de-service__top">
-                <div class="de-service__titlegroup">
-                  {s.flagship && <span class="de-service__flagship">{locale === 'zh' ? '主打' : 'FLAGSHIP'}</span>}
-                  <h3 class="de-service__title">{s.title[locale]}</h3>
-                </div>
-                <span class="de-service__duration">{durationLabel(s, locale)}</span>
-              </div>
-              <p class="de-service__subtitle">{s.subtitle[locale]}</p>
-              <p class="de-service__summary">{s.summary[locale]}</p>
-
-              <div class="de-service__deliverables">
-                <span class="section-label">{copy.deliverables}</span>
-                <ul>
-                  {s.deliverables[locale].map((d) => <li>· {d}</li>)}
-                </ul>
-              </div>
-
-              {s.proof && (
-                <div class="de-service__proof">
-                  <span class="section-label">{copy.proof}</span>
-                  <p>{s.proof[locale]}</p>
-                </div>
-              )}
-            </article>
-          ))
-        }
-      </div>
-    </div>
+  <section class="part container-x">
+    <h2 class="section-title">{copy.agentsHeading}</h2>
+    <dl class="pairs panel">{copy.agents.map((item) => <div><dt>{item.name.replace(' 🦞', '')}</dt><dd>{item.role}</dd></div>)}</dl>
   </section>
 
-  <!-- ARCHITECTURE -->
-  <section class="de-arch">
-    <div class="de-arch__inner container-x">
-      <div class="de-arch__header">
-        <span class="section-label">{copy.archHeading}</span>
-        <p class="de-arch__desc">{copy.archDesc}</p>
-      </div>
-
-      <div class="de-arch__stack">
-        {
-          copy.archLayers.map((layer, idx) => (
-            <div class={`de-layer de-layer--${idx}`}>
-              <div class="de-layer__left">
-                <span class="de-layer__tag">{layer.layer}</span>
-                <h3 class="de-layer__name">{layer.name}</h3>
-                <p class="de-layer__desc">{layer.desc}</p>
-              </div>
-              <div class="de-layer__right">
-                <span class="de-layer__backend">{layer.backend}</span>
-              </div>
-            </div>
-          ))
-        }
-      </div>
-
-      <div class="de-agents">
-        <span class="section-label">{copy.agentsHeading}</span>
-        <div class="de-agents__grid">
-          {
-            copy.agents.map((a) => (
-              <div class="de-agent">
-                <h4 class="de-agent__name">{a.name}</h4>
-                <p class="de-agent__role">{a.role}</p>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHY -->
-  <section class="de-why">
-    <div class="de-why__inner container-x">
-      <span class="section-label">{copy.whyHeading}</span>
-      <div class="de-why__grid">
-        {
-          copy.whyItems.map((item) => (
-            <div class="de-why__card">
-              <span class="de-why__label">{item.label}</span>
-              <p class="de-why__text">{item.text}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
+  <section class="part container-x">
+    <h2 class="section-title">{copy.whyHeading}</h2>
+    <div class="words words--2">{copy.whyItems.map((item) => <div><h3>{item.label}</h3><p>{item.text}</p></div>)}</div>
   </section>
 
   <EngagementModes locale={locale} />
@@ -322,459 +202,22 @@ const digitalEmployeeSchema = buildItemList(
 </BaseLayout>
 
 <style>
-  /* PILLARS */
-  .de-pillars {
-    position: relative;
-    padding-block: var(--space-8);
-    z-index: 2;
-  }
-
-  .de-pillars__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .de-pillars__grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-4);
-  }
-
-  .de-pillar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-5);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: border-color var(--dur-normal) var(--ease-out);
-  }
-
-  .de-pillar:hover {
-    border-color: var(--brand-primary);
-  }
-
-  .de-pillar__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.06em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-  }
-
-  .de-pillar__text {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  /* USE CASES CTA */
-  .de-usecases-cta {
-    position: relative;
-    padding-block: var(--space-7);
-    border-top: 1px solid var(--border-hairline);
-    z-index: 2;
-  }
-
-  .de-usecases-cta__card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: var(--space-5);
-    align-items: center;
-    padding: var(--space-6);
-    border: 1px solid rgba(0, 229, 160, 0.3);
-    border-radius: var(--radius-lg);
-    background: linear-gradient(
-      135deg,
-      rgba(0, 229, 160, 0.06) 0%,
-      rgba(0, 180, 216, 0.04) 100%
-    );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  .de-usecases-cta__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .de-usecases-cta__title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-    line-height: var(--lh-snug);
-  }
-
-  .de-usecases-cta__desc {
-    font-size: var(--fs-body);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 72rem;
-  }
-
-  .de-usecases-cta__btn {
-    white-space: nowrap;
-  }
-
-  /* SERVICES */
-  .de-services {
-    position: relative;
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-    z-index: 2;
-  }
-
-  .de-services__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .de-services__list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-4);
-  }
-
-  .de-service {
-    scroll-margin-top: 11rem;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-5);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    transition: border-color var(--dur-normal) var(--ease-out);
-  }
-
-  .de-service:hover {
-    border-color: var(--border-strong);
-  }
-
-  .de-service--flagship {
-    border-color: rgba(0, 229, 160, 0.3);
-    background: linear-gradient(
-      180deg,
-      rgba(0, 229, 160, 0.05) 0%,
-      var(--bg-glass) 100%
-    );
-  }
-
-  .de-service--flagship:hover {
-    border-color: var(--brand-primary);
-  }
-
-  .de-service__top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--space-3);
-  }
-
-  .de-service__titlegroup {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    flex: 1;
-  }
-
-  .de-service__flagship {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-    width: fit-content;
-    padding: 2px 6px;
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 229, 160, 0.08);
-  }
-
-  .de-service__title {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
-  }
-
-  .de-service__duration {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding-top: 4px;
-  }
-
-  .de-service__subtitle {
-    font-size: var(--fs-body);
-    color: var(--text-primary);
-    font-weight: var(--fw-medium);
-  }
-
-  .de-service__summary {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .de-service__deliverables,
-  .de-service__proof {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .de-service__deliverables ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .de-service__deliverables li {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-snug);
-  }
-
-  .de-service__proof p {
-    font-size: var(--fs-body-sm);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    letter-spacing: -0.005em;
-  }
-
-  /* ARCHITECTURE */
-  .de-arch {
-    position: relative;
-    padding-block: var(--space-9);
-    border-top: 1px solid var(--border-hairline);
-    background: linear-gradient(180deg, rgba(0, 229, 160, 0.015) 0%, transparent 100%);
-    z-index: 2;
-  }
-
-  .de-arch__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .de-arch__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .de-arch__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    max-width: 72rem;
-    line-height: var(--lh-normal);
-  }
-
-  .de-arch__stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .de-layer {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: var(--space-4);
-    padding: var(--space-5);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    align-items: center;
-    transition: border-color var(--dur-normal) var(--ease-out);
-  }
-
-  .de-layer:hover {
-    border-color: var(--brand-primary);
-  }
-
-  .de-layer__left {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .de-layer__tag {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.12em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-  }
-
-  .de-layer__name {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
-  }
-
-  .de-layer__desc {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .de-layer__right {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .de-layer__backend {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-primary);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    background: rgba(0, 0, 0, 0.3);
-  }
-
-  .de-agents {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .de-agents__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-  }
-
-  .de-agent {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-
-  .de-agent__name {
-    font-size: var(--fs-body-lg);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-  }
-
-  .de-agent__role {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--brand-primary);
-    letter-spacing: 0.02em;
-  }
-
-  /* WHY */
-  .de-why {
-    position: relative;
-    padding-block: var(--space-8);
-    border-top: 1px solid var(--border-hairline);
-    z-index: 2;
-  }
-
-  .de-why__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .de-why__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-4);
-  }
-
-  .de-why__card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: var(--space-5);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: border-color var(--dur-normal) var(--ease-out);
-  }
-
-  .de-why__card:hover {
-    border-color: var(--border-strong);
-  }
-
-  .de-why__label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.06em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-  }
-
-  .de-why__text {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  @media (max-width: 991px) {
-    .de-pillars__grid,
-    .de-services__list,
-    .de-why__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .de-agents__grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .de-layer {
-      grid-template-columns: 1fr;
-    }
-    .de-layer__right {
-      justify-content: flex-start;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .de-pillars__grid,
-    .de-services__list,
-    .de-why__grid,
-    .de-agents__grid {
-      grid-template-columns: 1fr;
-    }
-
-    .de-usecases-cta__card {
-      grid-template-columns: 1fr;
-      padding: var(--space-5);
-    }
-
-    .de-usecases-cta__title {
-      font-size: var(--fs-h4);
-    }
+.uses { display: grid; justify-items: start; gap: 1.8rem; padding: 5.6rem; }
+  .uses p { max-width: 76rem; font-size: 1.8rem; }
+  .uses .btn-primary { margin-top: 0.8rem; }
+  /* Three layers of memory, each a step further back. */
+  .layers { display: grid; gap: 1.2rem; }
+  .layers > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: baseline; gap: 0.8rem 4rem; padding-block: 3.2rem; }
+  .layers > :nth-child(1) { background: var(--s3); }
+  .layers > :nth-child(2) { margin-inline: 2.4rem; background: var(--s2); }
+  .layers > :nth-child(3) { margin-inline: 4.8rem; }
+  .layers__where { color: var(--text-primary); }
+  .words--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 900px) {
+    .uses { gap: 12px; padding: 24px 20px; }
+    .uses p { font-size: 16px; }
+    .layers > div { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 18px; }
+    .layers > :nth-child(n) { margin-inline: 0; }
+    .words--2 { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

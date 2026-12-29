@@ -61,6 +61,22 @@
 
 ---
 
+## 全站样子（2026-12-29 起，以本节为准）
+
+手机和电脑、公开页面和客户后台用同一套。下面各章和本节不一样的地方，按本节做。
+
+- **底和层次**：底 `#060908`，卡片 `#101513`，卡片里的控件 `#19201d`，再上一层 `#26302c`。靠深浅分层，不给卡片描边，也不画网格线。选中的卡片用 `#0f2a21` 底加 3px 绿圈。需要突出的一块用深绿渐变 `radial-gradient(90% 130% at 100% 0, #11513d, #0d1f19 72%)`，一页只用一两处。
+- **字**：正文不小于 16px，辅助文字不小于 14px；`#f2f6f4`、`#c2cec8`、`#a3b0aa` 三级，对比度都在 4.5:1 以上。标题上面不放编号、全大写小标签和装饰点线。
+- **圆角**：按钮是胶囊；卡片 28px，图和小格 18px，大面板 32px。主按钮绿底配深色字 `#00140e`。
+- **按得到**：手机上能点的都不小于 44px。
+- **图**：每个服务有自己的真图。VPN 用点阵地图加国旗，Mac 用实物照片，AI 用产品名，案例用真实网站截图。没有真图就不放，不画假界面。
+- **动效**：只动 `transform` 和 `opacity`，用在换页、展开、选中和按下。系统开了“减弱动态效果”就全部停掉。
+- **手机**：导航往下滚变实色，菜单从底部出来，价格和主按钮固定在底部。长说明收起来，横滑的一排要露出下一张。
+- **电脑**：按宽屏重排，不是把手机版拉宽。
+- **长文章和条款**：以好读为主，不硬塞图。
+
+写在哪：颜色、字号和通用类在 `src/styles/global.css`，手机在 `src/styles/phone.css`；客户后台在 `src/components/portal/portal-look.css`，手机在 `portal-phone.css`；演示页在 `src/styles/demo-page.css`。
+
 ## 一、品牌定位与气质
 
 | 维度 | 关键词 |
@@ -243,6 +259,8 @@
 ```
 
 ### 4.3 圆角体系
+
+> 卡片和按钮的圆角按开头「全站样子」一节。
 
 ```css
   --radius-sm:  0.8rem;   /*  8px - 小标签 */
@@ -1303,3 +1321,12 @@ metatree/
 | `mac-studio.webp` | Mac Studio（Ultra 和 Max 用这张） | [Wikimedia Commons，AzureSaturn](https://commons.wikimedia.org/wiki/File:Apple_Studio_Display_and_Mac_Studio_with_Peripherals.jpg) | CC0，可商用、可修改 |
 | `imac.webp` | iMac 24 寸 | [Unsplash，Ishtiaq Khan Parag](https://unsplash.com/photos/a-computer-monitor-sitting-on-top-of-a-desk-Qyc13QBGaM4) | [Unsplash License](https://unsplash.com/license)，可商用、可修改 |
 | `macbook-pro.webp` | MacBook Pro | [Pexels，Nikolaos Dimou](https://www.pexels.com/photo/macbook-pro-2506947/) | [Pexels License](https://www.pexels.com/license/)，可商用、可修改 |
+
+其他素材：
+
+| 素材 | 来源 | 许可 |
+|---|---|---|
+| VPN 点阵地图 | [Natural Earth](https://www.naturalearthdata.com/) 陆地轮廓，转成点阵 | 公有领域 |
+| `public/flags/` 国旗 | [flag-icons](https://github.com/lipis/flag-icons) | MIT |
+| 图标 | [Phosphor Icons](https://phosphoricons.com/) | MIT |
+| `public/work/`、`public/demo/` | 案例网站和我们自己的演示页、产品的真实截图 | 自有产品或已公开展示的案例 |

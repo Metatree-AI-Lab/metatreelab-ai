@@ -1,6 +1,5 @@
 ---
-import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
-import OfferCards from '../enterprise/OfferCards.astro';
+import ServiceShelf from '../enterprise/ServiceShelf.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import EngagementModes from '../home/EngagementModes.astro';
@@ -17,14 +16,13 @@ const { locale } = Astro.props;
 
 const copy = locale === 'zh'
   ? {
-      sectionLabel: '/ SERVICES',
       title: 'AI 咨询与数字营销服务。',
       subtitle: '团队 VPN、云端 Mac、AI 开发、AI 培训、房产营销都在这里。点开卡片，看包含什么、怎么开始。',
       description: '企业 VPN、云端 Mac、AI 定制开发、AI 落地与培训、AI 数字员工和房产营销，一页看清每类服务做什么。',
-      entLabel: '/ ENTERPRISE',
+      entLabel: 'Enterprise services',
       entTitle: '企业 VPN 和云端 Mac',
       entCta: '看全部企业服务',
-      tracksLabel: '/ AI + PROPERTY',
+      tracksLabel: 'AI and property marketing',
       tracksTitle: 'AI 和房产营销',
       count: (total: number) => `${total} 项服务，看详情`,
       tracks: {
@@ -33,20 +31,19 @@ const copy = locale === 'zh'
         employee: { title: 'AI 数字员工', desc: '记得住公司知识、能在多个渠道干活的 AI 同事，可以从一个岗位先试。' },
         property: { title: '房产营销', desc: '给澳洲开发商和中介做官网、楼盘页、品牌视觉和投放物料，中英双语。' },
       },
-      brainLabel: '/ AI MARKETING PLAYBOOK',
+      brainLabel: 'AI MARKETING PLAYBOOK',
       brainTitle: '从手写一条小红书，到四个平台自动更新',
       brainDesc: '匠人学院每天在用的营销流程，我们拆成四步写出来，再加上一层企业长期记忆。每一步怎么做、我们能帮什么，里面都有。',
       brainCta: '看完整做法 →',
     }
   : {
-      sectionLabel: '/ SERVICES',
       title: 'AI Consulting & Digital Marketing Services.',
       subtitle: 'Team VPNs, cloud Macs, AI development, AI training and property marketing. Open a card to see what is included and how to start.',
       description: 'Business VPN, cloud Macs, custom AI development, AI rollout and training, AI digital employees and property marketing: what each service does, on one page.',
-      entLabel: '/ ENTERPRISE',
+      entLabel: 'Enterprise services',
       entTitle: 'Business VPN and cloud Macs',
       entCta: 'See all enterprise services',
-      tracksLabel: '/ AI + PROPERTY',
+      tracksLabel: 'AI and property marketing',
       tracksTitle: 'AI and property marketing',
       count: (total: number) => `See all ${total} services`,
       tracks: {
@@ -55,17 +52,17 @@ const copy = locale === 'zh'
         employee: { title: 'AI digital employees', desc: 'An AI colleague that remembers how your company works and helps across channels. Start with one role.' },
         property: { title: 'Property marketing', desc: 'Websites, project pages, branding and ad material for Australian developers and agents, in English and Chinese.' },
       },
-      brainLabel: '/ AI MARKETING PLAYBOOK',
+      brainLabel: 'AI MARKETING PLAYBOOK',
       brainTitle: 'From one hand-written Xiaohongshu post to four platforms that update themselves',
       brainDesc: 'The marketing process JR Academy uses every day, written out in four steps plus a layer of long-term company memory. Each step shows how it works and where we can help.',
       brainCta: 'See the playbook →',
     };
 
 const tracks = [
-  { ...copy.tracks.build, services: servicesByTrack.build, path: '/services/ai/#build' },
-  { ...copy.tracks.adopt, services: servicesByTrack.adopt, path: '/services/ai/#adopt' },
-  { ...copy.tracks.employee, services: servicesByTrack.digitalEmployee, path: '/services/digital-employee/' },
-  { ...copy.tracks.property, services: servicesByTrack.property, path: '/services/property/' },
+  { ...copy.tracks.build, services: servicesByTrack.build, path: '/services/ai/#build', shot: '/work/jobpin-ai.webp' },
+  { ...copy.tracks.adopt, services: servicesByTrack.adopt, path: '/services/ai/#adopt', shot: '/work/jracademy-ai.webp' },
+  { ...copy.tracks.employee, services: servicesByTrack.digitalEmployee, path: '/services/digital-employee/', shot: '/enterprise/company-os-memory.webp' },
+  { ...copy.tracks.property, services: servicesByTrack.property, path: '/services/property/', shot: '/work/forma-property.webp' },
 ];
 
 const servicesSchema = buildItemList(
@@ -82,53 +79,36 @@ const servicesSchema = buildItemList(
   path={Astro.url.pathname}
   schema={servicesSchema}
 >
-  <PageHero
-    sectionLabel={copy.sectionLabel}
-    title={copy.title}
-    subtitle={copy.subtitle}
-  />
+  <PageHero title={copy.title} subtitle={copy.subtitle} />
 
-  <section class="overview" id="enterprise">
-    <div class="overview__inner container-x">
-      <span class="section-label">{copy.entLabel}</span>
-      <div class="overview__head">
-        <h2>{copy.entTitle}</h2>
-        <CurrencySwitch locale={locale} />
-      </div>
-      <OfferCards locale={locale} />
-      <a class="overview__more" href={localizedHref('/services/enterprise/', locale)}>{copy.entCta} →</a>
+  <section class="container-x" id="enterprise">
+    <h2 class="visually-hidden">{copy.entTitle}</h2>
+    <ServiceShelf locale={locale} />
+    <a class="link overview__more" href={localizedHref('/services/enterprise/', locale)}>{copy.entCta} →</a>
+  </section>
+
+  <section class="part container-x">
+    <h2 class="section-title">{copy.tracksTitle}</h2>
+    <div class="tracks">
+      {tracks.map((track) => (
+        <a class="track" href={localizedHref(track.path, locale)}>
+          <img src={track.shot} alt="" width="1200" height="648" loading="lazy" decoding="async" />
+          <span class="track__text">
+            <strong>{track.title}</strong>
+            <span>{track.desc}</span>
+            <span class="link">{copy.count(track.services.length)} →</span>
+          </span>
+        </a>
+      ))}
     </div>
   </section>
 
-  <section class="overview">
-    <div class="overview__inner container-x">
-      <span class="section-label">{copy.tracksLabel}</span>
-      <h2>{copy.tracksTitle}</h2>
-      <div class="tracks">
-        {tracks.map((track) => (
-          <a class="track" href={localizedHref(track.path, locale)}>
-            <h3>{track.title}</h3>
-            <p>{track.desc}</p>
-            <ul>{track.services.slice(0, 4).map((s) => <li>{s.title[locale]}</li>)}</ul>
-            <span class="overview__more">{copy.count(track.services.length)} →</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- PLAYBOOK CALLOUT -->
-  <section class="brain-callout">
-    <div class="brain-callout__inner container-x">
-      <a href={localizedHref('/playbooks/ai-marketing/', locale)} class="brain-callout__card">
-        <div class="brain-callout__body">
-          <span class="section-label">{copy.brainLabel}</span>
-          <h2 class="brain-callout__title">{copy.brainTitle}</h2>
-          <p class="brain-callout__desc">{copy.brainDesc}</p>
-        </div>
-        <span class="brain-callout__cta">{copy.brainCta}</span>
-      </a>
-    </div>
+  <section class="part container-x">
+    <a href={localizedHref('/playbooks/ai-marketing/', locale)} class="playbook panel panel--brand">
+      <h2 class="section-title">{copy.brainTitle}</h2>
+      <p>{copy.brainDesc}</p>
+      <span class="btn-ghost">{copy.brainCta}</span>
+    </a>
   </section>
 
   <EngagementModes locale={locale} />
@@ -136,94 +116,32 @@ const servicesSchema = buildItemList(
 </BaseLayout>
 
 <style>
-  .overview { position: relative; z-index: 2; padding-block: var(--space-6); scroll-margin-top: 6rem; }
-  .overview__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .overview__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-  .overview h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
-  .overview__more { color: var(--brand-accent); font-weight: var(--fw-semibold); }
-
-  .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-  .track { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
-  .track:hover { border-color: var(--brand-primary); color: var(--text-primary); }
-  .track:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
-  .track h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
-  .track ul { display: grid; gap: var(--space-1); margin: 0; padding-left: 1.2em; list-style: disc; color: var(--text-secondary); }
-  .track .overview__more { margin-top: auto; padding-top: var(--space-2); }
-  @media (max-width: 767px) { .tracks { grid-template-columns: minmax(0, 1fr); } }
-
-  /* PLAYBOOK CALLOUT */
-  .brain-callout {
-    position: relative;
-    padding-block: var(--space-6);
-    z-index: 2;
-  }
-
-  .brain-callout__card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: var(--space-5);
-    padding: var(--space-6);
-    border: 1px solid rgba(0, 229, 160, 0.35);
-    border-radius: var(--radius-lg);
-    background:
-      linear-gradient(135deg, rgba(0, 229, 160, 0.08) 0%, rgba(0, 180, 216, 0.04) 50%, transparent 100%),
-      var(--bg-glass);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: border-color var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
-  }
-
-  .brain-callout__card:hover {
-    border-color: var(--brand-primary);
-    transform: translateY(-2px);
-  }
-
-  .brain-callout__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .brain-callout__title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
-    line-height: var(--lh-snug);
-  }
-
-  .brain-callout__desc {
-    font-size: var(--fs-body);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    max-width: 80rem;
-  }
-
-  .brain-callout__cta {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.06em;
-    color: var(--brand-primary);
-    text-transform: uppercase;
-    white-space: nowrap;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-md);
-    transition: background var(--dur-normal) var(--ease-out);
-  }
-
-  .brain-callout__card:hover .brain-callout__cta {
-    background: rgba(0, 229, 160, 0.12);
-  }
-
-  @media (max-width: 767px) {
-    .brain-callout__card {
-      grid-template-columns: 1fr;
-      padding: var(--space-5);
-    }
-    .brain-callout__title {
-      font-size: var(--fs-h4);
-    }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .overview__more { display: inline-flex; align-items: center; min-height: 4.4rem; margin-top: 1.6rem; }
+  .tracks { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2rem; }
+  .track { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-card); background: var(--s1); color: inherit; transition: background-color 0.3s, scale 0.25s var(--ease-out); }
+  .track:hover { background: var(--s2); color: inherit; }
+  .track:active { scale: 0.985; }
+  .track img { display: block; width: 100%; height: 30rem; object-fit: cover; object-position: 50% 0; }
+  .track__text { display: grid; align-content: start; gap: 1rem; padding: 2.8rem 3.2rem 3.2rem; }
+  .track strong { font-size: 2.6rem; line-height: 1.25; letter-spacing: -0.02em; }
+  .track__text > span:not(.link) { color: var(--text-secondary); }
+  /* Wide and narrow change places on the second row. */
+  .track:nth-child(3) { order: 4; }
+  .track:nth-child(4) { order: 3; }
+  .playbook { display: grid; justify-items: start; gap: 1.8rem; padding: 5.6rem; color: inherit; }
+  .playbook:hover { color: inherit; }
+  .playbook .section-title { max-width: 80rem; }
+  .playbook p { max-width: 72rem; font-size: 1.8rem; }
+  .playbook .btn-ghost { margin-top: 0.8rem; }
+  @media (max-width: 900px) {
+    .overview__more { margin-top: 4px; }
+    .tracks { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .track img { height: 170px; }
+    .track__text { gap: 6px; padding: 18px 20px 20px; }
+    .track strong { font-size: 21px; }
+    .track:nth-child(n) { order: 0; }
+    .playbook { gap: 12px; padding: 24px 20px; }
+    .playbook p { font-size: 16px; }
   }
 </style>

@@ -10,36 +10,44 @@
    ------------------------------------------------------------ */
 :root {
   /* Backgrounds */
-  --bg-base: #000000;
-  --bg-elevated: #0a0a0b;
-  --bg-glass: rgba(255, 255, 255, 0.03);
+  --bg-base: #060908;
+  --bg-elevated: #101513;
+  --bg-glass: #101513;
+  /* Four surfaces, from the page up. Things are told apart by them, not by lines. */
+  --s1: #101513;
+  --s2: #19201d;
+  --s3: #26302c;
+  --selected: #0f2a21;
+  --r-card: 28px;
+  --r-tile: 18px;
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z'/%3E%3C/svg%3E");
 
   /* Text */
-  --text-primary: #ffffff;
-  --text-secondary: rgba(255, 255, 255, 0.65);
-  --text-tertiary: rgba(255, 255, 255, 0.45);
-  --text-muted: rgba(255, 255, 255, 0.30);
+  --text-primary: #f2f6f4;
+  --text-secondary: #c2cec8;
+  --text-tertiary: #a3b0aa;
+  --text-muted: #93a19b;
 
   /* Borders */
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-grid: rgba(255, 255, 255, 0.05);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-hairline: rgba(214, 240, 229, 0.08);
+  --border-grid: transparent;
+  --border-strong: rgba(214, 240, 229, 0.14);
 
   /* Brand */
   --brand-primary: #00e5a0;
-  --brand-secondary: #00b4d8;
+  --brand-secondary: #00b981;
   --brand-accent: #7df9c5;
   --brand-gradient: linear-gradient(
     135deg,
     #00e5a0 0%,
     #00c89e 25%,
-    #00b4d8 60%,
-    #0095c4 100%
+    #00b981 60%,
+    #008f67 100%
   );
   --brand-glow: radial-gradient(
     circle,
-    rgba(0, 229, 160, 0.35) 0%,
-    rgba(0, 180, 216, 0.15) 50%,
+    rgba(0, 229, 160, 0.16) 0%,
+    rgba(0, 185, 129, 0.06) 50%,
     transparent 100%
   );
 
@@ -60,9 +68,9 @@
   --container-pad: 2.4rem;
 
   /* Radius */
-  --radius-sm: 0.8rem;
-  --radius-md: 1.2rem;
-  --radius-lg: 2.4rem;
+  --radius-sm: 1.2rem;
+  --radius-md: 1.8rem;
+  --radius-lg: 2.8rem;
   --radius-pill: 9.9rem;
 
   /* Typography — font stacks */
@@ -76,15 +84,15 @@
   /* Font sizes (1rem = 10px, see html font-size below) */
   --fs-display: 8.4rem;
   --fs-display-m: 4.8rem;
-  --fs-h1: 6.4rem;
-  --fs-h2: 4.8rem;
-  --fs-h3: 3.2rem;
-  --fs-h4: 2.4rem;
-  --fs-body-lg: 1.8rem;
-  --fs-body: 1.6rem;
-  --fs-body-sm: 1.4rem;
-  --fs-label: 1.2rem;
-  --fs-micro: 1.0rem;
+  --fs-h1: 6rem;
+  --fs-h2: 4.4rem;
+  --fs-h3: 3rem;
+  --fs-h4: 2.2rem;
+  --fs-body-lg: 1.9rem;
+  --fs-body: 1.7rem;
+  --fs-body-sm: 1.5rem;
+  --fs-label: 1.4rem;
+  --fs-micro: 1.4rem;
 
   /* Font weights */
   --fw-regular: 400;
@@ -93,19 +101,14 @@
   --fw-bold: 700;
 
   /* Line heights */
-  --lh-tight: 1.05;
+  --lh-tight: 1.1;
   --lh-snug: 1.25;
   --lh-normal: 1.5;
   --lh-loose: 1.75;
 
   /* Shadows */
-  --shadow-card:
-    inset 1px 1px 0 rgba(255, 255, 255, 0.06),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.04),
-    0 10px 30px rgba(0, 0, 0, 0.4);
-  --shadow-glow:
-    0 0 40px rgba(0, 229, 160, 0.15),
-    0 0 80px rgba(0, 180, 216, 0.08);
+  --shadow-card: none;
+  --shadow-glow: 0 18px 40px rgba(0, 14, 9, 0.5);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -121,15 +124,15 @@
    e.g. bg-brand-primary, text-text-secondary, etc.
    ------------------------------------------------------------ */
 @theme {
-  --color-bg-base: #000000;
-  --color-bg-elevated: #0a0a0b;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: rgba(255, 255, 255, 0.65);
-  --color-text-tertiary: rgba(255, 255, 255, 0.45);
-  --color-text-muted: rgba(255, 255, 255, 0.30);
+  --color-bg-base: #060908;
+  --color-bg-elevated: #101513;
+  --color-text-primary: #f2f6f4;
+  --color-text-secondary: #c2cec8;
+  --color-text-tertiary: #a3b0aa;
+  --color-text-muted: #93a19b;
 
   --color-brand-primary: #00e5a0;
-  --color-brand-secondary: #00b4d8;
+  --color-brand-secondary: #00b981;
   --color-brand-accent: #7df9c5;
 
   --color-border-hairline: rgba(255, 255, 255, 0.08);
@@ -139,7 +142,7 @@
   --font-sans: "Satoshi", "Inter", -apple-system, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", "SF Mono", monospace;
 
-  --radius-sm: 0.8rem;
+  --radius-sm: 1.2rem;
   --radius-md: 1.2rem;
   --radius-lg: 2.4rem;
   --radius-pill: 9.9rem;
@@ -161,7 +164,7 @@ html {
 
 @media (max-width: 767px) {
   html {
-    font-size: 56.25%; /* 1rem = 9px on mobile */
+    font-size: 62.5%;
   }
 }
 
@@ -232,17 +235,14 @@ button {
   opacity: 0;
   transform: translateY(2.4rem);
   transition: 
-    opacity 1.2s var(--ease-out),
-    transform 1.2s var(--ease-out),
-    filter 1.2s var(--ease-out);
-  filter: blur(8px);
-  will-change: transform, opacity, filter;
+    opacity 0.7s var(--ease-out),
+    transform 0.7s var(--ease-out);
+  will-change: transform, opacity;
 }
 
 [data-reveal].is-revealed {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
 /* Staggered children */
@@ -289,17 +289,14 @@ button {
   opacity: 0;
   transform: perspective(1000px) rotateX(10deg) translateY(4rem) scale(0.95);
   transition: 
-    opacity 1.4s var(--ease-out),
-    transform 1.4s var(--ease-out),
-    filter 1.2s var(--ease-out);
-  filter: blur(12px);
+    opacity 0.7s var(--ease-out),
+    transform 0.7s var(--ease-out);
   will-change: transform, opacity;
 }
 
 [data-reveal="3d"].is-revealed {
   opacity: 1;
   transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1);
-  filter: blur(0);
 }
 
 /* Scroll Reveal: Slide Wipe */
@@ -347,23 +344,99 @@ button {
   }
 }
 
-/* Glass card */
+/* A card is a lighter surface. */
 .card-glass {
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px) saturate(120%);
-  -webkit-backdrop-filter: blur(16px) saturate(120%);
-  border: 1px solid var(--border-hairline);
+  background: var(--s1);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition: 
-    border-color var(--dur-normal) var(--ease-out),
-    transform var(--dur-normal) var(--ease-out),
-    box-shadow var(--dur-normal) var(--ease-out);
+  transition: background-color var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out);
 }
 
-.card-glass:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-4px);
+a.card-glass:hover {
+  background: var(--s2);
+  transform: translateY(-3px);
+}
+
+/* A small word beside or under something. Above a heading it says nothing new, so it is left out. */
+.section-label { font-size: var(--fs-label); font-weight: var(--fw-medium); line-height: 1.4; color: var(--text-tertiary); }
+.section-label:has(~ :is(h1, h2)) { display: none; }
+
+/* The heading of a part of a page. */
+.section-title {
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* The picture of a service. */
+.art { display: block; overflow: hidden; background: radial-gradient(120% 80% at 70% 0, #0d3a2c, #0a1512 70%); }
+.art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The photos are black and white; the light on them is ours. */
+:is(.art--cloud-mac, .art--dedicated-mac)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(200deg, rgba(0, 229, 160, 0.42), rgba(0, 60, 42, 0.3) 60%); mix-blend-mode: soft-light; }
+.art--vpn .vmap { margin-top: 14px; }
+.art--ai { background: radial-gradient(110% 70% at 80% 0, #11513d, #0a1512 75%); }
+.art--ai > img { position: absolute; top: 122px; left: 20px; width: 276px; height: auto; border-radius: 22px; box-shadow: 0 18px 40px rgba(0, 14, 9, 0.7); }
+.art__models { display: grid; padding: 22px 20px; }
+.art__models b { color: #f2f6f4; font-size: 22px; font-weight: 700; line-height: 1.32; letter-spacing: -0.02em; animation: phone-in 0.5s var(--ease-out) backwards; }
+.art__models b:nth-child(2) { opacity: 0.6; } .art__models b:nth-child(3) { opacity: 0.32; }
+.shelf--small .art--ai > img { top: 74px; left: 16px; width: 200px; }
+.shelf--small .art__models { padding: 16px; }
+.shelf--small .art__models b { font-size: 16px; } .shelf--small .art__models b:nth-child(3) { display: none; }
+.art--ai-setup { background: var(--brand-primary); }
+.art--ai-setup > img { width: 186px; height: auto; margin: 28px 0 0 20px; padding: 12px; border-radius: var(--r-tile); background: #fff; }
+.shelf--small .art--ai-setup > img { width: 124px; margin: 18px 0 0 16px; padding: 8px; }
+.shelf--small .art--vpn .vmap { margin-top: 4px; }
+
+/* A part of a page, and its cards. On phones `.swipe` is a row to swipe through. */
+.part { padding-block: var(--space-8) 0; }
+.part > .section-title, .part__head { margin-bottom: 3.6rem; max-width: 84rem; }
+.part__head { display: grid; gap: 1.4rem; }
+.part__head > p { max-width: 64rem; font-size: var(--fs-body-lg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
+/* Three cards on a tablet: the last one takes the whole second row. */
+@media (min-width: 720px) and (max-width: 1040px) { .cards:not(.swipe) > :last-child:nth-child(3) { grid-column: 1 / -1; } }
+.cards--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 44rem), 1fr)); }
+.link { color: var(--brand-primary); font-weight: var(--fw-semibold); }
+/* A list of what is included. */
+.checks { display: grid; gap: 1.2rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); }
+.checks > li { position: relative; padding-left: 3rem; }
+.checks > li::before { content: ''; position: absolute; left: 0; top: 0.5rem; width: 1.7rem; height: 1.7rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+/* Short texts side by side, without cards. */
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 3.6rem 4.8rem; margin: 0; padding: 0; list-style: none; }
+.words > * { display: grid; align-content: start; gap: 0.8rem; }
+.words :is(h3, h4) { font-size: 2.1rem; line-height: 1.35; letter-spacing: -0.01em; }
+/* A surface with something on it. */
+.panel { padding: 4rem; border-radius: var(--r-card); background: var(--s1); }
+.panel--brand { background: radial-gradient(90% 130% at 100% 0, #11513d, #0d1f19 72%); }
+/* Pairs of a name and what it is. */
+.pairs { display: grid; margin: 0; }
+.pairs > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: 0.4rem 4rem; padding-block: 1.8rem; }
+.pairs > div + div { border-top: 1px solid var(--border-hairline); }
+.pairs dt { font-weight: 600; font-size: 1.8rem; }
+.pairs dd { margin: 0; color: var(--text-secondary); }
+/* A real screen, or two of them one over the other. */
+.shot { display: block; width: 100%; height: auto; border-radius: 2rem; box-shadow: 0 3rem 8rem rgba(0, 14, 9, 0.6); }
+.shots { position: relative; display: block; padding: 0 0 18% 0; }
+.shots > :last-child { position: absolute; right: 0; bottom: 0; width: 46%; }
+.shots > :first-child { width: 92%; }
+
+@media (max-width: 900px) {
+  .part { padding-block: 44px 0; }
+  .part > .section-title, .part__head { margin-bottom: 20px; gap: 10px; }
+  .cards { gap: 12px; }
+  .words { gap: 20px; }
+  .words > * { gap: 4px; }
+  .words :is(h3, h4) { font-size: 18px; }
+  .panel { padding: 22px 20px; }
+  .checks { gap: 10px; }
+  .pairs > div { grid-template-columns: minmax(0, 1fr); padding-block: 14px; }
+  .pairs dt { font-size: 17px; }
+  .shot { border-radius: 14px; }
+  .cards.swipe { display: flex; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--gutter); scrollbar-width: none; }
+  .cards.swipe::-webkit-scrollbar { display: none; }
+  .cards.swipe > * { flex: none; width: min(80vw, 330px); scroll-snap-align: start; }
 }
 
 /* A price in three currencies, of which one is shown. Australian dollars without scripts. */
@@ -373,54 +446,44 @@ html[data-currency="AUD"] .cur > [data-cur="AUD"],
 html[data-currency="USD"] .cur > [data-cur="USD"],
 html[data-currency="CNY"] .cur > [data-cur="CNY"] { display: inline; }
 
-/* Primary button (glass + mono label) */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-md);
-  background: var(--bg-glass);
-  backdrop-filter: blur(8px) saturate(120%);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
-  border: 1px solid var(--border-hairline);
-  color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: var(--fs-body-sm);
-  font-weight: var(--fw-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition:
-    border-color var(--dur-normal) var(--ease-out),
-    box-shadow var(--dur-normal) var(--ease-out),
-    transform var(--dur-normal) var(--ease-out);
-}
-
-.btn-primary:hover {
-  border-color: var(--brand-primary);
-  box-shadow: var(--shadow-glow);
-  color: var(--text-primary);
-}
-
+/* Buttons are round. The main one is emerald, the other a lighter surface. */
+.btn-primary,
 .btn-ghost {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--fs-body-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition: all var(--dur-normal) var(--ease-out);
+  justify-content: center;
+  gap: 1rem;
+  min-height: 5.4rem;
+  padding: 0.8rem 2.8rem;
+  border: 0;
+  border-radius: 2.7rem;
+  background: var(--brand-primary);
+  color: #00140e;
+  font-family: inherit;
+  font-size: 1.7rem;
+  font-weight: var(--fw-bold);
+  line-height: 1.25;
+  text-align: center;
+  transition: background-color var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+}
+
+.btn-primary:hover {
+  background: #4df0bd;
+  color: #00140e;
+}
+
+.btn-ghost {
+  background: var(--s3);
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
 }
 
 .btn-ghost:hover {
+  background: #324039;
   color: var(--text-primary);
-  border-color: var(--border-hairline);
 }
+
+:is(.btn-primary, .btn-ghost):active { scale: 0.97; }
 
 /* ------------------------------------------------------------
    Accessibility
@@ -444,49 +507,10 @@ html[data-currency="CNY"] .cur > [data-cur="CNY"] { display: inline; }
    Mobile Responsive Overrides
    ------------------------------------------------------------ */
 
-@media (max-width: 767px) {
-  :root {
-    /* Reduce spacing on mobile */
-    --space-8: 6.4rem;
-    --space-9: 8rem;
-    --space-10: 9.6rem;
-
-    /* Reduce font sizes */
-    --fs-display: 4.8rem;
-    --fs-display-m: 3.6rem;
-    --fs-h1: 4rem;
-    --fs-h2: 3.2rem;
-    --fs-h3: 2.4rem;
-    --fs-h4: 2rem;
-  }
-
-  /* Tighter container padding */
-  .container-x {
-    padding-inline: var(--space-3);
-  }
-
-  /* Section label */
-  .section-label {
-    font-size: var(--fs-micro);
-  }
-
-  /* Buttons */
-  .btn-primary,
-  .btn-ghost {
-    padding: var(--space-2) var(--space-4);
-    font-size: var(--fs-label);
-  }
-
-  /* CTA footer tighter on mobile */
-  .cta__headline {
-    font-size: var(--fs-h2) !important;
-  }
+@media (max-width: 1199px) {
+  :root { --fs-h1: 4.8rem; --fs-h2: 3.6rem; --fs-h3: 2.6rem; --space-9: 9.6rem; --space-10: 12rem; }
 }
 
-@media (max-width: 480px) {
-  :root {
-    --fs-display: 3.6rem;
-    --fs-h1: 3.2rem;
-    --fs-h2: 2.8rem;
-  }
+@media (max-width: 900px) {
+  :root { --space-6: 3.6rem; --space-7: 4.4rem; --space-8: 5.6rem; --space-9: 6.4rem; --space-10: 7.2rem; --fs-display: 3.6rem; --fs-display-m: 3.4rem; }
 }

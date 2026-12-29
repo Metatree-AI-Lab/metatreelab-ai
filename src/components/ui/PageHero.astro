@@ -1,227 +1,48 @@
 ---
-/**
- * PageHero — reusable hero for sub-pages (Services, Work, About, Contact).
- * Simpler than the home Hero, just a section label + big title + subtitle.
- */
-
+/** The first screen of a page: what it is about, and a picture of it in the slot when there is a real one. */
 interface Props {
-  sectionLabel: string;
   title: string;
   subtitle?: string;
-  variant?: 'default' | 'split' | 'editorial' | 'stacked';
-  eyebrow?: string;
+  /** A few short facts under the text. */
   metaItems?: string[];
-  railItems?: string[];
 }
-
-const {
-  sectionLabel,
-  title,
-  subtitle,
-  variant = 'default',
-  eyebrow,
-  metaItems = [],
-  railItems = [],
-} = Astro.props;
+const { title, subtitle, metaItems = [] } = Astro.props;
+const art = Astro.slots.has('default');
+// A long Chinese heading without a comma may break anywhere.
+const long = /[\u4e00-\u9fff]/.test(title) && title.split(/[，：。、]/).some((part) => part.length > 9);
 ---
 
-<section class={`page-hero page-hero--${variant}`}>
-  <div class="page-hero__inner container-x">
-    <div class="page-hero__heading">
-      <span class="section-label">{sectionLabel}</span>
-      {eyebrow && <p class="page-hero__eyebrow">{eyebrow}</p>}
-      <h1 class="page-hero__title">{title}</h1>
-    </div>
-
-    {(subtitle || metaItems.length > 0 || railItems.length > 0) && (
-      <div class="page-hero__content">
-        {subtitle && <p class="page-hero__subtitle">{subtitle}</p>}
-
-        {metaItems.length > 0 && (
-          <div class="page-hero__meta" aria-label="Page highlights">
-            {metaItems.map((item) => (
-              <span class="page-hero__meta-item">{item}</span>
-            ))}
-          </div>
-        )}
-
-        {railItems.length > 0 && (
-          <div class="page-hero__rail" aria-label="Page notes">
-            {railItems.map((item, index) => (
-              <div class="page-hero__rail-item">
-                <span class="page-hero__rail-index">/{String(index + 1).padStart(2, '0')}</span>
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    )}
+<section class:list={['page-hero container-x', art && 'page-hero--art']}>
+  <div class="page-hero__text">
+    <h1 class:list={[long && 'long']}>{title}</h1>
+    {subtitle && <p class="page-hero__subtitle">{subtitle}</p>}
+    {metaItems.length > 0 && <ul class="page-hero__meta">{metaItems.map((item) => <li>{item}</li>)}</ul>}
+    <slot name="actions" />
   </div>
-
-  <div class="page-hero__glow" aria-hidden="true"></div>
+  {art && <div class="page-hero__art"><slot /></div>}
 </section>
 
 <style>
-  .page-hero {
-    position: relative;
-    padding-block: var(--space-9) var(--space-7);
-    overflow: hidden;
-    z-index: 2;
+  .page-hero { display: grid; gap: var(--space-6); padding-block: 8rem var(--space-7); }
+  .page-hero__text { display: grid; justify-items: start; align-content: center; gap: 2rem; max-width: 84rem; min-width: 0; }
+  .page-hero h1 { line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+  :global(html.phone-app:lang(zh)) h1.long { word-break: normal; }
+  .page-hero__subtitle { max-width: 60rem; font-size: var(--fs-body-lg); line-height: 1.55; }
+  .page-hero__meta { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .page-hero__meta li { padding: 0.7rem 1.6rem; border-radius: 2rem; background: var(--s2); color: var(--text-primary); font-size: 1.5rem; font-weight: 500; line-height: 1.4; }
+  .page-hero__art { position: relative; min-width: 0; }
+  @media (min-width: 901px) {
+    .page-hero--art { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: min(62rem, calc(100dvh - 7.2rem)); padding-block: 4rem 6.4rem; }
   }
-
-  .page-hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(28rem, 0.8fr);
-    gap: var(--space-6);
-    position: relative;
-    z-index: 2;
-    align-items: end;
+  @media (max-width: 900px) {
+    .page-hero { gap: 28px; padding-block: 24px 36px; }
+    .page-hero__text { gap: 14px; }
   }
-
-  .page-hero__heading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .page-hero__content {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    justify-self: end;
-    max-width: 46rem;
-  }
-
-  .page-hero__title {
-    font-size: var(--fs-h1);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-tight);
-    letter-spacing: -0.02em;
-    max-width: 80rem;
-  }
-
-  .page-hero__eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--brand-primary);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .page-hero__subtitle {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  .page-hero__meta {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  .page-hero__meta-item {
-    padding: 0.8rem 1.2rem;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-pill);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    letter-spacing: 0.04em;
-    background: rgba(255, 255, 255, 0.02);
-  }
-
-  .page-hero__rail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-left: var(--space-4);
-    border-left: 1px solid var(--border-hairline);
-  }
-
-  .page-hero__rail-item {
-    display: flex;
-    gap: var(--space-2);
-    align-items: baseline;
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-  }
-
-  .page-hero__rail-index {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    min-width: 3.6rem;
-  }
-
-  .page-hero--editorial .page-hero__inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-  }
-
-  .page-hero--editorial .page-hero__content {
-    justify-self: stretch;
-    max-width: none;
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(24rem, 0.7fr);
-    gap: var(--space-5);
-    align-items: start;
-  }
-
-  .page-hero--editorial .page-hero__subtitle {
-    max-width: 72rem;
-  }
-
-  .page-hero--stacked .page-hero__inner {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    align-items: start;
-  }
-
-  .page-hero--stacked .page-hero__content {
-    justify-self: stretch;
-    max-width: 72rem;
-  }
-
-  .page-hero__glow {
-    position: absolute;
-    top: -20%;
-    right: -10%;
-    width: 60rem;
-    height: 60rem;
-    background: radial-gradient(
-      circle,
-      rgba(0, 229, 160, 0.08) 0%,
-      transparent 70%
-    );
-    filter: blur(60px);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  @media (max-width: 767px) {
-    .page-hero__inner,
-    .page-hero--editorial .page-hero__content {
-      grid-template-columns: 1fr;
-      gap: var(--space-4);
-    }
-
-    .page-hero__content {
-      justify-self: stretch;
-      max-width: none;
-    }
-
-    .page-hero__rail {
-      padding-left: 0;
-      padding-top: var(--space-3);
-      border-left: none;
-      border-top: 1px solid var(--border-hairline);
-    }
-
-    .page-hero__title {
-      font-size: var(--fs-h2);
-    }
+  @media (prefers-reduced-motion: no-preference) {
+    .page-hero__text > :global(*) { animation: hero-rise 0.6s var(--ease-out) backwards; }
+    .page-hero__text > :global(:nth-child(n + 2)) { animation-delay: 0.08s; }
+    .page-hero__art { animation: hero-in 0.8s var(--ease-out) backwards; }
+    @keyframes hero-rise { from { opacity: 0; translate: 0 18px; } }
+    @keyframes hero-in { from { opacity: 0; scale: 0.98; } }
   }
 </style>

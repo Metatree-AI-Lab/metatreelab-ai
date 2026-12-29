@@ -1,7 +1,7 @@
 ---
-import ProjectThumbnail from '../ui/ProjectThumbnail.astro';
+import ProjectCard from '../ui/ProjectCard.astro';
 import { localizedHref, type Locale } from '../../config/site';
-import { featuredProjects, tagLabel } from '../../data/projects';
+import { featuredProjects } from '../../data/projects';
 
 interface Props {
   locale: Locale;
@@ -9,190 +9,23 @@ interface Props {
 
 const { locale } = Astro.props;
 
-const label = locale === 'zh' ? '精选作品' : 'SELECTED WORK';
+const label = locale === 'zh' ? '精选作品' : 'Selected work';
 const viewAll = locale === 'zh' ? '查看全部作品' : 'View all work';
 const featured = featuredProjects;
 ---
 
-<section class="featured">
-  <div class="featured__inner container-x">
-    <div class="featured__header">
-      <span class="section-label">/ 09 — {label}</span>
-      <a href={localizedHref('/work/', locale)} class="featured__all">
-        {viewAll} →
-      </a>
-    </div>
-
-    <div class="featured__grid">
-      {
-        featured.map((p, idx) => (
-          <a
-            href={localizedHref(`/work/${p.slug}/`, locale)}
-            class={`featured__card card-shimmer delay-${(idx % 3) + 1}`}
-            data-reveal="3d"
-          >
-            <div class="featured__cover">
-              <ProjectThumbnail project={p} />
-            </div>
-
-            <div class="featured__body">
-              <div class="featured__tags">
-                {p.tags.map((tag) => tagLabel(tag, locale)).map((t) => (
-                  <span class="featured__tag">{t}</span>
-                ))}
-              </div>
-
-              <h3 class="featured__name">{p.name}</h3>
-              <p class="featured__summary">{p.summary[locale]}</p>
-
-              <div class="featured__meta">
-                <span class="section-label">
-                  {p.client} · {p.year}
-                </span>
-                <span class="featured__arrow">→</span>
-              </div>
-            </div>
-          </a>
-        ))
-      }
-    </div>
+<section class="part container-x">
+  <div class="head" data-reveal>
+    <h2 class="section-title">{label}</h2>
+    <a href={localizedHref('/work/', locale)} class="link">{viewAll} →</a>
   </div>
+  <ul class="cards swipe">
+    {featured.map((p) => <li><ProjectCard project={p} locale={locale} /></li>)}
+  </ul>
 </section>
 
 <style>
-  .featured {
-    position: relative;
-    padding-block: var(--space-9);
-    z-index: 2;
-  }
-
-  .featured__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .featured__header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .featured__all {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-secondary);
-    transition: color var(--dur-normal) var(--ease-out);
-  }
-
-  .featured__all:hover {
-    color: var(--brand-primary);
-  }
-
-  .featured__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-  }
-
-  .featured__card {
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition:
-      border-color var(--dur-normal) var(--ease-out),
-      transform var(--dur-normal) var(--ease-out),
-      box-shadow var(--dur-normal) var(--ease-out);
-  }
-
-  .featured__card:hover {
-    border-color: var(--brand-primary);
-    transform: translateY(-4px);
-    box-shadow: 0 0 40px rgba(0, 229, 160, 0.1);
-  }
-
-  .featured__cover {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    border-bottom: 1px solid var(--border-hairline);
-    overflow: hidden;
-    background: var(--bg-elevated);
-  }
-
-  .featured__tags {
-    display: flex;
-    gap: var(--space-1);
-    flex-wrap: wrap;
-    margin-bottom: var(--space-2);
-  }
-
-  .featured__tag {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    padding: 1px 6px;
-    color: var(--text-tertiary);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .featured__card:hover .featured__tag {
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
-  }
-
-  .featured__body {
-    padding: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    flex: 1;
-  }
-
-  .featured__name {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-bold);
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
-  }
-
-  .featured__summary {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-    flex: 1;
-  }
-
-  .featured__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: var(--space-3);
-    margin-top: var(--space-2);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .featured__arrow {
-    color: var(--text-tertiary);
-    transition: transform var(--dur-normal) var(--ease-out), color var(--dur-normal) var(--ease-out);
-  }
-
-  .featured__card:hover .featured__arrow {
-    transform: translateX(4px);
-    color: var(--brand-primary);
-  }
-
-  @media (max-width: 991px) {
-    .featured__grid {
-      grid-template-columns: 1fr;
-    }
-  }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.8rem 2.4rem; margin-bottom: 3.6rem; }
+  .head a { padding-block: 1rem; }
+  @media (max-width: 900px) { .head { margin-bottom: 14px; } }
 </style>

@@ -4,6 +4,7 @@ import { enterpriseServices, sharedVpnRegions } from '../../data/enterprise';
 import { placeName, vpnRegions } from '../../data/vpn-regions';
 import type { AdminPlan, PlanId } from './api';
 import Countries, { Flag } from './Countries';
+import VpnMap from '../enterprise/VpnMap';
 import { dropPurchase, keepApplicant, keepPurchase, keptPurchase } from './purchase';
 import { countryOf } from './speed';
 import Access from './VpnAccess';
@@ -31,6 +32,7 @@ export default function VpnView(props: Admin) {
   const running = server ? hasServer : hasShared;
   return (
     <div className="mp-vpn">
+      {(running || server) && <div className="mp-map"><VpnMap /></div>}
       {(!hasShared || hasServer || server) && <Choices plans={plans} shared={person && !hasShared ? personalIds : shared ? [shared] : []} chosen={id} serverCents={person && !server ? undefined : own?.plan.unitCents ?? dedicated.monthly.AUD * 100} choose={choose} />}
       {running ? <Running key={id} id={id} {...props} />
         : server ? <ServerRequest applicant={plans[shared ?? 'dedicated-vpn']} />
@@ -118,6 +120,7 @@ function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, tools }:
   const step = (by: number) => setPeople(now => Math.min(999, Math.max(least, now + by)));
   return (
     <form className="mp-card mp-buy" onSubmit={submit}>
+      <div className="mp-map"><VpnMap lit={light && region ? countryOf(region) : undefined} /></div>
       {validUntil && <p className="mp-warn">{t(`上次的套餐已在 ${dateTime(validUntil, lang)} 到期，重新开通就能接着用。`, `The last plan ended on ${dateTime(validUntil, lang)}. Open it again to carry on.`)}</p>}
       {light ? <header><h2>{t('你要用哪个国家？', 'Which country do you need?')}</h2><p>{t('选一个，只能连这个国家。下次续费时可以换，月中不能换。', 'Choose one. You can connect only there. You can change it at the next renewal, but not during the month.')}</p></header>
         : <header><h2>{t('这 4 个国家都能用', 'You get all 4 countries')}</h2><p>{t('买一次，4 个国家都能用，随时切换。', 'Buy once, use all 4 countries and switch any time.')}</p></header>}
@@ -130,15 +133,16 @@ function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, tools }:
           <button type="button" aria-label={t('增加一人', 'One more')} disabled={people >= 999} onClick={() => step(1)}>+</button>
         </span>
       </div>}
-      <dl className="mp-sum">
-        <div><dt>{t('每月', 'Per month')}</dt><dd>{money(cost)}</dd></div>
-        <div><dt>{t('现在余额', 'Your balance')}</dt><dd>{money(balance)}</dd></div>
-        {missing > 0 && <div><dt>{t('还差', 'Still needed')}</dt><dd className="mp-missing">{money(missing)}</dd></div>}
-      </dl>
-      {ready ? <>
-        <button className="mp-button mp-main mp-big" disabled={tools.busy || !region}>{!region ? t('先选一个国家', 'Choose a country first') : missing ? t(`充值并开通，还差 ${money(missing)}`, `Top up and open, ${money(missing)} to go`) : t(`开通，扣 ${money(cost)}`, `Open for ${money(cost)}`)}</button>
-        <p className="mp-small">{t('从余额扣一个月，到期自动续费，随时可以关掉。', 'One month is taken from your balance. It renews automatically, and you can turn that off any time.')}</p>
-      </> : <p className="mp-warn">{t('在线开通正在上线，暂时还不能购买。请稍后再来。', 'Buying online is about to open and is not available yet. Please come back in a while.')}</p>}
+      <div className="mp-paybar">
+        <dl className="mp-sum">
+          <div><dt>{t('每月', 'Per month')}</dt><dd>{money(cost)}</dd></div>
+          <div><dt>{t('现在余额', 'Your balance')}</dt><dd>{money(balance)}</dd></div>
+          {missing > 0 && <div><dt>{t('还差', 'Still needed')}</dt><dd className="mp-missing">{money(missing)}</dd></div>}
+        </dl>
+        {ready && <button className="mp-button mp-main mp-big" disabled={tools.busy || !region}>{!region ? t('先选一个国家', 'Choose a country first') : missing ? t(`充值并开通，还差 ${money(missing)}`, `Top up and open, ${money(missing)} to go`) : t(`开通，扣 ${money(cost)}`, `Open for ${money(cost)}`)}</button>}
+      </div>
+      {ready ? <p className="mp-small">{t('从余额扣一个月，到期自动续费，随时可以关掉。', 'One month is taken from your balance. It renews automatically, and you can turn that off any time.')}</p>
+        : <p className="mp-warn">{t('在线开通正在上线，暂时还不能购买。请稍后再来。', 'Buying online is about to open and is not available yet. Please come back in a while.')}</p>}
     </form>
   );
 }

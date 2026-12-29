@@ -13,7 +13,7 @@ const title = locale === 'zh'
   : ['Same quality.', 'A fraction of the cost and time.'];
 const subtitle = locale === 'zh'
   ? 'AI 不是未来——你的竞争对手今天就在用。以下是我们帮客户节省的真实数据：'
-  : "AI isn't the future — your competitors are using it today. Here's what our clients actually save:";
+  : "AI isn't the future: your competitors are using it today. Here's what our clients actually save:";
 
 const items = locale === 'zh'
   ? [
@@ -133,8 +133,8 @@ const oldLabel = locale === 'zh' ? '传统方式' : 'Traditional';
 const newLabel = locale === 'zh' ? '和我们合作' : 'With us';
 
 const bottomTitle = locale === 'zh'
-  ? '不只是省钱——我们帮你赚更多'
-  : "It's not just about saving — we help you earn more";
+  ? '不只是省钱，还帮你赚更多'
+  : "It's not just about saving. We help you earn more";
 
 const bottomPoints = locale === 'zh'
   ? [
@@ -144,289 +144,46 @@ const bottomPoints = locale === 'zh'
       { icon: '🤝', text: '我们长期陪跑，不是做完就走——你的业务增长就是我们的 KPI' },
     ]
   : [
-      { icon: '🕐', text: 'Free your team from repetitive work — focus on what matters' },
-      { icon: '📈', text: 'AI handles enquiries 24/7 — never miss a lead again' },
+      { icon: '🕐', text: 'Free your team from repetitive work, so they focus on what matters' },
+      { icon: '📈', text: 'AI handles enquiries 24/7, so you never miss a lead again' },
       { icon: '🚀', text: 'Go to market faster than your competitors' },
-      { icon: '🤝', text: "We're in it for the long run — your growth is our KPI" },
+      { icon: '🤝', text: "We're in it for the long run: your growth is our KPI" },
     ];
 ---
 
-<section class="pc">
-  <div class="pc__inner container-x">
-    <span class="section-label" data-reveal>/ 03 — {label}</span>
-
-    <div class="pc__header" data-reveal>
-      <h2 class="pc__title">
-        <span>{title[0]}</span>
-        <span>{title[1]}</span>
-      </h2>
-      <p class="pc__subtitle">{subtitle}</p>
-    </div>
-
-    <div class="pc__grid">
-      {items.map((item, idx) => (
-        <div
-          class={`pc__card delay-${(idx % 3) + 1}`}
-          data-reveal="3d"
-        >
-          <div class="pc__card-header">
-            <span class="pc__icon">{item.icon}</span>
-            <span class="pc__category">{item.category}</span>
-            <span class="pc__saving">{item.saving}</span>
-          </div>
-
-          <div class="pc__comparison">
-            <div class="pc__old">
-              <span class="pc__col-label">{oldLabel}</span>
-              <span class="pc__old-price">{item.oldPrice}</span>
-              <span class="pc__old-time">{item.oldTime}</span>
-            </div>
-            <div class="pc__arrow" aria-hidden="true">→</div>
-            <div class="pc__new">
-              <span class="pc__col-label">{newLabel}</span>
-              <span class="pc__new-price">{item.newPrice}</span>
-              <span class="pc__new-time">{item.newTime}</span>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-
-    <!-- Bottom value props -->
-    <div class="pc__bottom" data-reveal>
-      <h3 class="pc__bottom-title">{bottomTitle}</h3>
-      <div class="pc__bottom-grid">
-        {bottomPoints.map((point) => (
-          <div class="pc__point">
-            <span class="pc__point-icon">{point.icon}</span>
-            <span class="pc__point-text">{point.text}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+<section class="part container-x">
+  <div class="part__head" data-reveal>
+    <h2 class="section-title"><span>{title[0]}</span> <span>{title[1]}</span></h2>
+    <p>{subtitle}</p>
+  </div>
+  <ul class="cards swipe">
+    {items.map((item) => (
+      <li class="price">
+        <h3>{item.category}</h3>
+        <p class="price__new"><strong>{item.newPrice}</strong><span>{item.newTime}</span></p>
+        <p class="price__old">{oldLabel}{locale === 'zh' ? '：' : ': '}{item.oldPrice.replace(/^(传统开发|人工|外部顾问|Traditional dev|Manual|External consultants): /, '')}<br />{item.oldTime}</p>
+        <p class="price__saving">{item.saving}</p>
+      </li>
+    ))}
+  </ul>
+  <div class="more" data-reveal>
+    <h3>{bottomTitle}</h3>
+    <ul>{bottomPoints.map((point) => <li>{point.text}</li>)}</ul>
   </div>
 </section>
 
 <style>
-  .pc {
-    position: relative;
-    padding-block: var(--space-9);
-    z-index: 2;
-  }
-
-  .pc__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .pc__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
-  .pc__title {
-    font-size: var(--fs-h1);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-tight);
-    letter-spacing: -0.03em;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .pc__subtitle {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    max-width: 60rem;
-    line-height: var(--lh-normal);
-  }
-
-  /* ---- Card grid ---- */
-  .pc__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-  }
-
-  .pc__card {
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    padding: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    transition:
-      border-color var(--dur-normal) var(--ease-out),
-      transform var(--dur-normal) var(--ease-out);
-  }
-
-  .pc__card:hover {
-    transform: translateY(-4px);
-    border-color: var(--brand-primary);
-  }
-
-  .pc__card-header {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .pc__icon {
-    font-size: 2rem;
-    line-height: 1;
-  }
-
-  .pc__category {
-    font-family: var(--font-sans);
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    color: var(--text-primary);
-    flex: 1;
-  }
-
-  .pc__saving {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    font-weight: var(--fw-semibold);
-    color: var(--brand-primary);
-    background: rgba(0, 229, 160, 0.1);
-    border: 1px solid rgba(0, 229, 160, 0.2);
-    border-radius: var(--radius-pill);
-    padding: 0.2rem 0.8rem;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-
-  /* ---- Comparison layout ---- */
-  .pc__comparison {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
-  .pc__col-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-    display: block;
-    margin-bottom: var(--space-1);
-  }
-
-  .pc__old {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .pc__old-price {
-    font-size: var(--fs-body-sm);
-    color: var(--text-tertiary);
-    text-decoration: line-through;
-    text-decoration-color: rgba(255, 100, 100, 0.5);
-  }
-
-  .pc__old-time {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--text-muted);
-    margin-top: 0.2rem;
-  }
-
-  .pc__arrow {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-lg);
-    color: var(--brand-primary);
-    text-align: center;
-  }
-
-  .pc__new {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .pc__new-price {
-    font-size: var(--fs-body);
-    font-weight: var(--fw-bold);
-    color: var(--brand-primary);
-  }
-
-  .pc__new-time {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--text-secondary);
-    margin-top: 0.2rem;
-  }
-
-  /* ---- Bottom value section ---- */
-  .pc__bottom {
-    margin-top: var(--space-5);
-    padding: var(--space-6);
-    background: var(--bg-glass);
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-  }
-
-  .pc__bottom-title {
-    font-size: var(--fs-h3);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-    margin-bottom: var(--space-5);
-  }
-
-  .pc__bottom-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-4);
-  }
-
-  .pc__point {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-  }
-
-  .pc__point-icon {
-    font-size: 2rem;
-    line-height: 1;
-    flex-shrink: 0;
-    margin-top: 0.2rem;
-  }
-
-  .pc__point-text {
-    font-size: var(--fs-body);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  /* ---- Responsive ---- */
-  @media (max-width: 991px) {
-    .pc__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    .pc__title {
-      font-size: var(--fs-h2);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .pc__grid {
-      grid-template-columns: 1fr;
-    }
-    .pc__bottom-grid {
-      grid-template-columns: 1fr;
-    }
-    .pc__title {
-      font-size: var(--fs-h3);
-    }
-  }
+  h2 span { display: inline-block; }
+  .price { display: grid; grid-template-rows: auto auto 1fr auto; gap: 1.6rem; padding: 2.8rem; border-radius: var(--radius-lg); background: var(--s1); }
+  h3 { font-size: var(--fs-h4); line-height: 1.3; letter-spacing: -0.01em; }
+  .price__new { display: grid; gap: 0.4rem; }
+  .price__new strong { color: var(--text-primary); font-size: 3.2rem; line-height: 1.15; letter-spacing: -0.03em; }
+  .price__old { color: var(--text-tertiary); font-size: 1.6rem; line-height: 1.5; }
+  .price__saving { justify-self: start; padding: 0.6rem 1.4rem; border-radius: 2rem; background: var(--selected); color: var(--brand-primary); font-size: 1.5rem; font-weight: 600; }
+  .more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 2.4rem 4.8rem; margin-top: 2rem; padding: 3.6rem; border-radius: var(--radius-lg); background: var(--s2); }
+  .more h3 { font-size: var(--fs-h3); }
+  .more ul { display: grid; gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+  .more li { position: relative; padding-left: 2.8rem; color: var(--text-primary); }
+  .more li::before { content: ''; position: absolute; left: 0; top: 0.45em; width: 1.6rem; height: 1.6rem; background: var(--brand-primary); -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
+  @media (max-width: 900px) { .price { padding: 22px 20px; } .more { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; margin-top: 12px; } }
 </style>

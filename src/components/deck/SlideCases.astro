@@ -11,7 +11,6 @@ const featured = projects.filter(p => p.featured).sort((a, b) => a.order - b.ord
 ---
 
 <div class="slide-inner">
-  <span class="slide-label">{slide.label}</span>
 
   <h2 class="slide-title" data-deck-reveal>{slide.title[locale]}</h2>
 
@@ -62,12 +61,12 @@ const featured = projects.filter(p => p.featured).sort((a, b) => a.order - b.ord
     margin: 0;
   }
   .case-year {
-    font-family: var(--font-mono);
-    font-size: clamp(0.9rem, 1.1cqi, 1.1rem);
+    
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
     color: var(--text-muted);
   }
   .case-summary {
-    font-size: clamp(1rem, 1.2cqi, 1.3rem);
+    font-size: clamp(1.4rem, 1.2cqi, 1.6rem);
     color: var(--text-secondary);
     line-height: 1.5;
     margin: 0;
@@ -85,7 +84,7 @@ const featured = projects.filter(p => p.featured).sort((a, b) => a.order - b.ord
     border-top: 1px solid var(--border-hairline);
   }
   .case-client {
-    font-size: clamp(0.9rem, 1.1cqi, 1.2rem);
+    font-size: clamp(1.4rem, 1.1cqi, 1.6rem);
     color: var(--text-tertiary);
     font-weight: 500;
   }
@@ -94,8 +93,8 @@ const featured = projects.filter(p => p.featured).sort((a, b) => a.order - b.ord
     gap: 0.4rem;
   }
   .case-tech {
-    font-family: var(--font-mono);
-    font-size: clamp(0.7rem, 0.9cqi, 0.9rem);
+    
+    font-size: clamp(1.4rem, 0.9cqi, 1.6rem);
     color: var(--text-muted);
     background: rgba(255,255,255,0.04);
     padding: 0.1rem 0.5rem;

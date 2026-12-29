@@ -16,6 +16,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
+import '../../styles/demo-page.css';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
 
@@ -28,22 +29,21 @@ const zh = locale === 'zh';
 
 const copy = zh
   ? {
-      sectionLabel: '/ DEMO — AI 文档提取',
       title: '丢一张单据进去，看 AI 把上面每个字段读成干净的表格。',
       subtitle:
         '左边是一张「扫描件」——发票、合同或收据，随你切换；右边点一下「AI 提取」，看它把供应商、金额、日期、条款一个个挑出来，每个都带置信度。',
       docLabel: '文档',
       resultLabel: '提取结果',
       hint: '点下方「AI 提取」，AI 会逐字段读取左边这份文档。',
-      extractBtn: '✦ AI 提取',
+      extractBtn: 'AI 提取',
       scanning: '扫描中…',
-      reextract: '↺ 重新提取',
+      reextract: '重新提取',
       fieldsLabel: '字段',
       valueLabel: '提取值',
       confLabel: '置信度',
       summary: (n: number, avg: number) => `${n} 个字段 · 平均置信度 ${avg}%`,
       note: '接到你公司后，读的是你自己的文件',
-      explainLabel: '/ 这能帮你做什么',
+      explainLabel: '这能帮你做什么',
       explainTitle: '不用再手动录入单据——AI 把纸面信息变成可用的数据',
       explainPoints: [
         '发票、合同、收据一拍即录，省掉人工敲键盘的几小时',
@@ -56,22 +56,21 @@ const copy = zh
       backToHub: '← 回到全部在线体验',
     }
   : {
-      sectionLabel: '/ DEMO — AI Document Extraction',
       title: 'Drop in a document — watch AI read every field into a clean table.',
       subtitle:
         'On the left, a “scanned” document — invoice, contract or receipt, your pick. On the right, hit “Extract” and watch AI pull out supplier, amounts, dates and terms one by one, each with a confidence score.',
       docLabel: 'Document',
       resultLabel: 'Extraction result',
       hint: 'Click “Extract” below — the AI reads this document field by field.',
-      extractBtn: '✦ Extract',
+      extractBtn: 'Extract',
       scanning: 'Scanning…',
-      reextract: '↺ Re-extract',
+      reextract: 'Re-extract',
       fieldsLabel: 'Field',
       valueLabel: 'Value',
       confLabel: 'Confidence',
       summary: (n: number, avg: number) => `${n} fields · ${avg}% avg confidence`,
       note: 'Set up for your company, it reads your own files',
-      explainLabel: '/ What this does for you',
+      explainLabel: 'What this does for you',
       explainTitle: 'No more typing documents in by hand — AI turns paper into usable data',
       explainPoints: [
         'Invoices, contracts and receipts captured in seconds — hours of keying gone',
@@ -104,7 +103,7 @@ interface SampleDoc {
 const docs: SampleDoc[] = [
   {
     id: 'invoice',
-    chip: { en: '🧾 Invoice', zh: '🧾 发票' },
+    chip: { en: 'Invoice', zh: '发票' },
     type: { en: 'Tax Invoice', zh: '税务发票' },
     fields: [
       { field: 'supplier', label: { en: 'Supplier', zh: '供应商' }, value: { en: 'Harbour Timber Co. Pty Ltd', zh: 'Harbour Timber Co. Pty Ltd' }, conf: 99 },
@@ -119,7 +118,7 @@ const docs: SampleDoc[] = [
   },
   {
     id: 'contract',
-    chip: { en: '📄 Contract', zh: '📄 合同' },
+    chip: { en: 'Contract', zh: '合同' },
     type: { en: 'Service Agreement', zh: '服务协议' },
     fields: [
       { field: 'parties', label: { en: 'Parties', zh: '签约方' }, value: { en: 'Metatree Lab ⟷ Vista Realty', zh: 'Metatree Lab ⟷ Vista Realty' }, conf: 98 },
@@ -132,7 +131,7 @@ const docs: SampleDoc[] = [
   },
   {
     id: 'receipt',
-    chip: { en: '🧾 Receipt', zh: '🧾 收据' },
+    chip: { en: 'Receipt', zh: '收据' },
     type: { en: 'Payment Receipt', zh: '付款收据' },
     fields: [
       { field: 'merchant', label: { en: 'Merchant', zh: '商家' }, value: { en: 'Brewline Café', zh: 'Brewline Café' }, conf: 99 },
@@ -166,9 +165,9 @@ const description = zh
 ---
 
 <BaseLayout title={zh ? '在线体验 · AI 文档提取' : 'Demo · AI Document Extraction'} description={description} locale={locale}>
-  <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
+  <PageHero title={copy.title} subtitle={copy.subtitle} />
 
-  <section class="dx">
+  <section class="dx demo-page">
     <div class="dx__inner container-x">
       <a href={hubHref} class="dx__back">{copy.backToHub}</a>
 
@@ -194,7 +193,7 @@ const description = zh
             <article class="dx__paper" data-paper="invoice">
               <div class="dx__paper-head">
                 <div>
-                  <div class="dx__brand"><span class="dx__brand-mark">▰</span> <span data-field="supplier">Harbour Timber Co. Pty Ltd</span></div>
+                  <div class="dx__brand"><span class="dx__brand-mark"></span> <span data-field="supplier">Harbour Timber Co. Pty Ltd</span></div>
                   <div class="dx__brand-sub">ABN <span data-field="abn">41 824 753 556</span></div>
                 </div>
                 <div class="dx__paper-title">{zh ? '税务发票' : 'TAX INVOICE'}</div>
@@ -303,7 +302,7 @@ const description = zh
 
       <!-- Explainer -->
       <div class="dx__explain">
-        <span class="section-label">{copy.explainLabel}</span>
+        <h2 class="section-title">{copy.explainLabel}</h2>
         <h2 class="dx__explain-title">{copy.explainTitle}</h2>
         <ul class="dx__points">
           {copy.explainPoints.map((p) => <li>{p}</li>)}
@@ -316,7 +315,7 @@ const description = zh
     </div>
   </section>
 
-  <CtaFooter locale={locale} sectionNumber="03" />
+  <CtaFooter locale={locale} />
 </BaseLayout>
 
 <script is:inline define:vars={{
@@ -411,7 +410,7 @@ const description = zh
       const conf = f.conf;
       const confClass = conf >= 97 ? 'is-high' : conf >= 90 ? 'is-mid' : 'is-low';
       row.innerHTML =
-        '<span class="dx__field"><span class="dx__check">✓</span><span class="dx__field-label"></span></span>' +
+        '<span class="dx__field"><span class="dx__check"></span><span class="dx__field-label"></span></span>' +
         '<span class="dx__value"></span>' +
         '<span class="dx__conf ' + confClass + '"></span>';
       row.querySelector('.dx__field-label').textContent = f.label;
@@ -485,7 +484,7 @@ const description = zh
   document.addEventListener('astro:after-swap', initDocumentExtraction);
 </script>
 
-<style>
+<style is:global>
   .dx { padding-block: var(--space-7) var(--space-9); }
 
   .dx__back {
@@ -499,7 +498,7 @@ const description = zh
   .dx__tab {
     font-family: var(--font-sans); font-size: var(--fs-body-sm); color: var(--text-secondary);
     padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
-    background: var(--bg-base); border: 1px solid var(--border-hairline); cursor: pointer;
+    background: var(--bg-base); border: 1px solid transparent; cursor: pointer;
     transition: all var(--dur-fast) var(--ease-out);
   }
   .dx__tab:hover { border-color: var(--brand-primary); color: var(--brand-primary); transform: translateY(-1px); }
@@ -523,15 +522,12 @@ const description = zh
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
     padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-hairline); background: var(--bg-elevated);
   }
-  .dx__doc-label {
-    font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase;
-    letter-spacing: 0.06em; color: var(--text-tertiary);
+  .dx__doc-label { font-size: var(--fs-micro); text-transform: uppercase; color: var(--text-tertiary);
   }
-  .dx__doc-type {
-    font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--brand-primary);
+  .dx__doc-type { font-size: var(--fs-micro); color: var(--brand-primary);
     padding: 0.2rem 0.7rem; border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--brand-primary) 22%, transparent);
+    border: 1px solid transparent;
   }
   .dx__paper-wrap { padding: var(--space-4); overflow-y: auto; max-height: 46rem; }
 
@@ -619,9 +615,7 @@ const description = zh
     grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1.3fr) auto;
     gap: var(--space-3); align-items: center;
   }
-  .dx__cols {
-    font-family: var(--font-mono); font-size: var(--fs-micro); text-transform: uppercase;
-    letter-spacing: 0.05em; color: var(--text-tertiary);
+  .dx__cols { font-size: var(--fs-micro); text-transform: uppercase; color: var(--text-tertiary);
     padding-bottom: var(--space-2); margin-bottom: var(--space-2);
     border-bottom: 1px solid var(--border-hairline);
   }
@@ -644,8 +638,7 @@ const description = zh
   }
   .dx__field-label { font-size: var(--fs-body-sm); color: var(--text-tertiary); }
   .dx__value { font-size: var(--fs-body); color: var(--text-primary); font-weight: var(--fw-medium); word-break: break-word; }
-  .dx__conf {
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); font-weight: var(--fw-semibold);
+  .dx__conf { font-size: var(--fs-body-sm); font-weight: var(--fw-semibold);
     padding: 0.15rem 0.6rem; border-radius: var(--radius-pill); white-space: nowrap;
   }
   .dx__conf.is-high { color: var(--brand-primary); background: color-mix(in srgb, var(--brand-primary) 12%, transparent); }
@@ -656,8 +649,7 @@ const description = zh
   .dx__controls { padding: var(--space-4); border-top: 1px solid var(--border-hairline); background: var(--bg-elevated); display: flex; align-items: center; gap: var(--space-3); }
   .dx__extract { width: 100%; }
   .dx__extract.is-scanning { opacity: 0.85; }
-  .dx__reextract {
-    font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary);
+  .dx__reextract { font-size: var(--fs-body-sm); color: var(--text-secondary);
     background: none; border: none; cursor: pointer;
   }
   .dx__reextract:hover { color: var(--brand-primary); }
@@ -673,11 +665,11 @@ const description = zh
   .dx__explain-title { font-size: var(--fs-h3); font-weight: var(--fw-bold); letter-spacing: -0.02em; color: var(--text-primary); margin: var(--space-2) 0 var(--space-4); }
   .dx__points { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
   .dx__points li { position: relative; padding-left: var(--space-5); color: var(--text-secondary); font-size: var(--fs-body); line-height: 1.55; }
-  .dx__points li::before { content: '✓'; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
+  .dx__points li::before { content: ''; position: absolute; left: 0; color: var(--brand-primary); font-weight: var(--fw-bold); }
   .dx__try {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4);
     margin-top: var(--space-6); padding: var(--space-5); border-radius: var(--radius-md);
-    background: var(--bg-glass); border: 1px solid var(--border-hairline);
+    background: var(--bg-glass); border: 1px solid transparent;
   }
   .dx__try p { margin: 0; font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); color: var(--text-primary); }
 

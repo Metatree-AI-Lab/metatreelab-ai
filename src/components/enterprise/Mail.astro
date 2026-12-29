@@ -1,0 +1,7 @@
+---
+/** Text with our address in it as a link. */
+interface Props { text: string }
+const email = 'hello@metatreelab.ai';
+const parts = Astro.props.text.split(email);
+---
+{parts.map((part, i) => <>{i > 0 && <a href={`mailto:${email}`}>{email}</a>}{part}</>)}

@@ -36,6 +36,8 @@ export function macTitle(model: { name: string; region: string }, lang: Locale) 
   return `${macLook(chip).machine} · ${chip} · ${placeName(model.region, lang)}`;
 }
 
+const flags: Record<string, string> = { singapore: 'sg', sydney: 'au', us: 'us', canada: 'ca', germany: 'de', ireland: 'ie' };
+
 /** Country, then machine, then hours. The total stays in view. */
 export default function MacShop({ lang, models, choice, choose: chosen, minHours, price, hourly, children }: Props) {
   const t = (zh: string, en: string) => lang === 'zh' ? zh : en;
@@ -75,6 +77,7 @@ export default function MacShop({ lang, models, choice, choose: chosen, minHours
               const here = inRegion(region);
               return (
                 <button key={region} type="button" aria-pressed={region === model.region} onClick={() => region !== model.region && choose({ model: here[0].id, hours: choice.hours })}>
+                  {flags[region] && <img className="ms-flag" src={`/flags/${flags[region]}.svg`} alt="" width="40" height="30" />}
                   <b>{region === 'sydney' ? t('澳大利亚悉尼', 'Sydney, Australia') : placeName(region, lang)}</b>
                   <small>{t(`${here.length} 款`, here.length === 1 ? '1 model' : `${here.length} models`)}</small>
                 </button>

@@ -1,0 +1,36 @@
+---
+import VpnMap from './VpnMap';
+import { siteConfig, type Locale } from '../../config/site';
+/** The picture of a service: on its card, and at the top of its page. The shared name lets one turn into the other. */
+export type ArtId = 'vpn' | 'ai' | 'cloud-mac' | 'dedicated-mac' | 'ai-setup';
+interface Props { id: ArtId; locale: Locale; eager?: boolean }
+const { id, locale, eager } = Astro.props;
+const photos: Partial<Record<ArtId, [string, number, number]>> = {
+  'cloud-mac': ['mac-studio.webp', 960, 720],
+  'dedicated-mac': ['macbook-pro.webp', 960, 720],
+  // The message field of the client portal itself.
+  'ai': [`ai-ask-${locale}.webp`, 620, 300],
+};
+const photo = photos[id];
+const loading = eager ? 'eager' : 'lazy';
+---
+<span class:list={['art', `art--${id}`]} style={`view-transition-name: art-${id}`} aria-hidden="true">
+  {id === 'vpn' ? <VpnMap />
+    : id === 'ai-setup' ? <img src="/enterprise/wechat-amelia-s.webp" alt="" loading={loading} decoding="async" />
+    : photo && <img src={`/enterprise/${photo[0]}`} alt="" width={photo[1]} height={photo[2]} loading={loading} fetchpriority={eager ? 'high' : undefined} decoding="async" />}
+  {id === 'ai' && <span class="art__models" data-models={new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toString()}></span>}
+</span>
+<script>
+  // The models change with availability, so their names come from the server.
+  const boxes = document.querySelectorAll<HTMLElement>('[data-models]');
+  if (boxes.length) void (async () => {
+    const answer: { models?: { name: string; kind: string }[] } | undefined = await fetch(boxes[0].dataset.models!, { credentials: 'omit' }).then(r => (r.ok ? r.json() : undefined)).catch(() => undefined);
+    // One from each maker.
+    const makers = new Set<string>();
+    const names = (answer?.models ?? []).filter(({ kind, name }) => {
+      const maker = name.split(/[ -]/)[0];
+      return kind === 'text' && !makers.has(maker) && makers.add(maker);
+    }).slice(0, 3);
+    boxes.forEach(box => box.replaceChildren(...names.map(model => Object.assign(document.createElement('b'), { textContent: model.name }))));
+  })();
+</script>

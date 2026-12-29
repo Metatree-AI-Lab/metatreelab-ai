@@ -1,23 +1,39 @@
 ---
 import type { Locale } from '../../config/site';
+import Mail from './Mail.astro';
 import { factNames, helpLine, type HeroCopy } from '../../data/enterprise-hero';
-interface Props { locale: Locale; facts: HeroCopy['facts'] }
-const { locale, facts } = Astro.props;
+import PhoneIcon from '../ui/PhoneIcon.astro';
+interface Props { locale: Locale; facts: HeroCopy['facts']; brief?: HeroCopy['brief'] }
+const { locale, facts, brief = facts } = Astro.props;
 const names = factNames[locale];
 const email = 'hello@metatreelab.ai';
-const rows = [[names.saves, facts.saves], [names.ready, facts.ready], [names.runs, facts.runs], [names.help, facts.help ?? helpLine[locale]]];
+const rows = [
+  { icon: 'wallet', name: names.saves, text: facts.saves, brief: brief.saves },
+  { icon: 'lightning', name: names.ready, text: facts.ready, brief: brief.ready },
+  { icon: 'users', name: names.runs, text: facts.runs, brief: brief.runs },
+  { icon: 'chat', name: names.help, text: facts.help ?? helpLine[locale], brief: facts.help ?? (locale === 'zh' ? `写信到 ${email}` : `Email ${email}`) },
+] as const;
 ---
-<dl class="facts">{rows.map(([name, text]) => <div><dt>{name}</dt><dd>{text.split(email).map((part, i) => <>{i > 0 && <a href={`mailto:${email}`}>{email}</a>}{part}</>)}</dd></div>)}</dl>
+<dl class="facts">{rows.map(row => (
+  <div>
+    <PhoneIcon name={row.icon} size={26} />
+    <dt>{row.name}</dt>
+    <dd><Mail text={row.brief} /></dd>
+  </div>
+))}</dl>
 <style>
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding-block: var(--space-4); border-block: 1px solid var(--border-strong); }
-  dt { margin-bottom: var(--space-1); color: var(--brand-accent); font-weight: var(--fw-semibold); }
-  dd { margin: 0; color: var(--text-secondary); line-height: var(--lh-normal); overflow-wrap: anywhere; }
-  a { color: var(--brand-accent); }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3.2rem; margin: 0; }
+  .facts > div { display: grid; align-content: start; gap: 0.6rem; }
+  .facts :global(svg) { display: block; margin-bottom: 0.8rem; width: 3rem; height: 3rem; color: var(--brand-primary); }
+  dt { color: var(--text-tertiary); font-size: 1.5rem; }
+  dd { margin: 0; color: var(--text-primary); font-size: 1.7rem; line-height: 1.5; overflow-wrap: anywhere; text-wrap: pretty; }
+  dd :global(a) { color: var(--brand-accent); }
+  @media (max-width: 1199px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 900px) {
-    .facts { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; border: 0; border-radius: 16px; background: var(--bg-elevated); }
-    .facts > div { padding: 12px 16px; }
-    .facts > div + div { border-top: 1px solid var(--border-hairline); }
-    dt { margin-bottom: 2px; font-size: 14px; }
-    dd { color: var(--text-primary); line-height: 1.5; }
+    .facts { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .facts > div { grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 14px; }
+    .facts :global(svg) { width: 26px; height: 26px; margin: 0; }
+    dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    dd { font-size: 16px; line-height: 1.45; }
   }
 </style>

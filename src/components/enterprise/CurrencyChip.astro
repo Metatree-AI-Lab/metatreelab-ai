@@ -1,0 +1,32 @@
+---
+import type { Locale } from '../../config/site';
+import { currencies } from '../../lib/prices';
+/** The currency in the header of a phone: the system's own picker over a small sign. */
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<label class="chip">
+  <span class="cur" aria-hidden="true">{currencies.map(item => <span data-cur={item.id}>{item.symbol}</span>)}</span>
+  <select aria-label={locale === 'zh' ? '价格货币' : 'Currency for prices'}>
+    {currencies.map(item => <option value={item.id}>{item.symbol} {item[locale]}</option>)}
+  </select>
+</label>
+<script>
+  import { CURRENCY_KEY } from '../../lib/prices';
+  const root = document.documentElement;
+  document.querySelectorAll<HTMLSelectElement>('.chip select').forEach(select => {
+    select.value = root.dataset.currency ?? 'AUD';
+    select.addEventListener('change', () => {
+      root.dataset.currency = select.value;
+      // Private windows can refuse storage. The choice still works on this page.
+      try { localStorage.setItem(CURRENCY_KEY, select.value); } catch {}
+    });
+  });
+</script>
+<style>
+  .chip { display: none; }
+  :global(html[data-currency]) .chip { position: relative; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; color: var(--text-primary); font-size: 16px; font-weight: 700; }
+  .chip:hover { color: var(--brand-primary); }
+  select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+  .chip:has(select:focus-visible) { outline: 2px solid var(--brand-accent); border-radius: 22px; }
+</style>
