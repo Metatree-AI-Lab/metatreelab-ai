@@ -21,7 +21,7 @@ const families: [RegExp, About][] = [
   [/^doubao-/, { group: 'daily', zh: '中文写作、改文案和总结资料', en: 'Writing in Chinese, editing copy and summarising' }],
   [/^claude-haiku-/, { group: 'fast', zh: '给内容分类、从文字里挑信息、改短文', en: 'Sorting text, picking out facts and editing short pieces' }],
   [/^gpt-.*-luna$/, { group: 'fast', zh: '随手一问、翻译短句、大量重复的小任务', en: 'Quick questions, short translations and many small repeated tasks' }],
-  [/^minimax-/, { group: 'fast', zh: '日常问答、写短文案和翻译', en: 'Everyday questions, short copy and translation' }],
+  [/^minimax-/, { group: 'daily', zh: '日常问答、写短文案和翻译', en: 'Everyday questions, short copy and translation' }],
 ];
 export function aboutModel({ id, kind }: { id: string; kind: string }): About {
   if (kind === 'image') return { group: 'image', zh: '海报图、商品图和文章配图', en: 'Posters, product pictures and article images' };
@@ -32,6 +32,5 @@ export const groupModels = <M extends { id: string; kind: string }>(models: M[])
   modelGroups.map(group => ({ ...group, models: models.filter(model => aboutModel(model).group === group.id) })).filter(group => group.models.length);
 
 const digits = (value: number) => 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
-/** An estimate shows two digits, rounded down for how often and to the nearest for how much. */
-export const timesFor = (credits: number, each: number) => { const times = credits / each; return Math.floor(times / digits(times)) * digits(times); };
+/** An estimate shows two digits. */
 export const roughly = (credits: number) => Math.round(credits / digits(credits)) * digits(credits);

@@ -13,7 +13,7 @@ export default function MemberView({ plans, macs, tools }: { plans: Partial<Reco
     <>
       <div className="mp-grid">
         {!own.length && <Card wide title={t('还没有 VPN 席位', 'No VPN seat yet')}>
-          <p>{t('请让企业管理员给你分配席位。分配后点“刷新”就能看到邀请。', 'Ask your company administrator for a seat, then choose Refresh to see the invitation.')}</p>
+          <p>{t('请让企业管理员给你分配席位。分配后回到这个页面就能看到邀请。', 'Ask your company administrator for a seat, then come back to this page to see the invitation.')}</p>
         </Card>}
         {own.map(id => {
           const { seat } = plans[id]!;

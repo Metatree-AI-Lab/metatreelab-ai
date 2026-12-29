@@ -37,7 +37,7 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
       setConfig(await tools.request<Issued>(path + (again ? '/reissue' : ''), 'POST', region ? { region } : undefined));
     });
   }
-  if (!available) return <p role="status">{available === undefined ? t('正在读取…', 'Loading…') : t('配置还没准备好，过一分钟点“刷新”。', 'The configuration is not ready yet. Choose Refresh in a minute.')}</p>;
+  if (!available) return <p role="status">{available === undefined ? t('正在读取…', 'Loading…') : t('配置还没准备好，过一分钟重新打开这个页面。', 'The configuration is not ready yet. Open this page again in a minute.')}</p>;
   /** The account stays the same, so nothing that is already set up stops working. */
   async function change(next: string) {
     const before = region;

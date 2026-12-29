@@ -342,6 +342,17 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
     void reload();
     return () => { alive.current = false; };
   }, [reload]);
+  // Coming back to this tab shows what changed in the meantime.
+  useEffect(() => {
+    let last = Date.now();
+    const back = () => {
+      if (document.hidden || Date.now() - last < 30_000) return;
+      last = Date.now();
+      void refresh().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [refresh]);
 
   // Charges and shutdowns happen on their own while a Mac is on.
   const runs = (data && ('admin' in data ? data.admin.macs : 'member' in data ? data.macs : null))?.runs ?? [];
@@ -385,7 +396,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
     // The outcome may be unclear after an error, so the page always shows the server's state.
     try { await refresh(); }
     catch (error) {
-      text += ' ' + t('最新状态没有读到，请点“刷新”核对。', 'The latest state could not be loaded. Choose Refresh to check.');
+      text += ' ' + t('最新状态没有读到，请重新打开这个页面核对。', 'The latest state could not be loaded. Open this page again to check.');
     }
     setNotice(text ? { text, bad } : undefined);
     if (!background) setBusy(false);
@@ -431,7 +442,6 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
   const heading = (
     <header className="mp-heading">
       <div><h1>{title}</h1>{line && <p>{line[lang]}</p>}</div>
-      {!settings && view !== 'topups' && <button type="button" className="mp-button mp-refresh" disabled={busy} onClick={reload}><Icon name="refresh" />{busy ? t('请稍候…', 'Please wait…') : t('刷新', 'Refresh')}</button>}
     </header>
   );
   const last = { id: 'settings', name: t('设置', 'Settings') };

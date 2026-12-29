@@ -17,7 +17,7 @@ export function AiView({ ai, tools }: { ai: AiOverview | null; tools: Tools }) {
   const { mine, models, keys } = ai;
   if (!mine) return (
     <div className="mp-grid"><Card wide title={t('还没有 AI 席位', 'No AI seat yet')}>
-      <p>{ai.admin ? t('给自己也分一个席位，就能在这里和 AI 对话。', 'Give yourself a seat to chat with AI here.') : t('请让企业管理员给你分一个席位，分好后点“刷新”。', 'Ask your company administrator for a seat, then choose Refresh.')}</p>
+      <p>{ai.admin ? t('给自己也分一个席位，就能在这里和 AI 对话。', 'Give yourself a seat to chat with AI here.') : t('请让企业管理员给你分一个席位，分好后回到这个页面就能用。', 'Ask your company administrator for a seat, then come back to this page.')}</p>
       {ai.admin && <button type="button" className="mp-button mp-main" onClick={() => tools.go({ view: 'ai-seats' })}>{t('去管理席位', 'Manage seats')}</button>}
     </Card></div>
   );

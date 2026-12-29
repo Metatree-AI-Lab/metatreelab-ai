@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { aboutModel, groupModels, roughly } from '../../data/ai-models';
-import { count, modelsOf, perTerm, priceOf, termName, usesOf, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
+import { count, modelsOf, perTerm, priceOf, termName, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
 import type { Person } from './api';
 import { day, money } from './text';
 import type { Page } from './types';
@@ -119,18 +119,14 @@ function Buy({ plans, models, balance, tools, actions }: { plans: AiPlan[]; mode
       <div className="mp-tabs" role="group" aria-label={t('付款周期', 'Billing')}>
         {(['month', 'year'] as const).map(value => <button key={value} type="button" aria-pressed={value === term} onClick={() => setTerm(value)}>{termName(value, t)}</button>)}
       </div>
-      <div className="mp-choices mp-ai-plans">{plans.map(item => {
-        const uses = usesOf(item, plans, models);
-        return (
+      <div className="mp-choices mp-ai-plans">{plans.map(item => (
           <button key={item.id} type="button" className="mp-choice-card" aria-pressed={item.id === plan.id} onClick={() => setId(item.id)}>
             <span className="mp-choice-name"><b>{item.name}</b></span>
             <span className="mp-choice-price"><strong>{money(priceOf(item, term))}</strong> {term === 'year' ? t('/ 年', 'a year') : t('/ 月', 'a month')}</span>
             <span>{t(`每月 ${count(item.credits)} 积分`, `${count(item.credits)} credits a month`)}{item.images > 0 && t(`，最多 ${item.images} 张图`, `, up to ${item.images} images`)}</span>
-            {uses.length > 0 && <span className="mp-ai-uses">{t('只用一个模型，每月大约能问', 'Questions a month with one model, roughly')}{uses.map(use => <span key={use.name}>{use.name} <b>{t(`${count(use.times)} 次`, count(use.times))}</b></span>)}</span>}
             <small>{t('可用模型：', 'Models: ')}{modelsOf(item.id, plans, models).map(model => model.name).join(t('、', ', '))}</small>
           </button>
-        );
-      })}</div>
+      ))}</div>
       <div className="mp-people">
         <span><b id="ai-seats">{t('几个人用', 'How many people?')}</b><small>{t('每人一个席位，积分各用各的', 'One seat each, with its own credits')}</small></span>
         <span className="mp-stepper" role="group" aria-labelledby="ai-seats">

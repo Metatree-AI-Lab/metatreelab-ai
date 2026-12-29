@@ -114,7 +114,7 @@ function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, tools }:
       {ready ? <>
         <button className="mp-button mp-main mp-big" disabled={tools.busy}>{missing ? t(`充值并开通，还差 ${money(missing)}`, `Top up and open, ${money(missing)} to go`) : t(`开通，扣 ${money(cost)}`, `Open for ${money(cost)}`)}</button>
         <p className="mp-small">{t('从余额扣一个月，到期自动续费，随时可以关掉。', 'One month is taken from your balance. It renews automatically, and you can turn that off any time.')}</p>
-      </> : <p className="mp-warn">{t('在线开通正在上线，暂时还不能购买。稍后点“刷新”再来。', 'Buying online is about to open and is not available yet. Choose Refresh in a while.')}</p>}
+      </> : <p className="mp-warn">{t('在线开通正在上线，暂时还不能购买。请稍后再来。', 'Buying online is about to open and is not available yet. Please come back in a while.')}</p>}
     </form>
   );
 }

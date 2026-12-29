@@ -1,5 +1,4 @@
 import type { Locale } from '../../config/site';
-import { timesFor } from '../../data/ai-models.ts';
 import { money, translate, type T } from './text.ts';
 
 /** AI seats and usage. No requests in here: the pages for visitors use it as well. */
@@ -47,12 +46,6 @@ export type Message = { role: 'user' | 'assistant'; content: string };
 export function modelsOf(plan: AiPlanId, plans: Pick<AiPlan, 'id'>[], models: AiModel[]) {
   const level = (id: string) => plans.findIndex(item => item.id === id);
   return models.filter(model => level(model.from) <= level(plan));
-}
-/** How many ordinary questions a month a plan is good for: with its dearest model and with its cheapest. */
-export function usesOf(plan: Pick<AiPlan, 'id' | 'credits'>, plans: Pick<AiPlan, 'id'>[], models: AiModel[]) {
-  const priced = modelsOf(plan.id, plans, models).filter((model): model is AiModel & { credits: number } => model.kind === 'text' && Boolean(model.credits));
-  const sorted = [...priced].sort((a, b) => b.credits - a.credits);
-  return [...new Set([sorted[0], sorted.at(-1)])].flatMap(model => (model ? [{ name: model.name, times: timesFor(plan.credits, model.credits) }] : []));
 }
 
 export type AiSeatActions = {
