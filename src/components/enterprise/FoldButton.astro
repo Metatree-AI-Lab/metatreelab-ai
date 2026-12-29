@@ -1,0 +1,5 @@
+---
+/** Right after the heading of a `.phone-fold`: on phones the heading opens and closes what follows it. */
+interface Props { title: string }
+---
+<button type="button" class="fold__button" aria-expanded="false" aria-label={Astro.props.title}></button>

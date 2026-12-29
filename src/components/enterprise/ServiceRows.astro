@@ -1,0 +1,44 @@
+---
+import Prices from './Prices.astro';
+import { localizedHref, type Locale } from '../../config/site';
+import { serviceMenu } from '../../data/menu';
+/** The services as rows to tap, on phones only. Wider screens show cards. */
+interface Props { locale: Locale; /** Paths to leave out. */ without?: string[] }
+const { locale, without = [] } = Astro.props;
+const order = ['vpn', 'ai', 'cloud-mac', 'dedicated-mac', 'ai-setup'];
+const icons: Record<string, string> = {
+  'vpn': 'M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.800-7-5.400-7-10V6zM9 12l2 2 4-4',
+  'ai': 'M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800zM19 16v4M17 18h4',
+  'cloud-mac': 'M7 18a4 4 0 0 1-.5-7.970A5.500 5.500 0 0 1 17 9.500 4.300 4.300 0 0 1 17 18z',
+  'dedicated-mac': 'M4 5h16v11H4zM9 20h6M12 16v4',
+  'ai-setup': 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c.8-3.600 3.500-5 7-5M15 18l2 2 4-4',
+};
+const slug = (path: string) => path.split('/').at(-2)!;
+const rows = order.flatMap(id => serviceMenu[0].items.filter(item => slug(item.path) === id && !without.includes(item.path)));
+---
+<ul class="rows">
+  {rows.map(item => (
+    <li>
+      <a href={localizedHref(item.path, locale)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[slug(item.path)]} /></svg>
+        <span><strong>{item.title[locale]}</strong><span>{item.text?.[locale]}</span><b><Prices text={item.price![locale]} /></b></span>
+        <i aria-hidden="true"></i>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .rows { display: none; }
+  @media (max-width: 900px) {
+    .rows { display: block; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--bg-elevated); overflow: hidden; }
+    li + li { border-top: 1px solid var(--border-hairline); }
+    a { display: grid; grid-template-columns: 28px minmax(0, 1fr) 10px; align-items: center; gap: 14px; min-height: 64px; padding: 11px 16px; color: var(--text-primary); }
+    a:active { background: rgba(255, 255, 255, 0.06); }
+    svg { width: 28px; fill: none; stroke: var(--brand-primary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    a > span { display: grid; line-height: 1.4; }
+    strong { font-size: 17px; }
+    a > span > span { color: var(--text-secondary); font-size: 14px; }
+    b { color: var(--brand-accent); font-size: 14px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+    i { width: 9px; height: 9px; border: solid var(--text-tertiary); border-width: 2px 2px 0 0; rotate: 45deg; }
+  }
+</style>

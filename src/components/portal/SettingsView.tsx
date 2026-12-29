@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Me } from './api';
 import type { Account } from './Frame';
 import type { Tools } from './types';
+import HomeScreenButton from './HomeScreen';
 import { Card, Facts, None, useLang } from './ui';
 
 export default function SettingsView({ account, billing, tools }: { account: Account; billing: boolean; tools: Tools }) {
@@ -29,6 +30,7 @@ export default function SettingsView({ account, billing, tools }: { account: Acc
         <p>{t('公司名称、国家、ABN 和财务邮箱，用在收据和发票上。', 'The company name, country, ABN and finance email used on receipts and invoices.')}</p>
         <button type="button" className="mp-button" onClick={() => tools.go({ view: 'billing' })}>{t('去修改', 'Edit')}</button>
       </Card>}
+      <HomeScreenButton card />
       <Card title={t('语言', 'Language')}>
         <p>{t('网页和之后收到的邮件会用你上次登录时选的语言。', 'Pages and later emails use the language you last signed in with.')}</p>
         <a className="mp-button" href={account.switchHref} lang={lang === 'zh' ? 'en' : 'zh'}>{lang === 'zh' ? 'Switch to English' : '切换到中文'}</a>

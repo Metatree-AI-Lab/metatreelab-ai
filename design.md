@@ -1282,6 +1282,12 @@ metatree/
 **文档性质**：PRD + Design Spec
 **维护者**：Metatree Lab · Powered by JR Academy
 
+## 企业服务页的手机版和桌面图标（内部记录）
+
+- 手机样式都在 `src/styles/enterprise-phone.css`，只对带 `phoneApp` 的页面、900px 以下生效。正文至少 16px，辅助文字至少 13px，可点的至少 44px。首屏文案在 `src/data/enterprise-hero.ts`。
+- 桌面图标、启动图和安装清单在 `public/app/`，由 `scripts/render-app-icons.mjs` 从 `public/favicon.svg` 生成；换标志后重跑。
+- 不加 service worker，不缓存页面、账号、余额和接口数据，免得手机上留住旧版本。
+
 ## 客服二维码（内部记录）
 
 `public/enterprise/wechat-amelia.png` 是匠人客服 Amelia 的个人微信（`u.wechat.com/EAsSawSNVetwos14eWKKxz4`），复制自 jr-academy-ai 仓库的 `docs/assets/sales-wechat-qr/amelia-wechat-qr.png`，只压缩了颜色。2026-12-29 解码核对，和 Super Admin 里 Amelia 现用的那张内容相同。码上没有写有效期；Amelia 在微信里重置二维码后这张会失效，要换图。

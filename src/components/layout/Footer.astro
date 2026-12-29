@@ -48,23 +48,23 @@ const year = new Date().getFullYear();
         <a href={`mailto:${siteConfig.contact.email}`} class="section-label">
           {siteConfig.contact.email}
         </a>
-        <a href={siteConfig.social.linkedin} target="_blank" rel="noreferrer" class="section-label">
+        <a href={siteConfig.social.linkedin} target="_blank" rel="noreferrer" class="section-label footer__extra">
           LinkedIn ↗
         </a>
-        <a href={siteConfig.social.github} target="_blank" rel="noreferrer" class="section-label">
+        <a href={siteConfig.social.github} target="_blank" rel="noreferrer" class="section-label footer__extra">
           GitHub ↗
         </a>
-        <a href={siteConfig.parent.url} target="_blank" rel="noreferrer" class="section-label">
+        <a href={siteConfig.parent.url} target="_blank" rel="noreferrer" class="section-label footer__extra">
           jiangren.com.au ↗
         </a>
-        <a href={localizedHref('/deck/', locale)} class="section-label">
+        <a href={localizedHref('/deck/', locale)} class="section-label footer__extra">
           Deck
         </a>
         <a
           href={locale === 'zh' ? '/poster-zh.html' : '/poster-en.html'}
           target="_blank"
           rel="noreferrer"
-          class="section-label footer__icon-link"
+          class="section-label footer__icon-link footer__extra"
           aria-label="Poster"
           title="Poster"
         >

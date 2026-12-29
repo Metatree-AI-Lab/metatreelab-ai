@@ -1,6 +1,7 @@
 ---
 import type { Locale } from '../../config/site';
 import { vpnCountryCount, vpnPlaceCount, vpnRegions } from '../../data/vpn-regions';
+import FoldButton from './FoldButton.astro';
 interface Props {
   locale: Locale;
 }
@@ -25,8 +26,9 @@ const copy = locale === 'zh'
       ],
     };
 ---
-<section id="regions">
+<section id="regions" class="phone-fold">
   <h2>{copy.title}</h2>
+  <FoldButton title={copy.title} />
   <p class="count">{copy.count}</p>
   <div class="regions">
     {vpnRegions.map(region => (

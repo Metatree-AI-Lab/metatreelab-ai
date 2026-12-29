@@ -2,6 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccessDiagram from '../enterprise/VpnDiagram.astro';
 import AiDiagram from '../enterprise/AiDiagram.astro';
+import BossFacts from '../enterprise/BossFacts.astro';
+import FoldButton from '../enterprise/FoldButton.astro';
+import PhoneBar from '../enterprise/PhoneBar.astro';
+import ServiceRows from '../enterprise/ServiceRows.astro';
 import AiModels from '../enterprise/AiModels.astro';
 import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
 import DedicatedMac from '../enterprise/DedicatedMac.astro';
@@ -16,9 +20,11 @@ import VpnDemo from '../demo/VpnDemo';
 import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { noDistillation } from '../../data/ai-models';
-import { supportedPlaces } from '../../data/ai-setup-page';
+import { setupRefund, supportedPlaces } from '../../data/ai-setup-page';
 import { startLink } from '../../data/apply';
+import { heroes } from '../../data/enterprise-hero';
 import { offerPages } from '../../data/enterprise-pages';
+import { priceFrom } from '../../data/enterprise';
 import { offerById, type OfferId } from '../../data/offers';
 import { buildFaq } from '../../lib/schema';
 
@@ -33,14 +39,17 @@ const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
 const copy = offerPages[offer][locale];
 const { compare, includes, prepare, manage, demo, pricing } = copy;
 const service = offer === 'vpn' ? undefined : offerById(offer);
+const hero = heroes[offer][locale];
 // Chinese breaks after the colon, never inside a word.
-const titleParts = copy.title.split(/(?<=：)/);
+const titleParts = hero.h1.split(/(?<=：)/);
 const start = startLink(locale, offer === 'vpn' ? 'team-vpn' : service?.apply.offering, service?.apply.model);
 const isAi = offer === 'ai-membership';
 const isSetup = offer === 'ai-setup';
 const wanted = service?.apply.offering ?? 'dedicated-vpn';
 const vpnOrMac = wanted === 'ai-membership' || wanted === 'ai-setup' ? 'dedicated-vpn' : wanted;
 const isPersonal = offer === 'basic-vpn';
+// On phones the choice comes first: the application needs a model and a length.
+const phoneStart = offer === 'cloud-mac' ? { href: '#pricing', label: t('选一台，看总价', 'Choose a Mac') } : isPersonal ? { href: '#plans', label: t('选套餐', 'Choose a plan') } : start;
 const isMac = offer === 'cloud-mac' || offer === 'dedicated-mac';
 const others: Record<keyof typeof offerPages, OfferId[]> = {
   'vpn': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
@@ -67,26 +76,28 @@ const schema = [
 ];
 ---
 
-<BaseLayout title={copy.title} description={copy.description} locale={locale} path={Astro.url.pathname} schema={schema}>
+<BaseLayout title={copy.title} description={copy.description} locale={locale} path={Astro.url.pathname} schema={schema} phoneApp>
   <div class="offer container-x">
     <header class:list={['offer__hero', offer === 'dedicated-mac' && 'offer__hero--text']}>
       <div class="offer__text">
-        <span class="section-label">{isAi ? '/ AI MEMBERSHIP' : isSetup ? '/ ACCOUNT SETUP' : isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
+        <span class="section-label not-phone">{isAi ? '/ AI MEMBERSHIP' : isSetup ? '/ ACCOUNT SETUP' : isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
         <h1>{titleParts.map(part => <span>{part}</span>)}</h1>
-        <p class="offer__lead">{copy.lead}</p>
+        <p class="offer__lead">{hero.lead}</p>
         <CurrencySwitch locale={locale} />
+        {!service && <p class="offer__price only-phone"><strong><Prices text={priceFrom.sharedVpn[locale]} /></strong></p>}
         {service && (
           <p class="offer__price"><strong><Prices text={service.price[locale]} /></strong> <span><Prices text={service.per[locale]} /></span></p>
         )}
-        <div class="offer__actions">
+        {isSetup && <p class="offer__note">{setupRefund[locale]}</p>}
+        <div class="offer__actions" data-bar-off>
           {service
-            ? isPersonal ? <a class="btn-primary" href="#plans">{t('选套餐', 'Choose a plan')} ↓</a> : <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>
+            ? <>{isPersonal ? <a class="btn-primary not-phone" href="#plans">{t('选套餐', 'Choose a plan')} ↓</a> : <a class="btn-primary not-phone" href={start.href}>{start.label}{!isSetup && ' →'}</a>}<a class="btn-primary only-phone" href={phoneStart.href}>{phoneStart.label}</a></>
             : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')} ↓</a>}
-          {demo && <a class="btn-ghost" href="#demo">{demo.title} ↓</a>}
-          {offer === 'cloud-mac' && <a class="btn-ghost" href="#pricing">{t('选机型，看价格', 'Choose a model')} ↓</a>}
-          {offer === 'cloud-mac' && <a class="btn-ghost" href="#au-dedicated">{t('澳洲独立 Mac，按月租', 'Dedicated Mac by the month')} ↓</a>}
+          {demo && <a class="btn-ghost not-phone" href="#demo">{demo.title} ↓</a>}
+          {offer === 'cloud-mac' && <a class="btn-ghost not-phone" href="#pricing">{t('选机型，看价格', 'Choose a model')} ↓</a>}
+          {offer === 'cloud-mac' && <a class="btn-ghost not-phone" href="#au-dedicated">{t('澳洲独立 Mac，按月租', 'Dedicated Mac by the month')} ↓</a>}
         </div>
-        {service && start.note && <p>{start.note}</p>}
+        {service && start.note && <p class="offer__note">{start.note}</p>}
         {isSetup && (
           <p>
             {t('只服务 Claude 和 OpenAI 官方支持的国家和地区：', 'Only for countries and regions that Claude and OpenAI officially support: ')}
@@ -96,13 +107,15 @@ const schema = [
           </p>
         )}
       </div>
-      {isAi ? <AiDiagram locale={locale} /> : isSetup ? <WechatCard locale={locale} /> : offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={vpnOrMac} />}
+      {isAi ? <div class="not-phone"><AiDiagram locale={locale} /></div> : isSetup ? <div data-bar-off><WechatCard locale={locale} /></div> : offer !== 'dedicated-mac' && <div class="not-phone"><AccessDiagram locale={locale} service={vpnOrMac} /></div>}
     </header>
+
+    <BossFacts locale={locale} facts={hero.facts} />
 
     {isPersonal && (
       <section id="plans">
         <h2>{t('用一个国家，还是几个国家？', 'One country, or several?')}</h2>
-        <PersonalPlans locale={locale} />
+        <div data-bar-off><PersonalPlans locale={locale} /></div>
       </section>
     )}
 
@@ -124,8 +137,9 @@ const schema = [
       </section>
     )}
 
-    <section>
+    <section class="phone-fold">
       <h2>{copy.audience.title}</h2>
+      <FoldButton title={copy.audience.title} />
       <ul class="offer__grid">
         {copy.audience.items.map(item => (
           <li class="card-glass">
@@ -138,8 +152,9 @@ const schema = [
     </section>
 
     {includes && (
-      <section id="includes">
+      <section id="includes" class:list={[!isSetup && 'phone-fold']}>
         <h2>{includes.title}</h2>
+        {!isSetup && <FoldButton title={includes.title} />}
         <ul class="offer__list">{includes.items.map(item => <li>{item}</li>)}</ul>
       </section>
     )}
@@ -152,10 +167,22 @@ const schema = [
     )}
 
     {compare && (
-      <section id="compare">
+      <section id="compare" class:list={[!isAi && 'phone-fold']}>
         <h2>{compare.title}</h2>
+        {!isAi && <FoldButton title={compare.title} />}
         <p class="offer__intro">{compare.intro}</p>
-        <table>
+        {isAi && (
+          <ul class="offer__plans only-phone">
+            {compare.columns.map((name, i) => (
+              <li>
+                <strong>{name}</strong>
+                <b><Prices text={compare.rows[0].cells[i]} /><small>{t(' / 月', ' / month')}</small></b>
+                {compare.rows.slice(1).map(row => <span>{row.name}{t('：', ': ')}<Prices text={row.cells[i]} /></span>)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <table class:list={[isAi && 'not-phone']}>
           <thead><tr><td></td>{compare.columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
           <tbody>
             {compare.rows.map(row => (
@@ -167,8 +194,9 @@ const schema = [
     )}
 
     {isAi && (
-      <section id="models">
+      <section id="models" class="phone-fold">
         <h2>{t('能用哪些模型', 'Which models you can use')}</h2>
+        <FoldButton title={t('能用哪些模型', 'Which models you can use')} />
         <p class="offer__intro">{t('高一档包含低一档的全部模型。', 'Each plan also includes every model of the plans below it.')}</p>
         <AiModels locale={locale} />
         <p class="offer__rule">{noDistillation[locale]}</p>
@@ -178,7 +206,7 @@ const schema = [
     <section id="how">
       <h2>{copy.steps.title}</h2>
       <p class="offer__intro">{copy.steps.intro}</p>
-      <ol class="offer__grid">
+      <ol class="offer__grid offer__steps">
         {copy.steps.items.map((item, i) => <li class="card-glass"><span class="offer__number">{String(i + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p><Prices text={item.text} /></p></li>)}
       </ol>
     </section>
@@ -195,8 +223,9 @@ const schema = [
     )}
 
     {demo && (
-      <section id="demo">
+      <section id="demo" class="phone-fold">
         <h2>{demo.title}</h2>
+        <FoldButton title={demo.title} />
         <p class="offer__intro">{demo.intro}</p>
         {offer === 'team-vpn' || offer === 'dedicated-vpn'
           ? <VpnDemo client:visible locale={locale} plan={offer} />
@@ -205,8 +234,9 @@ const schema = [
     )}
 
     {manage && (
-      <section id="manage">
+      <section id="manage" class="phone-fold">
         <h2>{manage.title}</h2>
+        <FoldButton title={manage.title} />
         <p class="offer__intro">{manage.intro}</p>
         <ul class="offer__grid">
           {manage.items.map(item => <li class="card-glass"><h3>{item.title}</h3><p>{item.text}</p></li>)}
@@ -215,20 +245,22 @@ const schema = [
     )}
 
     {pricing && offer !== 'cloud-mac' && (
-      <section id="pricing">
+      <section id="pricing" class="phone-fold">
         <h2>{pricing.title}</h2>
+        <FoldButton title={pricing.title} />
         <p class="offer__intro"><Prices text={pricing.intro} /></p>
       </section>
     )}
 
-    <section id="faq">
+    <section id="faq" class="phone-fold">
       <h2>{copy.faq.title}</h2>
+      <FoldButton title={copy.faq.title} />
       <div class="offer__faq">
         {copy.faq.items.map(item => <details><summary>{item.q}</summary><p><Prices text={item.a} /></p></details>)}
       </div>
     </section>
 
-    <section class="offer__cta">
+    <section class="offer__cta not-phone">
       <h2>{copy.cta.title}</h2>
       <p class="offer__intro">{copy.cta.text}{t('', ' ')}{start.note}</p>
       <div class="offer__actions">
@@ -240,10 +272,14 @@ const schema = [
     {service && (
       <section>
         <h2>{t('也可以看看', 'You may also want')}</h2>
-        <OfferCards locale={locale} only={others[offer]} />
+        <div class="not-phone"><OfferCards locale={locale} only={others[offer]} /></div>
+        <ServiceRows locale={locale} without={[service.path, ...(isSetup || service.path.includes('/vpn/') ? ['/services/enterprise/vpn/'] : [])]} />
       </section>
     )}
   </div>
+  {service
+    ? <PhoneBar price={service.price[locale]} note={service.per[locale]} href={phoneStart.href} label={phoneStart.label} />
+    : <PhoneBar price={priceFrom.sharedVpn[locale]} href={start.href} label={start.label} />}
 </BaseLayout>
 
 <style>
@@ -277,12 +313,34 @@ const schema = [
   .offer__faq details { border-top: 1px solid var(--border-strong); }
   .offer__faq summary { padding-block: var(--space-3); font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); cursor: pointer; }
   .offer__faq p { max-width: 80rem; padding-bottom: var(--space-3); }
+  .offer__plans { margin: 0; padding: 0; list-style: none; }
+  .offer__plans li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 14px 16px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 14px; }
+  .offer__plans li + li { margin-top: 8px; }
+  .offer__plans strong { flex: 1; font-size: 18px; }
+  .offer__plans b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .offer__plans small { color: var(--text-secondary); font-size: 14px; font-weight: 400; }
+  .offer__plans span:not(b span) { color: var(--text-secondary); font-size: 14px; }
+  .offer__plans li > span:first-of-type { flex-basis: 100%; }
   :is(a, summary):focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
 
   @media (max-width: 900px) {
-    .offer { gap: var(--space-7); padding-top: var(--space-7); }
-    .offer__hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
-    h1 { font-size: 3.6rem; }
+    .offer { gap: 28px; padding-top: 28px; }
+    .offer__hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .offer__text { gap: 14px; }
+    .offer__price strong { font-size: 32px; }
+    .offer__note, .offer__link { font-size: 14px; }
+    h1 { font-size: 30px; }
+    .offer > section { gap: 14px; scroll-margin-top: 9rem; }
+    /* Folded sections sit together as one list. */
+    .offer > .phone-fold { gap: 0; border-top: 1px solid var(--border-strong); }
+    .offer > .phone-fold.is-open { padding-bottom: 20px; }
+    .offer > .phone-fold + .phone-fold { margin-top: -28px; }
+    .offer__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .offer__grid li { gap: 2px; padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--border-hairline); border-radius: 0; box-shadow: none; backdrop-filter: none; }
+    .offer__steps li { grid-template-columns: 34px minmax(0, 1fr); }
+    .offer__steps li p { grid-column: 2; }
+    .offer__list { font-size: 16px; }
+    .offer__faq summary { display: flex; align-items: center; min-height: 48px; padding-block: 8px; font-size: 16px; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     table, tbody, tr { display: block; }
     tr { padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }

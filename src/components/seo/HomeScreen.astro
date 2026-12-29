@@ -1,0 +1,17 @@
+---
+import { splashSizes } from '../../data/splash';
+import type { Locale } from '../../config/site';
+/** Icons, and what a phone needs to open the site from its home screen: the portal, full screen, with the logo first. */
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+---
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
+<link rel="manifest" href={`/app/${locale}.webmanifest`} />
+<meta name="apple-mobile-web-app-title" content="Metatree" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+{splashSizes.map(([width, height, ratio]) => (
+  <link rel="apple-touch-startup-image" href={`/app/splash-${width * ratio}x${height * ratio}.png`} media={`(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)`} />
+))}

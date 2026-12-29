@@ -1,0 +1,85 @@
+/* The public enterprise pages on phones. Loaded by PhoneBar.astro; `html.phone-app` is set by BaseLayout. */
+.phonebar, .fold__button { display: none; }
+@media (min-width: 901px) { .only-phone { display: none !important; } }
+
+@media (max-width: 900px) {
+  /* Readable sizes: 16px text, never under 13px. */
+  html.phone-app {
+    font-size: 62.5%;
+    --fs-h1: 3rem; --fs-h2: 3rem; --fs-h3: 2.2rem; --fs-h4: 1.9rem;
+    --fs-body-lg: 1.7rem; --fs-body: 1.6rem; --fs-body-sm: 1.4rem; --fs-label: 1.3rem; --fs-micro: 1.3rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html.phone-app .not-phone { display: none !important; }
+  html.phone-app .container-x { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+
+  /* The main button looks like one. */
+  html.phone-app :is(.offer, .ent, .ent-hero, .phonebar) .btn-primary {
+    justify-content: center; min-height: 52px; padding: 0 20px; border: 0; border-radius: 14px;
+    background: var(--brand-primary); color: #00140e; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.2; text-align: center; text-transform: none; letter-spacing: 0;
+  }
+  html.phone-app :is(.offer, .ent, .ent-hero, .phonebar) .btn-primary:active { filter: brightness(0.85); }
+  html.phone-app :is(.offer__actions, .ent__actions, .choose, .ent__body, .ent__cta) > .btn-primary { width: 100%; }
+  /* One main button on a page. Those of a single part are quieter. */
+  html.phone-app :is(.ent__card, .wechat) .btn-primary,
+  html.phone-app :is(.offer, .ent) .btn-ghost {
+    justify-content: center; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 14px;
+    background: none; color: var(--text-primary); font-family: inherit; font-size: 16px; text-transform: none; letter-spacing: 0;
+  }
+
+  /* Links inside a sentence: easy to hit without pushing the lines apart. */
+  html.phone-app :is(.offer p, dd) a:not(.btn-primary, .btn-ghost) { display: inline-block; padding-block: 11px; margin-block: -11px; }
+
+  /* Folded sections: a row with the heading, like a settings list. */
+  html.phone-app .phone-fold { position: relative; }
+  html.phone-app .phone-fold > :is(h2, h3) { display: flex; align-items: center; min-height: 56px; padding-right: 36px; font-size: 18px; line-height: 1.35; }
+  html.phone-app .fold__button { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: 56px; padding: 0; border: 0; background: none; }
+  html.phone-app .fold__button::after { content: ''; position: absolute; top: 20px; right: 8px; width: 10px; height: 10px; border: solid var(--text-secondary); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s; }
+  html.phone-app .phone-fold.is-open > .fold__button::after { top: 25px; rotate: 225deg; }
+  /* Without scripts nothing could be opened, so everything stays visible (`data-currency` is set by a script). */
+  html.phone-app[data-currency] .phone-fold:not(.is-open) > :not(h2, h3, .fold__button) { display: none !important; }
+
+  .phonebar {
+    position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    padding: 10px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    border-top: 1px solid var(--border-strong); background: rgba(10, 10, 11, 0.96); transition: transform 0.25s var(--ease-out), visibility 0.25s;
+  }
+  .phonebar[inert] { transform: translateY(100%); visibility: hidden; }
+  .phonebar p { display: grid; margin: 0; line-height: 1.3; }
+  .phonebar strong { color: var(--text-primary); font-size: 19px; font-variant-numeric: tabular-nums; }
+  .phonebar p > span { overflow: hidden; color: var(--text-secondary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Header and footer of the site, on these pages only. */
+  html.phone-app .nav :is(.nav__locale, .nav__login) { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+  html.phone-app .nav__burger { min-width: 44px; min-height: 44px; }
+  html.phone-app .nav__logo-link { display: flex; align-items: center; min-height: 44px; }
+  html.phone-app .footer { margin-top: 32px; padding-block: 16px calc(96px + env(safe-area-inset-bottom)); }
+  html.phone-app .footer :is(.footer__brand, .footer__nav:nth-of-type(2), .footer__extra) { display: none; }
+  html.phone-app .footer__inner, html.phone-app .footer__bottom { gap: 8px; }
+  html.phone-app .footer :is(.footer__nav, .footer__links, .footer__meta) { display: flex; flex-flow: row wrap; gap: 0 20px; font-family: inherit; text-transform: none; letter-spacing: 0; }
+  html.phone-app .footer a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+  html.phone-app .ms-credit { font-size: 13px; }
+}
+
+/* The Mac shop: tighter, and its own total takes the place of the bar. */
+@media (max-width: 700px) {
+  html.phone-app .ms { --ms-bottom: 0px; gap: 16px; }
+  html.phone-app .ms-steps { gap: 22px; }
+  html.phone-app .ms-places button { min-height: 50px; padding: 6px 14px; gap: 0; }
+  html.phone-app .ms-cards { gap: 10px; }
+  html.phone-app .ms label.ms-card { grid-template-columns: 96px minmax(0, 1fr); }
+  html.phone-app .ms-about { gap: 2px; padding: 12px 14px; }
+  html.phone-app .ms-about > small { display: none; }
+  html.phone-app .ms-about > strong { padding-top: 2px; font-size: 19px; }
+  html.phone-app .ms-total { margin-inline: -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-color: var(--border-strong); border-radius: 0; }
+  html.phone-app .ms-total > p { display: none; }
+  html.phone-app .ms-total > div > p:first-child { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* The narrowest phones: keep the menu button inside the header. */
+@media (max-width: 359px) {
+  html.phone-app .nav .nav__inner { gap: 4px; padding-inline: 10px 8px; }
+  html.phone-app .nav__right { gap: 0; }
+  html.phone-app .nav__logo { width: 92px; height: auto; }
+  html.phone-app .nav :is(.nav__locale, .nav__login) { padding-inline: 4px; font-size: 13px; }
+}

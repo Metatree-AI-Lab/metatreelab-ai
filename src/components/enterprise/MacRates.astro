@@ -1,5 +1,6 @@
 ---
 import MacOffer from '../mac/MacOffer';
+import FoldButton from './FoldButton.astro';
 import Prices from './Prices.astro';
 import type { Locale } from '../../config/site';
 import { selfService, startLink, whenOpen } from '../../data/apply';
@@ -13,6 +14,8 @@ const choose = selfService ? t('买这款', 'Buy hours on this one') : t('申请
 const place = (mac: Mac) => t(`${macRegions[mac.region].zh}机房`, macRegions[mac.region].en);
 const memories = [...new Set(cloudMacs.map(mac => mac.memoryGb))].sort((a, b) => a - b);
 const macs = [...cloudMacs].sort((a, b) => a.daily.AUD - b.daily.AUD);
+const allTitle = t(`全部 ${cloudMacs.length} 款，价格从低到高`, `All ${cloudMacs.length} models, lowest price first`);
+const rulesTitle = t('价格包含什么，怎么计时', 'What the price includes, and how time is counted');
 const columns = [t('适合做什么', 'Good for'), t('芯片', 'Chip'), t('内存', 'Memory'), t('机房', 'Location'), t(`买 ${macHours.min} 小时多少钱`, `Price for ${macHours.min} hours`), t('相当于每小时', 'Per hour')];
 const rules = [
   ...whenOpen([], [t('自助开机和关机还没开放。下面是小时数的计费规则，怎么开机、暂停和关机，开通时和你说清楚。','You cannot start or stop a Mac yourself yet. These are the rules for counting hours; we explain how to start, pause and shut down when we set it up.')]),
@@ -45,10 +48,11 @@ const dayRules = [
 ];
 ---
 <div class="mac-rates" data-plan="day">
-  <MacOffer client:load locale={locale} />
+  <div data-bar-off><MacOffer client:load locale={locale} /></div>
 
-  <section id="models">
-    <h3>{t(`全部 ${cloudMacs.length} 款，价格从低到高`, `All ${cloudMacs.length} models, lowest price first`)}</h3>
+  <section id="models" class="phone-fold">
+    <h3>{allTitle}</h3>
+    <FoldButton title={allTitle} />
     <form class="filters" hidden>
       <label>{t('机房', 'Location')}
         <select name="region" autocomplete="off">
@@ -82,8 +86,9 @@ const dayRules = [
     <p>{t(`每款都是 ${macDiskGb} GB 硬盘。`, `Every model has a ${macDiskGb} GB disk. `)}{macAvailability[locale]}</p>
   </section>
 
-  <section>
+  <section class="phone-fold">
     <h3><span data-for="day">{t('价格包含什么，M1 怎么按天算', 'What the price includes, and how days on an M1 are counted')}</span><span data-for="hour">{t('价格包含什么，怎么扣小时数', 'What the price includes, and how hours are counted')}</span></h3>
+    <FoldButton title={rulesTitle} />
     <ul>
       <li>{macIncluded[locale]}</li>
       <li><Prices text={macTrafficRule[locale]} /></li>
@@ -148,6 +153,11 @@ const dayRules = [
   :is(a, summary, select):focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
 
   @media (max-width: 900px) {
+    .mac-rates { gap: 24px; }
+    .mac-rates > .phone-fold { gap: 0; border-top: 1px solid var(--border-strong); }
+    .mac-rates > .phone-fold + .phone-fold { margin-top: -24px; }
+    .filters { padding-bottom: 12px; }
+    .filters label { flex: 1 1 14rem; }
     thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     table, tbody { display: block; }
     tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
@@ -159,6 +169,6 @@ const dayRules = [
     td:nth-of-type(4) .total { font-size: var(--fs-h4); }
     td:nth-of-type(n + 4):not(.apply)::before { content: attr(data-name) ' '; color: var(--text-secondary); }
     td.apply { margin-left: auto; }
-    td.apply a { display: inline-block; padding-block: var(--space-2); }
+    td.apply a { display: inline-flex; align-items: center; min-height: 44px; }
   }
 </style>

@@ -5,6 +5,7 @@ import { siteConfig, type Locale } from '../config/site';
 import { useTranslations } from '../i18n';
 import { buildOrganization, buildWebSite, buildBreadcrumb, breadcrumbsForPath } from '../lib/schema';
 import { CURRENCY_KEY, currencies } from '../lib/prices';
+import HomeScreen from '../components/seo/HomeScreen.astro';
 import Schema from '../components/seo/Schema.astro';
 import Nav from '../components/layout/Nav.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -23,6 +24,8 @@ interface Props {
   ogImage?: string;
   /** Set true for English-only pages with no /zh counterpart (e.g. /insights/*). Omits the zh hreflang + og:locale:alternate. */
   enOnly?: boolean;
+  /** Laid out like an app on phones. See styles/enterprise-phone.css. */
+  phoneApp?: boolean;
 }
 
 const {
@@ -34,6 +37,7 @@ const {
   noindex = false,
   ogImage,
   enOnly = false,
+  phoneApp = false,
 } = Astro.props;
 
 const fullTitle = title === siteConfig.name
@@ -69,10 +73,10 @@ const allSchemas = [
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} class:list={[phoneApp && 'phone-app']}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content={'width=device-width, initial-scale=1.0' + (phoneApp ? ', viewport-fit=cover' : '')} />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
     <title>{fullTitle}</title>
@@ -82,7 +86,7 @@ const allSchemas = [
       content={noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1'}
     />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <HomeScreen locale={locale} />
     <link rel="canonical" href={canonical} />
 
     <!-- Fonts: Satoshi (sans) via Fontshare CDN, Geist Mono via @fontsource -->

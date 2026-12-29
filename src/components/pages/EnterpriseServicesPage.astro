@@ -1,5 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BossFacts from '../enterprise/BossFacts.astro';
+import FoldButton from '../enterprise/FoldButton.astro';
+import PhoneBar from '../enterprise/PhoneBar.astro';
+import ServiceRows from '../enterprise/ServiceRows.astro';
 import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
 import AiModels from '../enterprise/AiModels.astro';
@@ -9,6 +13,8 @@ import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { noDistillation } from '../../data/ai-models';
 import { startLink } from '../../data/apply';
+import { priceFrom } from '../../data/enterprise';
+import { heroes } from '../../data/enterprise-hero';
 import { offerById, offers } from '../../data/offers';
 
 interface Props {
@@ -21,8 +27,7 @@ const copy = locale === 'zh'
   ? {
       sectionLabel: '/ ENTERPRISE',
       heroAlt: '深色地球上由绿色线条连接起来的网络节点',
-      title: '企业 VPN 与远程 Mac 接入',
-      subtitle: '要给团队开 VPN，给客户报一个固定 IP，或者手边没有 Mac 却要做 iOS 版？点开对应的卡片，里面写了包含什么、多少钱、怎么申请。',
+      title: '企业 VPN、AI 会员和云端 Mac',
       description: '个人、团队和企业专属 VPN，云端 Mac、澳洲独立 Mac、AI 会员和 Claude / Codex 账号协助开通：各适合谁、多少钱、怎么开通，一页看清。',
       choose: '你需要哪一种',
       compare: '三种 VPN 拿不准？放在一起比一比',
@@ -63,12 +68,13 @@ const copy = locale === 'zh'
       ctaTitle: '告诉我们你需要哪项服务',
       ctaDesc: '说说几个人用、人在哪里、想解决什么问题，我们来确认方案和报价。',
       cta: '咨询企业服务',
+      ask: '问问选哪个',
+      can: '能做什么',
     }
   : {
       sectionLabel: '/ ENTERPRISE',
       heroAlt: 'Network nodes joined by green lines across a dark globe',
-      title: 'Business VPN and remote Mac access',
-      subtitle: 'Need a VPN for your team, a fixed IP to give a client, or an iOS build with no Mac in sight? Open the card that fits to see what is included, what it costs and how to apply.',
+      title: 'Business VPN, AI membership and cloud Macs',
       description: 'Individual, team and dedicated VPNs, cloud Macs, a dedicated Mac in Australia, AI membership and Claude or Codex account setup: who each one suits, what it starts at and how to get it.',
       choose: 'Which one do you need?',
       compare: 'Not sure which VPN? Compare the three',
@@ -109,10 +115,13 @@ const copy = locale === 'zh'
       ctaTitle: 'Which service does your team need?',
       ctaDesc: 'Tell us how many people, where they are and what you want to solve. We confirm the setup and the quote.',
       cta: 'Enquire about enterprise services',
+      ask: 'Ask us which',
+      can: 'What it does',
     };
 
 const COMPANY_OS_URL = 'https://companyos.jracademy.ai/';
 
+const hero = heroes.overview[locale];
 const contactHref = startLink(locale).href;
 
 const serviceSchema = [
@@ -132,23 +141,26 @@ const serviceSchema = [
   locale={locale}
   path={Astro.url.pathname}
   schema={serviceSchema}
+  phoneApp
 >
   <section class="ent-hero">
     <div class="ent-hero__inner container-x">
       <div class="ent-hero__text">
-        <span class="section-label">{copy.sectionLabel}</span>
-        <h1 class="ent-hero__title">{copy.title}</h1>
-        <p class="ent__desc">{copy.subtitle}</p>
+        <span class="section-label not-phone">{copy.sectionLabel}</span>
+        <h1 class="ent-hero__title">{hero.h1}</h1>
+        <p class="ent__desc">{hero.lead}</p>
+        <div data-bar-off><ServiceRows locale={locale} /></div>
         <CurrencySwitch locale={locale} />
       </div>
-      <img class="ent-hero__image" src="/enterprise/hero-network.webp" alt={copy.heroAlt} width="912" height="621" fetchpriority="high" />
+      <img class="ent-hero__image not-phone" src="/enterprise/hero-network.webp" alt={copy.heroAlt} width="912" height="621" fetchpriority="high" />
     </div>
   </section>
 
   <section class="ent">
     <div class="ent__inner container-x">
-      <h2 class="ent__title">{copy.choose}</h2>
-      <OfferCards locale={locale} details />
+      <BossFacts locale={locale} facts={hero.facts} />
+      <h2 class="ent__title not-phone">{copy.choose}</h2>
+      <div class="not-phone"><OfferCards locale={locale} details /></div>
       <a class="ent__more" href={localizedHref('/services/enterprise/vpn/', locale)}>{copy.compare} →</a>
 
       <div class="ent__banner">
@@ -167,9 +179,10 @@ const serviceSchema = [
           <p class="ent__price">{copy.quote}</p>
           <a href={contactHref} class="btn-primary ent__button">{copy.models.cta} →</a>
         </div>
-        <ModelDiagram locale={locale} />
-        <div class="ent__models">
+        <div class="not-phone"><ModelDiagram locale={locale} /></div>
+        <div class="ent__models phone-fold">
           <h3>{copy.models.listTitle}</h3>
+          <FoldButton title={copy.models.listTitle} />
           <AiModels locale={locale} />
           <p class="ent__rule">{noDistillation[locale]}</p>
           <a class="ent__more" href={localizedHref(offerById('ai-membership').path, locale)}>{copy.models.listLink} →</a>
@@ -180,10 +193,14 @@ const serviceSchema = [
         <span class="section-label">{copy.product.label}</span>
         <h2 class="ent__title">{copy.product.title}</h2>
         <p class="ent__desc">{copy.product.desc}</p>
-        <CompanyOsFlow locale={locale} />
-        <ul class="ent__points">
-          {copy.product.points.map((point) => <li>{point}</li>)}
-        </ul>
+        <div class="not-phone"><CompanyOsFlow locale={locale} /></div>
+        <div class="ent__can phone-fold">
+          <h3 class="only-phone">{copy.can}</h3>
+          <FoldButton title={copy.can} />
+          <ul class="ent__points">
+            {copy.product.points.map((point) => <li>{point}</li>)}
+          </ul>
+        </div>
         <p class="ent__price-note">{copy.product.note}</p>
         <div class="ent__actions">
           <a href={COMPANY_OS_URL} target="_blank" rel="noreferrer" class="btn-primary">{copy.product.site} ↗</a>
@@ -191,13 +208,14 @@ const serviceSchema = [
         </div>
       </article>
 
-      <div class="ent__cta">
+      <div class="ent__cta" data-bar-off>
         <h2 class="ent__title">{copy.ctaTitle}</h2>
         <p class="ent__desc">{copy.ctaDesc}</p>
-        <a href={contactHref} class="btn-primary">↓ {copy.cta}</a>
+        <a href={contactHref} class="btn-primary">{copy.cta}</a>
       </div>
     </div>
   </section>
+  <PhoneBar price={priceFrom.enterprise[locale]} href={contactHref} label={copy.ask} />
 </BaseLayout>
 
 <style>
@@ -342,20 +360,27 @@ const serviceSchema = [
     padding-top: var(--space-7);
   }
 
+  @media (max-width: 900px) {
+    .ent { padding-block: 20px 0; }
+    .ent__inner { gap: 20px; }
+    .ent-hero { padding-top: 28px; }
+    .ent-hero__inner { grid-template-columns: minmax(0, 1fr); }
+    .ent-hero__text { gap: 14px; }
+    .ent-hero__title { font-size: 28px; }
+    .ent__more { display: inline-flex; align-items: center; min-height: 44px; }
+    .ent__card.ent__service { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ent__models.phone-fold { gap: 0; border-top: 1px solid var(--border-strong); }
+    .ent__cta { padding-top: 8px; }
+  }
+
   @media (max-width: 767px) {
     .ent__banner,
     .ent__card {
       padding: var(--space-4);
     }
-    .ent-hero {
-      padding-top: var(--space-8);
-    }
     .ent-hero__inner,
     .ent__card.ent__service {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .ent-hero__title {
-      font-size: var(--fs-h3);
     }
   }
 

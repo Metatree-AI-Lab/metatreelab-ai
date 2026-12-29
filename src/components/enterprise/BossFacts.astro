@@ -1,0 +1,23 @@
+---
+import type { Locale } from '../../config/site';
+import { factNames, helpLine, type HeroCopy } from '../../data/enterprise-hero';
+interface Props { locale: Locale; facts: HeroCopy['facts'] }
+const { locale, facts } = Astro.props;
+const names = factNames[locale];
+const email = 'hello@metatreelab.ai';
+const rows = [[names.saves, facts.saves], [names.ready, facts.ready], [names.runs, facts.runs], [names.help, facts.help ?? helpLine[locale]]];
+---
+<dl class="facts">{rows.map(([name, text]) => <div><dt>{name}</dt><dd>{text.split(email).map((part, i) => <>{i > 0 && <a href={`mailto:${email}`}>{email}</a>}{part}</>)}</dd></div>)}</dl>
+<style>
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding-block: var(--space-4); border-block: 1px solid var(--border-strong); }
+  dt { margin-bottom: var(--space-1); color: var(--brand-accent); font-weight: var(--fw-semibold); }
+  dd { margin: 0; color: var(--text-secondary); line-height: var(--lh-normal); overflow-wrap: anywhere; }
+  a { color: var(--brand-accent); }
+  @media (max-width: 900px) {
+    .facts { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; border: 0; border-radius: 16px; background: var(--bg-elevated); }
+    .facts > div { padding: 12px 16px; }
+    .facts > div + div { border-top: 1px solid var(--border-hairline); }
+    dt { margin-bottom: 2px; font-size: 14px; }
+    dd { color: var(--text-primary); line-height: 1.5; }
+  }
+</style>

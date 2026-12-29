@@ -58,5 +58,8 @@ const all = shown.length === offers.length;
   .card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   @media (max-width: 899px) {
     .cards { grid-template-columns: minmax(0, 1fr); }
+    .card { gap: 4px; padding: 16px; }
+    .card ul, .places { display: none; }
+    .price { padding-top: 4px; }
   }
 </style>

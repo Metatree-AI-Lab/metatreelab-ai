@@ -1,11 +1,32 @@
 ---
 import PortalLayout from '../../layouts/PortalLayout.astro';
 import PortalApp from '../portal/PortalApp';
+// In the page itself, so the mark is there from the first frame.
+import mark from '../../../public/favicon.svg?raw';
 import type { Locale } from '../../config/site';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const api = import.meta.env.DEV ? import.meta.env.PUBLIC_PORTAL_API ?? 'http://127.0.0.1:47267' : 'https://api.jiangren.com.au';
 ---
 <PortalLayout title={locale === 'zh' ? '企业门户' : 'Business portal'} locale={locale}>
-  <PortalApp client:only="react" locale={locale} api={api} />
+  <PortalApp client:only="react" locale={locale} api={api}>
+    {/* Seen until the portal has loaded, so opening it never starts with an empty screen. */}
+    <div slot="fallback" class="boot" role="status">
+      <span class="boot__mark" aria-hidden="true" set:html={mark} />
+      <p>{locale === 'zh' ? 'Metatree 客户后台' : 'Metatree client portal'}</p>
+      <i></i>
+      <button type="button" hidden onclick="location.reload()">{locale === 'zh' ? '没有加载出来，点这里重试' : 'It did not load. Try again'}</button>
+    </div>
+  </PortalApp>
+  <script is:inline>
+    setTimeout(function () { var again = document.querySelector('.boot button'); if (again) again.hidden = false; }, 12000);
+  </script>
 </PortalLayout>
+<style is:global>
+  .boot { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; background: #000; color: #fff; }
+  .boot__mark svg { display: block; width: 96px; height: 96px; }
+  .boot p { margin: 0; color: rgba(255, 255, 255, 0.65); font-size: 16px; }
+  .boot i { width: 96px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #00e5a0, transparent) 0 0 / 50% 100% no-repeat rgba(255, 255, 255, 0.12); animation: boot 1.1s ease-in-out infinite; }
+  .boot button { min-height: 48px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; background: none; color: #fff; font-size: 16px; }
+  @keyframes boot { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+</style>

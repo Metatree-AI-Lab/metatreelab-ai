@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { localizedHref } from '../../config/site';
 import { Icon, isIcon } from './Icon';
+import HomeScreenButton from './HomeScreen';
 import { useLang } from './ui';
 
 export type Account = { switchHref: string; signOut: () => void };
@@ -61,6 +62,7 @@ export default function Frame({ account, menu, current, company, balance, open, 
               </div>
             ))}
           </nav>
+          <HomeScreenButton />
           <div className="mp-side-foot">
             <a href={account.switchHref} lang={lang === 'zh' ? 'en' : 'zh'}>{lang === 'zh' ? 'English' : '中文'}</a>
             <button type="button" onClick={account.signOut}>{t('退出登录', 'Sign out')}</button>
