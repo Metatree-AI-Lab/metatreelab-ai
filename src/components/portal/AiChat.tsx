@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
-import { count, leftOf, type AiModel, type AiOwn, type Message } from './ai';
+import { chatModels, count, leftOf, startWith, type AiModel, type AiOwn, type Message } from './ai';
 import Markdown from './Markdown';
 import { dateTime } from './text';
 import { Card, useLang } from './ui';
@@ -17,9 +17,10 @@ export default function AiChat({ own, models, send, draw, explain, note, remembe
 }) {
   const { lang, t } = useLang();
   const mine = models.filter(model => own.models.includes(model.id));
-  const texts = mine.filter(model => model.kind === 'text');
   const image = own.images > 0 ? mine.find(model => model.kind === 'image') : undefined;
   const [model, setModel] = useState(() => remember?.getItem('mp-ai-model') ?? '');
+  const [before] = useState(model);
+  const texts = chatModels(own, models, before);
   const [drawing, setDrawing] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState('');
@@ -27,8 +28,7 @@ export default function AiChat({ own, models, send, draw, explain, note, remembe
   const [running, setRunning] = useState<AbortController>();
   const end = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
-  // A model that was switched off gives way to the first one that is on.
-  const chosen = texts.find(item => item.id === model)?.id ?? texts[0]?.id ?? '';
+  const chosen = startWith(own, texts, model);
   useEffect(() => () => running?.abort(), [running]);
   useEffect(() => { if (follow.current && turns.length) end.current?.scrollIntoView({ block: 'nearest' }); }, [turns]);
 
@@ -36,30 +36,30 @@ export default function AiChat({ own, models, send, draw, explain, note, remembe
     event?.preventDefault();
     const content = text.trim();
     if (!content || running) return;
-    const before = turns;
+    const earlier = turns;
     const control = new AbortController();
     const asked: Turn = { role: 'user', content };
     setText('');
     setProblem('');
     setRunning(control);
-    setTurns([...before, asked, { role: 'assistant', content: '' }]);
+    setTurns([...earlier, asked, { role: 'assistant', content: '' }]);
     let answer = '';
     try {
       if (drawing && image) {
         const picture = await draw(content, image.id);
-        setTurns([...before, asked, { role: 'assistant', content: '', picture }]);
+        setTurns([...earlier, asked, { role: 'assistant', content: '', picture }]);
       } else {
-        const history = [...before, asked].filter(turn => turn.content).map(({ role, content }) => ({ role, content }));
+        const history = [...earlier, asked].filter(turn => turn.content).map(({ role, content }) => ({ role, content }));
         await send(history, chosen, part => {
           answer += part;
-          setTurns([...before, asked, { role: 'assistant', content: answer }]);
+          setTurns([...earlier, asked, { role: 'assistant', content: answer }]);
         }, control.signal);
       }
     } catch (error) {
-      if (answer) setTurns([...before, asked, { role: 'assistant', content: answer, stopped: true }]);
+      if (answer) setTurns([...earlier, asked, { role: 'assistant', content: answer, stopped: true }]);
       else {
         // Nothing came back, so the question goes back into the field.
-        setTurns(before);
+        setTurns(earlier);
         setText(content);
       }
       if (!control.signal.aborted) setProblem(explain(error));

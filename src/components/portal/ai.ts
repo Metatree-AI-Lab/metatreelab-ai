@@ -18,7 +18,15 @@ export type AiSeatRow = AiSeat & {
   upgrades: { plan: AiPlanId; cents: number }[];
 };
 /** The caller's own seat. `limit` was set by an administrator, `ownUsed` counts against it. */
-export type AiOwn = AiSeat & { limit: number | null; ownUsed: number; models: string[] };
+export type AiOwn = AiSeat & {
+  limit: number | null; ownUsed: number; models: string[];
+  /** What a new chat starts with. */
+  defaultModel?: string;
+  /** For the example of a key. */
+  keyModel?: string;
+  /** No longer offered; whoever chose one before can go on using it. */
+  olderModels?: AiModel[];
+};
 export type AiOverview = {
   admin: boolean;
   models: AiModel[];
@@ -46,6 +54,17 @@ export const count = (value: number) => value.toLocaleString('en-AU');
 export const priceOf = (plan: AiPlan, term: AiTerm) => (term === 'year' ? plan.yearCents : plan.monthCents);
 export const termName = (term: AiTerm, t: T) => (term === 'year' ? t('年付', 'Yearly') : t('月付', 'Monthly'));
 export const perTerm = (cents: number, term: AiTerm, t: T) => money(cents) + (term === 'year' ? t(' / 年', ' / year') : t(' / 月', ' / month'));
+
+/** The models to choose from. One that is no longer offered stays for whoever used it last (`before`). */
+export const chatModels = (own: AiOwn, models: AiModel[], before: string) => [
+  ...models.filter(model => model.kind === 'text' && own.models.includes(model.id)),
+  ...(own.olderModels ?? []).filter(model => model.id === before),
+];
+/** A model that was switched off gives way to the default one. */
+export function startWith(own: AiOwn, texts: AiModel[], wanted: string) {
+  const has = (id?: string) => texts.find(model => model.id === id)?.id;
+  return has(wanted) ?? has(own.defaultModel) ?? texts[0]?.id ?? '';
+}
 
 /** What this person can still use this month. */
 export function leftOf({ credits, used, limit, ownUsed }: AiOwn) {

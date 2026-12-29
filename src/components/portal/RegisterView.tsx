@@ -12,7 +12,7 @@ const WAIT = 60;
 type Trouble = { field?: Problem['field'] | 'terms'; text: string };
 
 /** A new company with its first administrator, or one person: first the email address and its code, then the rest.
- * The server checks the code together with everything else, so a wrong one leads back to the first step.
+ * The server says whether it needs the code, and checks it together with everything else, so a wrong one leads back to the first step.
  * `done` signs in with what was entered. */
 export default function RegisterView({ api, done, signIn }: { api: string; done: (email: string, password: string) => Promise<void>; signIn: () => void }) {
   const { lang, t } = useLang();
@@ -22,6 +22,7 @@ export default function RegisterView({ api, done, signIn }: { api: string; done:
   const [sent, setSent] = useState('');
   const [wait, setWait] = useState(0);
   const [step, setStep] = useState<1 | 2>(1);
+  const [needsCode, setNeedsCode] = useState(true);
   const [closed, setClosed] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const box = useRef<HTMLFormElement>(null);
@@ -54,8 +55,11 @@ export default function RegisterView({ api, done, signIn }: { api: string; done:
     setBusy('code');
     setProblem(undefined);
     try {
-      await client(api)('/business/auth/send-verification-code', 'POST', { email, ...origin(lang) });
+      const { codeRequired } = await client(api)<{ codeRequired?: boolean }>('/business/auth/send-verification-code', 'POST', { email, ...origin(lang) });
       setForm(known => ({ ...known, code: '' }));
+      // The server decides, so both ways work with the same page.
+      setNeedsCode(codeRequired !== false);
+      if (codeRequired === false) { setBusy(undefined); return setStep(2); }
       setSent(email);
       setWait(WAIT);
     } catch (error) { explain(error); }
@@ -71,7 +75,7 @@ export default function RegisterView({ api, done, signIn }: { api: string; done:
     event.preventDefault();
     if (busy) return;
     if (step === 1) return sent ? next() : sendCode();
-    const wrong = registrationProblem(form, t);
+    const wrong = registrationProblem(form, t, needsCode);
     if (wrong) return refuse(wrong);
     if (!agreed) return refuse({ field: 'terms', text: t('请先同意服务条款。', 'Please agree to the terms of service first.') });
     setBusy('register');
@@ -98,7 +102,7 @@ export default function RegisterView({ api, done, signIn }: { api: string; done:
       <section className="mp-card">
         <header className="mp-auth-head">
           <h1>{t('我们来帮你开通', 'We will set it up for you')}</h1>
-          <p role="status">{t('现在还不能自己注册，没有发出验证码。把公司名称和想用的服务告诉我们，我们开好账号后联系你。', 'You cannot register by yourself yet, and no code was sent. Tell us your company name and what you need. We will create the account and get in touch.')}</p>
+          <p role="status">{t('现在还不能自己注册。把公司名称和想用的服务告诉我们，我们开好账号后联系你。', 'You cannot register by yourself yet. Tell us your company name and what you need. We will create the account and get in touch.')}</p>
         </header>
         <a className="mp-button mp-main" href={contactHref(lang)}>{t('联系我们开通', 'Contact us')}</a>
         <p className="mp-small">{t('也可以直接发邮件到 ', 'Or email ')}<a className="mp-link" href="mailto:hello@metatreelab.ai">hello@metatreelab.ai</a></p>
@@ -110,11 +114,11 @@ export default function RegisterView({ api, done, signIn }: { api: string; done:
     <main className="mp-login">
       <form ref={box} className="mp-card" onSubmit={submit} noValidate>
         <h1>{t('注册账号', 'Create an account')}</h1>
-        <Steps names={[t('验证邮箱', 'Your email'), form.personal ? t('姓名和密码', 'Name and password') : t('公司和密码', 'Company and password')]} current={step} />
+        <Steps names={[t('邮箱', 'Your email'), form.personal ? t('姓名和密码', 'Name and password') : t('公司和密码', 'Company and password')]} current={step} />
         {step === 1 ? <>
           {!sent ? <>
             <Field label={t('工作邮箱', 'Work email')} error={error('email')}>{props => <input {...props} type="email" {...field('email')} autoComplete="username" placeholder="name@company.com" required />}</Field>
-            <p className="mp-small">{t('以后用这个邮箱登录。我们先发一个验证码，确认邮箱是你的。', 'You will sign in with this address. We send a code first, to confirm that it is yours.')}</p>
+            <p className="mp-small">{t('以后用这个邮箱登录，忘记密码也靠它找回，请填能收信的邮箱。', 'You will sign in with this address and use it to reset your password, so enter one that receives email.')}</p>
           </> : <>
             <p role="status" className="mp-sentence">{t('验证码已发到 ', 'We sent a code to ')}<strong>{sent}</strong>{t('，15 分钟内有效。', '. It works for 15 minutes.')} <button type="button" className="mp-link" onClick={() => { setSent(''); setProblem(undefined); }}>{t('换邮箱', 'Change')}</button></p>
             <Field label={t('邮箱验证码', 'Email code')} error={error('code')}
@@ -155,7 +159,7 @@ export default function RegisterView({ api, done, signIn }: { api: string; done:
         </>}
         <FormNote>{problem && (!problem.field || problem.field === 'terms') && problem.text}</FormNote>
         <button className="mp-button mp-main" disabled={Boolean(busy)}>
-          {step === 1 ? sent ? t('下一步', 'Continue') : busy === 'code' ? t('正在发送…', 'Sending…') : t('获取验证码', 'Send me a code')
+          {step === 1 ? sent ? t('下一步', 'Continue') : busy === 'code' ? t('请稍候…', 'Please wait…') : t('下一步', 'Continue')
             : busy === 'register' ? t('正在注册…', 'Creating…') : t('完成注册', 'Create account')}
         </button>
         {step === 1 && toSignIn}

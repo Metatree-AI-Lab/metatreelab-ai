@@ -122,3 +122,10 @@ test('an invitation that cannot be used says what to do next', () => {
 test('account requests say where they come from and in which language', () => {
   assert.deepEqual(origin('zh'), { source: 'metatree', locale: 'zh' });
 });
+
+test('the code is left out where the server does not ask for it', () => {
+  const form: Registration = { personal: true, name: 'Lee', title: '', phone: '', company: '', size: '1-10', email: 'lee@acme.test', code: '', password: '12345678' };
+  assert.equal(registrationProblem(form, zh)?.field, 'code');
+  assert.equal(registrationProblem(form, zh, false), undefined);
+  assert.equal('verificationCode' in registrationBody(form, zh), false);
+});

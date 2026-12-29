@@ -39,7 +39,7 @@ export function AiView({ ai, tools }: { ai: AiOverview | null; tools: Tools }) {
             return 'data:image/png;base64,' + data[0].b64_json;
           } finally { void tools.refresh().catch(() => {}); }
         }} />
-      {keys.address && <AiKeys address={keys.address} model={mine.models.find(id => id !== image?.id)} tools={tools} />}
+      {keys.address && <AiKeys address={keys.address} model={mine.keyModel ?? mine.models.find(id => id !== image?.id)} tools={tools} />}
     </div>
   );
 }

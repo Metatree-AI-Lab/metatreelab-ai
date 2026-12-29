@@ -50,12 +50,12 @@ export const codeProblem = (code: string, t: T): Problem | undefined =>
     : { field: 'code', text: t(`请填写邮件里的 ${CODE_LENGTH} 位验证码。`, `Enter the ${CODE_LENGTH}-digit code from the email.`) };
 
 /** The first thing to correct, in the order of the form. */
-export function registrationProblem(form: Registration, t: T): Problem | undefined {
+export function registrationProblem(form: Registration, t: T, needsCode = true): Problem | undefined {
   if (!form.personal && !form.company.trim()) return { field: 'company', text: t('请填写公司名称。', 'Enter your company name.') };
   if (!form.name.trim()) return { field: 'name', text: t('请填写你的姓名。', 'Enter your name.') };
   const email = emailProblem(form.email, t);
   if (email) return email;
-  const code = codeProblem(form.code, t);
+  const code = needsCode && codeProblem(form.code, t);
   if (code) return code;
   if (form.password.length < PASSWORD_MIN) return { field: 'password', text: tooShort(t) };
 }
@@ -98,7 +98,7 @@ export const registrationBody = (form: Registration, t: T) => ({
   }),
   contactName: form.name.trim(),
   contactEmail: form.email.trim(),
-  verificationCode: form.code,
+  ...(form.code ? { verificationCode: form.code } : {}),
   password: form.password,
 });
 
@@ -107,6 +107,7 @@ export function registrationRefused(code: string, t: T): Problem | undefined {
   const reasons: Record<string, Problem> = {
     PASSWORD_TOO_SHORT: { field: 'password', text: tooShort(t) },
     该邮箱已注册: { field: 'email', text: t('这个邮箱已经注册过了，请直接登录，或者换一个邮箱。', 'This email address is already registered. Sign in, or use another one.') },
+    该邮箱有待接受的邀请: { field: 'email', text: t('这个邮箱已经收到邀请，请从邀请邮件里的链接注册。', 'This address has an invitation. Please use the link in that email.') },
     验证码错误: { field: 'code', text: t('验证码不对，请核对邮件里的数字。', 'The code is not correct. Check the digits in the email.') },
     '验证码已过期，请重新获取': { field: 'code', text: t('验证码已过期，请重新获取。', 'The code has expired. Get a new one.') },
     '验证码错误次数过多，请重新获取': { field: 'code', text: t('验证码输错太多次，请重新获取。', 'Too many wrong attempts. Get a new code.') },
