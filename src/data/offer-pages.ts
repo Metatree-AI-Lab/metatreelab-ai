@@ -1,5 +1,5 @@
 import { applyNote, whenOpen } from './apply';
-import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, prepayment, priceFrom, sharedPrice } from './enterprise';
+import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, prepayment, priceFrom, sharedPrice, sharedVpnCountries } from './enterprise';
 import { offerById } from './offers';
 import type { PageCopy } from './enterprise-pages';
 // Prices and rules come from enterprise.ts. No numbers are written out here.
@@ -31,6 +31,7 @@ export const vpnPage: Pages = {
         { name: '适合谁', cells: ['个人', '按人数开账号的团队', '需要固定 IP 或独用服务器的公司'] },
         { name: '账号', cells: ['一个人一个账号', '每个员工一个账号', `每个员工一个账号，最多 ${dedicated.seats} 个`] },
         { name: '服务器', cells: ['和其他客户共用', '和其他客户共用', '只给一家公司用'] },
+        { name: '服务器在哪里', cells: [`${sharedVpnCountries.zh}，随时换`, `${sharedVpnCountries.zh}，每人自己选`, '开通前和你们一起定一个地点'] },
         { name: '固定出口 IP', cells: ['没有', '没有', '有'] },
         { name: '按什么收费', cells: ['每人每月', '每个员工每月', '每台独享服务器每月'] },
         { name: '价格', cells: [`${sharedPrice} 起`, `${sharedPrice} 起`, dedicatedPrice] },
@@ -76,6 +77,7 @@ export const vpnPage: Pages = {
         { name: 'Who it suits', cells: ['One person', 'Teams buying accounts by headcount', 'Companies needing a fixed IP or their own server'] },
         { name: 'Accounts', cells: ['One personal account', 'One per employee', `One per employee, up to ${dedicated.seats}`] },
         { name: 'Server', cells: ['Shared with other customers', 'Shared with other customers', 'Your company only'] },
+        { name: 'Server locations', cells: [`${sharedVpnCountries.en}. Switch any time`, `${sharedVpnCountries.en}. Each person chooses`, 'One location, agreed with you before setup'] },
         { name: 'Fixed outbound IP', cells: ['No', 'No', 'Yes'] },
         { name: 'Charged', cells: ['Per person per month', 'Per employee per month', 'Per private server per month'] },
         { name: 'Price', cells: [`From ${sharedPrice}`, `From ${sharedPrice}`, dedicatedPrice] },
@@ -116,7 +118,7 @@ export const personalVpnPage: Pages = {
         { title: '同事也要用？', text: '那按人数买更合适，每人一个账号，有人离职还能收回来。', href: link.team, more: '看基础 VPN（团队）' },
       ],
     },
-    includes: { title: '买到的是什么', items: ['1 个账号，只给你一个人用', `你自己的一份配置，导入 VPN 应用就能连，支持 ${devices.zh}`, '服务器和区域出口跟其他客户共用', '不含固定出口 IP。对方要你报固定 IP 的话，要选企业专属 VPN'] },
+    includes: { title: '买到的是什么', items: ['1 个账号，只给你一个人用', `你自己的一份配置，导入 VPN 应用就能连，支持 ${devices.zh}`, `4 个国家的服务器都能连，随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用', '不含固定出口 IP。对方要你报固定 IP 的话，要选企业专属 VPN'] },
     steps: {
       title: '怎么开通',
       intro: applyNote.zh,
@@ -151,7 +153,7 @@ export const personalVpnPage: Pages = {
         { title: 'Colleagues need it too?', text: 'Buying by headcount fits better: one account each, and you can take one back when someone leaves.', href: link.team, more: 'See the team VPN' },
       ],
     },
-    includes: { title: 'What you get', items: ['1 account, for you alone', `Your own configuration to load into the VPN app on ${devices.en}`, 'A server and regional exit shared with other customers', 'No fixed outbound IP. If someone needs one from you, choose the dedicated VPN'] },
+    includes: { title: 'What you get', items: ['1 account, for you alone', `Your own configuration to load into the VPN app on ${devices.en}`, `Servers in 4 countries, and you can switch any time: ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP. If someone needs one from you, choose the dedicated VPN'] },
     steps: {
       title: 'Getting set up',
       intro: applyNote.en,
@@ -189,7 +191,7 @@ export const teamVpnPage: Pages = {
         { title: '客户要你们报固定 IP？', text: '这一款没有固定 IP，服务器也是共用的。有这个要求，请看企业专属 VPN。', href: link.dedicated, more: '看企业专属 VPN' },
       ],
     },
-    includes: { title: '每个席位包含什么', items: ['1 个员工账号，只给这位员工用', `1 份员工自己的配置，支持 ${devices.zh}`, '员工离职后席位可以收回，再分给别人', '服务器和区域出口跟其他客户共用，不含固定出口 IP'] },
+    includes: { title: '每个席位包含什么', items: ['1 个员工账号，只给这位员工用', `1 份员工自己的配置，支持 ${devices.zh}`, '员工离职后席位可以收回，再分给别人', `4 个国家的服务器，员工自己选、随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用，不含固定出口 IP'] },
     steps: {
       title: '怎么开通',
       intro: '先确认能开、价格也没问题，再充值。',
@@ -239,7 +241,7 @@ export const teamVpnPage: Pages = {
         { title: 'A client wants a fixed IP?', text: 'This one has no fixed IP and runs on shared servers. If you need one, look at the dedicated VPN.', href: link.dedicated, more: 'See the dedicated VPN' },
       ],
     },
-    includes: { title: 'What each seat includes', items: ['1 employee account, for that person only', `1 configuration of their own, for ${devices.en}`, 'The right to take the seat back and give it to someone else', 'A server and regional exit shared with other customers, without a fixed outbound IP'] },
+    includes: { title: 'What each seat includes', items: ['1 employee account, for that person only', `1 configuration of their own, for ${devices.en}`, 'The right to take the seat back and give it to someone else', `Servers in 4 countries, chosen by each employee and changed any time: ${sharedVpnCountries.en}`, 'Servers shared with other customers, without a fixed outbound IP'] },
     steps: {
       title: 'Getting set up',
       intro: 'You top up only after we confirm we can provide it and you are happy with the price.',

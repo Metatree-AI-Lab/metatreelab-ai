@@ -112,6 +112,8 @@ export const auTerm = {
   en: `${australianMonths}-month minimum, with ${australianPrepaid} paid upfront.`,
 };
 
+/** Where the shared VPNs have servers. Everyone can use all of them and change at any time. */
+export const sharedVpnCountries = { zh: '新加坡、日本、韩国、澳洲', en: 'Singapore, Japan, South Korea and Australia' } as const;
 export function sharedVpnQuote(lang: Locale) {
   return lang === 'zh' ? `${sharedPrice} / 人 / 月起` : `From ${sharedPrice} per person per month`;
 }

@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { PlanId } from './api';
+import { vpnRegion } from './text';
 import type { Tools } from './types';
 import { Copy, Facts, None, useLang } from './ui';
 
 /** Kept on this page only: never in storage, and the QR code is drawn here. */
 export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const path = `/business/${plan}/access`;
   const [available, setAvailable] = useState<boolean>();
+  /** Countries of a shared plan; empty for a dedicated one, which has a single server. */
+  const [regions, setRegions] = useState<string[]>([]);
+  const [region, setRegion] = useState('');
   const [config, setConfig] = useState<Issued>();
   useEffect(() => {
-    tools.request<{ authorized: boolean }>(path).then(access => setAvailable(access.authorized), () => setAvailable(false));
+    tools.request<{ authorized: boolean; region?: string | null; regions?: string[] }>(path).then(access => {
+      const open = access.regions ?? [];
+      setRegions(open);
+      setRegion(open.includes(access.region ?? '') ? access.region! : open[0] ?? '');
+      setAvailable(access.authorized);
+    }, () => setAvailable(false));
   }, [tools.request, path]);
 
   async function issue(again: boolean) {
@@ -21,11 +30,21 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
     })) return;
     await tools.act(async () => {
       setConfig(undefined);
-      setConfig(await tools.request<Issued>(path + (again ? '/reissue' : ''), 'POST'));
+      setConfig(await tools.request<Issued>(path + (again ? '/reissue' : ''), 'POST', region ? { region } : undefined));
     });
   }
   if (!available) return <Facts rows={[[t('VPN 配置', 'VPN configuration'), available === undefined ? t('正在读取…', 'Loading…') : <None />]]} />;
+  /** The account stays the same, so nothing that is already set up stops working. */
+  async function change(next: string) {
+    const before = region;
+    setRegion(next);
+    if (config && !await tools.act(async () => setConfig(await tools.request<Issued>(path, 'POST', { region: next })))) setRegion(before);
+  }
   return <>
+    {regions.length > 0 && <div className="mp-form">
+      <label>{t('国家', 'Country')}<select name="region" value={region} disabled={tools.busy} onChange={event => change(event.target.value)}>{regions.map(one => <option key={one} value={one}>{vpnRegion(one, lang)}</option>)}</select></label>
+      <p className="mp-small">{t('随时可以换国家，不用重新生成配置。', 'You can switch country at any time without creating a new configuration.')}</p>
+    </div>}
     <div className="mp-actions-left">
       {!config && <button type="button" className="mp-button mp-main" disabled={tools.busy} onClick={() => issue(false)}>{t('获取我的配置', 'Get my configuration')}</button>}
       <button type="button" className="mp-button" disabled={tools.busy} onClick={() => issue(true)}>{t('重新生成', 'Create new one')}</button>
@@ -33,10 +52,12 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
     {config && <>
       <p>{t('这份配置只给你自己用，不要转发给别人。', 'This is for you only. Do not pass it on.')}</p>
       {config.subscription ? <>
-        <p>{t('用这个链接导入一次就行。以后换服务器，在 VPN 应用里点更新就能拿到新地址。', 'Import this link once. When a server changes, update it in your VPN app to get the new address.')}</p>
+        <p>{regions.length > 0
+          ? t('用这个链接导入一次就行。所有国家都在里面，在 VPN 应用里直接选。以后换服务器，点更新就能拿到新地址。', 'Import this link once. It has every country, and you choose one in your VPN app. When a server changes, update it there to get the new address.')
+          : t('用这个链接导入一次就行。以后换服务器，在 VPN 应用里点更新就能拿到新地址。', 'Import this link once. When a server changes, update it in your VPN app to get the new address.')}</p>
         <Import link={config.subscription} open={'hiddify://import/' + config.subscription} openLabel={t('在 Hiddify 里打开', 'Open in Hiddify')} />
         <details>
-          <summary>{t('应用不支持更新链接？只导入这一台服务器', 'Your app cannot update a link? Import this one server')}</summary>
+          <summary>{region ? t(`应用不支持更新链接？只导入${vpnRegion(region, lang)}这一台`, `Your app cannot update a link? Import only ${vpnRegion(region, lang)}`) : t('应用不支持更新链接？只导入这一台服务器', 'Your app cannot update a link? Import this one server')}</summary>
           <p>{t('换服务器后，用这种方式导入的要回来重新获取。', 'If the server changes, come back and get a new one.')}</p>
           <Single link={config.credential} />
         </details>

@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { enterpriseServices } from '../../data/enterprise';
+import { enterpriseServices, sharedVpnCountries } from '../../data/enterprise';
 import type { AdminPlan, PlanId } from './api';
 import Access from './VpnAccess';
 import { allPlans, applyText, contactHref, dateTime, duration, money, planName, stateName, vpnRegion } from './text';
@@ -46,11 +46,11 @@ function Plan({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
         <Facts rows={[
           [t('到期日', 'End date'), validUntil ? dateTime(validUntil, lang) : <None />],
           [t('月费', 'Monthly price'), money(plan.unitCents) + (team ? t(' / 席', ' per seat') : '')],
-          [t('地区', 'Region'), region ? vpnRegion(region, lang) : <None />],
+          own || team ? [t('可选国家', 'Countries'), sharedVpnCountries[lang]] : [t('地区', 'Region'), region ? vpnRegion(region, lang) : <None />],
           ...(own ? [] : [[t('席位', 'Seats'), t(`已占用 ${seats.length} / ${plan.seats}`, `${seats.length} of ${plan.seats} in use`)] as [string, string]]),
         ]} />
-        {own ? <p>{t('一个人用一个账号，和其他客户共用服务器，没有固定 IP。', 'One account for one person, on a server shared with other customers, without a fixed IP.')}</p> : team
-          ? <p>{t('共享服务器和区域出口，按员工人数购买席位。', 'A shared server and regional exit, with one seat per employee.')} {t('没有专属网关和固定 IP。', 'There is no dedicated gateway or fixed IP.')}</p>
+        {own ? <p>{t('一个人用一个账号，和其他客户共用服务器，没有固定 IP。', 'One account for one person, on servers shared with other customers, without a fixed IP.')}</p> : team
+          ? <p>{t('和其他客户共用服务器，没有固定 IP。按员工人数买席位，每个人自己选国家，随时能换。', 'Servers shared with other customers, without a fixed IP. One seat per employee, and each person chooses a country and can switch at any time.')}</p>
           : <ul className="mp-points">{dedicated.included[lang].map(line => <li key={line}>{line}</li>)}</ul>}
         {!own && <button type="button" className="mp-link" onClick={() => tools.go({ view: 'staff' })}>{t('管理员工席位', 'Manage employee seats')} →</button>}
       </Card>
@@ -120,11 +120,12 @@ function Open({ id, plan: { plan, seats, suspended, regions, gateway }, balance,
   </div>;
   if (!regions?.length) return <><p>{applyText(t)}</p><a className="mp-button mp-main" href={contactHref(lang, id)}>{t('联系我们开通', 'Request this plan')}</a></>;
 
+  // Shared plans work in every country; the person chooses one when getting the configuration.
   const region = regions.includes(chosen) ? chosen : regions[0];
   const failed = gateway?.state === 'failed';
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    const name = `${planName(id, lang)} · ${vpnRegion(region, lang)}`;
+    const name = planName(id, lang) + (shared ? '' : ' · ' + vpnRegion(region, lang));
     if (await tools.ask({
       title: t(`开通${name}？`, `Open ${name}?`),
       body: shared ? t(`现在从余额扣 ${money(cost)}，用一个月。`, `${money(cost)} is taken from your balance now for one month.`)
@@ -141,7 +142,7 @@ function Open({ id, plan: { plan, seats, suspended, regions, gateway }, balance,
         : t('上次没有开通成功，没有扣款，冻结的钱已退回余额。可以再试一次。', 'The last setup failed. You were not charged, and the held money is back in your balance. You can try again.')}</p>}
       <p>{shared ? t('从余额扣一个月费用，马上开通，到期自动续费。', 'One month is taken from your balance and the plan opens right away. It renews automatically.')
         : t('先冻结一个月费用，自动部署专属网关，开通成功才扣款，之后到期自动续费。', 'One month is held while your gateway is set up, and charged once it works. It then renews automatically.')}</p>
-      <label>{t('地区', 'Region')}<select name="region" value={region} onChange={event => setChosen(event.target.value)}>{regions.map(one => <option key={one} value={one}>{vpnRegion(one, lang)}</option>)}</select></label>
+      {shared ? <p>{t(`开通后每个人自己选国家，随时能换：${sharedVpnCountries.zh}。`, `Each person then chooses a country and can switch at any time: ${sharedVpnCountries.en}.`)}</p> : <label>{t('地区', 'Region')}<select name="region" value={region} onChange={event => setChosen(event.target.value)}>{regions.map(one => <option key={one} value={one}>{vpnRegion(one, lang)}</option>)}</select></label>}
       {team && <label>{t('席位数量', 'Number of seats')}<input type="number" min={least} step="1" inputMode="numeric" required value={count} onChange={event => setCount(event.target.value)} /></label>}
       {valid && <Shortage need={cost} balance={balance} topUp={() => tools.go({ view: 'topups' })} />}
       <button className="mp-button mp-main" disabled={tools.busy || (valid && balance < cost)}>{(failed ? t('重试开通', 'Try again') : t('开通一个月', 'Open for one month')) + (valid ? ' · ' + money(cost) : '')}</button>

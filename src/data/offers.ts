@@ -1,6 +1,6 @@
 import type { Locale } from '../config/site';
 import type { Offering } from './apply';
-import { aiMembership, aiPriceFrom, australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, sharedPrice } from './enterprise';
+import { aiMembership, aiPriceFrom, australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, sharedPrice, sharedVpnCountries } from './enterprise';
 
 type Text = Record<Locale, string>;
 export type OfferId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn' | 'cloud-mac' | 'dedicated-mac' | 'ai-membership';
@@ -32,8 +32,8 @@ export const offers: Offer[] = [
     title: name('basic-vpn'),
     line: { zh: '自己一个人用，一个账号，不用填公司名', en: 'One account just for you, with no company name needed' },
     includes: {
-      zh: ['1 个只归你用的账号', '服务器和其他客户共用', '不含固定出口 IP'],
-      en: ['1 account that is yours alone', 'Servers shared with other customers', 'No fixed outbound IP'],
+      zh: ['1 个只归你用的账号', `4 个国家的服务器随时换：${sharedVpnCountries.zh}`, '服务器和其他客户共用', '不含固定出口 IP'],
+      en: ['1 account that is yours alone', `Switch between servers in ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP'],
     },
     price: from,
     per: { zh: '每人每月', en: 'per person per month' },
@@ -45,8 +45,8 @@ export const offers: Offer[] = [
     title: name('team-vpn'),
     line: { zh: '给团队用，员工一人一个账号，离职可以收回', en: 'For teams: one account per employee, taken back when they leave' },
     includes: {
-      zh: ['几个人用就买几个席位', '服务器和其他客户共用', '不含固定出口 IP'],
-      en: ['One seat for each person who needs it', 'Servers shared with other customers', 'No fixed outbound IP'],
+      zh: ['几个人用就买几个席位', `4 个国家的服务器随时换：${sharedVpnCountries.zh}`, '服务器和其他客户共用', '不含固定出口 IP'],
+      en: ['One seat for each person who needs it', `Switch between servers in ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP'],
     },
     price: from,
     per: { zh: '每个员工每月', en: 'per employee per month' },
