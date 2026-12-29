@@ -16,22 +16,22 @@ const copy = locale === 'zh'
   ? {
       sectionLabel: '/ PROPERTY MARKETING',
       title: 'AI 驱动的澳洲房产营销。',
-      subtitle: '我们懂澳洲房地产销售的节奏（off-the-plan、display suite、settlement），也懂华人买家市场。从开发商主站到单楼盘着陆页、品牌视觉、广告页、长期运维，一站式交付。',
+      subtitle: '我们懂澳洲房产销售的节奏，从楼花（off-the-plan）、样板间到交割，也懂华人买家市场。从开发商主站到单楼盘着陆页、品牌视觉、广告页、长期运维，一站式交付。',
       servicesHeading: '/ SERVICES — 房产营销服务',
       caseHeading: '/ CASE — 代表作品',
       caseName: 'Forma Property',
       caseDesc: '悉尼一家房地产开发商集团的主站。编辑级极简风，商业 + 住宅项目集合展示，面向投资人和高净值买家的品牌定位。',
       caseView: '查看案例 →',
-      pitchHeading: '/ AI 生成 PITCH DECK',
+      pitchHeading: '/ AI 生成的路演 PPT',
       pitchName: 'LandIQ Pitch Deck',
-      pitchDesc: '一份 18 页的 AI 房产开发平台投资者 Pitch Deck — 使用我们的 AI 营销物料服务设计和交付。点击查看完整交互式演示。',
-      pitchCta: '查看 Pitch Deck →',
+      pitchDesc: '一份 18 页的 AI 房产开发平台投资者路演 PPT，使用我们的 AI 营销物料服务设计和交付。点击查看完整页面。',
+      pitchCta: '查看路演 PPT →',
       industryHeading: '/ WHY METATREE — 我们懂澳洲房产',
       industryItems: [
-        { label: '销售节奏', text: '熟悉 off-the-plan / display suite / settlement 的全流程时间线' },
-        { label: '合规', text: '了解 Fair Trading / VOI / Privacy Act 的营销合规要求' },
+        { label: '销售节奏', text: '熟悉从楼花、样板间到交割的全流程时间线' },
+        { label: '合规', text: '了解 Fair Trading、VOI、Privacy Act 对营销的合规要求' },
         { label: '双语', text: '原生支持英文主流市场 + 华人买家市场的双语运营（母公司匠人学院在华语市场运营 5+ 年）' },
-        { label: '技术', text: '把做 AI 的工程师偏执带进房产网站 — 页面加载快、SEO 友好、CRM 对接稳' },
+        { label: '技术', text: '把做 AI 的工程师较真劲带进房产网站 — 页面加载快、SEO 友好、CRM 对接稳' },
       ],
       deliverables: '交付内容',
     }
@@ -61,7 +61,7 @@ const copy = locale === 'zh'
 const propertyServices = servicesByTrack.property;
 
 const description = locale === 'zh'
-  ? 'AI 驱动的澳洲房产营销：开发商主站、楼盘专属页、品牌视觉、广告着陆页、长期 retainer。懂 off-the-plan 节奏，懂华人买家市场。'
+  ? 'AI 驱动的澳洲房产营销：开发商主站、楼盘专属页、品牌视觉、广告着陆页、长期营销合作。懂楼花销售的节奏，懂华人买家市场。'
   : 'AI-powered property marketing for Australia: developer sites, single-project landing pages, brand identity, ad pages, retainers. We know the off-the-plan rhythm and the Chinese buyer market.';
 
 const propertySchema = buildItemList(
@@ -83,7 +83,7 @@ const propertySchema = buildItemList(
     title={copy.title}
     subtitle={copy.subtitle}
     variant="editorial"
-    eyebrow={locale === 'zh' ? 'AUSTRALIAN PROPERTY / 编辑级展示 + 转化页面' : 'AUSTRALIAN PROPERTY / Editorial presence + conversion pages'}
+    eyebrow={locale === 'zh' ? '好看的展示，也能收集买家线索' : 'AUSTRALIAN PROPERTY / Editorial presence + conversion pages'}
     metaItems={[
       locale === 'zh' ? '开发商主站' : 'Developer websites',
       locale === 'zh' ? '楼盘着陆页' : 'Project landing pages',
@@ -91,7 +91,7 @@ const propertySchema = buildItemList(
     ]}
     railItems={
       locale === 'zh'
-        ? ['懂 launch 到 settlement 的销售节奏', '懂品牌展示，也懂 CRM 与投放转化', '不是模板站，而是可销售的项目叙事']
+        ? ['懂从开盘到交割的销售节奏', '懂品牌展示，也懂 CRM 与投放转化', '不套模板，把项目的故事讲清楚']
         : ['Built around launch-to-settlement sales rhythm', 'Brand presentation and CRM conversion in one system', 'Not template sites, but sales-ready project narratives']
     }
   />

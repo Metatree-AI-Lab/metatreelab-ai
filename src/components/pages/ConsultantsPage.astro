@@ -340,7 +340,7 @@ const capabilityGroups: Array<{
         label: 'Tableau',
         explain: {
           en: 'The world-leading BI tool — turns raw numbers into interactive dashboards executives actually look at. Acquired by Salesforce for $15.7 billion.',
-          zh: '全球领先的商业智能工具——把原始数据变成高管真正会看的交互式 dashboard。Salesforce 以 157 亿美元收购。',
+          zh: '全球领先的商业智能工具——把原始数据变成高管真正会看的交互式看板。Salesforce 以 157 亿美元收购。',
         },
       },
     ],
@@ -376,16 +376,16 @@ const capabilityGroups: Array<{
 const fde = locale === 'zh'
   ? {
       label: '/ DELIVERY MODEL — FORWARD DEPLOYED',
-      role: 'Forward Deployment Engineer',
+      role: '驻场工程师',
       tagline: '每一个真正上线的 AI 部署，背后都是这个角色。',
-      body: 'AI deployment 现在最火，但大多数项目都卡在"demo 能跑"到"团队天天在用"之间。Forward Deployment Engineer（驻场工程师）就是来填平这道鸿沟的：一名工程师驻进你的团队，把 AI 接进你真实的系统和工作流，做生产级加固，一直陪到它稳定运行，再交接给你。不是顾问、不是外包——是和你并肩把东西干上线的工程师。',
+      body: 'AI 落地现在最火，但大多数项目都卡在"演示能跑"到"团队天天在用"之间。驻场工程师就是来填平这道鸿沟的：一名工程师驻进你的团队，把 AI 接进你真实的系统和工作流，做生产级加固，一直陪到它稳定运行，再交接给你。不是顾问、不是外包——是和你并肩把东西干上线的工程师。',
       points: [
         '驻场你的团队，远程为主，墨尔本 / 悉尼可现场',
         '把 AI 接进真实系统：CRM、ERP、数据仓库、内部 API',
-        '生产级加固：评估基建、护栏、可观测性、成本管控',
+        '生产级加固：评估体系、安全护栏、可观测性、成本管控',
         '交接到你团队能自己维护，而不是制造依赖',
       ],
-      rate: 'AUD 160+/小时 · 或按月驻场 retainer',
+      rate: 'AUD 160+/小时 · 或按月驻场',
       rateLabel: '起',
       ctaPrimary: '聊聊你的 AI 部署',
       ctaSecondary: '看 AI 部署服务',
@@ -413,7 +413,7 @@ const cityCounts = new Set(sorted.map((c) => c.city.en));
 const metaItems = [
   `${sorted.length} ${locale === 'zh' ? '位顾问' : 'consultants'}`,
   `${cityCounts.size} ${locale === 'zh' ? '座澳洲城市' : 'AU cities'}`,
-  locale === 'zh' ? 'AI · Cloud · Security · Property' : 'AI · Cloud · Security · Property',
+  locale === 'zh' ? 'AI · 云 · 安全 · 房产' : 'AI · Cloud · Security · Property',
 ];
 
 function formatRates(rates: ConsultantRate[]): string {

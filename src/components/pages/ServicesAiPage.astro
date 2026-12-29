@@ -17,10 +17,10 @@ const copy = locale === 'zh'
   ? {
       sectionLabel: '/ AI SYSTEMS',
       title: '做 AI，或把 AI 用进你的团队。',
-      subtitle: '两条 Track：Build（定制开发，单价高，周期长）+ Adopt（落地实施，短周期，现金流引擎）。两条都有母公司产品作为真实证据。',
-      buildHeading: '/ BUILD TRACK — 定制 AI 开发',
+      subtitle: '两种做法：一种是为你定制开发 AI 系统，一种是把现成的 AI 工具装进团队、教会大家用。两种我们自己都在用，母公司的线上产品就是证据。',
+      buildHeading: '/ BUILD — 定制 AI 开发',
       buildSub: '给技术决策人的深度工程交付。每个服务都有线上产品支撑。',
-      adoptHeading: '/ ADOPT TRACK — 把 AI 装进团队',
+      adoptHeading: '/ ADOPT — 把 AI 装进团队',
       adoptSub: '给业务决策人的快速落地交付。搭建 + 培训一体化。',
       proofHeading: '/ PROOF — 能力 × 证据',
       proofDesc: '我们说的每项能力，都有线上运营的产品作为证据。',
@@ -31,7 +31,7 @@ const copy = locale === 'zh'
   : {
       sectionLabel: '/ AI SYSTEMS',
       title: 'Build AI. Or adopt AI into your team.',
-      subtitle: 'Two tracks: Build (custom engineering, high ticket, long cycle) and Adopt (installation + enablement, short cycle, cashflow engine). Both anchored in live parent-company products.',
+      subtitle: 'Two ways to work with us: Build, where we engineer a custom AI system for you, and Adopt, where we set up existing AI tools and teach your team to use them. We do both ourselves, in our parent company’s live products.',
       buildHeading: '/ BUILD TRACK — Custom AI engineering',
       buildSub: 'Deep engineering delivery for technical decision-makers. Every service is backed by a live product.',
       adoptHeading: '/ ADOPT TRACK — Install AI into your team',
@@ -47,24 +47,24 @@ const buildServices = servicesByTrack.build;
 const adoptServices = servicesByTrack.adopt;
 
 const description = locale === 'zh'
-  ? 'AI Build Track（RAG / Agent / LLM 应用 / 平台工程）+ AI Adopt Track（Claude Cowork / OpenClaw / 工作流自动化）。每条 Track 都有线上产品作证。'
+  ? '定制 AI 开发（RAG、Agent、LLM 应用、平台工程），以及 AI 落地与培训（Claude Cowork、OpenClaw、工作流自动化）。两类服务都有线上产品作证。'
   : 'AI Build Track (RAG, agents, LLM apps, platform engineering) + AI Adopt Track (Claude Cowork, OpenClaw, workflow automation). Both tracks anchored in live products.';
 
 const aiServicesSchema = buildItemList(
-  locale === 'zh' ? 'AI Build + AI Adopt 服务' : 'AI Build + AI Adopt Services',
+  locale === 'zh' ? 'AI 定制开发与落地服务' : 'AI Build + AI Adopt Services',
   [...buildServices, ...adoptServices],
   (s) => buildService(s, locale),
 );
 
 const proofMatrix = locale === 'zh'
   ? [
-      { capability: 'RAG 与上下文工程', proof: 'training-rag · LangChain · pgvector on Lambda' },
+      { capability: 'RAG 与上下文工程', proof: 'training-rag · LangChain · pgvector（跑在 AWS Lambda 上）' },
       { capability: '多租户 AI SaaS', proof: 'SigmaQ · 4 档 Stripe · LMS 集成' },
       { capability: 'Agent 编排', proof: 'Agent-Skills · MCP · 3 款线上 Chrome AI 扩展' },
-      { capability: 'AI 内容自动化', proof: 'uni-course-architect · Bootcamp Pipeline' },
-      { capability: 'Claude Code 实战', proof: '团队每天用 Claude Code 给 JR Academy 发货' },
-      { capability: 'OpenClaw 部署', proof: 'Agent-first 框架 · 原生微信 / 飞书集成' },
-      { capability: 'AWS AI Infra', proof: '10+ Lambda 微服务 · Terraform IaC' },
+      { capability: 'AI 内容自动化', proof: 'uni-course-architect · 课程内容自动生成' },
+      { capability: 'Claude Code 实战', proof: '团队每天用 Claude Code 开发匠人学院的产品' },
+      { capability: 'OpenClaw 部署', proof: '以 Agent 为核心的框架 · 原生微信 / 飞书集成' },
+      { capability: 'AWS AI 基础设施', proof: '10+ Lambda 微服务 · 用 Terraform 管理基础设施' },
     ]
   : [
       { capability: 'RAG & Context Engineering', proof: 'training-rag · LangChain · pgvector on Lambda' },
@@ -89,15 +89,15 @@ const proofMatrix = locale === 'zh'
     title={copy.title}
     subtitle={copy.subtitle}
     variant="split"
-    eyebrow={locale === 'zh' ? 'BUILD + ADOPT / 双引擎服务结构' : 'BUILD + ADOPT / Two-track delivery model'}
+    eyebrow={locale === 'zh' ? '定制开发，也帮团队用起来' : 'BUILD + ADOPT / Two-track delivery model'}
     metaItems={[
-      `${buildServices.length} ${locale === 'zh' ? '个 Build 服务' : 'Build services'}`,
-      `${adoptServices.length} ${locale === 'zh' ? '个 Adopt 服务' : 'Adopt services'}`,
-      locale === 'zh' ? '真实产品背书' : 'Live product receipts',
+      `${buildServices.length} ${locale === 'zh' ? '项定制开发' : 'Build services'}`,
+      `${adoptServices.length} ${locale === 'zh' ? '项落地与培训' : 'Adopt services'}`,
+      locale === 'zh' ? '有线上产品作证' : 'Live product receipts',
     ]}
     railItems={
       locale === 'zh'
-        ? ['Build 面向技术决策人', 'Adopt 面向业务团队', '两条线都能接到生产交付']
+        ? ['定制开发：适合有技术负责人的团队', '落地培训：适合业务团队', '两种都做到正式上线为止']
         : ['Build is for technical buyers', 'Adopt is for operational teams', 'Both tracks end in production delivery']
     }
   />

@@ -4,7 +4,7 @@ import PageHero from '../ui/PageHero.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import ProjectThumbnail from '../ui/ProjectThumbnail.astro';
 import { localizedHref, type Locale } from '../../config/site';
-import { projects, type ProjectEntry } from '../../data/projects';
+import { projects, tagLabel, type ProjectEntry } from '../../data/projects';
 import { buildItemList, buildCreativeWork } from '../../lib/schema';
 
 interface Props {
@@ -81,7 +81,7 @@ const workSchema = buildItemList(
     ]}
     railItems={
       locale === 'zh'
-        ? ['不是概念稿，默认展示已交付项目', 'AI 系统和 property work 会并列出现', '每个项目都能继续下钻到详情页']
+        ? ['不是概念稿，都是已交付的项目', 'AI 系统和房产项目放在一起看', '每个项目都能点进去看详情']
         : ['This page favors shipped work over concept art', 'AI systems and property work sit side by side', 'Each project can be explored in a dedicated detail page']
     }
   />
@@ -121,7 +121,7 @@ const workSchema = buildItemList(
 
               <div class="work-card__body">
                 <div class="work-card__tags">
-                  {p.tags.map((t) => (
+                  {p.tags.map((tag) => tagLabel(tag, locale)).map((t) => (
                     <span class="work-card__tag">{t}</span>
                   ))}
                 </div>

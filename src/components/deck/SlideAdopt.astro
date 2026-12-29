@@ -2,7 +2,7 @@
 import type { Locale } from '../../config/site';
 import { useTranslations } from '../../i18n/index';
 import { deckSlides } from '../../data/deck';
-import { services } from '../../data/services';
+import { durationLabel, services } from '../../data/services';
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -20,13 +20,13 @@ const adoptServices = services.filter(s => s.track === 'adopt');
   <div class="adopt-grid">
     {adoptServices.map((svc) => (
       <div class="adopt-card deck-card" data-deck-reveal>
-        {svc.flagship && <span class="adopt-flag">FLAGSHIP</span>}
+        {svc.flagship && <span class="adopt-flag">{locale === 'zh' ? '主打' : 'FLAGSHIP'}</span>}
         <h3 class="adopt-name">{svc.title[locale]}</h3>
         <p class="adopt-desc">{svc.subtitle[locale]}</p>
         <div class="adopt-meta">
-          <span class="adopt-dur">{svc.duration}</span>
+          <span class="adopt-dur">{durationLabel(svc, locale)}</span>
           <div class="adopt-tags">
-            {svc.tags.slice(0, 3).map((tag) => (
+            {svc.tags.filter(tag => tag !== 'flagship' && tag !== 'retainer').slice(0, 3).map((tag) => (
               <span class="adopt-tag">{tag}</span>
             ))}
           </div>

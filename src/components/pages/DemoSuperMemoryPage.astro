@@ -29,7 +29,7 @@ const copy = zh
       sectionLabel: '/ DEMO — AI 超级记忆系统',
       title: '全员汇报给 AI，AI 反过来给每个人派活——一个会指挥的企业大脑。',
       subtitle:
-        '左边是架构：大家每天的进展先汇报给 AI，沉淀成「企业长期记忆」；AI 再综合全员情况，主动给每个人派下一步任务（还会说明为什么），也能随时被追问。先点「模拟全员今日汇报」，再让 AI 派工。',
+        '左边是架构：大家每天的进展先汇报给 AI，沉淀成「企业长期记忆」；AI 再综合全员情况，主动给每个人派下一步任务（还会说明为什么），也能随时被追问。先点「让全员汇报今天的进展」，再让 AI 派工。',
       plTeam: '全员',
       plBrain: '企业大脑',
       plLlm: 'LLM 长期记忆',
@@ -55,14 +55,14 @@ const copy = zh
       divAssign: '② 分配工作 · AI 派工',
       divRecall: '③ 追问检索',
       memoryCount: (n: number) => `已记忆 ${n} 条`,
-      feedEmpty: '还没有记忆。点下方「模拟全员今日汇报」，看 AI 把每个人的进展记下来。',
-      reportBtn: '▶ 模拟全员今日汇报',
+      feedEmpty: '还没有记忆。点下方「让全员汇报今天的进展」，看 AI 把每个人的进展记下来。',
+      reportBtn: '▶ 让全员汇报今天的进展',
       reporting: '汇报中…',
       askLabel: '现在随便追问 ▾',
       youLabel: '你',
       sourceLabel: '记忆来源',
       restart: '↺ 重新开始',
-      disclaimer: '演示用模拟数据 · 真实部署会接入你的日报 / IM / 周报系统',
+      note: '接到你公司后，读的是你们的日报、周报和聊天记录',
       explainLabel: '/ 这套系统解决什么',
       explainTitle: '一个会记忆、也会指挥的企业大脑',
       explainPoints: [
@@ -73,13 +73,13 @@ const copy = zh
       ],
       ctaTryYours: '想把它接到你团队的日报和聊天记录上？',
       ctaBtn: '聊聊怎么接入',
-      backToHub: '← 回到所有 Demo',
+      backToHub: '← 回到全部在线体验',
     }
   : {
       sectionLabel: '/ DEMO — AI Super-Memory System',
       title: 'Everyone reports to the AI — and the AI assigns the work back. A brain that runs the company.',
       subtitle:
-        'On the left, the architecture: daily updates flow into the AI as long-term company memory; the AI then reads the whole picture and assigns each person their next task (with the reason), and can be queried any time. Click “Simulate today’s reports”, then let the AI assign tasks.',
+        'On the left, the architecture: daily updates flow into the AI as long-term company memory; the AI then reads the whole picture and assigns each person their next task (with the reason), and can be queried any time. Click “Collect today’s reports”, then let the AI assign tasks.',
       plTeam: 'Team',
       plBrain: 'Company brain',
       plLlm: 'LLM long-term memory',
@@ -105,14 +105,14 @@ const copy = zh
       divAssign: '② Assign work · AI dispatch',
       divRecall: '③ Recall & ask',
       memoryCount: (n: number) => `${n} memories stored`,
-      feedEmpty: 'No memories yet. Click “Simulate today’s reports” below and watch the AI remember everyone’s updates.',
-      reportBtn: '▶ Simulate today’s reports',
+      feedEmpty: 'No memories yet. Click “Collect today’s reports” below and watch the AI remember everyone’s updates.',
+      reportBtn: '▶ Collect today’s reports',
       reporting: 'Reporting…',
       askLabel: 'Now ask anything ▾',
       youLabel: 'You',
       sourceLabel: 'From memory',
       restart: '↺ Start over',
-      disclaimer: 'Demo with sample data · a real deployment connects your reports / chat / standups',
+      note: 'Set up for your company, it reads your own reports, chat and stand-ups',
       explainLabel: '/ What this solves',
       explainTitle: 'A company brain that both remembers and directs',
       explainPoints: [
@@ -230,11 +230,11 @@ const contactHref = localizedHref('/contact/', locale);
 const hubHref = localizedHref('/demo/', locale);
 
 const description = zh
-  ? '在线体验 AI 超级记忆系统：全员日报汇报给 AI 形成企业长期记忆，任何人可随时追问并溯源。模拟演示。'
-  : 'Try an AI super-memory system: everyone’s daily reports build a long-term company memory anyone can query with sources. Simulated demo.';
+  ? '在线体验 AI 超级记忆系统：全员日报汇报给 AI 形成企业长期记忆，任何人可随时追问并溯源。'
+  : 'Try an AI super-memory system: everyone’s daily reports build a long-term company memory anyone can query with sources.';
 ---
 
-<BaseLayout title={zh ? 'Demo · AI 超级记忆系统' : 'Demo · AI Super-Memory System'} description={description} locale={locale}>
+<BaseLayout title={zh ? '在线体验 · AI 超级记忆系统' : 'Demo · AI Super-Memory System'} description={description} locale={locale}>
   <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
 
   <section class="sm">
@@ -318,7 +318,7 @@ const description = zh
           </div>
 
           <footer class="sm__appfoot">
-            <span class="sm__disclaimer">⚠︎ {copy.disclaimer}</span>
+            <span class="sm__note">{copy.note}</span>
             <button class="sm__restart" id="sm-restart" type="button" hidden>{copy.restart}</button>
           </footer>
         </div>
@@ -895,7 +895,7 @@ const description = zh
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
     padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-hairline);
   }
-  .sm__disclaimer { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
+  .sm__note { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
   .sm__restart { font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary); background: none; border: none; cursor: pointer; }
   .sm__restart:hover { color: var(--brand-primary); }
 

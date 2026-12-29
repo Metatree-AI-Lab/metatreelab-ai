@@ -16,7 +16,7 @@ const copy = locale === 'zh'
   ? {
       sectionLabel: '/ CONTACT',
       title: '聊聊你的 AI 项目。',
-      subtitle: '不卖 slides，不讲故事。告诉我们你要解决什么问题，一周内给你回复 + 下一步建议。',
+      subtitle: '不甩 PPT，不讲故事。告诉我们你要解决什么问题，一周内回复你，并给出下一步建议。',
       formHeading: '/ SEND A BRIEF',
       nameLabel: '姓名',
       emailLabel: '邮箱',
@@ -24,9 +24,9 @@ const copy = locale === 'zh'
       interestLabel: '感兴趣的服务',
       interestOptions: [
         { value: '', label: '— 请选择 —' },
-        { value: 'ai-build', label: 'AI Build Track（RAG / Agent / LLM 应用）' },
-        { value: 'ai-adopt', label: 'AI Adopt Track（Claude Cowork / OpenClaw / 工作流）' },
-        { value: 'property', label: 'Property Marketing（开发商网站 / 楼盘页）' },
+        { value: 'ai-build', label: 'AI 定制开发（RAG / Agent / LLM 应用）' },
+        { value: 'ai-adopt', label: 'AI 落地与培训（Claude Cowork / OpenClaw / 工作流）' },
+        { value: 'property', label: '房产营销（开发商网站 / 楼盘页）' },
         { value: 'enterprise-services', label: '企业服务（VPN / 远程 Mac / AI 模型支持）' },
         { value: 'other', label: '其他 / 还不确定' },
       ],
@@ -35,7 +35,7 @@ const copy = locale === 'zh'
       submit: '发送',
       submitting: '发送中…',
       bookHeading: '/ OR BOOK A CALL',
-      bookDesc: '更喜欢直接聊？约一个 30 分钟的 intro 通话。',
+      bookDesc: '更喜欢直接聊？约一个 30 分钟的电话。',
       bookCta: '预约 30 分钟通话 →',
       emailHeading: '/ EMAIL US',
       emailCta: '发邮件给我们',
@@ -72,7 +72,7 @@ const API_URL = 'https://api.jiangren.com.au/business-inquiry';
 const thanksUrl = locale === 'zh' ? '/zh/thanks/' : '/thanks/';
 
 const description = locale === 'zh'
-  ? '描述你要解决的 AI 问题——一周内回复 + 下一步建议。墨尔本和阿德莱德设有办公室，远程交付澳洲与亚太市场。'
+  ? '描述你要解决的 AI 问题——一周内回复，并给出下一步建议。墨尔本和阿德莱德设有办公室，远程交付澳洲与亚太市场。'
   : 'Describe the AI problem you need solved — we reply within a week with a scoped next step. Offices in Melbourne and Adelaide; remote delivery across AU + APAC.';
 
 const contactSchema = [
@@ -93,7 +93,7 @@ const contactSchema = [
     title={copy.title}
     subtitle={copy.subtitle}
     variant="split"
-    eyebrow={locale === 'zh' ? 'START WITH A BRIEF / 先说问题，再谈方案' : 'START WITH A BRIEF / Problem first, proposal second'}
+    eyebrow={locale === 'zh' ? '先说问题，再谈方案' : 'START WITH A BRIEF / Problem first, proposal second'}
     metaItems={[
       locale === 'zh' ? '一周内回复' : 'Reply within a week',
       locale === 'zh' ? '可约 30 分钟通话' : '30-min intro call available',
@@ -101,7 +101,7 @@ const contactSchema = [
     ]}
     railItems={
       locale === 'zh'
-        ? ['适合已经知道要解决什么问题的团队', '如果方向不清，我们也会先帮你收敛范围', '不先卖 package，先给下一步建议']
+        ? ['适合已经知道要解决什么问题的团队', '如果方向不清，我们也会先帮你收敛范围', '不急着卖套餐，先给下一步建议']
         : ['Best for teams that already know the problem to solve', 'If the scope is fuzzy, we help narrow it first', 'We do not force a package before a next-step recommendation']
     }
   />

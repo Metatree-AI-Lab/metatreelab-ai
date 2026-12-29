@@ -66,7 +66,7 @@ const copy = zh
       regenerating: 'AI 写作中…',
       assignedTo: '先打给',
       cloneNote: '开新房不用从头来——套用上一套的设定，几秒生成一整套新内容。一年几十套房，省下的文案、美工和漏掉的客户，就是一大笔钱。',
-      disclaimer: '演示用模拟数据 · 真实部署接入你的房源库 / 带看记录 / 微信',
+      note: '接到你公司后，用的是你自己的房源库、带看记录和微信',
       explainLabel: '/ 这套东西帮你省什么',
       explainTitle: '少请一个文案、不漏一个客户——一套房的营销，几秒钟搞定',
       explainPoints: [
@@ -77,7 +77,7 @@ const copy = zh
       ],
       ctaTryYours: '想用在你公司的房源和客户上？',
       ctaBtn: '聊聊怎么用上',
-      backToHub: '← 回到所有 Demo',
+      backToHub: '← 回到全部在线体验',
     }
   : {
       sectionLabel: '/ DEMO — The Agency’s Marketing Brain',
@@ -111,7 +111,7 @@ const copy = zh
       regenerating: 'AI writing…',
       assignedTo: 'Call',
       cloneNote: 'New listing? No starting over — reuse the last one’s setup and get a full new set of content in seconds. Over dozens of listings a year, the copywriting, design and missed clients you save add up fast.',
-      disclaimer: 'Demo with sample data · a real deployment connects your listings / viewing notes / WeChat',
+      note: 'Set up for your agency, it works from your own listings, viewing notes and WeChat',
       explainLabel: '/ What this saves you',
       explainTitle: 'One fewer copywriter, not one lost client — a listing’s marketing done in seconds',
       explainPoints: [
@@ -158,7 +158,7 @@ const projects: Project[] = [
   {
     id: 'azure-bay-villa',
     chip: { en: 'Azure Bay Villa', zh: '蔚蓝湾别墅' },
-    status: { en: 'Under offer', zh: '在售 · 已有 offer' },
+    status: { en: 'Under offer', zh: '在售 · 已有买家出价' },
     brief: {
       positioning: { en: 'Brighton waterfront villa · 3-bed + study · price guide $1.65M–$1.78M', zh: 'Brighton 一线海景独栋 · 3 房+书房 · 指导价 $1.65M–$1.78M' },
       buyer: { en: 'Upgrading local families + overseas Chinese (live-in & invest)', zh: '自住升级本地家庭 + 海外华人投资自住兼顾' },
@@ -420,11 +420,11 @@ const contactHref = localizedHref('/contact/', locale);
 const hubHref = localizedHref('/demo/', locale);
 
 const description = zh
-  ? '中介省心营销大脑：把一套房的卖点和客户动态填一次，AI 几秒帮你写好挂牌、小红书、朋友圈、楼书，还提醒你该先跟进谁。省下文案美工费。模拟演示。'
-  : 'The agency’s marketing brain: fill a listing’s selling points and client activity once, and AI writes the listing, RED, WeChat and brochure in seconds — and reminds you who to chase. Saves the copywriter & designer cost. Simulated demo.';
+  ? '中介省心营销大脑：把一套房的卖点和客户动态填一次，AI 几秒帮你写好挂牌、小红书、朋友圈、楼书，还提醒你该先跟进谁。省下文案美工费。'
+  : 'The agency’s marketing brain: fill a listing’s selling points and client activity once, and AI writes the listing, RED, WeChat and brochure in seconds — and reminds you who to chase. Saves the copywriter & designer cost.';
 ---
 
-<BaseLayout title={zh ? 'Demo · 中介营销大脑' : 'Demo · Agency Marketing Brain'} description={description} locale={locale}>
+<BaseLayout title={zh ? '在线体验 · 中介营销大脑' : 'Demo · Agency Marketing Brain'} description={description} locale={locale}>
   <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
 
   <section class="am">
@@ -524,7 +524,7 @@ const description = zh
           <div class="am__out" id="am-out" aria-live="polite"></div>
 
           <footer class="am__appfoot">
-            <span class="am__disclaimer">⚠︎ {copy.disclaimer}</span>
+            <span class="am__note">{copy.note}</span>
           </footer>
         </div>
       </div>
@@ -1095,7 +1095,7 @@ const description = zh
     display: flex; align-items: center; gap: var(--space-3);
     padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-hairline);
   }
-  .am__disclaimer { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
+  .am__note { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
 
   /* clone note */
   .am__clone {

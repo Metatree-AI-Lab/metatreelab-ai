@@ -54,7 +54,7 @@ const copy = zh
         wechat: { icon: '💬', label: '微信朋友圈' },
         points: { icon: '✅', label: '卖点清单' },
       },
-      disclaimer: '演示用模拟数据 · 真实部署会根据你的真实房源信息生成',
+      note: '接到你公司后，按你自己的房源信息来写',
       explainLabel: '/ 这能帮你省下什么',
       explainTitle: '一套房源，几秒钟出全渠道文案——不用再对着空白文档发愁',
       explainPoints: [
@@ -65,7 +65,7 @@ const copy = zh
       ],
       ctaTryYours: '想让它按你真实的房源库批量出文案？',
       ctaBtn: '聊聊怎么接入',
-      backToHub: '← 回到所有 Demo',
+      backToHub: '← 回到全部在线体验',
     }
   : {
       sectionLabel: '/ DEMO — AI Listing Copywriter',
@@ -95,7 +95,7 @@ const copy = zh
         wechat: { icon: '💬', label: 'WeChat moments' },
         points: { icon: '✅', label: 'Selling points' },
       },
-      disclaimer: 'Demo with sample data · a real deployment generates from your own listings',
+      note: 'Set up for your agency, it writes from your own listings',
       explainLabel: '/ What this saves you',
       explainTitle: 'One property, every channel, in seconds — no more staring at a blank doc',
       explainPoints: [
@@ -298,11 +298,11 @@ const contactHref = localizedHref('/contact/', locale);
 const hubHref = localizedHref('/demo/', locale);
 
 const description = zh
-  ? '在线体验 AI 地产文案生成：选房源、选语气，一键生成挂牌描述、小红书帖、朋友圈短文和卖点清单。模拟演示。'
-  : 'Try an AI listing copywriter: pick a property and tone to generate a listing, a RED post, a WeChat blurb and selling points in one click. Simulated demo.';
+  ? '在线体验 AI 地产文案生成：选房源、选语气，一键生成挂牌描述、小红书帖、朋友圈短文和卖点清单。'
+  : 'Try an AI listing copywriter: pick a property and tone to generate a listing, a RED post, a WeChat blurb and selling points in one click.';
 ---
 
-<BaseLayout title={zh ? 'Demo · AI 地产文案生成' : 'Demo · AI Listing Copywriter'} description={description} locale={locale}>
+<BaseLayout title={zh ? '在线体验 · AI 地产文案生成' : 'Demo · AI Listing Copywriter'} description={description} locale={locale}>
   <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
 
   <section class="pc">
@@ -367,7 +367,7 @@ const description = zh
           </div>
 
           <footer class="pc__appfoot">
-            <span class="pc__disclaimer">⚠︎ {copy.disclaimer}</span>
+            <span class="pc__note">{copy.note}</span>
             <button class="pc__regen" id="pc-regen" type="button" hidden>{copy.regenerate}</button>
           </footer>
         </div>
@@ -864,7 +864,7 @@ const description = zh
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
     padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-hairline);
   }
-  .pc__disclaimer { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
+  .pc__note { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
   .pc__regen { font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary); background: none; border: none; cursor: pointer; }
   .pc__regen:hover { color: var(--brand-primary); }
 

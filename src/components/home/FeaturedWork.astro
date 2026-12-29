@@ -1,7 +1,7 @@
 ---
 import ProjectThumbnail from '../ui/ProjectThumbnail.astro';
 import { localizedHref, type Locale } from '../../config/site';
-import { featuredProjects } from '../../data/projects';
+import { featuredProjects, tagLabel } from '../../data/projects';
 
 interface Props {
   locale: Locale;
@@ -37,7 +37,7 @@ const featured = featuredProjects;
 
             <div class="featured__body">
               <div class="featured__tags">
-                {p.tags.map((t) => (
+                {p.tags.map((tag) => tagLabel(tag, locale)).map((t) => (
                   <span class="featured__tag">{t}</span>
                 ))}
               </div>

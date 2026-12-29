@@ -182,17 +182,13 @@ export const offerPages: Record<OfferId | 'vpn', Record<Locale, PageCopy>> = {
   'dedicated-mac': dedicatedMacPage,
 };
 
-export const homeEntry: Record<Locale, { title: string; subtitle: string; vpn: string; mac: string }> = {
+export const homeEntry: Record<Locale, { title: string; subtitle: string }> = {
   zh: {
     title: '企业 VPN 和云端 Mac',
     subtitle: '团队上网的账号有人管，手边没有 Mac 也能做 iOS 开发。',
-    vpn: '了解企业 VPN',
-    mac: '了解云端 Mac',
   },
   en: {
     title: 'Business VPN and cloud Macs',
     subtitle: 'Keep your team’s VPN access in order, and build for iOS without owning a Mac.',
-    vpn: 'Explore business VPN',
-    mac: 'Explore cloud Macs',
   },
 };

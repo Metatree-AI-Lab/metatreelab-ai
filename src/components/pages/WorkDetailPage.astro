@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import ProjectThumbnail from '../ui/ProjectThumbnail.astro';
 import { localizedHref, type Locale } from '../../config/site';
-import { type ProjectEntry } from '../../data/projects';
+import { categoryLabel, tagLabel, type ProjectEntry } from '../../data/projects';
 import { buildCreativeWork } from '../../lib/schema';
 
 interface Props {
@@ -21,6 +21,9 @@ const copy = locale === 'zh'
       stack: '技术栈',
       outcomes: '成果',
       visit: '访问项目 ↗',
+      category: '类别',
+      link: '链接',
+      page: '案例',
     }
   : {
       back: '← Back to work',
@@ -29,13 +32,16 @@ const copy = locale === 'zh'
       stack: 'Stack',
       outcomes: 'Outcomes',
       visit: 'Visit project ↗',
+      category: 'Category',
+      link: 'Link',
+      page: 'Work',
     };
 
-const tags = project.tags;
+const tags = project.tags.map(tag => tagLabel(tag, locale));
 ---
 
 <BaseLayout
-  title={`${project.name} — Work`}
+  title={`${project.name} — ${copy.page}`}
   description={project.summary[locale]}
   locale={locale}
   path={Astro.url.pathname}
@@ -73,13 +79,13 @@ const tags = project.tags;
           <p class="detail__meta-value">{project.year}</p>
         </div>
         <div class="detail__meta-block">
-          <span class="section-label">Category</span>
-          <p class="detail__meta-value">{project.category}</p>
+          <span class="section-label">{copy.category}</span>
+          <p class="detail__meta-value">{categoryLabel[project.category][locale]}</p>
         </div>
         {
           project.url && (
             <div class="detail__meta-block">
-              <span class="section-label">Link</span>
+              <span class="section-label">{copy.link}</span>
               <a href={project.url} target="_blank" rel="noreferrer" class="detail__ext-link">
                 {copy.visit}
               </a>

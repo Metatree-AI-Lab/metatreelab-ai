@@ -2,6 +2,7 @@
 import { localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
 import { homeEntry } from '../../data/enterprise-pages';
+import { offers } from '../../data/offers';
 
 interface Props {
   locale: Locale;
@@ -76,8 +77,7 @@ const propertyHref = localizedHref('/services/property/', locale);
         </div>
         <p class="split__subtitle">{entry.subtitle}</p>
         <div class="split__links">
-          <a class="btn-primary" href={localizedHref('/services/enterprise/vpn/', locale)}>{entry.vpn} →</a>
-          <a class="btn-primary" href={localizedHref('/services/enterprise/cloud-mac/', locale)}>{entry.mac} →</a>
+          {offers.map(offer => <a class="btn-primary" href={localizedHref(offer.path, locale)}>{offer.title[locale]} →</a>)}
         </div>
       </div>
     </div>

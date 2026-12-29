@@ -5,7 +5,7 @@
  * The preview is a REAL embedded deck (iframe), not a CSS mock: pick a project and
  * the live, real Metatree-made deck loads inline in a 16:9 frame. A short "AI is
  * generating…" shimmer plays before it reveals. Front-end-only; the decks are real
- * artefacts, the "generation" is a scripted flourish. Fake PDF/PPT export buttons.
+ * artefacts, the "generation" is a scripted flourish.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
@@ -23,31 +23,29 @@ type Bi = { en: string; zh: string };
 
 const copy = zh
   ? {
-      sectionLabel: '/ DEMO — 投资路演 Deck 一键生成',
-      title: '选个项目，AI 几秒出一套投资级 Deck——下面就是真实成品，直接看。',
+      sectionLabel: '/ DEMO — 投资路演 PPT 一键生成',
+      title: '选个项目，AI 几秒出一套投资级 PPT——下面就是真实成品，直接看。',
       subtitle:
-        '下面内嵌的就是我们真实交付、并已上线的 LandIQ 投资路演 Deck 和楼书——可以直接翻、还能下载 PDF，不是截图、不是假页。换个项目就换一套。真实部署会读你自己的项目资料、套你的品牌，几秒出片。',
+        '下面内嵌的就是我们真实交付、并已上线的 LandIQ 投资路演 PPT 和楼书——可以直接翻、还能下载 PDF，不是截图、不是假页。换个项目就换一套。真实部署会读你自己的项目资料、套你的品牌，几秒出片。',
       pickLabel: '选一个真实项目',
       generating: 'AI 生成中…',
       regenerate: '↻ 重新生成',
       realBadge: '● 真实成品 · 可翻页',
-      previewName: 'Pitch Deck · 实时预览',
+      previewName: '路演 PPT · 实时预览',
       openNew: '↗ 新窗口打开',
       dlPdf: '⬇ 下载 PDF',
-      dlPpt: '⬇ 导出 PPT',
-      fakeNote: '导出为演示按钮；上方预览是真实在线 Deck',
-      disclaimer: '预览为真实项目 Deck · 真实部署会用你自己的项目资料与品牌模板生成',
+      disclaimer: '上面是真实项目的成品。接到你公司后，用你自己的项目资料和品牌模板来做',
       explainLabel: '/ 这套系统帮你省什么',
-      explainTitle: '把「做一套投资路演 Deck」从一整周压缩到几秒钟',
+      explainTitle: '把「做一套投资路演 PPT」从一整周压缩到几秒钟',
       explainPoints: [
         '项目要点填一次，封面 / 痛点 / 方案 / 成果 / 联系页自动排成册',
         '统一套你的品牌色、字体、Logo——每页都像精修过的投资级路演',
         '一份内容同时出 PDF 和 PPT，发投资人、做路演、对接渠道都现成',
-        '改个数字或卖点，整套 Deck 秒级重排，不用再手翻 PPT',
+        '改个数字或卖点，整套 PPT 几秒重排，不用再一页页改',
       ],
-      ctaTryYours: '想让它读你的项目、套你的品牌出 Deck？',
+      ctaTryYours: '想让它读你的项目、套你的品牌做 PPT？',
       ctaBtn: '聊聊怎么用上',
-      backToHub: '← 回到所有 Demo',
+      backToHub: '← 回到全部在线体验',
     }
   : {
       sectionLabel: '/ DEMO — Auto Pitch Deck',
@@ -61,9 +59,7 @@ const copy = zh
       previewName: 'Pitch Deck · Live Preview',
       openNew: '↗ Open in new tab',
       dlPdf: '⬇ Download PDF',
-      dlPpt: '⬇ Export PPT',
-      fakeNote: 'Export buttons are for demo; the preview above is a real live deck',
-      disclaimer: 'Preview is a real project deck · a real deployment builds it from your own files & brand',
+      disclaimer: 'Above is a deck from a real project. Set up for your company, it builds from your own files and brand',
       explainLabel: '/ What this saves you',
       explainTitle: 'Turns “build an investor deck” from a week into a few seconds',
       explainPoints: [
@@ -82,7 +78,7 @@ const copy = zh
 const decks: { id: string; chip: Bi; sub: Bi; url: string; pdf: string }[] = [
   {
     id: 'landiq-pitch',
-    chip: { en: 'LandIQ — investor pitch deck', zh: 'LandIQ — 投资路演 Deck' },
+    chip: { en: 'LandIQ — investor pitch deck', zh: 'LandIQ — 投资路演 PPT' },
     sub: { en: 'AI property feasibility platform · real PDF', zh: 'AI 房产可行性平台 · 真实 PDF' },
     url: 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf',
     pdf: 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf',
@@ -96,7 +92,7 @@ const decks: { id: string; chip: Bi; sub: Bi; url: string; pdf: string }[] = [
   },
   {
     id: 'aisa',
-    chip: { en: 'AISA — admissions deck', zh: 'AISA — 招生路演 Deck' },
+    chip: { en: 'AISA — admissions deck', zh: 'AISA — 招生路演 PPT' },
     sub: { en: 'Adelaide schools alliance', zh: '阿德莱德学校联盟招生' },
     url: '/aisa-pitch/aisa-pitch.html',
     pdf: '',
@@ -111,11 +107,11 @@ const contactHref = localizedHref('/contact/', locale);
 const hubHref = localizedHref('/demo/', locale);
 
 const description = zh
-  ? '在线体验 AI 投资路演 Deck：直接内嵌我们真实交付的 LandIQ 投资路演 Deck 与楼书 PDF（可翻页、可下载），外加 AISA 招生路演。真实部署用你自己的项目资料几秒出片。模拟演示。'
+  ? '在线体验 AI 投资路演 PPT：直接内嵌我们真实交付的 LandIQ 投资路演 PPT 与楼书 PDF（可翻页、可下载），外加 AISA 招生路演。真实部署用你自己的项目资料几秒出片。'
   : 'Try the AI pitch-deck demo: the real LandIQ investor pitch deck & brochure (PDF) embed below — flip through and download — plus the AISA admissions deck. A real deployment builds it from your own files in seconds.';
 ---
 
-<BaseLayout title={zh ? 'Demo · 投资路演 Deck 一键生成' : 'Demo · Auto Pitch Deck'} description={description} locale={locale}>
+<BaseLayout title={zh ? '在线体验 · 投资路演 PPT 一键生成' : 'Demo · Auto Pitch Deck'} description={description} locale={locale}>
   <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
 
   <section class="pb">
@@ -138,7 +134,6 @@ const description = zh
         <div class="pb__actions">
           <button class="btn-primary pb__gen" id="pb-gen" type="button">{copy.regenerate}</button>
           <button class="btn-ghost pb__export" id="pb-pdf" type="button">{copy.dlPdf}</button>
-          <button class="btn-ghost pb__export" id="pb-ppt" type="button">{copy.dlPpt}</button>
         </div>
       </div>
 
@@ -170,7 +165,6 @@ const description = zh
         </div>
 
         <footer class="pb__preview-foot">
-          <span class="pb__fake-note">⚠︎ {copy.fakeNote}</span>
           <span class="pb__disclaimer">{copy.disclaimer}</span>
         </footer>
       </div>
@@ -208,7 +202,6 @@ const description = zh
     var openLink = document.getElementById('pb-open');
     var genBtn = document.getElementById('pb-gen');
     var pdfBtn = document.getElementById('pb-pdf');
-    var pptBtn = document.getElementById('pb-ppt');
     var currentId = DECKS[0].id;
     var busy = false;
     var timers = [];
@@ -255,15 +248,6 @@ const description = zh
       var href = d && d.pdf ? d.pdf : (d ? d.url : '');
       if (href) window.open(href, '_blank', 'noopener');
     });
-    // PPT export is a demo flourish (we ship PDF, not PPT).
-    if (pptBtn) pptBtn.addEventListener('click', function () {
-      if (busy) return;
-      var orig = pptBtn.textContent;
-      pptBtn.disabled = true;
-      pptBtn.textContent = '✓ ' + (document.documentElement.lang === 'zh' ? '演示按钮' : 'Demo only');
-      setTimeout(function () { pptBtn.disabled = false; pptBtn.textContent = orig; }, 1600);
-    });
-
     // Lands on the real deck already loaded (no gating click).
   }
 
@@ -354,7 +338,7 @@ const description = zh
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;
     padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-hairline);
   }
-  .pb__fake-note, .pb__disclaimer { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
+  .pb__disclaimer { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
 
   /* ===== Explainer ===== */
   .pb__explain { max-width: 64rem; margin-top: var(--space-7); }

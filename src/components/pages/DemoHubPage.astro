@@ -24,8 +24,8 @@ const copy = zh
       sectionLabel: '/ LIVE DEMOS — 在线体验',
       title: '别光听我们讲。点一下，看看 AI 长什么样。',
       subtitle:
-        '大多数老板没亲手用过 AI，很难想象用了之后是什么样。所以我们把几套真实场景做成了可点击的演示——全是模拟数据，点几下，你脑子里就有画面了。',
-      hint: '以下均为演示用模拟数据，点击卡片即可体验或预览。',
+        '大多数老板没亲手用过 AI，很难想象用了之后是什么样。所以我们把几套真实场景做成了可以点的页面，点几下，你脑子里就有画面了。',
+      hint: '点一张卡片，直接试。',
       live: '可体验',
       soon: '即将上线',
       tryNow: '立即体验',
@@ -37,8 +37,8 @@ const copy = zh
       sectionLabel: '/ LIVE DEMOS',
       title: "Don't take our word for it. Click and see what AI looks like.",
       subtitle:
-        "Most owners have never actually used AI, so it's hard to picture the result. We built a few real scenarios as clickable demos — all with sample data. Click around, and the picture forms itself.",
-      hint: 'All demos use sample data. Click any card to try it or preview it.',
+        "Most owners have never actually used AI, so it's hard to picture the result. We built a few real scenarios as clickable demos. Click around, and the picture forms itself.",
+      hint: 'Click any card to try it.',
       live: 'Try it',
       soon: 'Coming soon',
       tryNow: 'Try it now',
@@ -51,7 +51,7 @@ type Demo = {
   slug: string | null;
   status: 'live' | 'soon';
   icon: string;
-  track: string;
+  track: { en: string; zh: string };
   title: { en: string; zh: string };
   desc: { en: string; zh: string };
   preview: { en: string[]; zh: string[] }; // mini ascii-ish lines for the card mockup
@@ -62,7 +62,7 @@ const demos: Demo[] = [
     slug: 'knowledge-assistant',
     status: 'live',
     icon: '🧠',
-    track: 'Digital Employee · OpenClaw 🦞',
+    track: { en: 'Digital Employee · OpenClaw 🦞', zh: '数字员工 · OpenClaw 🦞' },
     title: { en: 'AI Knowledge Assistant', zh: 'AI 数字员工 · 知识助手' },
     desc: {
       en: 'Ask a question in plain language — get an answer grounded in your company’s own documents, with the source cited.',
@@ -70,14 +70,14 @@ const demos: Demo[] = [
     },
     preview: {
       en: ['You: How many days for returns?', '🦞 Per Returns Policy §2.1, within 14', '   days of delivery…  ▸ source'],
-      zh: ['You: 退货政策是几天？', '🦞 根据《售后手册》§2.1，自签收起', '   14 天内可退…  ▸ 来源'],
+      zh: ['你：退货政策是几天？', '🦞 根据《售后手册》§2.1，自签收起', '   14 天内可退…  ▸ 来源'],
     },
   },
   {
     slug: 'document-extraction',
     status: 'live',
     icon: '📄',
-    track: 'AI Build · RAG',
+    track: { en: 'AI Build · RAG', zh: 'AI 定制开发 · RAG' },
     title: { en: 'AI Document Extraction', zh: 'AI 文档提取' },
     desc: {
       en: 'Drop in an invoice or contract — watch AI pull out every field into a clean, structured table.',
@@ -92,7 +92,7 @@ const demos: Demo[] = [
     slug: 'property-copywriter',
     status: 'live',
     icon: '🏠',
-    track: 'Property Marketing',
+    track: { en: 'Property Marketing', zh: '房产营销' },
     title: { en: 'AI Listing Copywriter', zh: 'AI 地产文案生成' },
     desc: {
       en: 'Pick a property — generate listing copy, social posts and selling points in one click, in any tone.',
@@ -107,7 +107,7 @@ const demos: Demo[] = [
     slug: 'property-brochure',
     status: 'live',
     icon: '📊',
-    track: 'Property Marketing',
+    track: { en: 'Property Marketing', zh: '房产营销' },
     title: { en: 'Auto Brochure / Deck', zh: '地产楼书 / PPT 一键生成' },
     desc: {
       en: 'Turn a property’s data into a polished PDF brochure or pitch deck — branded, in seconds.',
@@ -122,11 +122,11 @@ const demos: Demo[] = [
     slug: 'super-memory',
     status: 'live',
     icon: '🕸️',
-    track: 'Digital Employee · Enterprise Memory',
+    track: { en: 'Digital Employee · Enterprise Memory', zh: '数字员工 · 企业记忆' },
     title: { en: 'AI Super-Memory System', zh: 'AI 超级记忆系统' },
     desc: {
       en: 'Every employee reports to the AI; it becomes the company’s living brain — searchable, never forgets.',
-      zh: '全员日报 / 进展都汇报给 AI，AI 沉淀成一个永不遗忘、可随时追问的「企业大脑」。架构流程演示。',
+      zh: '全员日报 / 进展都汇报给 AI，AI 沉淀成一个永不遗忘、可随时追问的「企业大脑」。',
     },
     preview: {
       en: ['Staff A ─┐', 'Staff B ─┼─▶ 🧠 Company brain', 'Staff C ─┘   (queryable / never forgets)'],
@@ -137,11 +137,11 @@ const demos: Demo[] = [
     slug: 'agency-memory',
     status: 'live',
     icon: '🏢',
-    track: 'Property Marketing · Digital Employee',
+    track: { en: 'Property Marketing · Digital Employee', zh: '房产营销 · 数字员工' },
     title: { en: 'Real-Estate Agency Memory', zh: '房产中介记忆系统' },
     desc: {
       en: 'Each property is a project — fill its design.md + records, AI auto-writes every channel and assigns the follow-ups. Replicable.',
-      zh: '每套房一个 project：填 design.md + 记录，AI 自动出全渠道文案并派跟进。整套文件结构可复制开新房。',
+      zh: '每套房一个文件夹：填好 design.md 和记录，AI 自动写好各渠道文案，再安排跟进。开新房时整套复制就行。',
     },
     preview: {
       en: ['📁 azure-bay/  design.md + records', '   └─▶ 🧠 LLM', 'Listing · social · brochure · follow-ups ✓'],
@@ -151,11 +151,11 @@ const demos: Demo[] = [
 ];
 
 const description = zh
-  ? 'Metatree Lab 在线 AI 体验 Demo：数字员工知识助手、文档提取、地产文案与楼书生成、企业超级记忆系统。点击即玩，模拟数据。'
-  : 'Metatree Lab live AI demos: digital-employee knowledge assistant, document extraction, property copywriting & brochure generation, enterprise super-memory. Click to try, sample data.';
+  ? 'Metatree Lab 在线 AI 体验：数字员工知识助手、文档提取、地产文案与楼书生成、企业超级记忆系统。点开就能玩。'
+  : 'Metatree Lab live AI demos: digital-employee knowledge assistant, document extraction, property copywriting & brochure generation, enterprise super-memory. Click to try.';
 ---
 
-<BaseLayout title={zh ? '在线 AI 体验 Demo' : 'Live AI Demos'} description={description} locale={locale}>
+<BaseLayout title={zh ? '在线 AI 体验' : 'Live AI Demos'} description={description} locale={locale}>
   <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
 
   <section class="demos">
@@ -179,7 +179,7 @@ const description = zh
                 </span>
               </div>
 
-              <p class="demo-card__track section-label">{demo.track}</p>
+              <p class="demo-card__track section-label">{demo.track[locale]}</p>
               <h2 class="demo-card__title">{demo.title[locale]}</h2>
               <p class="demo-card__desc">{demo.desc[locale]}</p>
 

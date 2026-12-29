@@ -2,7 +2,7 @@
 import type { Locale } from '../../config/site';
 import { useTranslations } from '../../i18n/index';
 import { deckSlides } from '../../data/deck';
-import { services } from '../../data/services';
+import { durationLabel, services } from '../../data/services';
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -23,8 +23,8 @@ const allBuild = services.filter(s => s.track === 'build');
         {allBuild.slice(0, 5).map((svc) => (
           <div class="build-svc" data-deck-reveal>
             <span class="svc-name">{svc.title[locale]}</span>
-            {svc.flagship && <span class="svc-flag">FLAGSHIP</span>}
-            <span class="svc-dur">{svc.duration}</span>
+            {svc.flagship && <span class="svc-flag">{locale === 'zh' ? '主打' : 'FLAGSHIP'}</span>}
+            <span class="svc-dur">{durationLabel(svc, locale)}</span>
           </div>
         ))}
       </div>

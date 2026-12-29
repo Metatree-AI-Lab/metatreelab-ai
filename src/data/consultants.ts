@@ -56,7 +56,7 @@ export const consultants: ConsultantEntry[] = [
     tags: ['AI Build', 'Principal', 'LLM'],
     profile: {
       en: 'Principal AI Engineer with 10+ large-scale AI projects delivered end-to-end — takes architectural ownership and ships to production, not just prototypes.',
-      zh: 'Principal AI Engineer，已交付 10+ 个大型 AI 项目——从架构负责到生产上线，不止停在 demo 阶段。',
+      zh: '首席 AI 工程师，已交付 10+ 个大型 AI 项目——从架构负责到生产上线，不止停在演示阶段。',
     },
     highlights: {
       en: [
@@ -194,7 +194,7 @@ export const consultants: ConsultantEntry[] = [
     tags: ['LLM', 'AI Engineer'],
     profile: {
       en: 'Founding AI Engineer at one AI startup; concurrently Senior AI Engineer at another. Ships frontier LLM capabilities as production-grade systems, not demos.',
-      zh: '一家 AI 创业公司的创始 AI 工程师，同时兼任另一家 AI 公司的资深 AI 工程师。把前沿 LLM 能力做成生产级系统，不停在 demo 阶段。',
+      zh: '一家 AI 创业公司的创始 AI 工程师，同时兼任另一家 AI 公司的资深 AI 工程师。把前沿 LLM 能力做成生产级系统，不停在演示阶段。',
     },
     highlights: {
       en: [

@@ -15,7 +15,7 @@ const { locale } = Astro.props;
 const copy = locale === 'zh'
   ? {
       sectionLabel: '/ ABOUT',
-      title: 'AI 咨询与 Digital Studio',
+      title: 'AI 咨询与数字工作室',
       subtitle: '我们做两件事：给技术团队做 AI，给澳洲房产团队做营销。母公司在教育科技领域运营 5+ 年，所有 AI 能力都有线上产品作为证据。',
       matrixHeading: '/ CAPABILITY × PROOF',
       matrixDesc: '我们说我们能做什么，每一项都有一个正在线上跑的产品作为证据。',
@@ -25,8 +25,8 @@ const copy = locale === 'zh'
       testimonialsHeading: '/ WHAT CLIENTS SAY',
       principlesHeading: '/ HOW WE WORK',
       principles: [
-        { label: '先发货，再优雅', text: '我们更在乎能不能跑到生产，而不是代码有多漂亮。能跑起来的丑方案永远比跑不起来的优雅方案有价值。' },
-        { label: '每项能力都有证据', text: '我们不做 slideware pitch。每项服务都能给你看一个正在线上运行的同类系统。' },
+        { label: '先上线，再打磨', text: '我们更在乎能不能真正上线，而不是代码有多漂亮。能跑起来的丑方案永远比跑不起来的优雅方案有价值。' },
+        { label: '每项能力都有证据', text: '我们不靠 PPT 讲故事。每项服务都能给你看一个正在线上运行的同类系统。' },
         { label: '团队比个人重要', text: '交付不是一个英雄工程师，是一个小团队 + 完整文档 + 团队能接手的 SOP。' },
         { label: '不做套话', text: '"赋能"、"行业领先"、"打通闭环"这类词我们不用。我们只说具体做了什么、交付了什么、结果如何。' },
       ],
@@ -52,13 +52,13 @@ const copy = locale === 'zh'
 
 const matrix = locale === 'zh'
   ? [
-      { capability: 'RAG 与上下文工程', proof: 'training-rag · LangChain · pgvector on Lambda · 服务真实学员' },
-      { capability: '多租户企业 AI SaaS', proof: 'SigmaQ · 4 档 Stripe 订阅 · LMS 集成 · Super Admin' },
-      { capability: 'AI Agent 编排', proof: 'Agent-Skills 知识库 · 自研 MCP servers · 3 款线上 Chrome agent' },
-      { capability: 'AI 内容自动化', proof: 'uni-course-architect · Claude Bootcamp Pipeline' },
-      { capability: 'Claude Code 团队落地', proof: '团队天天用 Claude Code 给 JR Academy 发货' },
-      { capability: 'OpenClaw 🦞 部署', proof: '原生微信 / 飞书集成 · 自托管 agent-first 架构' },
-      { capability: 'AWS AI 基建', proof: '10+ Lambda 微服务 · Terraform IaC · DynamoDB / S3 / SQS' },
+      { capability: 'RAG 与上下文工程', proof: 'training-rag · LangChain · pgvector（跑在 AWS Lambda 上）· 服务真实学员' },
+      { capability: '多租户企业 AI SaaS', proof: 'SigmaQ · 4 档 Stripe 订阅 · LMS 集成 · 管理后台' },
+      { capability: 'AI Agent 编排', proof: 'Agent-Skills 知识库 · 自研 MCP 服务器 · 3 款线上 Chrome Agent' },
+      { capability: 'AI 内容自动化', proof: 'uni-course-architect · 用 Claude 自动生成课程内容' },
+      { capability: 'Claude Code 团队落地', proof: '团队天天用 Claude Code 开发匠人学院的产品' },
+      { capability: 'OpenClaw 🦞 部署', proof: '原生微信 / 飞书集成 · 自托管，以 Agent 为核心' },
+      { capability: 'AWS AI 基建', proof: '10+ Lambda 微服务 · 用 Terraform 管理基础设施 · DynamoDB / S3 / SQS' },
       { capability: '房产营销网站', proof: 'Forma Property · formaproperty.com.au 线上运行' },
       { capability: '双语运营', proof: '母公司 5+ 年华语市场 + 英文主流市场双线运营' },
     ]
@@ -97,11 +97,11 @@ const description = locale === 'zh'
     title={copy.title}
     subtitle={copy.subtitle}
     variant="stacked"
-    eyebrow={locale === 'zh' ? 'WHO WE ARE / 母公司背书 + 真实交付记录' : 'WHO WE ARE / Parent-backed studio with operating proof'}
+    eyebrow={locale === 'zh' ? '有母公司支持，也有真实交付记录' : 'WHO WE ARE / Parent-backed studio with operating proof'}
     metaItems={[
-      locale === 'zh' ? 'JR Academy 背书' : 'Backed by JR Academy',
+      locale === 'zh' ? '匠人学院旗下' : 'Backed by JR Academy',
       locale === 'zh' ? '5+ 年运营' : '5+ years operating',
-      locale === 'zh' ? 'AI + Property 双线' : 'AI + Property dual practice',
+      locale === 'zh' ? 'AI 和房产营销两条线' : 'AI + Property dual practice',
     ]}
   />
 

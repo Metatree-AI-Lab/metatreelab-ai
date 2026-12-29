@@ -32,7 +32,7 @@ const copy = zh
       title: '丢一张单据进去，看 AI 把上面每个字段读成干净的表格。',
       subtitle:
         '左边是一张「扫描件」——发票、合同或收据，随你切换；右边点一下「AI 提取」，看它把供应商、金额、日期、条款一个个挑出来，每个都带置信度。',
-      docLabel: '示例文档',
+      docLabel: '文档',
       resultLabel: '提取结果',
       hint: '点下方「AI 提取」，AI 会逐字段读取左边这份文档。',
       extractBtn: '✦ AI 提取',
@@ -42,7 +42,7 @@ const copy = zh
       valueLabel: '提取值',
       confLabel: '置信度',
       summary: (n: number, avg: number) => `${n} 个字段 · 平均置信度 ${avg}%`,
-      disclaimer: '演示用模拟数据 · 真实部署会读你自己的文件',
+      note: '接到你公司后，读的是你自己的文件',
       explainLabel: '/ 这能帮你做什么',
       explainTitle: '不用再手动录入单据——AI 把纸面信息变成可用的数据',
       explainPoints: [
@@ -53,14 +53,14 @@ const copy = zh
       ],
       ctaTryYours: '想看它读你自己的发票和合同？',
       ctaBtn: '聊聊怎么接入',
-      backToHub: '← 回到所有 Demo',
+      backToHub: '← 回到全部在线体验',
     }
   : {
       sectionLabel: '/ DEMO — AI Document Extraction',
       title: 'Drop in a document — watch AI read every field into a clean table.',
       subtitle:
         'On the left, a “scanned” document — invoice, contract or receipt, your pick. On the right, hit “Extract” and watch AI pull out supplier, amounts, dates and terms one by one, each with a confidence score.',
-      docLabel: 'Sample document',
+      docLabel: 'Document',
       resultLabel: 'Extraction result',
       hint: 'Click “Extract” below — the AI reads this document field by field.',
       extractBtn: '✦ Extract',
@@ -70,7 +70,7 @@ const copy = zh
       valueLabel: 'Value',
       confLabel: 'Confidence',
       summary: (n: number, avg: number) => `${n} fields · ${avg}% avg confidence`,
-      disclaimer: 'Demo with sample data · a real deployment reads your own files',
+      note: 'Set up for your company, it reads your own files',
       explainLabel: '/ What this does for you',
       explainTitle: 'No more typing documents in by hand — AI turns paper into usable data',
       explainPoints: [
@@ -161,11 +161,11 @@ const contactHref = localizedHref('/contact/', locale);
 const hubHref = localizedHref('/demo/', locale);
 
 const description = zh
-  ? '在线体验 AI 文档提取：挑一张发票/合同/收据，AI 把每个字段逐条读成带置信度的结构化表格。模拟演示。'
-  : 'Try AI document extraction: pick an invoice/contract/receipt and watch AI read every field into a structured table with confidence scores. Simulated demo.';
+  ? '在线体验 AI 文档提取：挑一张发票/合同/收据，AI 把每个字段逐条读成带置信度的结构化表格。'
+  : 'Try AI document extraction: pick an invoice/contract/receipt and watch AI read every field into a structured table with confidence scores.';
 ---
 
-<BaseLayout title={zh ? 'Demo · AI 文档提取' : 'Demo · AI Document Extraction'} description={description} locale={locale}>
+<BaseLayout title={zh ? '在线体验 · AI 文档提取' : 'Demo · AI Document Extraction'} description={description} locale={locale}>
   <PageHero sectionLabel={copy.sectionLabel} title={copy.title} subtitle={copy.subtitle} />
 
   <section class="dx">
@@ -232,9 +232,9 @@ const description = zh
               </p>
               <div class="dx__meta dx__meta--col">
                 <div><span class="dx__k">{zh ? '生效日期' : 'Effective date'}</span><span class="dx__v" data-field="effective">1 Jul 2026</span></div>
-                <div><span class="dx__k">{zh ? '合同期限' : 'Term'}</span><span class="dx__v" data-field="term">12 months</span></div>
-                <div><span class="dx__k">{zh ? '合同金额' : 'Contract value'}</span><span class="dx__v" data-field="value">$48,000 / year</span></div>
-                <div><span class="dx__k">{zh ? '通知期' : 'Notice period'}</span><span class="dx__v" data-field="notice">30 days</span></div>
+                <div><span class="dx__k">{zh ? '合同期限' : 'Term'}</span><span class="dx__v" data-field="term">{zh ? '12 个月' : '12 months'}</span></div>
+                <div><span class="dx__k">{zh ? '合同金额' : 'Contract value'}</span><span class="dx__v" data-field="value">{zh ? '$48,000 / 年' : '$48,000 / year'}</span></div>
+                <div><span class="dx__k">{zh ? '通知期' : 'Notice period'}</span><span class="dx__v" data-field="notice">{zh ? '30 天' : '30 days'}</span></div>
               </div>
               <p class="dx__clause">
                 <strong>{zh ? '§9 适用法律。' : '§9 Governing law.'}</strong>
@@ -262,7 +262,7 @@ const description = zh
               </div>
               <div class="dx__rcpt-rule"></div>
               <div class="dx__rcpt-foot">
-                <div><span>{zh ? '商品数' : 'Items'}</span><span data-field="items">3 items</span></div>
+                <div><span>{zh ? '商品数' : 'Items'}</span><span data-field="items">{zh ? '3 件' : '3 items'}</span></div>
                 <div class="dx__rcpt-total"><span>{zh ? '支付总额' : 'TOTAL'}</span><span data-field="total">$24.80</span></div>
                 <div><span>{zh ? '支付方式' : 'Paid by'}</span><span data-field="payment">Visa ···· 4021</span></div>
               </div>
@@ -296,7 +296,7 @@ const description = zh
           </div>
 
           <footer class="dx__panel-foot">
-            <span class="dx__disclaimer">⚠︎ {copy.disclaimer}</span>
+            <span class="dx__note">{copy.note}</span>
           </footer>
         </div>
       </div>
@@ -666,7 +666,7 @@ const description = zh
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
     padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-hairline);
   }
-  .dx__disclaimer { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
+  .dx__note { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--text-muted); }
 
   /* ===== explainer ===== */
   .dx__explain { max-width: 64rem; margin-top: var(--space-7); }

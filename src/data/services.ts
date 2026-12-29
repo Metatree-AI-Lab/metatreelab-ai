@@ -3,8 +3,8 @@
  * Single source of truth for all service pages and card components.
  *
  * Tracks:
- * - build            → AI Systems: Build (high ticket, long cycle)
- * - adopt            → AI Systems: Adopt (mid ticket, short cycle)
+ * - build            → AI Systems: Build (custom engineering)
+ * - adopt            → AI Systems: Adopt (setup and training)
  * - digital-employee → AI Digital Employee (enterprise memory + agent platform)
  * - property         → Property Marketing
  */
@@ -43,11 +43,11 @@ export const services: ServiceEntry[] = [
     },
     subtitle: {
       en: 'A runnable proof-of-concept and roadmap — not a slide deck.',
-      zh: '一个跑得起来的 POC + 落地路线图，不是 PPT。',
+      zh: '一个跑得起来的原型，加一份落地路线图，不是 PPT。',
     },
     summary: {
       en: 'One to two weeks to validate whether AI can actually deliver value for your business problem. You leave with a working demo, a scoped roadmap, and clear go/no-go criteria.',
-      zh: '1 到 2 周验证 AI 能否真正为你的业务问题交付价值。你会拿到一个可运行的 demo、一份明确的路线图，以及 go/no-go 判断标准。',
+      zh: '1 到 2 周验证 AI 能否真正为你的业务问题交付价值。你会拿到一个能运行的原型、一份明确的路线图，以及该不该继续做的判断标准。',
     },
     deliverables: {
       en: [
@@ -59,10 +59,10 @@ export const services: ServiceEntry[] = [
       ],
       zh: [
         '业务与技术可行性评估',
-        '可运行的 POC（不是 PPT）',
+        '能运行的原型（不是 PPT）',
         '落地实施路线图',
         '成本与风险评估',
-        '继续 / 停止 判断建议',
+        '继续还是停止的建议',
       ],
     },
   },
@@ -84,7 +84,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'We build RAG pipelines that survive production load. The same architecture runs inside JR Academy\'s `training-rag` — LangChain + pgvector on AWS Lambda — serving real learners every day.',
-      zh: '我们搭建可承受生产负载的 RAG 流水线。同样的架构正在匠人学院的 training-rag 上运行（LangChain + pgvector on AWS Lambda），每天服务真实学员。',
+      zh: '我们搭建可承受生产负载的 RAG 流水线。同样的架构正在匠人学院的 training-rag 上运行（LangChain + pgvector，跑在 AWS Lambda 上），每天服务真实学员。',
     },
     deliverables: {
       en: [
@@ -96,15 +96,15 @@ export const services: ServiceEntry[] = [
       ],
       zh: [
         '文档接入与分片流水线',
-        '带 metadata 的向量存储与检索',
-        '评估基建（召回 / 精度 / LLM-judge）',
+        '能按文档属性筛选的向量存储与检索',
+        '评估体系（召回率、准确率、用 LLM 打分）',
         '可观测性与成本面板',
-        '交接培训 + runbook',
+        '交接培训和运维手册',
       ],
     },
     proof: {
       en: 'training-rag — LangChain + pgvector on AWS Lambda, live at JR Academy.',
-      zh: 'training-rag — LangChain + pgvector on AWS Lambda，在匠人学院线上运行。',
+      zh: 'training-rag：LangChain + pgvector，跑在 AWS Lambda 上，匠人学院每天在用。',
     },
   },
 
@@ -125,7 +125,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: '2025-2026 is the year of agents. We build production AI agents with multi-step reasoning, tool use, human-in-the-loop checkpoints and full observability. Our team ships three live Chrome agent products for JR Academy — the architecture playbook is not theory, it is what we run.',
-      zh: '2025-2026 是 agent 元年。我们搭建带多步推理、tool use、human-in-the-loop 检查点、完整可观测性的生产级 AI agent。我们团队为匠人学院运营着 3 款线上 Chrome agent 产品 — 架构不是理论，是我们在跑的东西。',
+      zh: '2025 到 2026 年是 Agent 元年。我们搭建能多步推理、会调用工具、关键步骤有人把关、全程可监控的生产级 AI Agent。我们团队为匠人学院运营着 3 款线上 Chrome Agent 产品，这套架构我们自己每天在用。',
     },
     deliverables: {
       en: [
@@ -137,17 +137,17 @@ export const services: ServiceEntry[] = [
         'Deployment, monitoring, and on-call runbooks',
       ],
       zh: [
-        'Agent 架构设计（单体 / orchestrator / 层级）',
+        'Agent 架构设计（单个、统一调度或分层）',
         '工具开发（MCP、内部 API、第三方集成）',
-        '记忆系统（短期 / 长期 / episodic）',
+        '记忆系统（短期、长期、经历）',
         '安全与治理层（限流、审批、审计日志）',
-        '带 LLM-judge 和回归测试的评估基建',
-        '部署、监控、on-call runbook',
+        '用 LLM 打分并带回归测试的评估体系',
+        '部署、监控、值班手册',
       ],
     },
     proof: {
-      en: 'Agent-Skills knowledge base · MCP servers · 3 live Chrome AI agents (考证匠 / 求职匠 / 牛小匠).',
-      zh: 'Agent-Skills 知识库 · 自研 MCP servers · 3 款线上 Chrome AI agents（考证匠 / 求职匠 / 牛小匠）。',
+      en: 'Agent-Skills knowledge base · MCP servers · 3 live Chrome AI agents.',
+      zh: 'Agent-Skills 知识库 · 自研 MCP 服务器 · 3 款线上 Chrome AI Agent（考证匠 / 求职匠 / 牛小匠）。',
     },
   },
 
@@ -160,15 +160,15 @@ export const services: ServiceEntry[] = [
     tags: ['deployment', 'fde', 'forward-deployed', 'production', 'flagship'],
     title: {
       en: 'AI Deployment & Forward Deployed Engineering',
-      zh: 'AI 落地部署 · Forward Deployed Engineering',
+      zh: 'AI 落地部署（工程师驻场）',
     },
     subtitle: {
       en: 'We embed an engineer in your team and take AI from pilot to production.',
-      zh: '我们派工程师驻进你的团队，把 AI 从 pilot 一路推到生产。',
+      zh: '我们派工程师驻进你的团队，把 AI 从试点一路推到正式上线。',
     },
     summary: {
       en: 'Most AI projects die in the gap between a working demo and a system people actually use. We close that gap with the Forward Deployed Engineer model: an engineer embeds with your team, wires the AI into your real systems and workflows, hardens it for production, and stays until it is genuinely running — then hands it over. This is exactly how we ship JR Academy\'s AI to production every day, and the model behind our live OpenClaw and Hermes Agent client deployments.',
-      zh: '大多数 AI 项目都死在"demo 能跑"到"团队真的在用"之间的那道鸿沟。我们用 Forward Deployed Engineer（驻场工程师）模式来填平它：工程师驻进你的团队，把 AI 接进你真实的系统和工作流，做生产级加固，一直陪到它真正稳定运行，再交接给你。这正是我们每天把匠人学院的 AI 推到生产的方式，也是我们线上 OpenClaw 与 Hermes Agent 客户部署背后的模式。',
+      zh: '大多数 AI 项目都死在"演示能跑"到"团队真的在用"之间的那道鸿沟。我们用工程师驻场的方式来填平它：工程师驻进你的团队，把 AI 接进你真实的系统和工作流，做生产级加固，一直陪到它真正稳定运行，再交接给你。这正是我们每天把匠人学院的 AI 推到生产的方式，也是我们线上 OpenClaw 与 Hermes Agent 客户部署背后的模式。',
     },
     deliverables: {
       en: [
@@ -181,12 +181,12 @@ export const services: ServiceEntry[] = [
         'Knowledge transfer so your team owns it after we leave',
       ],
       zh: [
-        '对你现有 AI POC / pilot 做生产就绪审计',
-        'Forward Deployed Engineer 驻场你的团队（远程为主，墨尔本 / 悉尼可现场）',
+        '检查你现有的 AI 原型或试点离正式上线还差什么',
+        '工程师驻场你的团队（远程为主，墨尔本 / 悉尼可现场）',
         '接入真实系统（CRM、ERP、数据仓库、内部 API）',
-        '生产级加固：评估基建、护栏、可观测性、成本管控',
+        '生产级加固：评估体系、安全护栏、可观测性、成本管控',
         'CI/CD + IaC 部署流水线（AWS / GCP / Azure / 自建机房）',
-        '监控、告警、on-call runbook',
+        '监控、告警、值班手册',
         '知识转移，我们离开后你团队自己能维护',
       ],
     },
@@ -213,7 +213,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'Bespoke LLM applications built with production quality in mind. We wire in evaluation harnesses, monitoring and cost guardrails from day one so you never ship a system you cannot measure.',
-      zh: '为你定制的 LLM 应用，从第一天就为生产质量设计。评估基建、监控和成本护栏从一开始就内置，确保你从不发布一个无法度量的系统。',
+      zh: '为你定制的 LLM 应用，从第一天就为生产质量设计。评估体系、监控和成本上限从一开始就内置，确保你从不发布一个无法度量的系统。',
     },
     deliverables: {
       en: [
@@ -224,9 +224,9 @@ export const services: ServiceEntry[] = [
         'Production deployment on your infra',
       ],
       zh: [
-        'Prompt 工程与版本管理流水线',
-        '模型选型与 benchmark',
-        '评估框架（golden set、LLM-judge、A/B 测试）',
+        '提示词设计与版本管理',
+        '模型选型与对比测试',
+        '评估框架（标准题库、LLM 打分、A/B 测试）',
         '成本与延迟监控',
         '部署到你自己的基础设施',
       ],
@@ -246,11 +246,11 @@ export const services: ServiceEntry[] = [
     },
     subtitle: {
       en: 'Multi-tenant AI SaaS architecture, LLM gateway, eval harness.',
-      zh: '多租户 AI SaaS 架构、LLM 网关、评估基建。',
+      zh: '多租户 AI SaaS 架构、LLM 网关、评估体系。',
     },
     summary: {
       en: 'For teams building AI-native products. We help you scale from prototype to multi-tenant platform with governance, cost control, and reliable evaluation. Same stack pattern as SigmaQ — our parent company\'s 4-tier assessment SaaS with Stripe billing and LMS integration.',
-      zh: '面向正在构建 AI 原生产品的团队。我们帮你从原型走到多租户平台，带治理、成本控制和可靠评估。和 SigmaQ 一样的 stack pattern — 我们母公司的 4 档订阅测评 SaaS，带 Stripe 计费和 LMS 集成。',
+      zh: '面向正在构建 AI 原生产品的团队。我们帮你从原型走到多租户平台，带治理、成本控制和可靠评估。技术架构和 SigmaQ 一样，那是我们母公司的测评 SaaS，有 4 档订阅，接了 Stripe 计费和 LMS。',
     },
     deliverables: {
       en: [
@@ -265,7 +265,7 @@ export const services: ServiceEntry[] = [
         'LLM 网关（路由、缓存、降级）',
         '用量统计与成本分摊',
         '租户管理与计费集成',
-        'SRE、on-call 手册、SLO',
+        '运维、值班手册、服务等级目标',
       ],
     },
     proof: {
@@ -323,7 +323,7 @@ export const services: ServiceEntry[] = [
     tags: ['claude-code', 'claude-cowork', 'flagship', 'rollout'],
     title: {
       en: 'Claude Cowork Setup & Consulting',
-      zh: 'Claude Cowork 搭建 & 咨询',
+      zh: 'Claude Cowork 搭建与咨询',
     },
     subtitle: {
       en: 'We install Claude across your team — not just teach them to click buttons.',
@@ -331,7 +331,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'Full technical rollout of Claude Code, Claude Desktop and Claude.ai for your engineering and product teams. We configure environments, wire up MCP servers, write your `CLAUDE.md`, develop custom subagents, and train your team on the workflows that actually matter. Our own team uses Claude Code every day shipping JR Academy — we use it and we teach it.',
-      zh: 'Claude Code、Claude Desktop 和 Claude.ai 的完整技术落地。我们配置环境、接入 MCP 服务器、写 CLAUDE.md、开发定制 subagents、按真实业务场景培训你的团队。我们自己天天用 Claude Code 给匠人学院发货 — 自己用，也教别人用。',
+      zh: 'Claude Code、Claude Desktop 和 Claude.ai 的完整技术落地。我们配置环境、接入 MCP 服务器、写 CLAUDE.md、开发定制子 Agent，再按真实业务场景培训你的团队。匠人学院的产品就是我们天天用 Claude Code 做出来的，自己用，也教别人用。',
     },
     deliverables: {
       en: [
@@ -346,18 +346,18 @@ export const services: ServiceEntry[] = [
       ],
       zh: [
         '环境与 SSO 搭建 + 用量治理',
-        '项目级 CLAUDE.md、settings.json、hooks、slash commands',
+        '项目级 CLAUDE.md、settings.json、Hooks 和斜杠命令',
         'MCP 服务器接入（数据库、内部 API、Jira/Linear/Notion/飞书/企微）',
-        '为你业务开发定制 subagents（code review、test 生成、迁移）',
-        '基于你真实业务场景的 5-10 个示范 workflow',
-        '团队协作 SOP 与 prompt library',
+        '为你的业务开发定制子 Agent（代码审查、生成测试、迁移）',
+        '基于你真实业务场景的 5-10 个示范工作流',
+        '团队协作规范与提示词库',
         '从匠人学院课程重新打包的技术培训',
         '1-2 周陪跑 + 30 天 Slack 支持',
       ],
     },
     proof: {
       en: 'Our team ships JR Academy with Claude Code daily. We use it and we teach it.',
-      zh: '我们团队天天用 Claude Code 给匠人学院发货。自己用，也教别人用。',
+      zh: '匠人学院的产品就是我们团队天天用 Claude Code 做出来的。自己用，也教别人用。',
     },
   },
 
@@ -378,7 +378,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'We help companies design and deploy AI agent workflows that automate real business processes — not toy demos. From customer support triage and lead qualification to document processing, content generation, and cross-system data sync. We assess your highest-ROI automation opportunities, build the agent pipelines, integrate with your existing tools (CRM, ERP, Slack, WeChat, email), and hand over with documentation so your team owns it.',
-      zh: '帮企业设计和部署 AI Agent 工作流，自动化真实业务流程 — 不是玩具 demo。从客服分流、线索评分，到文档处理、内容生成、跨系统数据同步。我们评估最高 ROI 的自动化机会，搭建 agent 管道，对接现有工具（CRM、ERP、Slack、微信、邮箱），交付文档让你团队能自己维护。',
+      zh: '帮企业设计和部署 AI Agent 工作流，自动化真实业务流程 — 不是摆样子的演示。从客服分流、线索评分，到文档处理、内容生成、跨系统数据同步。我们评估最高 ROI 的自动化机会，搭建 Agent 流程，对接现有工具（CRM、ERP、Slack、微信、邮箱），交付文档让你团队能自己维护。',
     },
     deliverables: {
       en: [
@@ -393,9 +393,9 @@ export const services: ServiceEntry[] = [
       ],
       zh: [
         '自动化机会审计与 ROI 优先级排序',
-        'AI Agent 管道设计与开发',
+        'AI Agent 流程设计与开发',
         '对接现有工具（CRM、ERP、Slack、微信、邮箱、数据库）',
-        '关键决策点的 human-in-the-loop 检查',
+        '关键决策由人确认',
         '错误处理、重试与告警',
         '监控面板与成本追踪',
         '文档与团队接手培训',
@@ -404,7 +404,7 @@ export const services: ServiceEntry[] = [
     },
     proof: {
       en: 'We run 10+ automated agent workflows internally. Same architecture, deployed for your business.',
-      zh: '我们内部运行 10+ 个自动化 agent 工作流。同样的架构，部署到你的业务。',
+      zh: '我们内部运行 10+ 个自动化 Agent 工作流。同样的架构，部署到你的业务。',
     },
   },
 
@@ -421,11 +421,11 @@ export const services: ServiceEntry[] = [
     },
     subtitle: {
       en: 'Self-hosted, agent-first automation — known in the community as "the lobster".',
-      zh: '自托管、agent-first 的自动化框架 — 圈内人称"龙虾"。',
+      zh: '自托管、以 Agent 为核心的自动化框架 — 圈内人称"龙虾"。',
     },
     summary: {
       en: 'OpenClaw is the open-source agent framework everyone in the agent community is talking about. It runs on your own infrastructure with native WeChat, Feishu and Slack integration. For clients with data residency requirements or Chinese-market needs, it outperforms n8n, Make, and Zapier — no SaaS dependency, no per-seat pricing, full TypeScript plugin system.',
-      zh: 'OpenClaw 是 agent 开发者圈现在最热的开源 agent 框架。完全自托管，原生支持微信、飞书、企微、Slack。对有数据合规需求或做中国市场的客户来说，它比 n8n、Make、Zapier 都强 — 无 SaaS 依赖、无人头计费、完整 TypeScript 插件系统。',
+      zh: 'OpenClaw 是 Agent 开发者圈现在最热的开源框架。完全自托管，原生支持微信、飞书、企微、Slack。对有数据合规需求或做中国市场的客户来说，它比 n8n、Make、Zapier 都强 — 无 SaaS 依赖、无人头计费、完整 TypeScript 插件系统。',
     },
     deliverables: {
       en: [
@@ -438,16 +438,16 @@ export const services: ServiceEntry[] = [
       ],
       zh: [
         '在你基建上部署（AWS / GCP / 阿里云 / 自建机房）',
-        '基于 ClawFlows 模板 + 定制 TypeScript skill 的 workflow 编排',
-        '定制 skill 开发（ERP / CRM / OA / 内部知识库）',
+        '用 ClawFlows 模板加定制 TypeScript Skill 编排工作流',
+        '定制 Skill 开发（ERP / CRM / OA / 内部知识库）',
         '消息通道集成（微信 / 飞书 / 企微 / Slack / Discord）',
         '数据安全、权限边界、审计日志',
-        'Retainer 持续运维与 skill 迭代',
+        '长期运维，持续更新 Skill',
       ],
     },
     proof: {
-      en: 'Strategic service — native Chinese IM integration + self-hosted deployment unlock markets n8n/Zapier cannot.',
-      zh: '战略服务 — 原生中文 IM 集成 + 自托管部署，打开 n8n/Zapier 做不到的市场。',
+      en: 'Native Chinese chat integration plus deployment on your own servers — n8n and Zapier offer neither.',
+      zh: '原生接入中文聊天工具，又能部署在你自己的服务器上，这两点 n8n 和 Zapier 做不到。',
     },
   },
 
@@ -468,7 +468,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'Hermes Agent by Nous Research is the hottest open-source AI agent of 2026 — self-improving, persistent memory, 40+ built-in tools, runs on a $5 VPS. It learns from every conversation and writes reusable skill documents that make it better over time. We deploy it on your infrastructure, connect it to your team\'s Slack, Telegram, Discord or WhatsApp, build custom skills for your workflows, and set up the persistent memory system so it actually gets smarter the more your team uses it.',
-      zh: 'Hermes Agent 是 Nous Research 出品的 2026 年最火开源 AI Agent — 自进化、持久记忆、40+ 内置工具、$5 VPS 就能跑。它从每次对话中学习，自动生成可复用的 skill 文档，越用越聪明。我们在你的基建上部署，接入团队的 Slack / Telegram / Discord / WhatsApp，开发定制 skill，配置持久记忆系统，让它真正随着使用变得更强。',
+      zh: 'Hermes Agent 是 Nous Research 出品的 2026 年最火开源 AI Agent — 自进化、持久记忆、40+ 内置工具、$5 VPS 就能跑。它从每次对话中学习，自动生成可复用的 Skill 文档，越用越聪明。我们在你的基建上部署，接入团队的 Slack / Telegram / Discord / WhatsApp，开发定制 Skill，配置持久记忆系统，让它真正随着使用变得更强。',
     },
     deliverables: {
       en: [
@@ -483,16 +483,16 @@ export const services: ServiceEntry[] = [
       zh: [
         '在你的基建上部署（Linux / macOS / VPS / 云）',
         '多平台网关配置（Slack、Telegram、Discord、WhatsApp、Signal）',
-        '为你业务工作流开发定制 skill',
+        '为你业务工作流开发定制 Skill',
         '持久记忆配置（SQLite + FTS5 索引）',
         '自进化循环调优与评估',
         '安全边界与用量治理',
-        '团队上手培训 + skill 编写教程',
+        '团队上手培训和 Skill 编写教程',
       ],
     },
     proof: {
       en: 'Hermes Agent: 64k+ GitHub stars, Nous Research, self-improving loop — the agent framework developers are migrating to in 2026.',
-      zh: 'Hermes Agent：64k+ GitHub Star，Nous Research 出品，自进化循环 — 2026 年开发者正在迁移的 agent 框架。',
+      zh: 'Hermes Agent：64k+ GitHub Star，Nous Research 出品，自进化循环 — 2026 年开发者正在迁移过去的 Agent 框架。',
     },
   },
 
@@ -513,7 +513,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'For teams that need the lighter-weight automation stack. We scope your highest-ROI workflows, build them end-to-end, and hand them over with documentation and training so your team owns and extends the system after we leave.',
-      zh: '适合需要更轻量自动化栈的团队。我们评估 ROI 最高的 workflow，端到端搭建，并交付文档和培训，让你的团队在我们离开后能自己维护和扩展。',
+      zh: '适合需要更轻量自动化栈的团队。我们先挑出最值得做的流程，从头到尾搭好，并交付文档和培训，让你的团队在我们离开后能自己维护和扩展。',
     },
     deliverables: {
       en: [
@@ -524,8 +524,8 @@ export const services: ServiceEntry[] = [
         'Documentation and team handover training',
       ],
       zh: [
-        'Workflow 盘点与优先级评估',
-        'n8n / Make / Zapier 端到端 workflow 搭建',
+        '工作流盘点与优先级评估',
+        'n8n / Make / Zapier 完整搭建工作流',
         '对接你的 CRM / ERP / 消息工具',
         '错误处理、重试、监控',
         '文档和团队接手培训',
@@ -564,8 +564,8 @@ export const services: ServiceEntry[] = [
         '按角色做工具评估与选型',
         '许可治理与成本管控',
         '每个工具的最佳实践手册',
-        '培训 workshop（工程、产品、运营、销售）',
-        '用量指标与 adoption 追踪',
+        '培训工作坊（工程、产品、运营、销售）',
+        '用量指标与使用情况追踪',
       ],
     },
   },
@@ -587,7 +587,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'A long-term partnership covering employee training, SOP rewrites, prompt library maintenance, governance documentation, and continuous adoption tracking. Training content reuses JR Academy\'s AI curriculum, repackaged for your team — a capability no other AI consultancy has.',
-      zh: '长期合作，覆盖员工培训、SOP 改造、prompt library 维护、治理文档和持续 adoption 追踪。培训内容复用匠人学院的 AI 课程，按你的团队重新打包 — 这是其他 AI 咨询公司没有的能力。',
+      zh: '长期合作，覆盖员工培训、流程改造、提示词库维护、治理文档，并持续追踪使用情况。培训内容复用匠人学院的 AI 课程，按你的团队重新打包 — 这是其他 AI 咨询公司没有的能力。',
     },
     deliverables: {
       en: [
@@ -598,11 +598,11 @@ export const services: ServiceEntry[] = [
         'Adoption tracking and continuous improvement',
       ],
       zh: [
-        '季度员工培训 workshop',
+        '季度员工培训工作坊',
         'SOP 改造与流程整合',
-        '公司 prompt library 维护',
+        '公司提示词库维护',
         'AI 治理、安全、合规文档',
-        'Adoption 追踪与持续改进',
+        '使用情况追踪与持续改进',
       ],
     },
   },
@@ -625,7 +625,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'Customised AI training programs for enterprise teams. We cover AI fundamentals for executives, prompt engineering for product teams, agent development for engineers, and AI governance for compliance. Backed by curriculum that has trained thousands of professionals across Australia and APAC.',
-      zh: '为企业团队定制的 AI 培训项目。涵盖高管 AI 基础、产品团队 prompt 工程、工程师 agent 开发、合规团队 AI 治理。背后是已培训数千名澳洲和亚太专业人士的成熟课程体系。',
+      zh: '为企业团队定制的 AI 培训项目。涵盖高管 AI 基础、产品团队提示词设计、工程师 Agent 开发、合规团队 AI 治理。背后是已培训数千名澳洲和亚太专业人士的成熟课程体系。',
     },
     deliverables: {
       en: [
@@ -638,10 +638,10 @@ export const services: ServiceEntry[] = [
         'Post-training assessment and certification',
       ],
       zh: [
-        '高管 AI 基础（半天 Workshop）',
-        '产品与运营团队 Prompt 工程（1-2 天集训）',
-        '工程师 AI Agent 开发（1-2 周 Bootcamp）',
-        'Claude Code & AI 工具团队落地培训',
+        '高管 AI 基础（半天工作坊）',
+        '产品与运营团队提示词设计（1-2 天集训）',
+        '工程师 AI Agent 开发（1-2 周集训营）',
+        'Claude Code 和 AI 工具团队落地培训',
         '合规团队 AI 治理与风险',
         '按你的行业和技术栈定制课程',
         '培训后评估与认证',
@@ -665,7 +665,7 @@ export const services: ServiceEntry[] = [
     tags: ['pilot', 'starter', 'digital-employee'],
     title: {
       en: 'Digital Employee Pilot',
-      zh: '数字员工 Pilot',
+      zh: '数字员工试点',
     },
     subtitle: {
       en: 'One role, one channel, live in 2-3 weeks.',
@@ -673,7 +673,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'Start with a single, well-scoped digital employee — one role (customer support, lead qualifier, internal Q&A, etc.) on one channel (Slack or WeChat). We set up a starter memory layer, build the core skills, and get it running against real traffic. Low commitment, fast validation, clear upgrade path to the full Core engagement.',
-      zh: '从一个定义清晰的单一数字员工开始 — 1 个角色（客服、lead 筛查、内部问答等）× 1 个渠道（Slack 或微信）。我们搭建一套启动版记忆层、开发核心 skill，让它面对真实流量跑起来。低投入、快速验证，向 Core 方案升级路径清晰。',
+      zh: '从一个定义清晰的单一数字员工开始 — 1 个角色（客服、线索筛选、内部问答等）× 1 个渠道（Slack 或微信）。我们搭建一套启动版记忆层、开发核心 Skill，让它面对真实流量跑起来。低投入、快速验证，以后想升级到完整版也很顺。',
     },
     deliverables: {
       en: [
@@ -688,8 +688,8 @@ export const services: ServiceEntry[] = [
         '角色定义与成功指标',
         '单渠道部署（Slack / Teams / 微信 / 飞书，任选一个）',
         '启动版记忆层（SQLite + FTS5，长期知识灌入）',
-        '针对该角色的 5-10 个定制 skill',
-        '带 golden test set 的评估基建',
+        '针对该角色的 5-10 个定制 Skill',
+        '带标准题库的评估体系',
         '上线后 30 天陪跑',
       ],
     },
@@ -704,7 +704,7 @@ export const services: ServiceEntry[] = [
     tags: ['digital-employee', 'memory', 'flagship', 'agent', 'enterprise'],
     title: {
       en: 'AI Digital Employee · Core',
-      zh: 'AI 数字员工 · Core',
+      zh: 'AI 数字员工完整版',
     },
     subtitle: {
       en: 'Onboards once, remembers forever, gets sharper every day.',
@@ -712,7 +712,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'The full build: an enterprise-grade digital employee backed by a three-layer memory system (short-term / long-term / episodic) deployed across Slack, Feishu, WeChat, Teams, email and your CRM. Traditional employees take 6 months to ramp up and walk out with their know-how. This one onboards once, accumulates your business knowledge forever, and gets sharper with every interaction. The same memory layer powers Hermes Agent, OpenClaw and any custom agents you deploy.',
-      zh: '完整版构建：企业级数字员工，底层是三层记忆系统（短期 / 长期 / episodic），横跨 Slack、飞书、微信、Teams、邮箱和 CRM 部署。传统员工 6 个月才上手，离职时把 know-how 全带走。这位员工只需 onboarding 一次，业务知识永久沉淀，每次交互都让它更聪明。同一套记忆层驱动 Hermes Agent、OpenClaw 和你自研的任何 agent。',
+      zh: '完整版构建：企业级数字员工，底层是三层记忆系统（短期、长期、经历），横跨 Slack、飞书、微信、Teams、邮箱和 CRM 部署。传统员工 6 个月才上手，离职时把经验全带走。这位员工只需入职一次，业务知识永久沉淀，每次交互都让它更聪明。同一套记忆层驱动 Hermes Agent、OpenClaw 和你自研的任何 Agent。',
     },
     deliverables: {
       en: [
@@ -726,19 +726,19 @@ export const services: ServiceEntry[] = [
         '90-day ramp-up support + retainer option',
       ],
       zh: [
-        '三层记忆系统：短期 / 长期 / episodic，多后端（SQLite+FTS5 / pgvector / 图数据库）',
-        'Persona 与 SOP 灌入 — 把你团队的工作方式编码进去',
+        '三层记忆系统：短期、长期、经历，多种存储（SQLite+FTS5 / pgvector / 图数据库）',
+        '录入岗位角色和工作流程 — 把你团队的工作方式编码进去',
         '多渠道部署（Slack / 飞书 / 微信 / Teams / 邮箱 / CRM）',
-        '跨 agent 记忆共享 — 同一层知识驱动 Hermes、OpenClaw 与自研 agent',
+        '多个 Agent 共享记忆 — 同一层知识驱动 Hermes、OpenClaw 和自研 Agent',
         '数据隔离、权限边界、审计日志（企业合规级）',
-        '自进化循环 — 员工从每次交互中学习，自动生成可复用 skill',
-        'Onboarding 项目 — 陪你团队像培训新员工一样"训练"数字员工',
-        '90 天 ramp-up 陪跑 + retainer 可选',
+        '自进化循环 — 员工从每次交互中学习，自动生成可复用的 Skill',
+        '入职培训 — 陪你的团队像培训新员工一样"训练"数字员工',
+        '90 天上手陪跑，之后可选长期合作',
       ],
     },
     proof: {
       en: 'The pattern we run internally — agents + persistent memory + self-updating skills library — is the architecture we deploy for clients. We ship JR Academy with it every day.',
-      zh: '我们内部就是这个模式在跑 — agent + 持久记忆 + 自更新 skills library。每天用它给匠人学院发货，交付给客户的是同一套架构。',
+      zh: '我们内部就是这个模式在跑 — Agent 加持久记忆，再加会自己更新的 Skill 库。匠人学院每天就靠它做产品，交付给客户的是同一套架构。',
     },
   },
 
@@ -755,11 +755,11 @@ export const services: ServiceEntry[] = [
     },
     subtitle: {
       en: 'Just the memory backbone — drop into any agent stack you already run.',
-      zh: '只要记忆底座 — 嵌入你已有的任何 agent 栈。',
+      zh: '只要记忆底座 — 接进你已有的任何 Agent 系统。',
     },
     summary: {
       en: 'For teams who already have agents but lack a real persistent memory layer. We build the horizontal memory platform your agents plug into — short-term, long-term and episodic memory with pluggable backends (SQLite+FTS5, pgvector, Neo4j), an SDK your engineers call from any framework (LangChain, LlamaIndex, Hermes, OpenClaw, custom), a recall/precision eval harness, and the observability and access-control you need to put it in front of customers.',
-      zh: '适合已经有 agent、但缺真正持久记忆层的团队。我们搭建一套横向记忆平台，你现有的 agent 对接上去就能用 — 短期 / 长期 / episodic 记忆，可插拔后端（SQLite+FTS5、pgvector、Neo4j），给工程师一套 SDK 从任何框架调用（LangChain、LlamaIndex、Hermes、OpenClaw、自研），配套召回/精度评估基建，以及可观测性和权限控制，真正能面向客户使用。',
+      zh: '适合已经有 Agent、但缺真正持久记忆层的团队。我们搭建一套横向记忆平台，你现有的 Agent 对接上去就能用：短期、长期、经历三层记忆，存储可以换（SQLite+FTS5、pgvector、Neo4j），给工程师一套 SDK 从任何框架调用（LangChain、LlamaIndex、Hermes、OpenClaw、自研），配套召回率和准确率评估，以及可观测性和权限控制，真正能面向客户使用。',
     },
     deliverables: {
       en: [
@@ -771,12 +771,12 @@ export const services: ServiceEntry[] = [
         'Integration guide for Hermes / OpenClaw / LangChain / custom agents',
       ],
       zh: [
-        '三层记忆架构（短期 / 长期 / episodic）',
-        '按 workload 选型的可插拔后端（SQLite+FTS5 / pgvector / 图数据库）',
-        'Memory SDK + API — 框架无关集成',
-        '召回 / 精度 / LLM-judge 评估基建',
+        '三层记忆架构（短期、长期、经历）',
+        '按用途选择存储（SQLite+FTS5 / pgvector / 图数据库）',
+        '记忆 SDK 和 API，不限框架',
+        '召回率、准确率、LLM 打分评估体系',
         '可观测性、成本追踪、权限控制、审计日志',
-        'Hermes / OpenClaw / LangChain / 自研 agent 对接指南',
+        'Hermes / OpenClaw / LangChain / 自研 Agent 对接指南',
       ],
     },
   },
@@ -790,15 +790,15 @@ export const services: ServiceEntry[] = [
     tags: ['retainer', 'operations', 'digital-employee'],
     title: {
       en: 'Digital Employee Operations Retainer',
-      zh: '数字员工运维 Retainer',
+      zh: '数字员工长期运维',
     },
     subtitle: {
       en: 'Keep your digital employees sharp — skill authoring, memory curation, eval.',
-      zh: '持续让你的数字员工变聪明 — skill 维护、记忆治理、评估。',
+      zh: '持续让你的数字员工变聪明 — Skill 维护、记忆整理、评估。',
     },
     summary: {
       en: 'A long-term partnership that keeps your digital employees improving after launch. Monthly new-skill development, periodic memory audits (dedup, relevance, decay), eval regression testing, adoption tracking and quarterly review. The difference between "we installed an AI employee" and "our AI employee gets better every month".',
-      zh: '上线后持续让数字员工变聪明的长期合作。月度新 skill 开发、定期记忆审计（去重、相关性、衰减）、评估回归测试、adoption 追踪、季度 review。"我们装了个 AI 员工" 和 "我们的 AI 员工每个月都在变强" 的区别就在这里。',
+      zh: '上线后持续让数字员工变聪明的长期合作。每月开发新 Skill，定期整理记忆（去重、看相关性、清掉过时的），做回归测试，追踪使用情况，每季度复盘。"我们装了个 AI 员工" 和 "我们的 AI 员工每个月都在变强" 的区别就在这里。',
     },
     deliverables: {
       en: [
@@ -810,11 +810,11 @@ export const services: ServiceEntry[] = [
         'Priority Slack support channel',
       ],
       zh: [
-        '月度新 skill 开发与迭代',
+        '每月新 Skill 开发与更新',
         '记忆治理 — 去重、相关性打分、衰减策略',
-        'Golden set 持续扩展的评估回归基建',
-        '用量面板与 adoption 追踪',
-        '季度业务 review + 改进 roadmap',
+        '标准题库持续扩充的回归测试',
+        '用量面板与使用情况追踪',
+        '季度业务复盘和改进计划',
         '优先级 Slack 支持通道',
       ],
     },
@@ -839,7 +839,7 @@ export const services: ServiceEntry[] = [
     },
     summary: {
       en: 'A full developer group website launched fast with AI-assisted design and content generation. Investor-grade positioning, responsive, SEO-ready. What used to take 2 months now ships in days.',
-      zh: '一个完整的开发商集团主站，把你的品牌定位在高净值买家和机构投资人面前。参考案例：Forma Property（由 metatreelab.ai 出品）。',
+      zh: '一个完整的开发商集团官网，用 AI 辅助设计和写内容，上线快。品牌形象拿得出手给投资人看，手机电脑都适配，搜索引擎友好。以前要 2 个月，现在几天就能上线。',
     },
     deliverables: {
       en: [
@@ -854,7 +854,7 @@ export const services: ServiceEntry[] = [
         '商业与住宅项目集合展示',
         '团队与公司故事页',
         '留资表单 + CRM 对接',
-        'SEO + analytics + 多语言就绪',
+        'SEO、访问统计、多语言都准备好',
       ],
     },
     proof: {
@@ -876,11 +876,11 @@ export const services: ServiceEntry[] = [
     },
     subtitle: {
       en: 'A focused single-project page built to capture leads during launch.',
-      zh: '为 launch 期冲刺留资转化而生的单楼盘专属页面。',
+      zh: '开盘期用来收集买家线索的单楼盘专属页面。',
     },
     summary: {
       en: 'A dedicated landing page for a single off-the-plan or display suite campaign, with lead capture, CRM routing, and bilingual EN/ZH support for Australian mainstream + Chinese buyer markets.',
-      zh: '为单个 off-the-plan 或 display suite 活动打造的专属 landing page，带留资表单、CRM 路由，支持英文主流市场 + 华人买家市场的双语。',
+      zh: '为单个楼花项目或样板间活动打造的专属着陆页，带留资表单，线索自动进 CRM，支持英文主流市场 + 华人买家市场的双语。',
     },
     deliverables: {
       en: [
@@ -891,11 +891,11 @@ export const services: ServiceEntry[] = [
         'Mobile-first, fast loading',
       ],
       zh: [
-        'Hero、户型、位置、配套分区块',
+        '首屏、户型、位置、配套分区块',
         '带 CRM 集成的留资表单',
         '英中双语（主流市场 + 华人买家）',
         'Google / Meta 广告版本就绪',
-        'Mobile-first，快速加载',
+        '手机优先，加载快',
       ],
     },
   },
@@ -950,11 +950,11 @@ export const services: ServiceEntry[] = [
     },
     subtitle: {
       en: 'Pitch decks, posters, flyers, A4 brochures — generated in hours, not weeks.',
-      zh: 'Pitch Deck、海报、传单、A4 手册 — 数小时交付，而不是数周。',
+      zh: '路演 PPT、海报、传单、A4 手册 — 数小时交付，而不是数周。',
     },
     summary: {
       en: 'We use AI tools to generate high-quality marketing materials at speed traditional agencies cannot match. A pitch deck that used to take 2 weeks is ready in 1-3 days. Posters, flyers, A4 brochures, social assets — all brand-consistent, all fast.',
-      zh: '我们用 AI 工具生成高质量营销物料，速度是传统代理的数倍。以前 2 周才能做完的 Pitch Deck，1-3 天交付。海报、传单、A4 手册、社媒素材 — 全部品牌一致，全部快速。',
+      zh: '我们用 AI 工具生成高质量营销物料，速度是传统代理的数倍。以前 2 周才能做完的 路演 PPT，1-3 天交付。海报、传单、A4 手册、社媒素材 — 全部品牌一致，全部快速。',
     },
     deliverables: {
       en: [
@@ -966,7 +966,7 @@ export const services: ServiceEntry[] = [
         'All assets delivered brand-consistent and print-ready',
       ],
       zh: [
-        'Pitch Deck 与投资者演示（1-3 天）',
+        '路演 PPT 与投资者演示（1-3 天）',
         '营销海报与展示物料',
         'A4 手册与传单',
         '社媒内容素材包',
@@ -1012,7 +1012,7 @@ export const services: ServiceEntry[] = [
         '带 UTM 追踪的留资表单',
         'A/B 测试版本就绪',
         '快速加载（LCP < 1 秒）',
-        'Pixel 和 tag 配置',
+        '广告像素和跟踪代码配置',
       ],
     },
   },
@@ -1026,7 +1026,7 @@ export const services: ServiceEntry[] = [
     tags: ['retainer', 'ongoing', 'content', 'seo', 'ads'],
     title: {
       en: 'Marketing Retainer',
-      zh: '营销 Retainer',
+      zh: '长期营销合作',
     },
     subtitle: {
       en: 'Ongoing content, SEO, ads operations, and CRM maintenance.',
@@ -1046,9 +1046,9 @@ export const services: ServiceEntry[] = [
       ],
       zh: [
         '月度内容生产（博客、社媒、广告）',
-        'SEO 审计与 on-page 优化',
+        'SEO 检查与页面优化',
         '付费广告运营（Google / Meta / 微信）',
-        'CRM 集成维护与 lead 路由',
+        'CRM 集成维护与线索分配',
         '月度业绩报告',
       ],
     },

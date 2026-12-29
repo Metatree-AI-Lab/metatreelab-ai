@@ -41,7 +41,7 @@ const allProjects: ProjectEntry[] = [
     cover: '/work/sigmaq.png',
     summary: {
       en: 'Multi-tenant enterprise assessment SaaS with Stripe subscriptions, LMS integration via webhooks, and an anti-cheat engine. Powers certification prep for IT professionals at scale.',
-      zh: '多租户企业级测评 SaaS，带 Stripe 订阅、LMS webhook 集成、防作弊引擎。规模化服务 IT 专业人士的认证备考。',
+      zh: '多租户企业级测评 SaaS，带 Stripe 订阅、LMS 集成、防作弊引擎。规模化服务 IT 专业人士的认证备考。',
     },
     outcomes: {
       en: [
@@ -112,7 +112,7 @@ const allProjects: ProjectEntry[] = [
         'Daily personalized job recommendations with compatibility scoring',
       ],
       zh: [
-        'AI Job Agent 全网 + 企业内网扫描 off-market 岗位',
+        'AI Job Agent 全网 + 企业内网扫描未公开的岗位',
         '按 JD 定制的简历和求职信生成器，带关键词优化',
         '内推人脉网络，连接候选人与目标公司',
         '每日个性化岗位推荐 + 匹配度评分',
@@ -198,7 +198,7 @@ const allProjects: ProjectEntry[] = [
     cover: '/work/innovate-future.png',
     summary: {
       en: 'Platform for an international education association empowering future global innovators. AI-driven education programs, international study tours, career planning, and membership community. Events, partner management, and member portal.',
-      zh: '国际教育协会平台，赋能未来全球创新者。AI 驱动的教育项目、国际游学、职业规划与会员社区。活动管理、合作伙伴管理与会员门户。',
+      zh: '国际教育协会平台，帮助未来的全球创新者成长。AI 驱动的教育项目、国际游学、职业规划与会员社区。活动管理、合作伙伴管理与会员门户。',
     },
     outcomes: {
       en: [
@@ -576,3 +576,17 @@ export const projectsByCategory = {
   property: projects.filter((p) => p.category === 'property'),
   brand: projects.filter((p) => p.category === 'brand'),
 };
+
+type Locale = 'en' | 'zh';
+export const categoryLabel: Record<ProjectEntry['category'], Record<Locale, string>> = {
+  'ai-systems': { en: 'AI systems', zh: 'AI 系统' },
+  property: { en: 'Property marketing', zh: '房产营销' },
+  brand: { en: 'Brand', zh: '品牌与网站' },
+};
+const tagsZh: Record<string, string> = {
+  Platform: '平台', Association: '协会', Web: '网站', Brand: '品牌', Archive: '档案', Research: '研究', 'K-12': '中小学',
+  EdTech: '教育科技', LegalTech: '法律科技', 'LLM Gateway': 'LLM 网关', 'Project Management': '项目管理', DevTool: '开发工具',
+  Infrastructure: '基础设施', 'Critical Systems': '关键系统', 'E-commerce': '电商', Property: '房产', Investment: '投资',
+};
+/** Technical words such as AI, SaaS and API stay as they are in Chinese. */
+export const tagLabel = (tag: string, locale: Locale) => (locale === 'zh' ? (tagsZh[tag] ?? tag) : tag);

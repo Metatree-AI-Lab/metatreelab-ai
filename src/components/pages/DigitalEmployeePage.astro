@@ -17,24 +17,24 @@ const copy = locale === 'zh'
   ? {
       sectionLabel: '/ AI DIGITAL EMPLOYEE',
       title: '一个永远不会离职的员工。',
-      subtitle: '入职一次、永久记忆、每次交互都让它更聪明 — 底层是企业级记忆系统，横跨 Slack / 飞书 / 微信 / Teams / CRM 部署。同一套记忆层驱动 Hermes、OpenClaw 和你自研的任何 agent。',
+      subtitle: '入职一次、永久记忆、每次交互都让它更聪明 — 底层是企业级记忆系统，横跨 Slack / 飞书 / 微信 / Teams / CRM 部署。同一套记忆层驱动 Hermes、OpenClaw 和你自研的任何 Agent。',
       pillarsHeading: '/ 为什么这是一条独立产品线',
       pillars: [
         {
           label: '入职一次',
-          text: '传统员工 6 个月才上手，这位员工一次 onboarding 之后永久保留。',
+          text: '传统员工 6 个月才上手，这位员工入职一次，学会的都永久保留。',
         },
         {
           label: '永久记忆',
-          text: '三层记忆系统（短期 / 长期 / episodic），多后端存储，不是把 prompt 越塞越长。',
+          text: '三层记忆系统（短期、长期、经历），多后端存储，不是把提示词越塞越长。',
         },
         {
           label: '越用越聪明',
-          text: '从每次交互中学习，自动生成可复用 skill — 真的会变强，不是营销话术。',
+          text: '从每次交互中学习，自动生成可复用的 Skill — 真的会变强，不是营销话术。',
         },
         {
-          label: '跨 agent 共享',
-          text: '同一套记忆层驱动 Hermes / OpenClaw / 自研 agent — 客服、审批、CRM 跟进共享同一个"大脑"。',
+          label: '多个 Agent 共享',
+          text: '同一套记忆层驱动 Hermes / OpenClaw / 自研 Agent — 客服、审批、CRM 跟进共享同一个"大脑"。',
         },
       ],
       useCasesLabel: '/ USE CASES — 企业到底能拿它做什么',
@@ -43,13 +43,13 @@ const copy = locale === 'zh'
       useCasesCta: '查看企业应用详情 →',
       servicesHeading: '/ SERVICES — 4 种方式把数字员工装进来',
       archHeading: '/ ARCHITECTURE — 企业级记忆系统',
-      archDesc: '不是一个 prompt + 一个向量库的组装。三层记忆分别承担不同职责，按 workload 选用合适的后端。',
+      archDesc: '不是一段提示词加一个向量库拼起来的。三层记忆各管一摊，按用途选合适的存储。',
       archLayers: [
         {
           layer: 'SHORT-TERM',
           name: '短期 / 工作记忆',
           desc: '当前会话上下文、正在处理的任务、活跃工具调用。',
-          backend: 'In-process / Redis',
+          backend: '进程内存 / Redis',
         },
         {
           layer: 'LONG-TERM',
@@ -59,21 +59,21 @@ const copy = locale === 'zh'
         },
         {
           layer: 'EPISODIC',
-          name: 'Episodic / 经验记忆',
-          desc: '过往交互 trace、case study、可复用 skill。',
-          backend: 'Graph DB · Event log',
+          name: '经历记忆',
+          desc: '过往的交互记录、案例和可复用的 Skill。',
+          backend: '图数据库 · 事件日志',
         },
       ],
-      agentsHeading: '/ 同一层记忆，驱动多个 agent',
+      agentsHeading: '/ 同一层记忆，驱动多个 Agent',
       agents: [
-        { name: 'Hermes Agent', role: '自进化多能 agent' },
+        { name: 'Hermes Agent', role: '会自己进步的多面手' },
         { name: 'OpenClaw 🦞', role: '自托管，原生微信 / 飞书' },
-        { name: 'Custom Agent', role: '你自研的任何 agent' },
+        { name: '自研 Agent', role: '你自研的任何 Agent' },
       ],
       whyHeading: '/ WHY METATREE — 为什么我们能做这件事',
       whyItems: [
-        { label: '自己在跑', text: '我们团队每天用"agent + 持久记忆 + 自更新 skills"的模式给匠人学院发货 — 交付给你的就是我们自己用的架构。' },
-        { label: 'AI 资产背书', text: '母公司匠人学院有 10+ 套生产 AI 系统（training-rag、SigmaQ、MCP servers、3 款线上 Chrome agent），这些都是真实证据。' },
+        { label: '自己在跑', text: '我们团队每天用"Agent + 持久记忆 + 自动更新的 Skill"这套方式做匠人学院的产品 — 交付给你的就是我们自己用的架构。' },
+        { label: '有自己的 AI 系统', text: '母公司匠人学院有 10+ 套生产 AI 系统（training-rag、SigmaQ、MCP 服务器、3 款线上 Chrome Agent），这些都是真实证据。' },
         { label: '合规与中国市场', text: '原生支持微信 / 飞书 / 企微，数据可完全自托管 — n8n / Zapier 做不到的地方我们能做。' },
         { label: '能教能陪跑', text: '不只是搭系统，我们用匠人学院的培训体系把你的团队真的教会 — 做完不消失。' },
       ],
@@ -150,7 +150,7 @@ const copy = locale === 'zh'
 const digitalEmployeeServices = servicesByTrack.digitalEmployee;
 
 const description = locale === 'zh'
-  ? '入职一次、永久记忆、横跨 Slack / 飞书 / 微信 / Teams 部署。三层记忆系统 + 跨 agent 共享大脑，越用越聪明。'
+  ? '入职一次、永久记忆、横跨 Slack / 飞书 / 微信 / Teams 部署。三层记忆系统 + 多个 Agent 共享大脑，越用越聪明。'
   : 'Onboard once, remember forever — enterprise digital employee with three-layer memory, shared brain across agents, and Slack / Feishu / WeChat / Teams native integration.';
 
 const digitalEmployeeSchema = buildItemList(
@@ -172,15 +172,15 @@ const digitalEmployeeSchema = buildItemList(
     title={copy.title}
     subtitle={copy.subtitle}
     variant="split"
-    eyebrow={locale === 'zh' ? '企业级记忆系统 / 跨 agent 共享大脑' : 'Enterprise memory system / Shared brain across agents'}
+    eyebrow={locale === 'zh' ? '企业级记忆系统 / 多个 Agent 共享大脑' : 'Enterprise memory system / Shared brain across agents'}
     metaItems={[
       locale === 'zh' ? '4 个子服务' : '4 service tiers',
       locale === 'zh' ? '3 层记忆架构' : '3-layer memory',
-      locale === 'zh' ? '跨 agent 共享' : 'Cross-agent shared',
+      locale === 'zh' ? '多个 Agent 共享' : 'Cross-agent shared',
     ]}
     railItems={
       locale === 'zh'
-        ? ['入职一次，永久记忆', '记忆层跨 agent 共享，不绑定框架', '既能端到端交付，也能只给你记忆底座']
+        ? ['入职一次，永久记忆', '记忆层多个 Agent 共享，不绑定框架', '既能端到端交付，也能只给你记忆底座']
         : ['Onboard once, remember forever', 'Memory layer is framework-agnostic', 'Full build or memory-only — you pick']
     }
   />
