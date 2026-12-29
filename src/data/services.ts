@@ -15,7 +15,8 @@ export interface ServiceEntry {
   slug: string;
   track: ServiceTrack;
   flagship: boolean;
-  duration: string;
+  /** Days, weeks or an ongoing arrangement: '3-7d', '1-2w', 'retainer'. */
+  duration: `${number}-${number}${'d' | 'w'}` | 'retainer';
   priceBand?: string;
   order: number;
   tags: string[];
@@ -940,7 +941,7 @@ export const services: ServiceEntry[] = [
     slug: 'ai-marketing-collateral',
     track: 'property',
     flagship: true,
-    duration: '1-3 days',
+    duration: '1-3d',
     order: 22,
     tags: ['ai-powered', 'pitch-deck', 'poster', 'flyer'],
     title: {
@@ -1053,6 +1054,13 @@ export const services: ServiceEntry[] = [
     },
   },
 ];
+
+export function durationLabel({ duration }: ServiceEntry, locale: 'en' | 'zh') {
+  if (duration === 'retainer') return locale === 'zh' ? '长期合作' : 'Ongoing';
+  const range = duration.slice(0, -1).replace('-', '–');
+  const weeks = duration.endsWith('w');
+  return locale === 'zh' ? `${range} ${weeks ? '周' : '天'}` : `${range} ${weeks ? 'weeks' : 'days'}`;
+}
 
 /** Group services by track */
 export const servicesByTrack = {

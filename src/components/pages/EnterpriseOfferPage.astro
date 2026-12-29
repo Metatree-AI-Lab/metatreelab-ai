@@ -1,32 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccessDiagram from '../enterprise/VpnDiagram.astro';
+import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
 import MacRates from '../enterprise/MacRates.astro';
+import OfferCards from '../enterprise/OfferCards.astro';
+import Prices from '../enterprise/Prices.astro';
 import MacDemo from '../demo/MacDemo';
 import VpnDemo from '../demo/VpnDemo';
 import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { startLink } from '../../data/apply';
-import { macPage, vpnPage } from '../../data/enterprise-pages';
+import { offerPages } from '../../data/enterprise-pages';
+import { offerById, type OfferId } from '../../data/offers';
 import { buildFaq } from '../../lib/schema';
 
 interface Props {
   locale: Locale;
-  offer: 'vpn' | 'cloud-mac';
+  /** One service, or 'vpn' for the page that compares the VPNs. */
+  offer: keyof typeof offerPages;
 }
 
 const { locale, offer } = Astro.props;
 const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
-const vpn = offer === 'vpn';
-const copy = (vpn ? vpnPage : macPage)[locale];
-const { compare } = copy;
+const copy = offerPages[offer][locale];
+const { compare, includes, manage, demo, pricing } = copy;
+const service = offer === 'vpn' ? undefined : offerById(offer);
 // Chinese breaks after the colon, never inside a word.
 const titleParts = copy.title.split(/(?<=：)/);
-const plans = (['basic-vpn', 'team-vpn', 'dedicated-vpn'] as const).map(id => startLink(locale, id));
-const start = startLink(locale, vpn ? undefined : 'remote-mac');
-const other = vpn
-  ? { href: localizedHref('/services/enterprise/cloud-mac/', locale), text: t('也看看云端 Mac', 'See cloud Macs too') }
-  : { href: localizedHref('/services/enterprise/vpn/', locale), text: t('也看看企业 VPN', 'See business VPN too') };
+const start = startLink(locale, service?.apply.offering, service?.apply.model);
+const isMac = offer === 'cloud-mac' || offer === 'dedicated-mac';
+const others: Record<keyof typeof offerPages, OfferId[]> = {
+  'vpn': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
+  'basic-vpn': ['team-vpn', 'dedicated-vpn', 'cloud-mac'],
+  'team-vpn': ['basic-vpn', 'dedicated-vpn', 'cloud-mac'],
+  'dedicated-vpn': ['basic-vpn', 'team-vpn', 'cloud-mac'],
+  'cloud-mac': ['dedicated-mac', 'team-vpn', 'dedicated-vpn'],
+  'dedicated-mac': ['cloud-mac', 'team-vpn', 'dedicated-vpn'],
+};
 
 const schema = [
   {
@@ -45,25 +55,59 @@ const schema = [
   <div class="offer container-x">
     <header class="offer__hero">
       <div class="offer__text">
-        <span class="section-label">{vpn ? '/ BUSINESS VPN' : '/ CLOUD MAC'}</span>
+        <span class="section-label">{isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
         <h1>{titleParts.map(part => <span>{part}</span>)}</h1>
         <p class="offer__lead">{copy.lead}</p>
+        <CurrencySwitch locale={locale} />
+        {service && (
+          <p class="offer__price"><strong><Prices text={service.price[locale]} /></strong> <span><Prices text={service.per[locale]} /></span></p>
+        )}
         <div class="offer__actions">
-          <a class="btn-primary" href={start.href}>{start.label} →</a>
-          <a class="btn-ghost" href="#demo">{copy.demo.title} ↓</a>
-          <a class="btn-ghost" href="#pricing">{t('看价格', 'See prices')}</a>
+          {service
+            ? <a class="btn-primary" href={start.href}>{start.label} →</a>
+            : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')} ↓</a>}
+          {demo && <a class="btn-ghost" href="#demo">{demo.title} ↓</a>}
+          {offer === 'cloud-mac' && <a class="btn-ghost" href="#pricing">{t('看机型和价格', 'See models and prices')} ↓</a>}
         </div>
-        {start.note && <p>{start.note}</p>}
+        {service && start.note && <p>{start.note}</p>}
       </div>
-      <AccessDiagram locale={locale} service={vpn ? 'dedicated-vpn' : 'remote-mac'} />
+      <AccessDiagram locale={locale} service={service?.apply.offering ?? 'dedicated-vpn'} />
     </header>
+
+    {offer === 'cloud-mac' && pricing && (
+      <section id="pricing">
+        <h2>{pricing.title}</h2>
+        <p class="offer__intro">{pricing.intro}</p>
+        <MacRates locale={locale} />
+      </section>
+    )}
+
+    {!service && (
+      <section id="choose">
+        <h2>{t('三种 VPN', 'The three VPNs')}</h2>
+        <OfferCards locale={locale} only={others.vpn} details />
+      </section>
+    )}
 
     <section>
       <h2>{copy.audience.title}</h2>
       <ul class="offer__grid">
-        {copy.audience.items.map(item => <li class="card-glass"><h3>{item.title}</h3><p>{item.text}</p></li>)}
+        {copy.audience.items.map(item => (
+          <li class="card-glass">
+            <h3>{item.title}</h3>
+            <p><Prices text={item.text} /></p>
+            {item.href && <a class="offer__link" href={localizedHref(item.href, locale)}>{item.more} →</a>}
+          </li>
+        ))}
       </ul>
     </section>
+
+    {includes && (
+      <section id="includes">
+        <h2>{includes.title}</h2>
+        <ul class="offer__list">{includes.items.map(item => <li>{item}</li>)}</ul>
+      </section>
+    )}
 
     {compare && (
       <section id="compare">
@@ -73,7 +117,7 @@ const schema = [
           <thead><tr><td></td>{compare.columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
           <tbody>
             {compare.rows.map(row => (
-              <tr><th scope="row">{row.name}</th>{row.cells.map((cell, i) => <td data-name={compare.columns[i]}><span>{cell}</span></td>)}</tr>
+              <tr><th scope="row">{row.name}</th>{row.cells.map((cell, i) => <td data-name={compare.columns[i]}><span><Prices text={cell} /></span></td>)}</tr>
             ))}
           </tbody>
         </table>
@@ -84,38 +128,41 @@ const schema = [
       <h2>{copy.steps.title}</h2>
       <p class="offer__intro">{copy.steps.intro}</p>
       <ol class="offer__grid">
-        {copy.steps.items.map((item, i) => <li class="card-glass"><span class="offer__number">{String(i + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p>{item.text}</p></li>)}
+        {copy.steps.items.map((item, i) => <li class="card-glass"><span class="offer__number">{String(i + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p><Prices text={item.text} /></p></li>)}
       </ol>
     </section>
 
-    <section id="demo">
-      <h2>{copy.demo.title}</h2>
-      <p class="offer__intro">{copy.demo.intro}</p>
-      {vpn ? <VpnDemo client:visible locale={locale} /> : <MacDemo client:visible locale={locale} />}
-    </section>
+    {demo && (
+      <section id="demo">
+        <h2>{demo.title}</h2>
+        <p class="offer__intro">{demo.intro}</p>
+        {offer === 'team-vpn' || offer === 'dedicated-vpn'
+          ? <VpnDemo client:visible locale={locale} plan={offer} />
+          : <MacDemo client:visible locale={locale} />}
+      </section>
+    )}
 
-    <section id="manage">
-      <h2>{copy.manage.title}</h2>
-      <p class="offer__intro">{copy.manage.intro}</p>
-      <ul class="offer__grid">
-        {copy.manage.items.map(item => <li class="card-glass"><h3>{item.title}</h3><p>{item.text}</p></li>)}
-      </ul>
-    </section>
+    {manage && (
+      <section id="manage">
+        <h2>{manage.title}</h2>
+        <p class="offer__intro">{manage.intro}</p>
+        <ul class="offer__grid">
+          {manage.items.map(item => <li class="card-glass"><h3>{item.title}</h3><p>{item.text}</p></li>)}
+        </ul>
+      </section>
+    )}
 
-    <section id="pricing">
-      <h2>{copy.pricing.title}</h2>
-      <p class="offer__intro">{copy.pricing.intro}</p>
-      {compare ? (
-        <div class="offer__actions">
-          {plans.map((plan, i) => <a class="btn-ghost" href={plan.href}>{plan.label}{t('：', ': ')}{compare.columns[i]} →</a>)}
-        </div>
-      ) : <MacRates locale={locale} />}
-    </section>
+    {pricing && offer !== 'cloud-mac' && (
+      <section id="pricing">
+        <h2>{pricing.title}</h2>
+        <p class="offer__intro"><Prices text={pricing.intro} /></p>
+      </section>
+    )}
 
     <section id="faq">
       <h2>{copy.faq.title}</h2>
       <div class="offer__faq">
-        {copy.faq.items.map(item => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
+        {copy.faq.items.map(item => <details><summary>{item.q}</summary><p><Prices text={item.a} /></p></details>)}
       </div>
     </section>
 
@@ -124,9 +171,16 @@ const schema = [
       <p class="offer__intro">{copy.cta.text}{t('', ' ')}{start.note}</p>
       <div class="offer__actions">
         <a class="btn-primary" href={start.href}>{start.label} →</a>
-        <a class="btn-ghost" href={other.href}>{other.text} →</a>
+        <a class="btn-ghost" href={localizedHref('/services/enterprise/', locale)}>{t('看全部企业服务', 'See all enterprise services')} →</a>
       </div>
     </section>
+
+    {service && (
+      <section>
+        <h2>{t('也可以看看', 'You may also want')}</h2>
+        <OfferCards locale={locale} only={others[offer]} />
+      </section>
+    )}
   </div>
 </BaseLayout>
 
@@ -139,6 +193,10 @@ const schema = [
   h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
   h3 { font-size: var(--fs-body-lg); line-height: var(--lh-snug); }
   .offer__lead { font-size: var(--fs-body-lg); max-width: 68rem; }
+  .offer__price strong { font-size: var(--fs-h2); line-height: var(--lh-snug); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .offer__link { color: var(--brand-accent); font-weight: var(--fw-semibold); padding-block: var(--space-1); }
+  .offer__list { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.25em; list-style: disc; font-size: var(--fs-body-lg); color: var(--text-secondary); }
+  .offer__list li::marker { color: var(--brand-primary); }
   .offer__intro { max-width: 80rem; }
   .offer > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); scroll-margin-top: 11rem; }
   .offer__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }

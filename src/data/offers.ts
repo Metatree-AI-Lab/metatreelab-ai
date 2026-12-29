@@ -1,0 +1,92 @@
+import type { Locale } from '../config/site';
+import type { Offering } from './apply';
+import { australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, sharedPrice } from './enterprise';
+
+type Text = Record<Locale, string>;
+export type OfferId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn' | 'cloud-mac' | 'dedicated-mac';
+export type Offer = {
+  id: OfferId;
+  path: string;
+  title: Text;
+  /** Who it is for, in one sentence. */
+  line: Text;
+  includes: Record<Locale, string[]>;
+  price: Text;
+  /** What that price buys. */
+  per: Text;
+  /** What the application form is told. */
+  apply: { offering: Offering; model?: string };
+};
+
+const name = (id: Offering): Text => {
+  const { zh, en } = enterpriseServices.find(service => service.id === id)!;
+  return { zh, en };
+};
+const from = { zh: `${sharedPrice} 起`, en: `From ${sharedPrice}` };
+
+/** The enterprise services with a page of their own, in the order they are shown. */
+export const offers: Offer[] = [
+  {
+    id: 'basic-vpn',
+    path: '/services/enterprise/vpn/individual/',
+    title: name('basic-vpn'),
+    line: { zh: '自己一个人用，一个账号，不用填公司名', en: 'One account just for you, with no company name needed' },
+    includes: {
+      zh: ['1 个只归你用的账号', '服务器和其他客户共用', '不含固定出口 IP'],
+      en: ['1 account that is yours alone', 'Servers shared with other customers', 'No fixed outbound IP'],
+    },
+    price: from,
+    per: { zh: '每人每月', en: 'per person per month' },
+    apply: { offering: 'basic-vpn' },
+  },
+  {
+    id: 'team-vpn',
+    path: '/services/enterprise/vpn/team/',
+    title: name('team-vpn'),
+    line: { zh: '给团队用，员工一人一个账号，离职可以收回', en: 'For teams: one account per employee, taken back when they leave' },
+    includes: {
+      zh: ['几个人用就买几个席位', '服务器和其他客户共用', '不含固定出口 IP'],
+      en: ['One seat for each person who needs it', 'Servers shared with other customers', 'No fixed outbound IP'],
+    },
+    price: from,
+    per: { zh: '每个员工每月', en: 'per employee per month' },
+    apply: { offering: 'team-vpn' },
+  },
+  {
+    id: 'dedicated-vpn',
+    path: '/services/enterprise/vpn/dedicated/',
+    title: name('dedicated-vpn'),
+    line: { zh: '客户要求固定 IP，或想要公司独用的服务器', en: 'For a fixed IP, or a server that only your company uses' },
+    includes: { zh: [...enterpriseServices[1].included.zh], en: [...enterpriseServices[1].included.en] },
+    price: { zh: dedicatedPrice, en: dedicatedPrice },
+    per: { zh: '每台独享服务器每月', en: 'per private server per month' },
+    apply: { offering: 'dedicated-vpn' },
+  },
+  {
+    id: 'cloud-mac',
+    path: '/services/enterprise/cloud-mac/',
+    title: { zh: '云端 Mac', en: 'Cloud Mac' },
+    line: { zh: '手边没有 Mac，也能开发、测试和打包 iOS App', en: 'Build, test and package iOS apps without owning a Mac' },
+    includes: {
+      zh: ['一台真正的 Mac，用的时候只归你', `${macDiskGb} GB 硬盘，每买 24 小时含 ${macTraffic.gbPerDay} GB 流量`, '没用完的小时数留着下次用'],
+      en: ['A real Mac that is yours alone while you use it', `A ${macDiskGb} GB disk, and ${macTraffic.gbPerDay} GB of traffic for every 24 hours`, 'Unused hours stay for next time'],
+    },
+    price: { zh: `${cheapestMac.starting} 起`, en: `From ${cheapestMac.starting}` },
+    per: { zh: `含 ${macHours.min} 小时，约 ${cheapestMac.hourly} / 小时`, en: `including ${macHours.min} hours, about ${cheapestMac.hourly} per hour` },
+    apply: { offering: 'remote-mac' },
+  },
+  {
+    id: 'dedicated-mac',
+    path: '/services/enterprise/dedicated-mac/',
+    title: { zh: australianMac.zh, en: australianMac.en },
+    line: { zh: '天天要用 Mac，按月租一台放在澳洲的实体机', en: 'A physical Mac in Australia, rented by the month for daily use' },
+    includes: {
+      zh: ['租期里只给你一位客户用', '每月固定价，不用算小时数'],
+      en: ['Yours alone for the whole rental', 'One fixed monthly price, no hours to count'],
+    },
+    price: { zh: australianMac.monthly, en: australianMac.monthly },
+    per: { zh: `每月。${auTerm.zh}`, en: `per month. ${auTerm.en}` },
+    apply: { offering: 'remote-mac', model: australianMac.id },
+  },
+];
+export const offerById = (id: OfferId) => offers.find(offer => offer.id === id)!;

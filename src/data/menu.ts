@@ -1,9 +1,10 @@
 import type { Locale } from '../config/site';
-import { australianMac, priceFrom } from './enterprise';
+import { priceFrom } from './enterprise';
+import { offerById, type OfferId } from './offers';
 import { services } from './services';
 
 type Text = Record<Locale, string>;
-export type MenuItem = { path: string; title: Text; text?: Text; price?: Text };
+export type MenuItem = { path: string; title: Text; text?: Text; price?: Text; /** Shown under the entry. */ children?: MenuItem[] };
 export type MenuGroup = { path: string; title: Text; items: MenuItem[] };
 
 /** One service on its page. Fails the build when the slug no longer exists. */
@@ -13,12 +14,19 @@ function service(page: string, slug: string): MenuItem {
   return { path: `${page}#${slug}`, title: entry.title };
 }
 
+const offer = (id: OfferId, title: Text): MenuItem => ({ path: offerById(id).path, title });
+
 // Both languages use this menu, so they always have the same entries in the same order.
 export const vpnLink: MenuItem = {
   path: '/services/enterprise/vpn/',
   title: { zh: '企业 VPN', en: 'Business VPN' },
   text: { zh: '员工一人一个账号，可选固定 IP', en: 'One account per person, with a fixed IP option' },
-  price: priceFrom.vpn,
+  price: priceFrom.sharedVpn,
+  children: [
+    offer('basic-vpn', { zh: '个人', en: 'Individual' }),
+    offer('team-vpn', { zh: '团队', en: 'Team' }),
+    offer('dedicated-vpn', { zh: '企业专属', en: 'Dedicated' }),
+  ],
 };
 export const cloudMacLink: MenuItem = {
   path: '/services/enterprise/cloud-mac/',
@@ -35,8 +43,7 @@ export const serviceMenu: MenuGroup[] = [
       vpnLink,
       cloudMacLink,
       {
-        path: `/services/enterprise/cloud-mac/#${australianMac.id}`,
-        title: { zh: australianMac.zh, en: australianMac.en },
+        ...offer('dedicated-mac', offerById('dedicated-mac').title),
         text: { zh: '一位客户独用一台实体机，按月固定价', en: 'A physical Mac for one customer at a fixed monthly price' },
         price: priceFrom.australianMac,
       },

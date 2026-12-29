@@ -6,7 +6,6 @@ export type T = (zh: string, en: string) => string;
 export const translate = (lang: Locale): T => (zh, en) => (lang === 'zh' ? zh : en);
 
 const tag = (lang: Locale) => (lang === 'zh' ? 'zh-CN' : 'en-AU');
-export const money = (cents: number) => 'A$' + (cents / 100).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const dateTime = (iso: string, lang: Locale) => new Date(iso).toLocaleString(tag(lang), { dateStyle: 'medium', timeStyle: 'short' });
 export function length(value: number, lang: Locale) {
   const minutes = Math.max(0, Math.floor(value));
@@ -17,7 +16,6 @@ export function length(value: number, lang: Locale) {
   return `${hours} h` + (rest ? ` ${rest} min` : '');
 }
 
-export const planIds: PlanId[] = ['team-vpn', 'dedicated-vpn'];
 export const planName = (id: PlanId, lang: Locale) => enterpriseServices.find(service => service.id === id)![lang];
 export const macName = (mac: { region: string; name: string }, lang: Locale) => `${macRegions[mac.region as keyof typeof macRegions][lang]} · ${mac.name}`;
 

@@ -1,14 +1,14 @@
 ---
 import type { Locale } from '../../config/site';
 import { startLink } from '../../data/apply';
-import { auTerm, australianMac, macGroups, macHours, macDiskGb, macHoursQuote, macRegions, overagePrice } from '../../data/enterprise';
+import Prices from './Prices.astro';
+import { macGroups, macHours, macDiskGb, macHoursQuote, macRegions, overagePrice } from '../../data/enterprise';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
 const first = macGroups[0].macs[0];
 const initial = macHoursQuote(locale, first.id, String(macHours.min))!;
 const start = startLink(locale, 'remote-mac', first.id, macHours.min);
-const monthly = startLink(locale, 'remote-mac', australianMac.id);
 ---
 <section class="calculator" data-lang={locale} data-min={macHours.min} data-min-per-start={macHours.minPerStart} aria-labelledby="mac-calculator-title">
   <h4 id="mac-calculator-title">{t('算算要多少钱','Work out your price')}</h4>
@@ -17,7 +17,7 @@ const monthly = startLink(locale, 'remote-mac', australianMac.id);
       <select name="model" autocomplete="off">
         {macGroups.map(group => (
           <optgroup label={group[locale]}>
-            {group.macs.map(mac => <option value={mac.id}>{macRegions[mac.region][locale]} · {mac.name}</option>)}
+            {group.macs.map(mac => <option value={mac.id}>{mac.name} · {macRegions[mac.region][locale]}</option>)}
           </optgroup>
         ))}
       </select>
@@ -39,7 +39,7 @@ const monthly = startLink(locale, 'remote-mac', australianMac.id);
   <p class="invalid" role="alert" hidden>{t(`请填整数，最少 ${macHours.min} 小时。`,`Enter a whole number, ${macHours.min} hours or more.`)}</p>
   <div class="result">
     <div class="figures" aria-live="polite">
-      <div><p>{t('总价','Total')}</p><strong data-total>{initial.total}</strong></div>
+      <div><p>{t('总价','Total')}</p><strong data-total><Prices text={initial.total} /></strong></div>
       <div><p>{t('折扣','Discount')}</p><span data-discount>{initial.discount}</span></div>
       <div><p>{t('含流量（从 Mac 传出）','Traffic included (sent from the Mac)')}</p><span data-traffic>{initial.traffic}</span></div>
     </div>
@@ -47,14 +47,14 @@ const monthly = startLink(locale, 'remote-mac', australianMac.id);
       <p><span data-cheaper></span></p>
       <button type="button" class="btn-ghost" data-switch></button>
     </div>
-    <p>{t(`已含 ${macDiskGb} GB 硬盘。流量用超后每 GB ${overagePrice}，从余额扣。`,`A ${macDiskGb} GB disk is included. Traffic beyond that is ${overagePrice} per GB, taken from your balance.`)}</p>
+    <p><Prices text={t(`已含 ${macDiskGb} GB 硬盘。流量用超后每 GB ${overagePrice}，从余额扣。`,`A ${macDiskGb} GB disk is included. Traffic beyond that is ${overagePrice} per GB, taken from your balance.`)} /></p>
     <a data-start class="btn-primary" href={start.href}>{start.label} →</a>
     {start.note && <p>{start.note}</p>}
   </div>
-  <p>{t('长期每天使用，可以看看澳洲独立 Mac：','For long-term daily use, consider a dedicated Mac in Australia: ')}{australianMac.monthly}{t(' / 月。',' per month. ')}{auTerm[locale]} <a href={monthly.href}>{monthly.label}{t('：',': ')}{australianMac[locale]} →</a></p>
 </section>
 <script>
   import { macHoursQuote } from '../../data/enterprise';
+  import { showPrices } from '../../lib/prices';
   for (const root of document.querySelectorAll<HTMLElement>('.calculator')) {
     const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
     const form = find<HTMLFormElement>('form');
@@ -66,13 +66,13 @@ const monthly = startLink(locale, 'remote-mac', australianMac.id);
       find('.invalid').hidden = Boolean(quote);
       find('.result').hidden = !quote;
       if (!quote) return;
-      find('[data-total]').textContent = quote.total;
+      showPrices(find('[data-total]'), quote.total);
       find('[data-discount]').textContent = quote.discount;
       find('[data-traffic]').textContent = quote.traffic;
       const { cheaper } = quote;
       find('.cheaper').hidden = !cheaper;
       if (cheaper) {
-        find('[data-cheaper]').textContent = zh ? `${cheaper.hours} 小时更便宜，总价 ${cheaper.total}` : `${cheaper.hours} hours cost less: ${cheaper.total}`;
+        showPrices(find('[data-cheaper]'), zh ? `${cheaper.hours} 小时更便宜，总价 ${cheaper.total}` : `${cheaper.hours} hours cost less: ${cheaper.total}`);
         find('[data-switch]').textContent = zh ? `改成 ${cheaper.hours} 小时` : `Switch to ${cheaper.hours} hours`;
         find('[data-switch]').dataset.hours = String(cheaper.hours);
       }

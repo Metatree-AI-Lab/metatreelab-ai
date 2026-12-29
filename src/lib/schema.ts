@@ -22,6 +22,7 @@ import { siteConfig, localizedHref, type Locale } from '../config/site';
 import type { ServiceEntry } from '../data/services';
 import type { ProjectEntry } from '../data/projects';
 import type { ConsultantEntry } from '../data/consultants';
+import { offers } from '../data/offers';
 
 const ORG_ID = `${siteConfig.url}/#organization`;
 const WEBSITE_ID = `${siteConfig.url}/#website`;
@@ -262,7 +263,6 @@ type BreadcrumbLabels = {
   services_property: string;
   services_enterprise: string;
   services_vpn: string;
-  services_cloud_mac: string;
   use_cases: string;
   work: string;
   consultants: string;
@@ -280,6 +280,7 @@ type BreadcrumbLabels = {
 export function breadcrumbsForPath(
   path: string,
   labels: BreadcrumbLabels,
+  locale: Locale,
 ): BreadcrumbItem[] | null {
   const clean = path.replace(/^\/zh/, '').replace(/\/$/, '') || '/';
   if (clean === '/' || clean === '/404' || clean === '/thanks') return null;
@@ -305,7 +306,8 @@ export function breadcrumbsForPath(
     if (segments[1] === 'enterprise') {
       trail.push({ name: labels.services_enterprise, path: '/services/enterprise/' });
       if (segments[2] === 'vpn') trail.push({ name: labels.services_vpn, path: '/services/enterprise/vpn/' });
-      if (segments[2] === 'cloud-mac') trail.push({ name: labels.services_cloud_mac, path: '/services/enterprise/cloud-mac/' });
+      const offer = offers.find(item => item.path === `${clean}/`);
+      if (offer) trail.push({ name: offer.title[locale], path: offer.path });
     }
     if (segments[1] === 'property') trail.push({ name: labels.services_property, path: '/services/property/' });
     return trail;

@@ -1,0 +1,46 @@
+---
+import { localizedHref, type Locale } from '../../config/site';
+import { offers, type OfferId } from '../../data/offers';
+import Prices from './Prices.astro';
+interface Props {
+  locale: Locale;
+  /** Which services, all of them by default. */
+  only?: OfferId[];
+  /** Also list what is included. */
+  details?: boolean;
+}
+const { locale, only, details = false } = Astro.props;
+// Ids that older links to the overview page use.
+const anchor = (id: OfferId) => (id === 'cloud-mac' ? 'remote-mac' : id);
+const shown = offers.filter(offer => !only || only.includes(offer.id));
+---
+<div class:list={['cards', shown.length === offers.length && 'cards--all']}>
+  {shown.map(offer => (
+    <a class="card" id={anchor(offer.id)} href={localizedHref(offer.path, locale)}>
+      <h3>{offer.title[locale]}</h3>
+      <p>{offer.line[locale]}</p>
+      {details && <ul>{offer.includes[locale].map(item => <li>{item}</li>)}</ul>}
+      <p class="price"><strong><Prices text={offer.price[locale]} /></strong><span><Prices text={offer.per[locale]} /></span></p>
+      <span class="more">{locale === 'zh' ? '看详情' : 'See details'} →</span>
+    </a>
+  ))}
+</div>
+<style>
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+  .cards--all { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cards--all .card { grid-column: span 2; }
+  .cards--all .card:nth-child(n + 4) { grid-column: span 3; }
+  .card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); scroll-margin-top: 11rem; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
+  .card:hover { border-color: var(--brand-primary); color: var(--text-primary); }
+  .card:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+  h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
+  ul { display: grid; gap: var(--space-1); margin: 0; padding-left: 1.2em; list-style: disc; color: var(--text-secondary); }
+  .price { display: grid; margin-top: auto; padding-top: var(--space-2); }
+  .price strong { font-size: var(--fs-h3); line-height: var(--lh-snug); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .price > span { font-size: var(--fs-body-sm); }
+  .more { color: var(--brand-accent); font-weight: var(--fw-semibold); }
+  @media (max-width: 899px) {
+    .cards, .cards--all { grid-template-columns: minmax(0, 1fr); }
+    .cards--all .card, .cards--all .card:nth-child(n + 4) { grid-column: auto; }
+  }
+</style>

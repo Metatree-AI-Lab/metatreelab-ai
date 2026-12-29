@@ -21,14 +21,14 @@ export const enterpriseServices = [
     seats: dedicatedSeats,
     included: {
       zh: [
-        '1 个企业独享网关，配 1 个固定出口 IPv4',
+        '1 台只给你们公司用的服务器，配 1 个固定出口 IP（IPv4）',
         `最多 ${dedicatedSeats} 个具名员工账号`,
-        '每自然月 1 TB 网关总传输量，入站和出站合计',
+        '每个自然月 1 TB 流量，上传和下载合计',
       ],
       en: [
-        '1 gateway exclusively for your company with 1 fixed outbound IPv4',
+        '1 server for your company only, with 1 fixed outbound IP (IPv4)',
         `Up to ${dedicatedSeats} named employee accounts`,
-        '1 TB of total gateway traffic per calendar month, inbound and outbound combined',
+        '1 TB of traffic per calendar month, uploads and downloads combined',
       ],
     },
   },
@@ -36,12 +36,16 @@ export const enterpriseServices = [
   { id: 'team-vpn', zh: '基础 VPN（团队）', en: 'Basic VPN for teams' },
 ] as const;
 
-export const sharedPrice = prices({ AUD: VPN_PRICE_FROM, USD: 12.39, CNY: 82.77 });
+const sharedMonthly = { AUD: VPN_PRICE_FROM, USD: 12.39, CNY: 82.77 };
+/** The monthly starting price for this many people on the shared servers. */
+export const sharedTotal = (people: number) => prices({ AUD: sharedMonthly.AUD * people, USD: sharedMonthly.USD * people, CNY: sharedMonthly.CNY * people });
+export const sharedPrice = sharedTotal(1);
 export const dedicatedPrice = prices(enterpriseServices[1].monthly);
 export const prepayment = {
   zh: '先充值，后使用。费用从余额扣除，不提供赊账或月结。',
   en: 'Prepay before use. Charges come from your balance. No credit or month-end invoicing.',
 };
+export const macDiskGb = 200;
 export const macRegions = {
   singapore: { zh: '新加坡', en: 'Singapore' },
   sydney: { zh: '悉尼', en: 'Sydney' },
@@ -49,8 +53,9 @@ export const macRegions = {
 } as const;
 // daily is the price of 24 hours and the base of every purchase; hourly is only shown.
 function cloudModel(region: keyof typeof macRegions, id: string, name: string, hourly: Prices, daily: Prices) {
+  const [, chip, memory] = name.match(/^(.+) (\d+) GB$/)!;
   return {
-    region, id, name, hourly: prices(hourly, true), starting: prices(daily), daily,
+    region, id, name, chip, memoryGb: Number(memory), hourly: prices(hourly, true), starting: prices(daily), daily,
   };
 }
 export const cloudMacs = [
@@ -66,6 +71,25 @@ export const cloudMacs = [
   cloudModel('us', 'm4-max', 'M4 Max 128 GB', { AUD: 31.29, USD: 20.38, CNY: 136.21 }, { AUD: 751, USD: 489, CNY: 3269 }),
   cloudModel('us', 'm3-ultra', 'M3 Ultra 256 GB', { AUD: 62.58, USD: 40.79, CNY: 272.88 }, { AUD: 1502, USD: 979, CNY: 6549 }),
 ] as const;
+/** What each configuration suits. Based on the chip and memory only. */
+export const macUses: Record<string, Record<Locale, string>> = {
+  'M1': { zh: '小型 App 的开发、模拟器测试和打包', en: 'Building, simulator testing and packaging for smaller apps' },
+  'M2': { zh: '日常 iOS 开发，Xcode 和模拟器同时开', en: 'Everyday iOS development with Xcode and the simulator open together' },
+  'M4': { zh: '日常 iOS 开发，想用更新一代的芯片', en: 'Everyday iOS development on a newer chip' },
+  'M2 Pro': { zh: '中型项目，或同时开几个模拟器', en: 'Mid-sized projects, or several simulators at once' },
+  'M4 Pro': { zh: '大型项目编译和自动构建', en: 'Compiling large projects and automated builds' },
+  'M1 Ultra': { zh: '很吃内存的编译和测试，也能试跑本地大模型', en: 'Memory-hungry builds and tests, or trying out local AI models' },
+  'M4 Max': { zh: '大型项目编译，加上本地大模型的开发测试', en: 'Large builds plus development and testing with local AI models' },
+  'M3 Ultra': { zh: '开发和测试需要超大内存的本地大模型', en: 'Developing and testing local AI models that need very large memory' },
+};
+const lowestPrice = Math.min(...cloudMacs.map(mac => mac.daily.AUD));
+export const cheapestMac = cloudMacs.find(mac => mac.daily.AUD === lowestPrice)!;
+/** Three starting points, chosen by price and configuration. */
+export const macPicks = [
+  { mac: cheapestMac, level: { zh: '入门', en: 'Starter' }, use: { zh: '先试一次，或者做小型 App：起步价最低的一款', en: 'A first try or a smaller app, at the lowest starting price' } },
+  { mac: cloudMacs.find(mac => mac.id === 'syd-m4')!, level: { zh: '日常开发', en: 'Everyday development' }, use: { zh: '每天写 iOS App，Xcode 和模拟器一起开', en: 'Everyday iOS work, with Xcode and the simulator open together' } },
+  { mac: cloudMacs.find(mac => mac.id === 'm4-pro')!, level: { zh: '高性能', en: 'High performance' }, use: { zh: '编译大型项目，或者跑自动构建', en: 'Compiling large projects or running automated builds' } },
+];
 export const macGroups = [
   { zh: '亚太机房', en: 'Asia Pacific', regions: ['singapore', 'sydney'] },
   { zh: '美国机房', en: 'United States', regions: ['us'] },
@@ -89,6 +113,10 @@ export const auTerm = {
 export function sharedVpnQuote(lang: Locale) {
   return lang === 'zh' ? `${sharedPrice} / 人 / 月起` : `From ${sharedPrice} per person per month`;
 }
+/** One gateway is one server with one address, and it is what the customer pays for. */
+export function dedicatedQuote(lang: Locale) {
+  return lang === 'zh' ? `每台独享服务器每月 ${dedicatedPrice}` : `${dedicatedPrice} per private server per month`;
+}
 
 export const macHours = {
   min: 24,
@@ -104,19 +132,13 @@ export const macHours = {
   ],
   minPercent: { 'm1-ultra': 95, 'm4-max': 95, 'm3-ultra': 95 } as Record<string, number>,
 };
-const cheapestMac = cloudMacs.reduce((low, mac) => (mac.daily.AUD < low.daily.AUD ? mac : low));
-/** One short price per service, in Australian dollars, for the menu and overview cards. */
+/** One short price per service for the menu and the cards. */
 export const priceFrom = {
-  vpn: { zh: `A$${VPN_PRICE_FROM} / 人 / 月起`, en: `From A$${VPN_PRICE_FROM} per person per month` },
-  cloudMac: {
-    zh: `${cheapestMac.hourly.split(' / ')[0]} / 小时起，${macHours.min} 小时起订`,
-    en: `From ${cheapestMac.hourly.split(' / ')[0]} per hour, ${macHours.min}-hour minimum`,
-  },
-  australianMac: {
-    zh: `A$${australianMonthly.AUD} / 月，${australianMonths} 个月起订`,
-    en: `A$${australianMonthly.AUD} per month, ${australianMonths}-month minimum`,
-  },
-  enterprise: { zh: `A$${VPN_PRICE_FROM} / 月起`, en: `From A$${VPN_PRICE_FROM} per month` },
+  sharedVpn: { zh: sharedVpnQuote('zh'), en: sharedVpnQuote('en') },
+  dedicatedVpn: { zh: dedicatedQuote('zh'), en: dedicatedQuote('en') },
+  cloudMac: { zh: `${cheapestMac.starting} 起，含 ${macHours.min} 小时`, en: `From ${cheapestMac.starting}, including ${macHours.min} hours` },
+  australianMac: { zh: `${australianMac.monthly} / 月，${australianMonths} 个月起订`, en: `${australianMac.monthly} per month, ${australianMonths}-month minimum` },
+  enterprise: { zh: `${sharedPrice} / 月起`, en: `From ${sharedPrice} per month` },
 };
 function discountLabel(lang: Locale, percent: number) {
   if (lang === 'en') return percent === 100 ? 'None' : `${100 - percent}% off`;
@@ -144,7 +166,6 @@ export const macTraffic = {
   overage: { AUD: 0.46, USD: 0.3, CNY: 2 },
   alertPercents: [80, 100],
 };
-export const macDiskGb = 200;
 export const overagePrice = prices(macTraffic.overage, true);
 /** Traffic that comes with a purchase, in proportion to its hours. */
 export const includedGb = (hours: number) => macTraffic.gbPerDay * hours / 24;

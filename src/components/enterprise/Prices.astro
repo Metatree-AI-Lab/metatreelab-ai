@@ -1,0 +1,6 @@
+---
+import { currencies, splitPrices } from '../../lib/prices';
+/** Text with prices in it. The visitor sees the currency they chose. */
+interface Props { text: string }
+---
+{splitPrices(Astro.props.text).map(part => typeof part === 'string' ? part : <span class="cur">{currencies.map(({ id }) => <span data-cur={id}>{part[id]}</span>)}</span>)}

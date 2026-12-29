@@ -1,13 +1,21 @@
 ---
 import MacCalculator from './MacCalculator.astro';
-import type { Locale } from '../../config/site';
-import { startLink, whenOpen } from '../../data/apply';
-import { australianMac, auTerm, macAvailability, macDiscounts, macGroups, macHours, macIncluded, macRegions, macStartRule, macTrafficRule, macUnusedRule, startingLabel } from '../../data/enterprise';
+import Prices from './Prices.astro';
+import { localizedHref, type Locale } from '../../config/site';
+import { selfService, startLink, whenOpen } from '../../data/apply';
+import { offerById } from '../../data/offers';
+import { australianMac, cloudMacs, macAvailability, macDiscounts, macDiskGb, macHours, macIncluded, macPicks, macRegions, macStartRule, macTrafficRule, macUnusedRule, macUses } from '../../data/enterprise';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
-const start = (model: string) => startLink(locale, 'remote-mac', model);
-const monthly = start(australianMac.id);
+type Mac = (typeof cloudMacs)[number];
+const start = (mac: Mac) => startLink(locale, 'remote-mac', mac.id).href;
+const choose = selfService ? t('买这款', 'Buy hours on this one') : t('申请这款', 'Apply for this one');
+const place = (mac: Mac) => t(`${macRegions[mac.region].zh}机房`, macRegions[mac.region].en);
+const monthly = offerById('dedicated-mac');
+const memories = [...new Set(cloudMacs.map(mac => mac.memoryGb))].sort((a, b) => a - b);
+const macs = [...cloudMacs].sort((a, b) => a.daily.AUD - b.daily.AUD);
+const columns = [t('适合做什么', 'Good for'), t('芯片', 'Chip'), t('内存', 'Memory'), t('机房', 'Location'), t(`买 ${macHours.min} 小时多少钱`, `Price for ${macHours.min} hours`), t('相当于每小时', 'Per hour')];
 const rules = [
   ...whenOpen([], [t('自助开机和关机还没开放。下面是小时数的计费规则，怎么开机、暂停和关机，开通时和你说清楚。','You cannot start or stop a Mac yourself yet. These are the rules for counting hours; we explain how to start, pause and shut down when we set it up.')]),
   t(`按小时预付，${macHours.min} 小时起，要几小时定几小时。小时数只能用在你选的机房和机型上。`,`Hours are prepaid, from ${macHours.min} hours, in any whole number. Hours can only be used for the location and model you choose.`),
@@ -25,54 +33,150 @@ const rules = [
   t('云端 Mac 用于软件开发和测试，使用前需要同意 Apple 的许可条款。','Cloud Macs are for software development and testing. You need to accept Apple’s licence terms before use.'),
 ];
 ---
-<section class="mac-rates">
-  <h3>{t('云端 Mac','Cloud Mac')}</h3>
-  <p><strong>{t('价格包含什么','What the price includes')}</strong></p>
-  <p>{macIncluded[locale]}</p>
-  <p>{macTrafficRule[locale]}</p>
-  <ul>{rules.map(rule => <li>{rule}</li>)}</ul>
-  <p>{macAvailability[locale]}{t('',' ')}{monthly.note}</p>
-  {macGroups.map(group => (
-    <h4 class="region">{group[locale]}</h4>
+<div class="mac-rates">
+  <section>
+    <h3>{t('不知道选哪款？从这三款里挑', 'Not sure which one? Pick from these three')}</h3>
     <div class="models">
-      {group.macs.map(model => (
+      {macPicks.map(({ mac, level, use }) => (
         <article class="model">
-          <h5>{group.regions.length > 1 && macRegions[model.region][locale] + ' · '}{model.name}</h5>
-          <div class="totals">
-            {[[t('每小时','Per hour'), model.hourly], [startingLabel[locale], model.starting]].map(([label, price]) => (
-              <div>
-                <p>{label}</p>
-                {price.split(' / ').map(amount => <span>{amount}</span>)}
-              </div>
-            ))}
-          </div>
-          <a href={start(model.id).href}>{start(model.id).label}{t('：',': ')}{macRegions[model.region][locale]} {model.name} →</a>
+          <p class="level">{level[locale]}</p>
+          <p class="use">{use[locale]}</p>
+          <h4>{t(`Mac · ${mac.chip} 芯片`, `Mac · ${mac.chip} chip`)}</h4>
+          <p>{t(`${mac.memoryGb} GB 内存 · ${macDiskGb} GB 硬盘 · ${place(mac)}`, `${mac.memoryGb} GB memory · ${macDiskGb} GB disk · ${place(mac)}`)}</p>
+          <p class="price"><strong><Prices text={mac.starting} /></strong>{t(`，可用 ${macHours.min} 小时`, ` for ${macHours.min} hours`)}<small><Prices text={t(`相当于每小时 ${mac.hourly}`, `Works out at ${mac.hourly} per hour`)} /></small></p>
+          <a class="btn-primary" href={start(mac)} aria-label={`${choose}${t('：', ': ')}${mac.name} · ${place(mac)}`}>{choose} →</a>
         </article>
       ))}
     </div>
-  ))}
+    <p>{t('怎么看配置：M1、M2、M3、M4 是苹果芯片的代数，数字越大越新；后面带 Pro、Max、Ultra 的更强。内存越大，能同时开的东西越多。', 'Reading the specs: M1, M2, M3 and M4 are generations of Apple chips, and a higher number is newer. Pro, Max and Ultra versions are more powerful. More memory lets you keep more open at once.')}</p>
+  </section>
+
+  <section id="models">
+    <h3>{t(`全部 ${cloudMacs.length} 款，价格从低到高`, `All ${cloudMacs.length} models, lowest price first`)}</h3>
+    <form class="filters" hidden>
+      <label>{t('机房', 'Location')}
+        <select name="region" autocomplete="off">
+          <option value="">{t('全部机房', 'All locations')}</option>
+          {Object.entries(macRegions).map(([id, name]) => <option value={id}>{name[locale]}</option>)}
+        </select>
+      </label>
+      <label>{t('内存', 'Memory')}
+        <select name="memory" autocomplete="off">
+          <option value="0">{t('不限', 'Any')}</option>
+          {memories.slice(1).map(gb => <option value={gb}>{t(`${gb} GB 或更大`, `${gb} GB or more`)}</option>)}
+        </select>
+      </label>
+      <p role="status" data-count data-text={t('符合的有 # 款', '# matching')} data-none={t('这个机房没有这么大内存的机型，换一个条件试试。', 'No model here has that much memory. Try another choice.')}></p>
+    </form>
+    <table>
+      <thead><tr>{columns.map(name => <th scope="col">{name}</th>)}<td></td></tr></thead>
+      <tbody>
+        {macs.map(mac => (
+          <tr data-region={mac.region} data-memory={mac.memoryGb}>
+            <th scope="row">{macUses[mac.chip][locale]}</th>
+            {[mac.chip, `${mac.memoryGb} GB`, macRegions[mac.region][locale], mac.starting, mac.hourly].map((value, i) => (
+              <td data-name={columns[i + 1]}><span class:list={[i === 3 && 'total']}><Prices text={value} /></span></td>
+            ))}
+            <td class="apply"><a href={start(mac)} aria-label={`${choose}${t('：', ': ')}${mac.name} · ${place(mac)}`}>{choose} →</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>{t(`每款都是 ${macDiskGb} GB 硬盘。`, `Every model has a ${macDiskGb} GB disk. `)}{macAvailability[locale]}</p>
+  </section>
+
   <MacCalculator locale={locale} />
-  <article class="model" id={australianMac.id}>
-    <h3>{australianMac[locale]}</h3>
-    <p>{t('放在澳洲的实体 Mac，由一位客户独用。按月固定收费，不用算小时数。','A physical Mac in Australia for one customer only. The rate is fixed per month, with no hours to count.')}</p>
-    <strong>{australianMac.monthly} {t(' / 月','per month')}</strong>
-    <p>{auTerm[locale]}</p>
-    <a href={monthly.href}>{monthly.label}{t('：',': ')}{australianMac[locale]} →</a>
-  </article>
-</section>
+
+  <section>
+    <h3>{t('价格包含什么，怎么扣小时数', 'What the price includes, and how hours are counted')}</h3>
+    <ul>
+      <li>{macIncluded[locale]}</li>
+      <li><Prices text={macTrafficRule[locale]} /></li>
+      <li>{macStartRule[locale]}</li>
+    </ul>
+    <details>
+      <summary>{t('完整计费规则', 'All the rules')}</summary>
+      <ul>{rules.map(rule => <li>{rule}</li>)}</ul>
+    </details>
+  </section>
+
+  <a class="model" id={australianMac.id} href={localizedHref(monthly.path, locale)}>
+    <h3>{t('天天都要用？看看', 'Need one every day? See the ')}{australianMac[locale]}</h3>
+    <p>{monthly.line[locale]}</p>
+    <p class="price"><strong><Prices text={monthly.price[locale]} /></strong> <span><Prices text={monthly.per[locale]} /></span></p>
+    <span class="more">{t('看详情', 'See details')} →</span>
+  </a>
+</div>
+
+<script>
+  const table = document.querySelector('#models')!;
+  const form = table.querySelector<HTMLFormElement>('.filters')!;
+  const count = form.querySelector<HTMLElement>('[data-count]')!;
+  const rows = [...table.querySelectorAll<HTMLElement>('tbody tr')];
+  const update = () => {
+    const wanted = new FormData(form);
+    rows.forEach(row => {
+      row.hidden = Boolean(wanted.get('region')) && row.dataset.region !== wanted.get('region') || Number(row.dataset.memory) < Number(wanted.get('memory'));
+    });
+    const shown = rows.filter(row => !row.hidden).length;
+    count.textContent = shown ? count.dataset.text!.replace('#', String(shown)) : count.dataset.none!;
+  };
+  form.hidden = false;
+  form.addEventListener('change', update);
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+</script>
+
 <style>
-  .mac-rates, .model { display: grid; gap: var(--space-3); min-width: 0; }
-  .model { scroll-margin-top: 11rem; }
-  .models { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,29rem),1fr)); gap: var(--space-3); }
-  .model { padding: var(--space-3); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); gap: var(--space-2); align-content: start; }
-  .model strong { font-size: clamp(var(--fs-body),1.45vw,var(--fs-h4)); font-variant-numeric: tabular-nums; }
-  .model span { font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
-  .model a { color: var(--brand-accent); padding-block: var(--space-2); }
-  .totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: end; }
-  .totals span { display: block; }
-  .region { margin-top: var(--space-3); }
-  h3, h4, h5 { font-size: var(--fs-h4); font-weight: var(--fw-bold); }
+  .mac-rates { display: grid; gap: var(--space-6); min-width: 0; }
+  section, .model { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
+  section { scroll-margin-top: 11rem; }
+  .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr)); gap: var(--space-3); }
+  .model { padding: var(--space-4); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); gap: var(--space-2); align-content: start; scroll-margin-top: 11rem; color: var(--text-primary); }
+  a.model:hover { border-color: var(--brand-primary); color: var(--text-primary); }
+  .models .model { grid-template-rows: auto 1fr auto auto auto auto; }
+  .model .btn-primary { justify-self: start; border-color: var(--brand-primary); }
+  .level { color: var(--brand-primary); font-weight: var(--fw-semibold); }
+  .price { padding-block: var(--space-2); color: var(--text-primary); }
+  .price strong { font-size: var(--fs-h3); line-height: var(--lh-snug); }
+  .price, td { font-variant-numeric: tabular-nums; }
+  small { display: block; font-size: var(--fs-body-sm); color: var(--text-secondary); }
+  .more, td a, summary { color: var(--brand-accent); font-weight: var(--fw-semibold); }
+  h3, h4 { font-size: var(--fs-h4); font-weight: var(--fw-bold); line-height: var(--lh-snug); }
   ul { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.25em; list-style: disc; }
   p, li { color: var(--text-secondary); line-height: var(--lh-normal); }
-  .model p { color: var(--text-primary); }
+  p.level { color: var(--brand-primary); }
+  p.use, p.price { color: var(--text-primary); }
+  summary { padding-block: var(--space-2); cursor: pointer; }
+  details ul { padding-top: var(--space-2); }
+
+  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+  .filters[hidden] { display: none; }
+  .filters label { display: grid; gap: var(--space-1); flex: 0 1 22rem; }
+  .filters p { padding-block: var(--space-2); }
+  select { width: 100%; min-height: 4.8rem; padding: 0 var(--space-3); color: var(--text-primary); background: var(--bg-base); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-top: 1px solid var(--border-strong); text-align: left; vertical-align: top; font-weight: var(--fw-regular); }
+  thead th { border-top: 0; color: var(--text-secondary); font-size: var(--fs-body-sm); }
+  tbody th { min-width: 20rem; font-weight: var(--fw-semibold); }
+  .total { font-weight: var(--fw-bold); }
+  td a { white-space: nowrap; }
+  tr[hidden] { display: none; }
+  :is(a, summary, select):focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+
+  @media (max-width: 900px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table, tbody { display: block; }
+    tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
+    th, td { padding: 0; border: 0; }
+    tbody th { flex: 1 0 100%; min-width: 0; }
+    td { color: var(--text-secondary); }
+    td:nth-of-type(2)::before, td:nth-of-type(3)::before { content: '· '; }
+    td:nth-of-type(4) { flex: 1 0 100%; color: var(--text-primary); }
+    td:nth-of-type(4) .total { font-size: var(--fs-h4); }
+    td:nth-of-type(n + 4):not(.apply)::before { content: attr(data-name) ' '; color: var(--text-secondary); }
+    td.apply { margin-left: auto; }
+    td.apply a { display: inline-block; padding-block: var(--space-2); }
+  }
 </style>

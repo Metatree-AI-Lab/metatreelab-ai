@@ -1,6 +1,6 @@
 ---
-import MacRates from '../enterprise/MacRates.astro';
-import { enterpriseServices, dedicatedPrice, sharedVpnQuote, prepayment } from '../../data/enterprise';
+import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
+import OfferCards from '../enterprise/OfferCards.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import EngagementModes from '../home/EngagementModes.astro';
@@ -19,98 +19,54 @@ const copy = locale === 'zh'
   ? {
       sectionLabel: '/ SERVICES',
       title: 'AI 咨询与数字营销服务。',
-      subtitle: '从 AI Agent 搭建到房产营销全栈 — 每条业务线都有真实项目作为证据。',
-      buildLabel: '/ A1 — AI · BUILD',
-      adoptLabel: '/ A2 — AI · ADOPT',
-      digitalEmployeeLabel: '/ B — AI DIGITAL EMPLOYEE',
-      propertyLabel: '/ C — PROPERTY',
-      buildTitle: 'AI Build Track',
-      adoptTitle: 'AI Adopt Track',
-      digitalEmployeeTitle: 'AI Digital Employee',
-      propertyTitle: 'Property Marketing',
-      buildDesc: '定制 AI 开发：战略、RAG、Agent、LLM 应用、平台工程。单价高、周期长、需要工程师深度参与。',
-      adoptDesc: '把 AI 装进你的团队：Claude Cowork 搭建、OpenClaw 🦞、工作流自动化、员工培训。短周期、量大、现金流引擎。',
-      digitalEmployeeDesc: '企业级数字员工：三层记忆系统 + 跨 agent 共享大脑 + 多渠道部署。入职一次、永久记忆、越用越聪明。',
-      propertyDesc: '澳洲房地产营销全栈：开发商主站、楼盘专属页、品牌视觉、广告着陆页、长期 retainer。',
-      explore: '查看全部服务',
-      title_b: '了解 Property 服务',
-      brainEyebrow: 'PLAYBOOK · 4 步演进 + Step 5 企业记忆',
-      brainLabel: '/ AI MARKETING PLAYBOOK',
-      brainTitle: '从手写 1 条小红书 → 自动跑 4 平台的 marketing pipeline',
-      brainDesc: '匠人学院真实在跑的 marketing pipeline，4 步演进 + Step 5 企业级长期记忆。6 个 Claude Skill、Master/Variant 架构、反馈闭环 — 每一步都对应 Metatree 一个交付 service。',
-      brainCta: '看 playbook →',
+      subtitle: '团队 VPN、云端 Mac、AI 开发、AI 培训、房产营销都在这里。点开卡片，看包含什么、怎么开始。',
+      description: '企业 VPN、云端 Mac、AI 定制开发、AI 落地与培训、AI 数字员工和房产营销，一页看清每类服务做什么。',
       entLabel: '/ ENTERPRISE',
-      entTitle: '企业服务',
-      entDesc: '基础 VPN（团队多席位）和单独 VPN（个人单账号）使用共享服务器。企业专属 VPN 独享服务器和固定 IP。另有远程 Mac、企业 AI 模型支持和 CompanyOS。',
-      entCta: '了解企业服务 →',
+      entTitle: '企业 VPN 和云端 Mac',
+      entCta: '看全部企业服务',
+      tracksLabel: '/ AI + PROPERTY',
+      tracksTitle: 'AI 和房产营销',
+      count: (total: number) => `${total} 项服务，看详情`,
+      tracks: {
+        build: { title: 'AI 定制开发', desc: '把 AI 做进你的产品或内部系统，从验证想法到上线运行，由工程师全程参与。' },
+        adopt: { title: 'AI 落地与培训', desc: '帮团队把 AI 工具真正用起来：装好、接进日常流程，再教会每个人。' },
+        employee: { title: 'AI 数字员工', desc: '记得住公司知识、能在多个渠道干活的 AI 同事，可以从一个岗位先试。' },
+        property: { title: '房产营销', desc: '给澳洲开发商和中介做官网、楼盘页、品牌视觉和投放物料，中英双语。' },
+      },
+      brainLabel: '/ AI MARKETING PLAYBOOK',
+      brainTitle: '从手写一条小红书，到四个平台自动更新',
+      brainDesc: '匠人学院每天在用的营销流程，我们拆成四步写出来，再加上一层企业长期记忆。每一步怎么做、我们能帮什么，里面都有。',
+      brainCta: '看完整做法 →',
     }
   : {
       sectionLabel: '/ SERVICES',
       title: 'AI Consulting & Digital Marketing Services.',
-      subtitle: 'From AI agent development to property marketing — every service line is backed by real shipped projects.',
-      buildLabel: '/ A1 — AI · BUILD',
-      adoptLabel: '/ A2 — AI · ADOPT',
-      digitalEmployeeLabel: '/ B — AI DIGITAL EMPLOYEE',
-      propertyLabel: '/ C — PROPERTY',
-      buildTitle: 'AI Build Track',
-      adoptTitle: 'AI Adopt Track',
-      digitalEmployeeTitle: 'AI Digital Employee',
-      propertyTitle: 'Property Marketing',
-      buildDesc: 'Custom AI engineering: strategy, RAG, agents, LLM apps, platform engineering. High ticket, long cycle, heavy engineering involvement.',
-      adoptDesc: 'Install AI into your team: Claude Cowork setup, OpenClaw 🦞, workflow automation, enablement training. Short cycle, high volume, cashflow engine.',
-      digitalEmployeeDesc: 'Enterprise-grade digital employee: three-layer memory system + shared brain across agents + multi-channel deployment. Onboard once, remember forever, gets sharper daily.',
-      propertyDesc: 'Full-stack property marketing for Australia: developer websites, single-project landing pages, brand identity, ad pages, ongoing retainers.',
-      explore: 'Explore all services',
-      title_b: 'Explore Property services',
-      brainEyebrow: 'PLAYBOOK · 4-step ramp + Step 5 enterprise memory',
-      brainLabel: '/ AI MARKETING PLAYBOOK',
-      brainTitle: 'From 1 hand-written Xiaohongshu post to a 4-platform pipeline that runs itself',
-      brainDesc: 'The exact marketing pipeline JR Academy runs daily — 4 evolution steps + Step 5 enterprise long-term memory. 6 Claude Skills, Master/Variant architecture, learning loop. Every step maps to a Metatree delivery.',
-      brainCta: 'See playbook →',
+      subtitle: 'Team VPNs, cloud Macs, AI development, AI training and property marketing. Open a card to see what is included and how to start.',
+      description: 'Business VPN, cloud Macs, custom AI development, AI rollout and training, AI digital employees and property marketing: what each service does, on one page.',
       entLabel: '/ ENTERPRISE',
-      entTitle: 'Enterprise services',
-      entDesc: 'Basic VPN for teams and Standalone VPN for individuals use shared servers. Dedicated VPN gives one company its own server and fixed IP. Also available: remote Mac access, AI model support and CompanyOS.',
-      entCta: 'See services →',
+      entTitle: 'Business VPN and cloud Macs',
+      entCta: 'See all enterprise services',
+      tracksLabel: '/ AI + PROPERTY',
+      tracksTitle: 'AI and property marketing',
+      count: (total: number) => `See all ${total} services`,
+      tracks: {
+        build: { title: 'Custom AI development', desc: 'AI built into your product or internal systems, from testing the idea to running it live, with engineers involved throughout.' },
+        adopt: { title: 'AI rollout and training', desc: 'Get your team genuinely using AI: tools set up, connected to daily work, and everyone shown how.' },
+        employee: { title: 'AI digital employees', desc: 'An AI colleague that remembers how your company works and helps across channels. Start with one role.' },
+        property: { title: 'Property marketing', desc: 'Websites, project pages, branding and ad material for Australian developers and agents, in English and Chinese.' },
+      },
+      brainLabel: '/ AI MARKETING PLAYBOOK',
+      brainTitle: 'From one hand-written Xiaohongshu post to four platforms that update themselves',
+      brainDesc: 'The marketing process JR Academy uses every day, written out in four steps plus a layer of long-term company memory. Each step shows how it works and where we can help.',
+      brainCta: 'See the playbook →',
     };
 
 const tracks = [
-  {
-    label: copy.buildLabel,
-    title: copy.buildTitle,
-    desc: copy.buildDesc,
-    services: servicesByTrack.build,
-    href: localizedHref('/services/ai/', locale),
-    accent: 'jade',
-  },
-  {
-    label: copy.adoptLabel,
-    title: copy.adoptTitle,
-    desc: copy.adoptDesc,
-    services: servicesByTrack.adopt,
-    href: localizedHref('/services/ai/', locale),
-    accent: 'jade',
-  },
-  {
-    label: copy.digitalEmployeeLabel,
-    title: copy.digitalEmployeeTitle,
-    desc: copy.digitalEmployeeDesc,
-    services: servicesByTrack.digitalEmployee,
-    href: localizedHref('/services/digital-employee/', locale),
-    accent: 'jade',
-  },
-  {
-    label: copy.propertyLabel,
-    title: copy.propertyTitle,
-    desc: copy.propertyDesc,
-    services: servicesByTrack.property,
-    href: localizedHref('/services/property/', locale),
-    accent: 'white',
-  },
+  { ...copy.tracks.build, services: servicesByTrack.build, path: '/services/ai/#build' },
+  { ...copy.tracks.adopt, services: servicesByTrack.adopt, path: '/services/ai/#adopt' },
+  { ...copy.tracks.employee, services: servicesByTrack.digitalEmployee, path: '/services/digital-employee/' },
+  { ...copy.tracks.property, services: servicesByTrack.property, path: '/services/property/' },
 ];
-
-const description = locale === 'zh'
-  ? '4 条业务线、39 项服务：AI 定制开发、AI 落地、AI 数字员工、房产营销。每项服务都有线上产品作为证据。'
-  : 'Four service lines, 39 offerings: AI Build, AI Adopt, AI Digital Employee, Property Marketing. Every capability has a live system as proof.';
 
 const servicesSchema = buildItemList(
   locale === 'zh' ? 'Metatree AI Lab — 服务目录' : 'Metatree AI Lab — Service Catalogue',
@@ -121,7 +77,7 @@ const servicesSchema = buildItemList(
 
 <BaseLayout
   title={copy.title}
-  description={description}
+  description={copy.description}
   locale={locale}
   path={Astro.url.pathname}
   schema={servicesSchema}
@@ -132,13 +88,41 @@ const servicesSchema = buildItemList(
     subtitle={copy.subtitle}
   />
 
-  <!-- ENTERPRISE BRAIN CALLOUT -->
+  <section class="overview" id="enterprise">
+    <div class="overview__inner container-x">
+      <span class="section-label">{copy.entLabel}</span>
+      <div class="overview__head">
+        <h2>{copy.entTitle}</h2>
+        <CurrencySwitch locale={locale} />
+      </div>
+      <OfferCards locale={locale} />
+      <a class="overview__more" href={localizedHref('/services/enterprise/', locale)}>{copy.entCta} →</a>
+    </div>
+  </section>
+
+  <section class="overview">
+    <div class="overview__inner container-x">
+      <span class="section-label">{copy.tracksLabel}</span>
+      <h2>{copy.tracksTitle}</h2>
+      <div class="tracks">
+        {tracks.map((track) => (
+          <a class="track" href={localizedHref(track.path, locale)}>
+            <h3>{track.title}</h3>
+            <p>{track.desc}</p>
+            <ul>{track.services.slice(0, 4).map((s) => <li>{s.title[locale]}</li>)}</ul>
+            <span class="overview__more">{copy.count(track.services.length)} →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYBOOK CALLOUT -->
   <section class="brain-callout">
     <div class="brain-callout__inner container-x">
       <a href={localizedHref('/playbooks/ai-marketing/', locale)} class="brain-callout__card">
         <div class="brain-callout__body">
           <span class="section-label">{copy.brainLabel}</span>
-          <p class="brain-callout__eyebrow">{copy.brainEyebrow}</p>
           <h2 class="brain-callout__title">{copy.brainTitle}</h2>
           <p class="brain-callout__desc">{copy.brainDesc}</p>
         </div>
@@ -147,70 +131,27 @@ const servicesSchema = buildItemList(
     </div>
   </section>
 
-  <section class="brain-callout">
-    <div class="brain-callout__inner container-x">
-      <div class="enterprise-rates card-glass">
-        <span class="section-label">{copy.entLabel}</span>
-        <h2 class="brain-callout__title"><a href={localizedHref('/services/enterprise/', locale)}>{copy.entTitle} →</a></h2>
-        <p>{copy.entDesc}</p>
-        <p>{prepayment[locale]}</p>
-        {enterpriseServices.filter(item => item.id !== 'remote-mac').map(item => (
-          <a class="offer" href={localizedHref('/services/enterprise/vpn/', locale)}>
-            <strong>{item[locale]} →</strong>
-            <span>{item.id === 'dedicated-vpn' ? dedicatedPrice + (locale === 'zh' ? ' / 网关 / 月' : ' per gateway per month') : sharedVpnQuote(locale)}</span>
-          </a>
-        ))}
-        <a class="offer" href={localizedHref('/services/enterprise/cloud-mac/', locale)}><strong>{locale === 'zh' ? '云端 Mac 怎么用，先点一遍看看' : 'How a cloud Mac works, with a walkthrough'} →</strong></a>
-        <MacRates locale={locale} />
-        <a href={localizedHref('/services/enterprise/', locale)}>{copy.entCta}</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="tracks">
-    <div class="tracks__inner container-x">
-      {
-        tracks.map((track) => (
-          <div class={`tracks__block tracks__block--${track.accent}`}>
-            <div class="tracks__head">
-              <span class="section-label">{track.label}</span>
-              <a href={track.href} class="tracks__cta">
-                {copy.explore} →
-              </a>
-            </div>
-
-            <h2 class="tracks__title">{track.title}</h2>
-            <p class="tracks__desc">{track.desc}</p>
-
-            <ul class="tracks__list">
-              {track.services.map((s) => (
-                <li class={`tracks__item ${s.flagship ? 'tracks__item--flagship' : ''}`}>
-                  <div class="tracks__item-head">
-                    <span class="tracks__item-name">{s.title[locale]}</span>
-                    {s.flagship && <span class="tracks__flagship">FLAGSHIP</span>}
-                    <span class="tracks__duration">{s.duration}</span>
-                  </div>
-                  <p class="tracks__item-sub">{s.subtitle[locale]}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
   <EngagementModes locale={locale} />
   <CtaFooter locale={locale} />
 </BaseLayout>
 
 <style>
-  .enterprise-rates { padding: clamp(var(--space-3), 4vw, var(--space-6)); display: grid; gap: var(--space-3); }
-  .enterprise-rates a { color: var(--brand-accent); }
-  .offer { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
-  .offer span { color: var(--text-primary); }
+  .overview { position: relative; z-index: 2; padding-block: var(--space-6); scroll-margin-top: 6rem; }
+  .overview__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .overview__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .overview h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
+  .overview__more { color: var(--brand-accent); font-weight: var(--fw-semibold); }
 
-  /* ENTERPRISE BRAIN CALLOUT */
+  .tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .track { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
+  .track:hover { border-color: var(--brand-primary); color: var(--text-primary); }
+  .track:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+  .track h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
+  .track ul { display: grid; gap: var(--space-1); margin: 0; padding-left: 1.2em; list-style: disc; color: var(--text-secondary); }
+  .track .overview__more { margin-top: auto; padding-top: var(--space-2); }
+  @media (max-width: 767px) { .tracks { grid-template-columns: minmax(0, 1fr); } }
+
+  /* PLAYBOOK CALLOUT */
   .brain-callout {
     position: relative;
     padding-block: var(--space-6);
@@ -242,14 +183,6 @@ const servicesSchema = buildItemList(
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-  }
-
-  .brain-callout__eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    letter-spacing: 0.04em;
-    color: var(--brand-secondary);
-    text-transform: uppercase;
   }
 
   .brain-callout__title {
@@ -291,143 +224,6 @@ const servicesSchema = buildItemList(
     }
     .brain-callout__title {
       font-size: var(--fs-h4);
-    }
-  }
-
-  .tracks {
-    position: relative;
-    padding-block: var(--space-8);
-    z-index: 2;
-  }
-
-  .tracks__inner {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-9);
-  }
-
-  .tracks__block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .tracks__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: var(--space-2);
-  }
-
-  .tracks__cta {
-    font-family: var(--font-mono);
-    font-size: var(--fs-body-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-secondary);
-    transition: color var(--dur-normal) var(--ease-out);
-  }
-
-  .tracks__block--jade .tracks__cta:hover {
-    color: var(--brand-primary);
-  }
-
-  .tracks__block--white .tracks__cta:hover {
-    color: var(--text-primary);
-  }
-
-  .tracks__title {
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-  }
-
-  .tracks__desc {
-    font-size: var(--fs-body-lg);
-    color: var(--text-secondary);
-    max-width: 72rem;
-    line-height: var(--lh-normal);
-  }
-
-  .tracks__list {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-5) 0 0 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0;
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .tracks__item {
-    padding: var(--space-4) var(--space-5) var(--space-4) 0;
-    border-bottom: 1px solid var(--border-hairline);
-  }
-
-  .tracks__item:nth-child(odd) {
-    border-right: 1px solid var(--border-hairline);
-    padding-right: var(--space-5);
-  }
-
-  .tracks__item:nth-child(even) {
-    padding-left: var(--space-5);
-  }
-
-  .tracks__item--flagship {
-    background: rgba(0, 229, 160, 0.03);
-  }
-
-  .tracks__item-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    margin-bottom: var(--space-2);
-  }
-
-  .tracks__item-name {
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-semibold);
-    color: var(--text-primary);
-    flex: 1;
-  }
-
-  .tracks__flagship {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: 0.1em;
-    padding: 2px 6px;
-    background: rgba(0, 229, 160, 0.1);
-    color: var(--brand-primary);
-    border: 1px solid var(--brand-primary);
-    border-radius: var(--radius-sm);
-  }
-
-  .tracks__duration {
-    font-family: var(--font-mono);
-    font-size: var(--fs-label);
-    color: var(--text-muted);
-    letter-spacing: 0.04em;
-  }
-
-  .tracks__item-sub {
-    font-size: var(--fs-body-sm);
-    color: var(--text-secondary);
-    line-height: var(--lh-normal);
-  }
-
-  @media (max-width: 767px) {
-    .tracks__list {
-      grid-template-columns: 1fr;
-    }
-    .tracks__item:nth-child(odd),
-    .tracks__item:nth-child(even) {
-      border-right: none;
-      padding: var(--space-4) 0;
-    }
-    .tracks__title {
-      font-size: var(--fs-h3);
     }
   }
 </style>

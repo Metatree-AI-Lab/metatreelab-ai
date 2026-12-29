@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { type Locale } from '../../config/site';
-import { servicesByTrack, type ServiceEntry } from '../../data/services';
+import { durationLabel, servicesByTrack, type ServiceEntry } from '../../data/services';
 import { buildItemList, buildService } from '../../lib/schema';
 
 interface Props {
@@ -109,7 +109,7 @@ const propertySchema = buildItemList(
             <article class="p-service" id={s.slug}>
               <div class="p-service__top">
                 <h3 class="p-service__title">{s.title[locale]}</h3>
-                <span class="p-service__duration">{s.duration}</span>
+                <span class="p-service__duration">{durationLabel(s, locale)}</span>
               </div>
               <p class="p-service__subtitle">{s.subtitle[locale]}</p>
               <p class="p-service__summary">{s.summary[locale]}</p>

@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import AccessDiagram from '../enterprise/VpnDiagram.astro';
+import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
+import OfferCards from '../enterprise/OfferCards.astro';
 import ModelDiagram from '../enterprise/ModelDiagram.astro';
 import CompanyOsFlow from '../enterprise/CompanyOsFlow.astro';
 import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
-import MacRates from '../enterprise/MacRates.astro';
 import { startLink } from '../../data/apply';
-import { dedicatedPrice, sharedPrice, enterpriseServices, prepayment } from '../../data/enterprise';
+import { offers } from '../../data/offers';
 
 interface Props {
   locale: Locale;
@@ -15,75 +15,33 @@ interface Props {
 
 const { locale } = Astro.props;
 
-const [personal, dedicated, mac, team] = enterpriseServices;
 const copy = locale === 'zh'
   ? {
       sectionLabel: '/ ENTERPRISE',
       heroAlt: '深色地球上由绿色线条连接起来的网络节点',
       title: '企业 VPN 与远程 Mac 接入',
-      subtitle: '公司按人数申请基础 VPN，个人可单独申请一个账号。需要独享服务器和固定 IP，可选企业专属 VPN。云端 Mac 按小时计费，澳洲独立 Mac 按月计费。',
-      description: '比较团队基础 VPN、个人单独 VPN、企业专属 VPN 和远程 Mac 接入的计费方式，按团队人数、网关数量或 Mac 小时数询价。',
-      availability: '询价前，先告诉我们团队所在的地区',
-      availabilityNote: '我们会按当地规定确认接入方案，并核实可用的网关地区、Mac 机型和时段。',
-      services: [
-        {
-          id: team.id,
-          label: '/ 01 — TEAM VPN',
-          title: team[locale],
-          desc: '公司按员工人数申请多个席位，每位员工一个账号。团队与其他客户共用服务器和区域出口。',
-          points: [
-            '席位名单由企业管理员定，按人数按月计费',
-            '询价时请填写公司名称和使用人数',
-          ],
-          price: sharedPrice,
-          priceNote: '',
-        },
-        {
-          id: personal.id,
-          label: '/ 02 — PERSONAL VPN',
-          title: personal[locale],
-          desc: '一个人申请一个账号，与其他客户共用服务器和区域出口。',
-          points: [
-            '按月计费，无需填写公司名称',
-            '无需购买企业专属网关',
-          ],
-          price: sharedPrice,
-          priceNote: '',
-        },
-        {
-          id: dedicated.id,
-          label: '/ 03 — DEDICATED VPN',
-          title: dedicated[locale],
-          desc: '服务器和固定 IP 只给您这一家公司用，不与其他客户共用。',
-          points: [
-            dedicated.included.zh[0],
-            `${dedicated.included.zh[1]}，按员工姓名分配席位，不保证同时在线人数`,
-            dedicated.included.zh[2],
-            '报价按企业管理员管理的员工席位和专属 VPN 授权核算',
-          ],
-          price: dedicatedPrice,
-          priceNote: '展示价不代表可用的支付币种，结算以正式报价为准。额外席位、流量或备用网关单独询价。',
-        },
-        {
-          id: 'ai-models' as const,
-          label: '/ 05 — AI MODELS',
-          title: '企业 AI 模型支持',
-          desc: '把 AI 模型接进团队的工作，谁能用、能用多少由公司决定。',
-          points: [
-            '接入 OpenAI、Claude 和其他模型',
-            '设置成员权限和用量上限',
-            '上线后提供支持',
-            '海外团队用 OpenAI、Claude',
-            '中国团队用当地可用的模型，例如豆包、通义千问、DeepSeek',
-            '具体可用的模型，按团队所在地区和公司情况确认',
-          ],
-          price: '单独报价',
-          priceNote: '',
-          cta: '咨询 AI 模型支持',
-        },
-      ],
+      subtitle: '要给团队开 VPN，给客户报一个固定 IP，或者手边没有 Mac 却要做 iOS 版？点开对应的卡片，里面写了包含什么、多少钱、怎么申请。',
+      description: '个人、团队和企业专属 VPN，云端 Mac 和澳洲独立 Mac：各适合谁、起步价多少、怎么申请，一页看清。',
+      choose: '你需要哪一种',
+      compare: '三种 VPN 拿不准？放在一起比一比',
+      availability: '申请时，先告诉我们团队在哪里',
+      availabilityNote: '各地规定不一样。我们先确认你们那边能不能提供，再看服务器地区、Mac 机型和时间，都确认好了才收费。',
+      models: {
+        label: '/ AI MODELS',
+        title: '企业 AI 模型支持',
+        desc: '把 AI 模型接进团队的工作，谁能用、能用多少由公司决定。',
+        points: [
+          '接入 OpenAI、Claude 和其他模型',
+          '设置成员权限和用量上限',
+          '上线后提供支持',
+          '海外团队用 OpenAI、Claude',
+          '中国团队用当地可用的模型，例如豆包、通义千问、DeepSeek',
+          '具体可用的模型，按团队所在地区和公司情况确认',
+        ],
+        cta: '咨询 AI 模型支持',
+      },
       product: {
-        label: '/ 06 — PRODUCT',
+        label: '/ PRODUCT',
         title: 'CompanyOS',
         desc: '给小公司老板和团队的 AI 营销工作台：先让它了解您的公司，再按每个账号的读者起草内容。目前提供 Mac 版。',
         points: [
@@ -97,77 +55,37 @@ const copy = locale === 'zh'
         site: '访问 CompanyOS 官网',
         cta: '咨询 CompanyOS',
       },
-      ctaTitle: '告诉我们您需要哪项服务。',
-      ctaDesc: '我们根据所在地区和使用需求确认方案与报价。',
+      quote: '单独报价',
+      ctaTitle: '告诉我们你需要哪项服务',
+      ctaDesc: '说说几个人用、人在哪里、想解决什么问题，我们来确认方案和报价。',
       cta: '咨询企业服务',
     }
   : {
       sectionLabel: '/ ENTERPRISE',
       heroAlt: 'Network nodes joined by green lines across a dark globe',
       title: 'Business VPN and remote Mac access',
-      subtitle: 'Request seats for your team or apply for one personal account. Choose Dedicated VPN for a private server and fixed IP, or choose a cloud Mac with prepaid hours or a monthly dedicated Mac in Australia.',
-      description: 'Compare Basic VPN for teams, Standalone VPN for individuals, Dedicated VPN and remote Mac access. Request a quote by seat, gateway or Mac hours.',
-      availability: 'Where will your team connect from?',
-      availabilityNote: 'We check local access requirements, gateway locations and Mac availability for your preferred model and dates before quoting.',
-      services: [
-        {
-          id: team.id,
-          label: '/ 01 — TEAM VPN',
-          title: team[locale],
-          desc: 'Request multiple seats for your company, one account per employee. Your team shares a server and regional exit with other customers.',
-          points: [
-            'Your company administrator decides who gets a seat. Monthly pricing is per employee.',
-            'Include your company name and staff count in the quote request.',
-          ],
-          price: sharedPrice,
-          priceNote: '',
-        },
-        {
-          id: personal.id,
-          label: '/ 02 — PERSONAL VPN',
-          title: personal[locale],
-          desc: 'Apply for one personal account on a shared server. Other customers use the same regional exit.',
-          points: [
-            'Monthly pricing for one person. No company name needed.',
-            'No dedicated gateway required.',
-          ],
-          price: sharedPrice,
-          priceNote: '',
-        },
-        {
-          id: dedicated.id,
-          label: '/ 03 — DEDICATED VPN',
-          title: dedicated[locale],
-          desc: 'Only your company uses this server and fixed IP. Neither is shared with other customers.',
-          points: [
-            dedicated.included.en[0],
-            `${dedicated.included.en[1]}. This seat limit does not guarantee concurrent connections.`,
-            dedicated.included.en[2],
-            'The quote covers seats managed by your company administrator and dedicated VPN access.',
-          ],
-          price: dedicatedPrice,
-          priceNote: 'Display prices only. Your quote confirms the settlement currency. Extra seats, traffic and standby gateways are quoted separately.',
-        },
-        {
-          id: 'ai-models' as const,
-          label: '/ 05 — AI MODELS',
-          title: 'Enterprise AI model support',
-          desc: 'Put AI models to work across your team, with the company deciding who can use them and how much.',
-          points: [
-            'Connect OpenAI, Claude and other models',
-            'Set member permissions and usage limits',
-            'Support after go-live',
-            'Teams outside China use OpenAI and Claude',
-            'Teams in China use locally available models, such as Doubao, Qwen and DeepSeek',
-            'Which models you can use is confirmed for your team’s region and company',
-          ],
-          price: 'Quoted separately',
-          priceNote: '',
-          cta: 'Ask about AI model support',
-        },
-      ],
+      subtitle: 'Need a VPN for your team, a fixed IP to give a client, or an iOS build with no Mac in sight? Open the card that fits to see what is included, what it costs and how to apply.',
+      description: 'Individual, team and dedicated VPNs, cloud Macs and a dedicated Mac in Australia: who each one suits, what it starts at and how to apply.',
+      choose: 'Which one do you need?',
+      compare: 'Not sure which VPN? Compare the three',
+      availability: 'When you apply, tell us where your team is',
+      availabilityNote: 'Rules differ from place to place. We first check whether we can provide the service there, then the server region, Mac model and dates. You pay only after that is settled.',
+      models: {
+        label: '/ AI MODELS',
+        title: 'Enterprise AI model support',
+        desc: 'Put AI models to work across your team, with the company deciding who can use them and how much.',
+        points: [
+          'Connect OpenAI, Claude and other models',
+          'Set member permissions and usage limits',
+          'Support after go-live',
+          'Teams outside China use OpenAI and Claude',
+          'Teams in China use locally available models, such as Doubao, Qwen and DeepSeek',
+          'Which models you can use is confirmed for your team’s region and company',
+        ],
+        cta: 'Ask about AI model support',
+      },
       product: {
-        label: '/ 06 — PRODUCT',
+        label: '/ PRODUCT',
         title: 'CompanyOS',
         desc: 'An AI marketing workspace for small business owners and their teams: it learns your company first, then drafts for the readers of each account. Currently available for Mac.',
         points: [
@@ -181,8 +99,9 @@ const copy = locale === 'zh'
         site: 'Visit the CompanyOS website',
         cta: 'Ask about CompanyOS',
       },
+      quote: 'Quoted separately',
       ctaTitle: 'Which service does your team need?',
-      ctaDesc: 'We confirm the setup and quote based on your regions and needs.',
+      ctaDesc: 'Tell us how many people, where they are and what you want to solve. We confirm the setup and the quote.',
       cta: 'Enquire about enterprise services',
     };
 
@@ -190,12 +109,13 @@ const COMPANY_OS_URL = 'https://companyos.jracademy.ai/';
 
 const contactHref = startLink(locale).href;
 
-const macDesc = locale === 'zh' ? '远程使用 macOS 进行 Xcode 开发、iOS 构建和自动化。' : 'Use macOS remotely for Xcode development, iOS builds and automation.';
-const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].map((s) => ({
+const serviceSchema = [
+  ...offers.map((offer) => ({ name: offer.title[locale], description: offer.line[locale], url: new URL(localizedHref(offer.path, locale), siteConfig.url).toString() })),
+  { name: copy.models.title, description: copy.models.desc },
+].map((service) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
-  name: s.title,
-  description: s.desc,
+  ...service,
   provider: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
 }));
 ---
@@ -213,6 +133,7 @@ const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].
         <span class="section-label">{copy.sectionLabel}</span>
         <h1 class="ent-hero__title">{copy.title}</h1>
         <p class="ent__desc">{copy.subtitle}</p>
+        <CurrencySwitch locale={locale} />
       </div>
       <img class="ent-hero__image" src="/enterprise/hero-network.webp" alt={copy.heroAlt} width="912" height="621" fetchpriority="high" />
     </div>
@@ -220,55 +141,28 @@ const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].
 
   <section class="ent">
     <div class="ent__inner container-x">
+      <h2 class="ent__title">{copy.choose}</h2>
+      <OfferCards locale={locale} details />
+      <a class="ent__more" href={localizedHref('/services/enterprise/vpn/', locale)}>{copy.compare} →</a>
+
       <div class="ent__banner">
-        <p class="ent__availability">{copy.availability}</p>
+        <h2 class="ent__title">{copy.availability}</h2>
         <p class="ent__note">{copy.availabilityNote}</p>
       </div>
 
-      {copy.services.map((s) => {
-        const start = s.id === 'ai-models' ? { ...startLink(locale), label: s.cta, note: '' } : startLink(locale, s.id);
-        return <>
-        {s.id === 'ai-models' && (
-          <article class="card-glass ent__card" id="remote-mac">
-            <span class="section-label">/ 04 — REMOTE MAC</span>
-            <h2 class="ent__title">{mac[locale]}</h2>
-            <p class="ent__desc">{macDesc}</p>
-            <a class="ent__more" href={localizedHref('/services/enterprise/cloud-mac/', locale)}>{locale === 'zh' ? '云端 Mac 怎么用，先点一遍看看' : 'How a cloud Mac works, with a walkthrough'} →</a>
-            <MacRates locale={locale} />
-          </article>
-        )}
-        <article class="card-glass ent__card ent__service" id={s.id}>
-          <div class="ent__body">
-            <span class="section-label">{s.label}</span>
-            <h2 class="ent__title">{s.title}</h2>
-            <p class="ent__desc">{s.desc}</p>
-            <ul class="ent__points">
-              {s.points.map((point) => <li>{point}</li>)}
-            </ul>
-            <div class="ent__foot">
-              <p class="ent__price">{s.price}</p>
-              {s.id !== 'ai-models' && (
-                <>
-                  <strong>{s.id === dedicated.id
-                    ? (locale === 'zh' ? '每个网关每月' : 'Per gateway per month')
-                    : (locale === 'zh' ? '每人每月起' : 'Starting price per person per month')}</strong>
-                  <p class="ent__price-note">{prepayment[locale]}</p>
-                </>
-              )}
-              {s.priceNote && <p class="ent__price-note">{s.priceNote}</p>}
-              <a href={start.href} class="btn-primary ent__button">{start.label} →</a>
-              {start.note && <p class="ent__price-note">{start.note}</p>}
-              {s.id !== 'ai-models' && (
-                <a class="ent__more" href={localizedHref('/services/enterprise/vpn/', locale)}>{locale === 'zh' ? '三种 VPN 的区别和开通步骤' : 'Compare the three VPNs and see how to start'} →</a>
-              )}
-            </div>
-          </div>
-          {s.id === 'ai-models' ? <ModelDiagram locale={locale} /> : (
-            <AccessDiagram locale={locale} service={s.id} />
-          )}
-        </article>
-        </>;
-      })}
+      <article class="card-glass ent__card ent__service" id="ai-models">
+        <div class="ent__body">
+          <span class="section-label">{copy.models.label}</span>
+          <h2 class="ent__title">{copy.models.title}</h2>
+          <p class="ent__desc">{copy.models.desc}</p>
+          <ul class="ent__points">
+            {copy.models.points.map((point) => <li>{point}</li>)}
+          </ul>
+          <p class="ent__price">{copy.quote}</p>
+          <a href={contactHref} class="btn-primary ent__button">{copy.models.cta} →</a>
+        </div>
+        <ModelDiagram locale={locale} />
+      </article>
 
       <article class="card-glass ent__card" id="company-os">
         <span class="section-label">{copy.product.label}</span>
@@ -314,14 +208,6 @@ const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].
     border: 1px solid var(--brand-primary);
     border-radius: var(--radius-lg);
     background: rgba(0, 229, 160, 0.06);
-  }
-
-  .ent__availability {
-    font-size: var(--fs-h2);
-    font-weight: var(--fw-bold);
-    line-height: var(--lh-snug);
-    letter-spacing: -0.02em;
-    color: var(--brand-primary);
   }
 
   .ent__note {
@@ -378,6 +264,7 @@ const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].
   }
 
   .ent__card {
+    scroll-margin-top: 11rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -409,15 +296,6 @@ const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].
     line-height: var(--lh-normal);
   }
 
-  .ent__foot {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-    margin-top: auto;
-    padding-top: var(--space-3);
-  }
-
   .ent__price {
     font-size: clamp(var(--fs-body), 2vw, var(--fs-h4));
     font-weight: var(--fw-bold);
@@ -429,6 +307,7 @@ const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].
   }
 
   .ent__button {
+    align-self: flex-start;
     margin-top: var(--space-2);
   }
 
@@ -451,9 +330,6 @@ const serviceSchema = [...copy.services, { title: mac[locale], desc: macDesc }].
     .ent__banner,
     .ent__card {
       padding: var(--space-4);
-    }
-    .ent__availability {
-      font-size: var(--fs-h3);
     }
     .ent-hero {
       padding-top: var(--space-8);

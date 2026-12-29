@@ -4,7 +4,7 @@ import PageHero from '../ui/PageHero.astro';
 import EngagementModes from '../home/EngagementModes.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
-import { servicesByTrack, type ServiceEntry } from '../../data/services';
+import { durationLabel, servicesByTrack, type ServiceEntry } from '../../data/services';
 import { buildItemList, buildService } from '../../lib/schema';
 
 interface Props {
@@ -231,10 +231,10 @@ const digitalEmployeeSchema = buildItemList(
             <article id={s.slug} class={`de-service ${s.flagship ? 'de-service--flagship' : ''}`}>
               <div class="de-service__top">
                 <div class="de-service__titlegroup">
-                  {s.flagship && <span class="de-service__flagship">FLAGSHIP</span>}
+                  {s.flagship && <span class="de-service__flagship">{locale === 'zh' ? '主打' : 'FLAGSHIP'}</span>}
                   <h3 class="de-service__title">{s.title[locale]}</h3>
                 </div>
-                <span class="de-service__duration">{s.duration}</span>
+                <span class="de-service__duration">{durationLabel(s, locale)}</span>
               </div>
               <p class="de-service__subtitle">{s.subtitle[locale]}</p>
               <p class="de-service__summary">{s.summary[locale]}</p>

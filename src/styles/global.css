@@ -366,6 +366,13 @@ button {
   transform: translateY(-4px);
 }
 
+/* A price in three currencies, of which one is shown. Australian dollars without scripts. */
+.cur > [data-cur] { display: none; }
+html:not([data-currency]) .cur > [data-cur="AUD"],
+html[data-currency="AUD"] .cur > [data-cur="AUD"],
+html[data-currency="USD"] .cur > [data-cur="USD"],
+html[data-currency="CNY"] .cur > [data-cur="CNY"] { display: inline; }
+
 /* Primary button (glass + mono label) */
 .btn-primary {
   display: inline-flex;

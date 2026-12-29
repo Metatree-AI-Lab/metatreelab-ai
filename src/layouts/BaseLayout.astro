@@ -4,6 +4,7 @@ import '../styles/global.css';
 import { siteConfig, type Locale } from '../config/site';
 import { useTranslations } from '../i18n';
 import { buildOrganization, buildWebSite, buildBreadcrumb, breadcrumbsForPath } from '../lib/schema';
+import { CURRENCY_KEY, currencies } from '../lib/prices';
 import Schema from '../components/seo/Schema.astro';
 import Nav from '../components/layout/Nav.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -56,7 +57,7 @@ const ogImageSvgUrl = new URL('/og.svg', siteConfig.url).toString();
 
 // Site-wide JSON-LD (Organization + WebSite + Breadcrumb when applicable) + page extras.
 const t = useTranslations(locale);
-const breadcrumbItems = breadcrumbsForPath(path, t.breadcrumbs);
+const breadcrumbItems = breadcrumbsForPath(path, t.breadcrumbs, locale);
 const breadcrumbSchema = breadcrumbItems ? buildBreadcrumb(breadcrumbItems, locale) : null;
 const extraSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 const allSchemas = [
@@ -136,6 +137,13 @@ const allSchemas = [
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', GA_ID);
+    </script>
+
+    <!-- Before the page is drawn, so prices never change in front of the reader -->
+    <script is:inline define:vars={{ CURRENCY_KEY, ids: currencies.map(({ id }) => id) }}>
+      let chosen;
+      try { chosen = localStorage.getItem(CURRENCY_KEY); } catch {}
+      document.documentElement.dataset.currency = ids.includes(chosen) ? chosen : ids[0];
     </script>
 
     <Schema data={allSchemas} />

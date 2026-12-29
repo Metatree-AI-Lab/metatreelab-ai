@@ -1,3 +1,4 @@
+import { currencies, splitPrices } from '../../lib/prices';
 import { createContext, useContext, type ReactNode } from 'react';
 import type { Locale } from '../../config/site';
 import { translate } from './text';
@@ -39,3 +40,7 @@ export function Table<Row extends { id: string }>({ label, columns, rows }: { la
     </table>
   );
 }
+
+/** Text with prices in it. The visitor sees the currency they chose. */
+export const PriceText = ({ text }: { text: string }) => <>{splitPrices(text).map((part, i) => typeof part === 'string' ? part
+  : <span key={i} className="cur">{currencies.map(({ id }) => <span key={id} data-cur={id}>{part[id]}</span>)}</span>)}</>;

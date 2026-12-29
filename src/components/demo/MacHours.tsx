@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { selfService } from '../../data/apply';
-import { macHours, macRegions } from '../../data/enterprise';
-import { cheaperHours, hoursCents, percentFor } from './hours';
+import { macHours, macHoursQuote, macRegions } from '../../data/enterprise';
+import { cheaperHours, percentFor } from './hours';
 import { demoModels as models } from './mac';
-import { dateTime, length, macName, money } from './text';
+import { dateTime, length, macName } from './text';
 import type { MacActions, Macs, Tools } from './types';
-import { Card, useLang } from './ui';
+import { Card, PriceText, useLang } from './ui';
 
 const { min, minPerStart, keepDataDays } = macHours;
 
@@ -48,7 +48,7 @@ export function ChooseHours({ tools, actions, chosen, choose }: { tools: Tools; 
   const model = models.find(item => item.id === chosen)!;
   const hours = Number(text);
   const valid = Number.isSafeInteger(hours) && hours >= min && hours <= 99_999;
-  const cost = hoursCents(model, hours);
+  const price = (id: string, count: number) => macHoursQuote(lang, id, String(count))!.total;
   const percent = percentFor(model, hours);
   const better = valid ? cheaperHours(model, hours) : null;
   // 95 percent of the price is 95 折 in Chinese and 5% off in English.
@@ -69,7 +69,7 @@ export function ChooseHours({ tools, actions, chosen, choose }: { tools: Tools; 
             <label key={item.id} className="dm-option">
               {/* Clicking the model that is already chosen counts as choosing it. */}
               <input type="radio" name="model" checked={item === model} onChange={() => choose(item.id)} onClick={() => choose(item.id)} />
-              <span><b>{item.name}</b><small>{t(`${min} 小时 ${money(hoursCents(item, min))}`, `${money(hoursCents(item, min))} for ${min} hours`)}</small></span>
+              <span><b>{item.name}</b><small><PriceText text={t(`${min} 小时 ${price(item.id, min)}`, `${price(item.id, min)} for ${min} hours`)} /></small></span>
             </label>
           ))}
         </div>
@@ -80,7 +80,7 @@ export function ChooseHours({ tools, actions, chosen, choose }: { tools: Tools; 
           {[min, ...model.discounts.map(step => step.hours)].map(value => (
             <label key={value} className="dm-option">
               <input type="radio" name="hours" checked={hours === value} onChange={() => setText(String(value))} />
-              <span><b>{value} {t('小时', 'hours')}</b><small>{[money(hoursCents(model, value)), off(percentFor(model, value))].filter(Boolean).join(' · ')}</small></span>
+              <span><b>{value} {t('小时', 'hours')}</b><small><PriceText text={[price(model.id, value), off(percentFor(model, value))].filter(Boolean).join(' · ')} /></small></span>
             </label>
           ))}
         </div>
@@ -88,8 +88,8 @@ export function ChooseHours({ tools, actions, chosen, choose }: { tools: Tools; 
       <label className="dm-short">{t(`或者自己填（${min} 小时起）`, `Or enter your own (from ${min})`)}
         <input type="number" inputMode="numeric" min={min} max={99_999} step="1" value={text} onChange={event => setText(event.target.value)} /></label>
       {valid ? <>
-        <p>{macName(model, lang)} · {t(`${hours} 小时`, `${hours} hours`)}{off(percent) && ' · ' + off(percent)} · <b>{money(cost)}</b></p>
-        {better && <p className="dm-warn">{t(`${better} 小时更便宜，只要 ${money(hoursCents(model, better))}。`, `${better} hours cost less: ${money(hoursCents(model, better))}.`)}{' '}
+        <p>{macName(model, lang)} · {t(`${hours} 小时`, `${hours} hours`)}{off(percent) && ' · ' + off(percent)} · <b><PriceText text={price(model.id, hours)} /></b></p>
+        {better && <p className="dm-warn"><PriceText text={t(`${better} 小时更便宜，只要 ${price(model.id, better)}。`, `${better} hours cost less: ${price(model.id, better)}.`)} />{' '}
           <button type="button" className="dm-link" onClick={() => setText(String(better))}>{t(`改成 ${better} 小时`, `Change to ${better} hours`)}</button></p>}
       </> : <p className="dm-warn" role="alert">{t(`请填写不少于 ${min} 的整数。`, `Enter a whole number of at least ${min}.`)}</p>}
       <button type="button" className="dm-button dm-main" disabled={!valid} onClick={() => {

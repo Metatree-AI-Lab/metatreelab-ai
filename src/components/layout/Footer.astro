@@ -1,6 +1,7 @@
 ---
 import { siteConfig, localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
+import { offers } from '../../data/offers';
 
 interface Props {
   locale: Locale;
@@ -20,10 +21,12 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="footer__nav">
-        <a href={localizedHref('/services/', locale)}>{t.nav.services}</a>
         <a href={localizedHref('/services/enterprise/', locale)}>{t.breadcrumbs.services_enterprise}</a>
         <a href={localizedHref('/services/enterprise/vpn/', locale)}>{t.breadcrumbs.services_vpn}</a>
-        <a href={localizedHref('/services/enterprise/cloud-mac/', locale)}>{t.breadcrumbs.services_cloud_mac}</a>
+        {offers.map((offer) => <a href={localizedHref(offer.path, locale)}>{offer.title[locale]}</a>)}
+      </div>
+      <div class="footer__nav">
+        <a href={localizedHref('/services/', locale)}>{t.nav.services}</a>
         <a href={localizedHref('/work/', locale)}>{t.nav.work}</a>
         <a href={localizedHref('/about/', locale)}>{t.nav.about}</a>
         <a href={localizedHref('/contact/', locale)}>{t.nav.contact}</a>

@@ -71,8 +71,8 @@ const API_URL = 'https://api.jiangren.com.au/business-inquiry';
 const thanksUrl = locale === 'zh' ? '/zh/thanks/' : '/thanks/';
 
 const description = locale === 'zh'
-  ? '描述你要解决的 AI 问题——一周内回复 + 下一步建议。Brisbane / Melbourne / Adelaide 三地办公室，远程交付澳洲与亚太市场。'
-  : 'Describe the AI problem you need solved — we reply within a week with a scoped next step. Offices in Brisbane, Melbourne, Adelaide; remote delivery across AU + APAC.';
+  ? '描述你要解决的 AI 问题——一周内回复 + 下一步建议。墨尔本和阿德莱德设有办公室，远程交付澳洲与亚太市场。'
+  : 'Describe the AI problem you need solved — we reply within a week with a scoped next step. Offices in Melbourne and Adelaide; remote delivery across AU + APAC.';
 
 const contactSchema = [
   buildContactPage(locale),
@@ -106,7 +106,8 @@ const contactSchema = [
   />
 
   <script>
-    import { enterpriseServices, sharedVpnQuote, dedicatedPrice, macQuote, prepayment } from '../../data/enterprise';
+    import { enterpriseServices, sharedVpnQuote, dedicatedQuote, macQuote, prepayment } from '../../data/enterprise';
+    import { inCurrency, type Currency } from '../../lib/prices';
 
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
@@ -145,7 +146,7 @@ const contactSchema = [
           ? `我想申请${offering.zh}。`
           : `I would like to apply for ${offering.en}.`;
         let prefix = offering.id === 'dedicated-vpn'
-          ? [request, dedicatedPrice + (lang === 'zh' ? ' / 网关 / 月' : ' per gateway per month'), ...offering.included[lang], ''].join('\n')
+          ? [request, dedicatedQuote(lang), ...offering.included[lang], ''].join('\n')
           : `${request}\n`;
         if (isTeam || isPersonal) {
           const quote = sharedVpnQuote(lang);
@@ -157,6 +158,8 @@ const contactSchema = [
         if (offering.id === 'remote-mac') {
           prefix = [request, ...macQuote(lang, params.get('model'), params.get('hours')), ''].join('\n');
         }
+        // The currency chosen on the service pages.
+        prefix = inCurrency(prefix, document.documentElement.dataset.currency as Currency);
         plan.textContent = prefix + prepayment[lang];
         function showOffering() {
           const active = select.value === 'enterprise-services';

@@ -1,26 +1,26 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import type { Locale } from '../../config/site';
 import { selfService, startLink } from '../../data/apply';
-import { enterpriseServices, VPN_PRICE_FROM } from '../../data/enterprise';
-import { money, planIds, planName } from './text';
+import { dedicatedPrice, dedicatedQuote, enterpriseServices, sharedTotal, sharedVpnQuote } from '../../data/enterprise';
+import { planName } from './text';
 import type { Person, PlanId, Seat } from './types';
-import { Badge, Card, Lang, Table, useLang } from './ui';
+import { Badge, Card, Lang, PriceText, Table, useLang } from './ui';
 import { Guide, usePage } from './usePage';
 import './demo.css';
 
 const dedicated = enterpriseServices.find(service => service.id === 'dedicated-vpn')!;
 
-export default function VpnDemo({ locale }: { locale: Locale }) {
+export default function VpnDemo({ locale, plan }: { locale: Locale; plan: PlanId }) {
   const [round, setRound] = useState(0);
-  return <Lang.Provider value={locale}><Demo key={round} restart={() => setRound(round + 1)} /></Lang.Provider>;
+  return <Lang.Provider value={locale}><Demo key={round} plan={plan} restart={() => setRound(round + 1)} /></Lang.Provider>;
 }
 
-type State = { plan: PlanId; seats: number; open: boolean; people: Person[]; taken: Seat[] };
+type State = { seats: number; open: boolean; people: Person[]; taken: Seat[] };
 
-function Demo({ restart }: { restart: () => void }) {
+function Demo({ plan, restart }: { plan: PlanId; restart: () => void }) {
   const { lang, t } = useLang();
   const [state, setState] = useState<State>(() => ({
-    plan: 'team-vpn', seats: 3, open: false, taken: [],
+    seats: 3, open: false, taken: [],
     people: [
       { id: 'admin', name: t('你', 'You'), email: 'you@example.com', admin: true },
       ...['A', 'B', 'C'].map(letter => ({ id: letter, name: t(`员工 ${letter}`, `Employee ${letter}`), email: `${letter.toLowerCase()}@example.com` })),
@@ -29,12 +29,12 @@ function Demo({ restart }: { restart: () => void }) {
   const latest = useRef(state);
   const change = (next: Partial<State>) => setState(latest.current = { ...latest.current, ...next });
   const { tools, status, dialog, clear } = usePage();
-  const { plan, open, people, taken } = state;
+  const { open, people, taken } = state;
   const team = plan === 'team-vpn';
   const [count, setCount] = useState(String(state.seats));
   const seats = team ? Number(count) : dedicated.seats;
   const valid = Number.isSafeInteger(seats) && seats >= 1 && seats <= 999;
-  const cost = money((team ? VPN_PRICE_FROM * seats : dedicated.monthly.AUD) * 100);
+  const cost = team ? sharedTotal(valid ? seats : 1) : dedicatedPrice;
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
@@ -72,7 +72,8 @@ function Demo({ restart }: { restart: () => void }) {
   const disabled = people.findLast(person => person.inactive);
   const step = !open ? 0 : waiting ? 2 : disabled ? 4 : taken.length ? 3 : 1;
   const guide: [string, string][] = [
-    [t('先选套餐', 'Choose a plan'), t('团队套餐按人数买席位，专属套餐按网关算。这里不收钱，也不会提交申请。', 'The team plan is priced by the seat, the dedicated one by the gateway. Nothing is charged here, and no application is sent.')],
+    team ? [t('先定几个人用', 'How many people?'), t('几个人用就买几个席位。这里不收钱，也不会提交申请。', 'One seat for each person. Nothing is charged here, and no application is sent.')]
+      : [t('先看包含什么', 'See what is included'), t('一台独享服务器一个价，不按人头算。这里不收钱，也不会提交申请。', 'One price for one private server, however many of its seats you fill. Nothing is charged here, and no application is sent.')],
     [t('邀请第一位员工', 'Invite your first employee'), t('邮箱已经填好，点“邀请”就行。', 'The email address is filled in, so just press Invite.')
       + (selfService ? '' : t('这个后台还没开放自助使用，先看席位怎么算。', ' You cannot use this desk yourself yet, so watch how the seats are counted.'))],
     [t(`等${waiting?.name} 接受`, `Waiting for ${waiting?.name}`), t('待接受的邀请也占一个席位。现在换到员工那边，接受邀请。', 'A pending invitation takes a seat too. Now switch sides and accept it as the employee.')],
@@ -87,7 +88,7 @@ function Demo({ restart }: { restart: () => void }) {
   return (
     <div className="dm">
       <Guide label={t('企业 VPN 席位步骤', 'How business VPN seats work')} step={step} title={title} restart={open ? restart : undefined}
-        steps={[t('选套餐', 'Choose a plan'), t('邀请员工', 'Invite'), t('员工接受', 'Accept'), t('停用员工', 'Disable'), t('席位收回', 'Seat is free')]}>
+        steps={[team ? t('定人数', 'Headcount') : t('看内容', 'What you get'), t('邀请员工', 'Invite'), t('员工接受', 'Accept'), t('停用员工', 'Disable'), t('席位收回', 'Seat is free')]}>
         <p>{text}</p>
         {waiting && <button type="button" className="dm-button dm-main" onClick={() => accept(waiting)}>{t(`以${waiting.name} 的身份接受`, `Accept as ${waiting.name}`)}</button>}
         {step === 4 && <>
@@ -95,26 +96,14 @@ function Demo({ restart }: { restart: () => void }) {
           {start.note && <p className="dm-small">{start.note}</p>}
         </>}
       </Guide>
-      {!open ? <Card title={t('选套餐', 'Choose a plan')}>
+      {!open ? <Card title={planName(plan, lang)}>
         <form className="dm-form" onSubmit={submit} noValidate>
-          <fieldset className="dm-choice">
-            <legend>{t('套餐', 'Plan')}</legend>
-            <div className="dm-options">
-              {planIds.map(id => (
-                <label key={id} className="dm-option">
-                  <input type="radio" name="plan" checked={id === plan} onChange={() => { clear(); change({ plan: id }); }} />
-                  <span><b>{planName(id, lang)}</b><small>{id === 'team-vpn'
-                    ? t(`${money(VPN_PRICE_FROM * 100)} / 人 / 月起，共用服务器`, `From ${money(VPN_PRICE_FROM * 100)} per person per month, shared server`)
-                    : t(`${money(dedicated.monthly.AUD * 100)} / 网关 / 月，独享服务器和固定 IP`, `${money(dedicated.monthly.AUD * 100)} per gateway per month, your own server and fixed IP`)}</small></span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <p><PriceText text={team ? sharedVpnQuote(lang) : dedicatedQuote(lang)} /></p>
           {team ? <label className="dm-short">{t('席位数量', 'Number of seats')}
             <input type="number" inputMode="numeric" min={1} max={999} step="1" value={count} onChange={event => setCount(event.target.value)} /></label>
             : <ul className="dm-points">{dedicated.included[lang].map(line => <li key={line}>{line}</li>)}</ul>}
-          {valid ? <p>{t('一个月 ', 'One month: ')}<b>{cost}</b>{team && t(' 起', ' or more')}</p> : <p className="dm-warn" role="alert">{t('请填 1 到 999 的整数。', 'Enter a whole number from 1 to 999.')}</p>}
-          <button className="dm-button dm-main" disabled={!valid}>{t('用这个套餐往下走', 'Carry on with this plan')}</button>
+          {valid ? <p>{t('一个月 ', 'One month: ')}<b><PriceText text={cost} /></b>{team && t(' 起', ' or more')}</p> : <p className="dm-warn" role="alert">{t('请填 1 到 999 的整数。', 'Enter a whole number from 1 to 999.')}</p>}
+          <button className="dm-button dm-main" disabled={!valid}>{t('往下走', 'Carry on')}</button>
         </form>
       </Card> : <>
         <Card title={t('邀请员工使用 VPN', 'Invite an employee to the VPN')}>

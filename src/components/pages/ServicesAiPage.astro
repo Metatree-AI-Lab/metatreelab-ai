@@ -4,7 +4,7 @@ import PageHero from '../ui/PageHero.astro';
 import EngagementModes from '../home/EngagementModes.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { type Locale } from '../../config/site';
-import { servicesByTrack, type ServiceEntry } from '../../data/services';
+import { durationLabel, servicesByTrack, type ServiceEntry } from '../../data/services';
 import { buildItemList, buildService } from '../../lib/schema';
 
 interface Props {
@@ -116,10 +116,10 @@ const proofMatrix = locale === 'zh'
             <article id={s.slug} class={`service ${s.flagship ? 'service--flagship' : ''}`}>
               <div class="service__top">
                 <div class="service__titlegroup">
-                  {s.flagship && <span class="service__flagship">FLAGSHIP</span>}
+                  {s.flagship && <span class="service__flagship">{locale === 'zh' ? '主打' : 'FLAGSHIP'}</span>}
                   <h3 class="service__title">{s.title[locale]}</h3>
                 </div>
-                <span class="service__duration">{s.duration}</span>
+                <span class="service__duration">{durationLabel(s, locale)}</span>
               </div>
 
               <p class="service__subtitle">{s.subtitle[locale]}</p>
@@ -159,10 +159,10 @@ const proofMatrix = locale === 'zh'
             <article id={s.slug} class={`service ${s.flagship ? 'service--flagship' : ''}`}>
               <div class="service__top">
                 <div class="service__titlegroup">
-                  {s.flagship && <span class="service__flagship">FLAGSHIP</span>}
+                  {s.flagship && <span class="service__flagship">{locale === 'zh' ? '主打' : 'FLAGSHIP'}</span>}
                   <h3 class="service__title">{s.title[locale]}</h3>
                 </div>
-                <span class="service__duration">{s.duration}</span>
+                <span class="service__duration">{durationLabel(s, locale)}</span>
               </div>
 
               <p class="service__subtitle">{s.subtitle[locale]}</p>

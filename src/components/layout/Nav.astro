@@ -2,6 +2,7 @@
 import { localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
 import { cloudMacLink, serviceMenu, vpnLink } from '../../data/menu';
+import Prices from '../enterprise/Prices.astro';
 import Logo from '../ui/Logo.astro';
 
 interface Props {
@@ -55,11 +56,14 @@ const switchHref = enOnly
             <section class="mega__featured">
               <a class="mega__heading" href={to(featured.path)}>{featured.title[locale]}</a>
               {featured.items.map((item) => (
-                <a class="mega__card" href={to(item.path)}>
-                  <strong>{item.title[locale]}</strong>
-                  <span>{item.text?.[locale]}</span>
-                  <span class="mega__price">{item.price?.[locale]}</span>
-                </a>
+                <>
+                  <a class="mega__card" href={to(item.path)}>
+                    <strong>{item.title[locale]}</strong>
+                    <span>{item.text?.[locale]}</span>
+                    <span class="mega__price"><Prices text={item.price![locale]} /></span>
+                  </a>
+                  {item.children && <p class="mega__children">{item.children.map((child) => <a href={to(child.path)}>{child.title[locale]}</a>)}</p>}
+                </>
               ))}
             </section>
             <div class="mega__groups">
@@ -117,17 +121,16 @@ const switchHref = enOnly
         <details class="fold" open={group === featured}>
           <summary>{group.title[locale]}</summary>
           <div class="fold__items">
-            {group.items.map((item) => (
-              <a class={item.price ? 'mega__card' : 'mega__link'} href={to(item.path)}>
-                {item.price ? (
-                  <>
-                    <strong>{item.title[locale]}</strong>
-                    <span>{item.text?.[locale]}</span>
-                    <span class="mega__price">{item.price[locale]}</span>
-                  </>
-                ) : item.title[locale]}
-              </a>
-            ))}
+            {group.items.map((item) => item.price ? (
+              <>
+                <a class="mega__card" href={to(item.path)}>
+                  <strong>{item.title[locale]}</strong>
+                  <span>{item.text?.[locale]}</span>
+                  <span class="mega__price"><Prices text={item.price[locale]} /></span>
+                </a>
+                {item.children && <p class="mega__children">{item.children.map((child) => <a href={to(child.path)}>{child.title[locale]}</a>)}</p>}
+              </>
+            ) : <a class="mega__link" href={to(item.path)}>{item.title[locale]}</a>)}
             {group !== featured && <a class="mega__link mega__link--all" href={to(group.path)}>{group.title[locale]} →</a>}
           </div>
         </details>
@@ -446,6 +449,26 @@ const switchHref = enOnly
     color: var(--text-primary);
   }
 
+  .mega__children {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .mega__children a {
+    padding: 0.6rem var(--space-1);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-body-sm);
+    text-align: center;
+    color: var(--text-primary);
+  }
+
+  .mega__children a:hover {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+  }
+
   .mega__price {
     color: var(--brand-primary);
     font-variant-numeric: tabular-nums;
@@ -597,6 +620,10 @@ const switchHref = enOnly
     .fold .mega__link {
       padding: 1rem var(--space-3);
       font-size: var(--fs-body);
+    }
+
+    .fold .mega__children a {
+      padding-block: 1.2rem;
     }
 
     .fold .mega__link--all {
