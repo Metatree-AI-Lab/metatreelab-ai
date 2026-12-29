@@ -9,11 +9,11 @@ export function ConsentText() {
 }
 
 /** Must be ticked before registering or topping up. Never ticked to start with. */
-export default function Consent({ name, checked, onChange, invalid }: { name: string; checked?: boolean; onChange?: (checked: boolean) => void; invalid?: boolean }) {
+export default function Consent({ name, checked, onChange, invalid, note }: { name: string; checked?: boolean; onChange?: (checked: boolean) => void; invalid?: boolean; note?: string }) {
   return (
     <label className="mp-check">
       <input type="checkbox" name={name} required checked={checked} onChange={onChange && (event => onChange(event.target.checked))} aria-invalid={invalid || undefined} />
-      <span><ConsentText /></span>
+      <span><ConsentText />{note && ' ' + note}</span>
     </label>
   );
 }

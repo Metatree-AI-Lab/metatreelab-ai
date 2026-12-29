@@ -1,6 +1,22 @@
 import type { Provider } from './api';
 import type { T } from './text';
 
+/** The last payment page that was opened. Kept in this tab, so that going back neither loses the amount nor makes a second order. */
+export type OpenOrder = { id: string; url: string; cents: number; provider: Provider; at: number };
+const KEY = 'metatree-top-up';
+// Stripe closes its page after 24 hours.
+const USABLE = 20 * 3_600_000;
+export function readOrder(now = Date.now()): OpenOrder | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
+    return typeof saved?.id === 'string' && now - saved.at < USABLE ? saved : null;
+  } catch {
+    return null;
+  }
+}
+export const saveOrder = (order: OpenOrder) => sessionStorage.setItem(KEY, JSON.stringify(order));
+export const clearOrder = () => sessionStorage.removeItem(KEY);
+
 /** pending: the payment provider has not confirmed it. review: it does not match, and we check it by hand. */
 export type PaymentCheck = { status: 'pending' | 'paid' | 'failed' | 'review'; amountCents: number };
 
