@@ -35,7 +35,7 @@ export type Entry = {
   id: string;
   /** adjustment: corrected by us by hand, either way. Neither spending nor a top-up. */
   kind: 'topup' | 'charge' | 'reversal' | 'adjustment';
-  item: 'top-up' | 'adjustment' | PlanId | 'cloud-mac-hours' | 'cloud-mac-traffic';
+  item: 'top-up' | 'adjustment' | PlanId | 'cloud-mac-hours' | 'cloud-mac-traffic' | 'ai-membership';
   /** AUD cents. Money in is positive, money out is negative. */
   amountCents: number;
   balanceAfterCents: number;
@@ -199,6 +199,43 @@ export class ApiError extends Error {
 
 /** The server has this feature, but it is not switched on yet. */
 export const notOpen = (error: unknown) => error instanceof ApiError && error.detail.code === 'NOT_OPEN';
+
+/** Sends a request whose answer arrives in parts. Resolves once it is complete. */
+export type Stream = (path: string, body: object, onPart: (part: unknown) => void, signal: AbortSignal) => Promise<void>;
+
+export function streamer(base: string, token: string): Stream {
+  return async (path, body, onPart, signal) => {
+    let ended = false;
+    try {
+      const response = await fetch(base + path, {
+        method: 'POST', signal, cache: 'no-store', credentials: 'omit', redirect: 'error',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body),
+      });
+      if (!response.ok || !response.body) {
+        const data = await response.json().catch(() => null);
+        throw new ApiError(response.status, String(data?.message ?? ''), data ?? {});
+      }
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let rest = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const events = (rest + value).split('\n\n');
+        rest = events.pop()!;
+        for (const event of events) {
+          const data = event.split('\n').filter(line => line.startsWith('data: ')).map(line => line.slice(6)).join('\n');
+          if (data === '[DONE]') ended = true;
+          else if (event.startsWith('event: error')) throw new ApiError(503, 'AI_UNAVAILABLE');
+          else if (data) onPart(JSON.parse(data));
+        }
+      }
+    } catch (error) {
+      if (error instanceof ApiError || signal.aborted) throw error;
+      throw new ApiError(0);
+    }
+    if (!ended) throw new ApiError(503, 'AI_UNAVAILABLE');
+  };
+}
 
 export type Request = <T = unknown>(path: string, method?: string, body?: object) => Promise<T>;
 

@@ -35,6 +35,8 @@ export const enterpriseServices = [
   { id: 'remote-mac', zh: '远程 Mac 接入', en: 'Remote Mac access' },
   { id: 'team-vpn', zh: '基础 VPN（团队）', en: 'Basic VPN for teams' },
 ] as const;
+/** Kept apart from the list above, which the pages show in full: this one can be switched off. */
+export const aiMembership = { id: 'ai-membership', zh: 'AI 会员', en: 'AI membership' } as const;
 
 const sharedMonthly = { AUD: VPN_PRICE_FROM, USD: 12.39, CNY: 82.77 };
 /** The monthly starting price for this many people on the shared servers. */
@@ -225,3 +227,14 @@ export function macQuote(lang: Locale, model: string | null, hoursText: string |
     macAvailability[lang],
   ];
 }
+
+// Per seat. The prices charged are set in the back office and read from there when a page is opened
+// (see AiPlans.tsx); these are shown until then and must be the same.
+export const aiPlans = [
+  { id: 'starter', name: 'Starter', credits: 400_000, images: 0, month: { AUD: 27.86, USD: 18.16, CNY: 121.37 }, yearAud: 236.6 },
+  { id: 'plus', name: 'Plus', credits: 4_000_000, images: 10, month: { AUD: 54.6, USD: 35.59, CNY: 237.85 }, yearAud: 460.6 },
+  { id: 'pro', name: 'Pro', credits: 8_000_000, images: 30, month: { AUD: 133, USD: 86.7, CNY: 579.39 }, yearAud: 1118.6 },
+  { id: 'max', name: 'Max', credits: 18_000_000, images: 60, month: { AUD: 278.6, USD: 181.62, CNY: 1213.67 }, yearAud: 2350.6 },
+] as const;
+export const aiPriceFrom = prices(aiPlans[0].month, true);
+export const aiRules = { alertPercents: [80, 100], maxSeats: 50, keepMonths: 12 };

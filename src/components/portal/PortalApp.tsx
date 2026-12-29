@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type SubmitEvent, type MouseEvent, type ReactNode } from 'react';
 import { localizedHref, type Locale } from '../../config/site';
-import { ApiError, client, fetchFile, notOpen, type AdminPlan, type Billing, type BalancePage, type Macs, type MemberPlan, type Person, type PlanId, type Request, type Booking, type MacAccess, type MacRun, type MacStatus, type Me } from './api';
+import type { AiOverview } from './ai';
+import { AiSeatsView, AiView, UsageView } from './AiViews';
+import { ApiError, client, fetchFile, notOpen, streamer, type AdminPlan, type Billing, type BalancePage, type Macs, type MemberPlan, type Person, type PlanId, type Request, type Booking, type MacAccess, type MacRun, type MacStatus, type Me, type Stream } from './api';
 import { withConsent } from './actions';
 import { endedBy, endedText, origin, refusedText, type Ended } from './account';
 import { Ledger } from './ledger';
@@ -19,10 +21,12 @@ import MemberView from './MemberView';
 import Overview from './Overview';
 import { ChangeView, ForgotView, SetView } from './PasswordViews';
 import RegisterView from './RegisterView';
+import SpeedView from './SpeedView';
 import SpendingView from './SpendingView';
 import StaffView from './StaffView';
 import StatusView from './StatusView';
 import TopUpsView from './TopUpsView';
+import { lastDays } from './usage';
 import VpnView from './VpnView';
 import './portal.css';
 
@@ -31,6 +35,10 @@ const views = {
   vpn: { zh: 'VPN', en: 'VPN', show: VpnView },
   staff: { zh: '员工', en: 'Employees', show: StaffView },
   macs: { zh: '云端 Mac', en: 'Cloud Mac', show: MacsView },
+  'ai-seats': { zh: 'AI 会员', en: 'AI membership', show: AiSeatsView },
+  ai: { zh: 'AI 对话', en: 'AI chat', show: AiView },
+  usage: { zh: '用量', en: 'Usage', show: ({ company, tools }: Admin) => <UsageView company={company} tools={tools} /> },
+  speed: { zh: 'VPN 测速', en: 'VPN speed', show: SpeedView },
   spending: { zh: '消费', en: 'Spending', show: SpendingView },
   topups: { zh: '充值', en: 'Top-ups', show: TopUpsView },
   billing: { zh: '发票和账单', en: 'Billing', show: BillingView },
@@ -190,7 +198,11 @@ function Login({ api, ended, done, open }: { api: string; ended: Ended; done: (s
   );
 }
 
-type Data = { company: string; basic: { admin: boolean; people: Person[] | null } } | { company: string; member: Partial<Record<PlanId, MemberPlan>>; macs: Macs | null } | { company: string; admin: Omit<Admin, 'ledger' | 'query' | 'tools'> };
+type Extra = Pick<Admin, 'ai' | 'monitor' | 'speed'>;
+type Data = { company: string } & Extra & (
+  | { basic: { admin: boolean; people: Person[] | null } }
+  | { member: Partial<Record<PlanId, MemberPlan>>; macs: Macs | null }
+  | { admin: Pick<Admin, 'plans' | 'company' | 'personal' | 'macs' | 'people' | 'billing'> });
 
 function Workspace({ api, token, query, go, end }: { api: string; token: string; query: URLSearchParams; go: Go; end: (why: Ended) => void }) {
   const { lang, t } = useLang();
@@ -212,7 +224,8 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
       try {
         return await send<T>(...args);
       } catch (error) {
-        if (alive.current && error instanceof ApiError && error.code !== 'TERMS_NOT_ACCEPTED' && (error.status === 401 || error.status === 403))
+        const answered = error instanceof ApiError && (error.code === 'TERMS_NOT_ACCEPTED' || (error.status === 403 && error.code.startsWith('AI_')));
+        if (alive.current && error instanceof ApiError && !answered && (error.status === 401 || error.status === 403))
           end(error.status === 401 ? 'expired' : endedBy(await send<Me>('/business/auth/me').catch(() => null)));
         throw error;
       }
@@ -257,7 +270,7 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
     } catch (error) {
       if (!notOpen(error)) throw error;
       const [me, people] = await Promise.all([request<Me>('/business/auth/me'), optional<Person[]>('/business/users')]);
-      if (turn === latest.current) setData({ company: me.business?.name ?? '', basic: { admin: me.role === 'admin', people } });
+      if (turn === latest.current) setData({ company: me.business?.name ?? '', ai: null, monitor: false, speed: false, basic: { admin: me.role === 'admin', people } });
       return;
     }
     const [, first] = found[0];
@@ -266,12 +279,19 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
       found = await read(['basic-vpn']);
     }
     const { admin, company } = first;
+    // Neither may keep the rest of the portal from loading.
+    const [ai, monitor, speed] = await Promise.all([
+      optional<AiOverview>('/business/ai').catch(() => undefined),
+      optional('/business/monitor/me?' + new URLSearchParams(lastDays(1))).then(Boolean, () => undefined),
+      optional('/business/speed').then(Boolean, () => undefined),
+    ]);
+    const extra = (known?: Data): Extra => ({ ai: ai === undefined ? known?.ai ?? null : ai, monitor: monitor ?? known?.monitor ?? false, speed: speed ?? known?.speed ?? false });
     let next: Data;
     if (admin) {
       const [macs, people, billing] = await Promise.all([loadMacs(true), optional<Person[]>('/business/users'), optional<Billing>('/business/billing'), ledger.refresh()]);
-      next = { company, admin: { plans: Object.fromEntries(found), company, personal: personal.current, macs: macs!, people, billing } };
-    } else next = { company, member: Object.fromEntries(found), macs: await loadMacs(false) };
-    if (turn === latest.current) setData(next);
+      next = { company, ...extra(), admin: { plans: Object.fromEntries(found), company, personal: personal.current, macs: macs!, people, billing } };
+    } else next = { company, ...extra(), member: Object.fromEntries(found), macs: await loadMacs(false) };
+    if (turn === latest.current) setData(known => ({ ...next, ...extra(known) }));
   }, [ledger, request, optional, loadMacs]);
 
   const reload = useCallback(async () => {
@@ -343,11 +363,17 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
     action: t('同意并继续', 'Agree and continue'),
   }) === true, send);
   const download: Tools['download'] = (path, name) => act(async () => saveFile(await fetchFile(api + path, token), name));
-  const tools: Tools = { request, download, act, refresh, ask, busy, go, requestIds: requestIds.current, consented };
+  const [stream] = useState<Stream>(() => streamer(api, token));
+  const tools: Tools = { request, stream, download, act, refresh, ask, busy, go, requestIds: requestIds.current, consented };
 
   const asked = query.get('view');
-  const view: View = asked && Object.hasOwn(views, asked) ? asked as View : query.has('plan') ? 'vpn' : 'overview';
-  const title = !data ? '' : 'admin' in data ? views[view][lang] : 'basic' in data ? t('我的账号', 'My account') : data.macs ? t('我的服务', 'My services') : t('我的 VPN', 'My VPN');
+  // What is closed is not in the menu, and its address leads to the first page.
+  const has = (id: View) => (id === 'ai' || id === 'ai-seats' ? Boolean(data?.ai) : id === 'usage' ? Boolean(data?.monitor) : id === 'speed' ? Boolean(data?.speed) : true);
+  const view: View = asked && Object.hasOwn(views, asked) && has(asked as View) ? asked as View : query.has('plan') ? 'vpn' : 'overview';
+  const memberTitle = data && 'member' in data && data.macs ? t('我的服务', 'My services') : t('我的 VPN', 'My VPN');
+  const memberViews: [View, string][] = [['overview', memberTitle], ...(['ai', 'usage', 'speed'] as const).filter(has).map((id): [View, string] => [id, id === 'ai' ? 'AI' : id === 'usage' ? t('我的用量', 'My usage') : views.speed[lang]])];
+  const memberView = memberViews.some(([id]) => id === view) ? view : view === 'ai-seats' && has('ai') ? 'ai' : 'overview';
+  const title = !data ? '' : 'admin' in data ? views[view][lang] : 'basic' in data ? t('我的账号', 'My account') : memberViews.find(([id]) => id === memberView)![1];
   useEffect(() => { if (title) document.title = title + ' — ' + t('企业门户', 'Business portal'); }, [title, lang]);
   useEffect(() => { setNotice(undefined); }, [view]);
 
@@ -374,9 +400,19 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
     <main className="mp-main-area mp-single">{heading}<BasicView {...data.basic} tools={tools} />{status}{dialog}</main>
   );
   if ('member' in data) return (
-    <main className="mp-main-area mp-single">{heading}<MemberView plans={data.member} macs={data.macs} tools={tools} />{status}{dialog}</main>
+    <main className="mp-main-area mp-single">
+      {memberViews.length > 1 && <nav className="mp-tabs" aria-label={t('门户菜单', 'Portal menu')}>
+        {memberViews.map(([id, name]) => <button key={id} type="button" aria-pressed={id === memberView} onClick={() => go({ view: id })}>{name}</button>)}
+      </nav>}
+      {heading}
+      {memberView === 'ai' ? <AiView ai={data.ai} tools={tools} />
+        : memberView === 'usage' ? <UsageView own company={data.company} tools={tools} />
+        : memberView === 'speed' ? <SpeedView api={api} tools={tools} />
+        : <MemberView plans={data.member} macs={data.macs} tools={tools} />}
+      {status}{dialog}
+    </main>
   );
-  const shown = (Object.keys(views) as View[]).filter(id => (id !== 'billing' || data.admin.billing) && (id !== 'staff' || !data.admin.personal));
+  const shown = (Object.keys(views) as View[]).filter(id => has(id) && (id !== 'billing' || data.admin.billing) && (id !== 'staff' || !data.admin.personal));
   const Show = views[view].show;
   const open = (event: MouseEvent, id: View) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -392,7 +428,7 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
       </nav>
       <main className="mp-main-area">
         {heading}
-        <Show {...data.admin} ledger={ledger} query={query} tools={tools} />
+        <Show {...data.admin} ai={data.ai} monitor={data.monitor} speed={data.speed} api={api} ledger={ledger} query={query} tools={tools} />
         {status}
         {dialog}
       </main>

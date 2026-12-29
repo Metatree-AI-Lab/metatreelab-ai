@@ -16,7 +16,7 @@ export function describe(entry: Entry, lang: Locale) {
   };
   const items: Record<string, string> = {
     'top-up': t('余额', 'Balance'), adjustment: adjusted, 'basic-vpn': t('单独 VPN', 'Single VPN'),
-    'cloud-mac-hours': t('云端 Mac 小时数', 'Cloud Mac hours'), 'cloud-mac-traffic': t('云端 Mac 流量', 'Cloud Mac traffic'),
+    'cloud-mac-hours': t('云端 Mac 小时数', 'Cloud Mac hours'), 'cloud-mac-traffic': t('云端 Mac 流量', 'Cloud Mac traffic'), 'ai-membership': t('AI 会员', 'AI membership'),
     ...Object.fromEntries(planIds.map(id => [id, planName(id, lang)])),
   };
   return {
@@ -25,7 +25,7 @@ export function describe(entry: Entry, lang: Locale) {
     region: mac || traffic ? regionName(entry.region, lang) : '',
     model: entry.mac ?? '',
     unit: entry.quantity === undefined ? '' : traffic ? 'GB' : mac ? t('小时', entry.quantity === 1 ? 'hour' : 'hours')
-      : vpn ? t('席', entry.quantity === 1 ? 'seat' : 'seats') : '',
+      : vpn || entry.item === 'ai-membership' ? t('席', entry.quantity === 1 ? 'seat' : 'seats') : '',
   };
 }
 

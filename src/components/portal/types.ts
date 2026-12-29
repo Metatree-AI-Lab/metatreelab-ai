@@ -1,4 +1,5 @@
-import type { AdminPlan, ApiError, Billing, Macs, Person, PlanId, Request } from './api';
+import type { AiOverview } from './ai';
+import type { AdminPlan, ApiError, Billing, Macs, Person, PlanId, Request, Stream } from './api';
 import type { Ledger } from './ledger';
 import type { Question } from './ui';
 
@@ -20,6 +21,7 @@ export type Tools = Page & {
   request: Request;
   /** Saves a file of the server in the downloads folder. */
   download: (path: string, name: string) => Promise<boolean>;
+  stream: Stream;
   /**
    * Kept until a start or a plan purchase is settled, so sending it again cannot run or charge it twice.
    */
@@ -57,6 +59,14 @@ export type Admin = {
   macs: Macs;
   /** null while the account API is not available. */
   people: Person[] | null;
+  /** null while AI membership is closed. */
+  ai: AiOverview | null;
+  /** Whether usage is recorded and can be shown. */
+  monitor: boolean;
+  /** Speed tests of the VPN are open. */
+  speed: boolean;
+  /** Address of the server, for the speed test. */
+  api: string;
   ledger: Ledger;
   query: URLSearchParams;
   tools: Tools;

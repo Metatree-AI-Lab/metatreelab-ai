@@ -11,12 +11,12 @@ export default function SpendingView({ company, ledger, query, tools }: Admin) {
   const chosen = asked === 'all' || /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : monthOf(new Date());
   const month = chosen === 'all' ? undefined : chosen;
   const type = query.get('type');
-  const group: Group = type === 'vpn' || type === 'mac' ? type : 'all';
+  const group: Group = type === 'vpn' || type === 'mac' || type === 'ai' ? type : 'all';
   const { ready, failed, retry } = useMonth(ledger, month);
   const rows = ready ? spending(ledger.entries, group, month) : [];
   const months = [...new Set([...recentMonths(12), ...(month ? [month] : [])])];
   const period = month ? monthName(month, lang) : t('全部时间', 'All time');
-  const groups: [Group, string][] = [['all', t('全部', 'All')], ['vpn', 'VPN'], ['mac', t('云端 Mac', 'Cloud Mac')]];
+  const groups: [Group, string][] = [['all', t('全部', 'All')], ['vpn', 'VPN'], ['mac', t('云端 Mac', 'Cloud Mac')], ['ai', 'AI']];
   const filter = (next: { month?: string; type?: string }) => tools.go({ view: 'spending', month: chosen, type: group, ...next }, true);
 
   function download() {

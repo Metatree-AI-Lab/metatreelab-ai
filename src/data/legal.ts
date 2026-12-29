@@ -11,7 +11,7 @@ const dedicated = enterpriseServices[1];
 export const terms: Record<Locale, LegalPage> = {
   zh: {
     title: '服务条款',
-    description: 'Metatree AI Lab 企业账号、企业 VPN 和云端 Mac 的服务条款：付款、退款、用量、文件保留、禁止用途和停用规则。',
+    description: 'Metatree AI Lab 企业账号、企业 VPN、云端 Mac 和 AI 会员的服务条款：付款、退款、用量、文件保留、禁止用途和停用规则。',
     lead: 'Metatree AI Lab 是 Jobpin Pty Ltd（一家澳大利亚公司）提供服务时使用的名称，网站是 metatreelab.ai。本条款里的“我们”指 Jobpin Pty Ltd，“你”指注册和使用服务的公司，以及代表公司操作的人。',
     sections: [
       {
@@ -126,6 +126,22 @@ export const terms: Record<Locale, LegalPage> = {
             '不能转租。',
             'Apple ID 和开发者证书由你自己登录和保管。',
           ],
+        ],
+      },
+      {
+        id: 'ai',
+        title: 'AI 会员',
+        body: [
+          '按席位购买，月付或年付，费用先从余额扣。余额不够就不开通、不续费，不会欠费。',
+          [
+            '每个席位每月有自己的积分，用完就停，用不完不结转。年付也是每月给一次。',
+            '到期前余额够就自动续费，可以随时关掉。续费按当时公布的价格扣，涨价会提前通知。',
+            '不再续费的席位用到到期日，已付的费用不退，法律另有要求的除外。',
+            '席位可以换人，这个月已经用掉的积分不重新算。',
+            '停用员工、收回席位或停用公司后，对话和密钥立即失效。',
+          ],
+          '能用的模型会增减，以企业门户里的列表为准。模型连不上而没有回答时，不扣积分。',
+          'AI 会出错，重要的内容请自己核对。不要把席位或密钥转给公司以外的人，也不要转卖。使用时还要遵守所选模型供应商的使用规则。',
         ],
       },
       {
@@ -322,6 +338,22 @@ export const terms: Record<Locale, LegalPage> = {
         ],
       },
       {
+        id: 'ai',
+        title: 'AI membership',
+        body: [
+          'Seats are bought by the month or by the year and paid from your balance first. If your balance does not cover them, nothing opens or renews and nothing is owed.',
+          [
+            'Each seat has its own credits every month. When they are used up it stops, and unused credits do not carry over. Yearly seats also get their credits month by month.',
+            'Seats renew automatically while your balance covers them, and you can turn that off at any time. Renewals are charged at the price published at that time, and we tell you before a price goes up.',
+            'A seat that is not renewed works until its end date. Fees already paid are not refunded, except where the law requires it.',
+            'A seat can be given to someone else. Credits already used that month do not start again.',
+            'When an employee is disabled, a seat is taken back or the company is suspended, chat and keys stop at once.',
+          ],
+          'Models can be added or removed. The list in the business portal is the current one. If a model cannot be reached and gives no answer, no credits are used.',
+          'AI makes mistakes, so check anything important. Do not pass seats or keys to anyone outside your company or resell them. The usage rules of the provider of the model you choose also apply.',
+        ],
+      },
+      {
         id: 'acceptable-use',
         title: 'Prohibited uses',
         body: [
@@ -434,13 +466,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           '我们保存每个人的 VPN 配置和席位，以及网关每月进出的总字节数。',
           '网关不查看、不保存你传输的内容。',
-          '网关的系统日志目前会记录每条连接的以下信息，用来排查故障和处理滥用：',
-          [
-            '时间。',
-            '来源 IP 地址。',
-            '目标地址和端口。',
-            '使用的账号编号。',
-          ],
+          '网关不记录谁在什么时候连接，也不记录访问了哪些网址。所以我们只有整台网关的流量，没有每个人的流量。',
         ],
       },
       {
@@ -459,6 +485,31 @@ export const privacy: Record<Locale, LegalPage> = {
           '你在 Mac 里的文件和安装的软件存在你的工作盘上，工作盘是加密存储的。',
           '为了开机、设置密码和排查故障，我们持有每台 Mac 的管理密钥，技术上可以进入。我们只在运行服务、处理你提出的问题、处理安全事件或法律要求时才会进入。',
           'Mac 的登录密码在我们的数据库里加密保存。',
+        ],
+      },
+      {
+        id: 'ai',
+        title: 'AI 的记录和内容',
+        body: [
+          '我们记录谁在什么时候用了哪个模型、扣了多少积分，以及密钥最近一次使用时间。密钥只保存哈希值。',
+          '你写给 AI 的内容会发给所选模型的供应商来生成回答或图片，供应商按自己的规则处理这些内容。我们不保存提问、回答和图片。',
+        ],
+      },
+      {
+        id: 'usage',
+        title: '公司能看到员工的哪些用量',
+        body: [
+          '如果你用的是公司开的账号，公司的管理员能看到：',
+          [
+            'AI：你每天用了哪个模型、几次、多少积分，以及密钥最近一次使用时间。',
+            '云端 Mac：你开了哪台、开始和结束时间、扣了多少小时、用了多少流量。',
+            'VPN：你有没有席位、有没有领配置。',
+            'VPN 测速：你自己点了测速才有。包括时间、节点、延迟和速度；没连公司 VPN 时，还有按 IP 推算的城市。',
+          ],
+          '管理员看不到，我们也不记录：你访问的网址、你和 AI 的对话、你的文件、电脑画面和键盘输入。',
+          '你在企业门户的“我的用量”里能看到同一份数据。',
+          '管理员添加和停用账号、分配席位、修改上限时，会留下操作记录。',
+          '公司要在开始查看用量之前书面告诉员工。有些地区的法律要求提前通知，由公司负责遵守。',
         ],
       },
       {
@@ -494,6 +545,7 @@ export const privacy: Record<Locale, LegalPage> = {
             'Amazon Web Services：后端服务器在悉尼；云端 Mac 和工作盘在你选的机房（悉尼、新加坡或美国）；VPN 网关在你选的地区；部分邮件的排队发送。',
             'Stripe：收款。',
             'Twilio SendGrid：发送邮件。',
+            'OpenAI、Anthropic：生成 AI 的回答和图片。',
             'Google Analytics：公开页面的访问统计。',
             'Cloudflare：域名解析和网站访问。',
             'GitHub Pages：托管公开网页。',
@@ -511,8 +563,9 @@ export const privacy: Record<Locale, LegalPage> = {
             '专属 VPN 网关和固定 IP：套餐到期后 7 天删除。',
             '邮箱验证码：15 分钟后失效并自动清除。',
             '重置密码链接：24 小时内有效。新员工设置密码的链接：7 天内有效。都只能用一次。',
+            'AI、云端 Mac 和 VPN 的使用明细，以及管理员的操作记录：12 个月。之后只留每人每月的合计；云端 Mac 的扣费记录会留下，但不再写是谁用的。',
           ],
-          '账号、账务流水、使用记录、操作记录和咨询内容，系统目前不会自动删除。我们在提供服务、处理账务和履行法律义务所需的期间内保存。',
+          '账号、账务流水、我们工作人员的操作记录和咨询内容，系统目前不会自动删除。我们在提供服务、处理账务和履行法律义务所需的期间内保存。',
           '你可以写信要求删除。法律要求保留的资料（例如账务记录）除外。',
         ],
       },
@@ -584,13 +637,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           'We keep each person’s VPN configuration and seat, and the total bytes going in and out of each gateway each month.',
           'Our gateways do not inspect or store the content you send.',
-          'To troubleshoot faults and deal with abuse, gateway system logs currently record the following for each connection:',
-          [
-            'the time',
-            'the source IP address',
-            'the destination address and port',
-            'the ID number of the account used',
-          ],
+          'The gateway does not record who connects when, or which addresses are visited. We therefore only have the traffic of the gateway as a whole, not of each person.',
         ],
       },
       {
@@ -609,6 +656,31 @@ export const privacy: Record<Locale, LegalPage> = {
           'Your files and installed software on the Mac are stored on your work disk, which is encrypted.',
           'We hold an administration key for each Mac so that we can start it, set passwords and troubleshoot faults, which means we are technically able to get into it. We only do so to run the service, to deal with a problem you raise, to respond to a security incident or when the law requires it.',
           'Mac login passwords are stored encrypted in our database.',
+        ],
+      },
+      {
+        id: 'ai',
+        title: 'AI records and content',
+        body: [
+          'We record who used which model and when, the credits used, and when a key was last used. Keys are stored only as hashes.',
+          'What you write to the AI is sent to the provider of the model you choose, which generates the answer or image and handles that content under its own rules. We do not keep questions, answers or images.',
+        ],
+      },
+      {
+        id: 'usage',
+        title: 'What a company can see about its employees',
+        body: [
+          'If your company opened your account, its administrators can see:',
+          [
+            'AI: the models you used each day, the number of requests and credits, and when a key was last used.',
+            'Cloud Mac: which Mac you started, when it started and ended, the hours taken and the data used.',
+            'VPN: whether you have a seat and have collected your configuration.',
+            'VPN speed tests, only if you start one: the time, the server, the latency and the speeds, and without the company VPN the city your IP address points to.',
+          ],
+          'Administrators cannot see, and we do not record: the addresses you visit, your conversations with the AI, your files, your screen or what you type.',
+          'You can see the same information under “My usage” in the business portal.',
+          'When administrators add or disable accounts, assign seats or change limits, a record is kept.',
+          'The company must tell its employees in writing before it starts to look at usage. Some places require notice in advance, and the company is responsible for complying.',
         ],
       },
       {
@@ -644,6 +716,7 @@ export const privacy: Record<Locale, LegalPage> = {
             'Amazon Web Services: our back-end servers in Sydney; cloud Macs and work disks in the location you choose (Sydney, Singapore or the United States); VPN gateways in the region you choose; and queuing of some emails',
             'Stripe: payments',
             'Twilio SendGrid: sending email',
+            'OpenAI and Anthropic: generating AI answers and images',
             'Google Analytics: visit statistics for public pages',
             'Cloudflare: domain name resolution and website access',
             'GitHub Pages: hosting our public web pages',
@@ -661,8 +734,9 @@ export const privacy: Record<Locale, LegalPage> = {
             'Dedicated VPN gateway and fixed IP address: deleted 7 days after the plan expires.',
             'Email verification codes: expire after 15 minutes and are cleared automatically.',
             'Password reset links: valid for 24 hours. Links for new employees to set a password: valid for 7 days. Each works once.',
+            'Details of AI, cloud Mac and VPN use, and records of what administrators changed: 12 months. After that only monthly totals per person remain. Cloud Mac charges are kept, but no longer say who used the Mac.',
           ],
-          'Our system does not currently delete accounts, billing transactions, usage records, action records or enquiries automatically. We keep them for as long as we need to provide the services, handle accounts and meet our legal obligations.',
+          'Our system does not currently delete accounts, billing transactions, records of our own staff’s actions or enquiries automatically. We keep them for as long as we need to provide the services, handle accounts and meet our legal obligations.',
           'You can write to us to ask for deletion, except for information the law requires us to keep, such as financial records.',
         ],
       },

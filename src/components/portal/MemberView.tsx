@@ -21,6 +21,7 @@ export default function MemberView({ plans, macs, tools }: { plans: Partial<Reco
             <Card key={id} wide title={planName(id, lang)} action={<Badge good={seat === 'assigned'}>{stateName(seat, t)}</Badge>}>
               {seat === 'invited' ? <>
                 <p>{t('管理员邀请你使用这个 VPN，接受后席位生效。', 'Your administrator invited you to this VPN. Accept to activate your seat.')}</p>
+                <p className="mp-small">{t('公司能看到你有没有席位、有没有领配置，看不到你访问了哪些网址，也没有你一个人的流量。', 'Your company can see whether you have a seat and collected your configuration. It cannot see the addresses you visit, and there is no traffic figure for you alone.')}</p>
                 <button type="button" className="mp-button mp-main" disabled={tools.busy} onClick={() => tools.act(
                   () => tools.request(`/business/${id}/accept`, 'POST'), t('席位已生效。', 'Your seat is active.'),
                 )}>{t('接受邀请', 'Accept invitation')}</button>

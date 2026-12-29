@@ -1,5 +1,7 @@
 import type { Locale } from '../../config/site';
+import { aiErrors } from './ai';
 import { ApiError } from './api';
+import { speedErrors } from './speed';
 import { dateTime, type T } from './text';
 
 export function errorText(error: unknown, t: T) {
@@ -10,6 +12,8 @@ export function errorText(error: unknown, t: T) {
     INVALID_ABN: t('ABN 不对，请核对 11 位数字。', 'This ABN is not valid. Check its 11 digits.'),
     ABN_NEEDS_AU: t('只有澳大利亚的企业才有 ABN。', 'Only businesses in Australia have an ABN.'),
     FILE_NOT_READY: t('文件还在生成，请过一两分钟再下载。', 'The file is still being made. Try again in a minute or two.'),
+    ...aiErrors(t),
+    ...speedErrors(t),
     SEATS_IN_USE: t('席位数不能少于已占用的席位。', 'The number of seats cannot be lower than the seats in use.'),
     PLAN_ALREADY_OPEN: t('这个套餐已经开通了，没有重复扣款。', 'This plan is already open. You were not charged again.'),
     PLAN_SUSPENDED: t('这个套餐已暂停，请先恢复。', 'This plan is suspended. Resume it first.'),

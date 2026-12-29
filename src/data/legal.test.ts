@@ -15,5 +15,5 @@ test('both languages of the terms and the privacy policy say the same things in 
 test('a change of the text comes with a new version', () => {
   const text = createHash('sha256').update(JSON.stringify([terms, privacy])).digest('hex').slice(0, 16);
   // Customers agreed to exactly this text. After a change, set LEGAL_VERSION to the new date and update both values here.
-  assert.deepEqual([LEGAL_VERSION, text], ['2026-12-29', '99b238d49214c601']);
+  assert.deepEqual([LEGAL_VERSION, text], ['2026-12-29', '8f54ccf4258b1bed']);
 });

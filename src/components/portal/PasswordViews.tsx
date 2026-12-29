@@ -134,6 +134,7 @@ export function SetView({ api, token, done, forgot }: { api: string; token: stri
   return (
     <PasswordForm title={t('设置密码', 'Set your password')} text={t('保存后用这个密码登录。', 'Once it is saved, sign in with this password.')}
       send={({ password }) => client(api)('/business/auth/reset-password', 'POST', { token, newPassword: password })} done={done}>
+      <p className="mp-small">{t('公司能看到你用了多少：AI 积分、云端 Mac 时长、有没有 VPN 席位。看不到你访问的网址、和 AI 的对话、文件和画面。登录后可以在门户里看到同一份数据。', 'Your company can see how much you use: AI credits, cloud Mac time and whether you have a VPN seat. It cannot see the addresses you visit, your AI conversations, your files or your screen. Once signed in you can see the same information in the portal.')}</p>
       {again}
     </PasswordForm>
   );

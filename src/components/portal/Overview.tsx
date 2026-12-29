@@ -7,11 +7,11 @@ import { useMonth } from './useMonth';
 
 const SOON = 7 * 86_400_000;
 
-export default function Overview({ plans, macs, ledger, tools }: Admin) {
+export default function Overview({ plans, macs, ai, ledger, tools }: Admin) {
   const { lang, t } = useLang();
   const month = monthOf(new Date());
   const { ready, failed, retry } = useMonth(ledger, month);
-  const spent = (group: 'vpn' | 'mac') => ready ? money(spentCents(spending(ledger.entries, group, month)))
+  const spent = (group: 'vpn' | 'mac' | 'ai') => ready ? money(spentCents(spending(ledger.entries, group, month)))
     : failed ? t('读取失败', 'Not loaded') : t('正在读取…', 'Loading…');
   const running = macs.runs.filter(run => run.state === 'running');
   const ending = allPlans.filter(id => plans[id]?.active && new Date(plans[id].validUntil!).getTime() - Date.now() < SOON);
@@ -22,6 +22,7 @@ export default function Overview({ plans, macs, ledger, tools }: Admin) {
     [t('余额', 'Balance'), money(ledger.balanceCents), t('充值和记录', 'Top up and records'), { view: 'topups' }],
     [t('本月 VPN 消费', 'VPN spending this month'), spent('vpn'), t('查看明细', 'View details'), { view: 'spending', type: 'vpn' }],
     [t('本月 Mac 消费', 'Mac spending this month'), spent('mac'), t('查看明细', 'View details'), { view: 'spending', type: 'mac' }],
+    ...(ai ? [[t('本月 AI 消费', 'AI spending this month'), spent('ai'), t('管理席位', 'Manage seats'), { view: 'ai-seats' }] as [string, string, string, Record<string, string>]] : []),
     [t('运行中的机器', 'Macs running'), String(running.length), t('查看机器', 'View Macs'), { view: 'macs' }],
   ];
   return (

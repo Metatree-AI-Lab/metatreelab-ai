@@ -42,7 +42,7 @@ const vpnRegions: Record<string, { zh: string; en: string }> = {
   australia: { zh: '澳大利亚', en: 'Australia' }, singapore: { zh: '新加坡', en: 'Singapore' }, japan: { zh: '日本', en: 'Japan' }, korea: { zh: '韩国', en: 'South Korea' },
 };
 export const vpnRegion = (id: string, lang: Locale) => vpnRegions[id]?.[lang] ?? id;
-export const contactHref = (lang: Locale, offering?: PlanId | 'remote-mac') =>
+export const contactHref = (lang: Locale, offering?: PlanId | 'remote-mac' | 'ai-membership') =>
   localizedHref('/contact/', lang) + '?service=enterprise-services' + (offering ? '&offering=' + offering : '') + '#contact-form';
 
 /** For a service that cannot be bought here yet: customers apply and we open it. */
