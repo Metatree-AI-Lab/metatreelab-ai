@@ -81,7 +81,7 @@ export default function MacHours({ macs, tools, actions, admin, children }: { ma
             </li>
           );
         })}
-      </ul> : <p>{admin ? t('还没有小时数。先买小时数，付款后就能开机。', 'No hours yet. Buy hours first; you can start a Mac once they are paid.') : t('还没有小时数，请企业管理员购买。', 'No hours yet. Ask your administrator to buy some.')}</p>}
+      </ul> : <p className="mp-empty">{admin && !macs.available ? t('还没有小时数。申请开通后会显示在这里。', 'No hours yet. They appear here once your Mac is set up.') : admin ? t('还没有小时数。先买小时数，付款后就能开机。', 'No hours yet. Buy hours first; you can start a Mac once they are paid.') : t('还没有小时数，请企业管理员购买。', 'No hours yet. Ask your administrator to buy some.')}</p>}
       {scheduling && macs.available && ready.length > 0 && <form className="mp-form mp-inline" onSubmit={schedule}>
         <label>{t('预约开机时间', 'Schedule a start')}<input type="datetime-local" name="start" required /></label>
         <label>{t('机器', 'Mac')}<select name="machine">{ready.map(item => <option key={item.model} value={item.model}>{regionName(item.region, lang)} · {item.name}</option>)}</select></label>
@@ -124,7 +124,7 @@ export function BuyHours({ macs, balance, tools, actions, chosen, choose }: { ma
     );
   }
   return (
-    <Card wide id="buy-hours" title={t('买小时数', 'Buy hours')} >
+    <Card wide id="buy-hours" title={macs.available ? t('买小时数', 'Buy hours') : t('申请云端 Mac', 'Request a cloud Mac')}>
       <p>{t(`最少买 ${minHours} 小时，用多少扣多少，用完自动${holdHours ? '暂停' : '关机'}，可以随时加买。每次开机最少扣 ${minStartHours} 小时，剩余不够就扣完为止。`, `Buy at least ${minHours} hours. Time is taken as you use it, and the Mac ${holdHours ? 'is paused' : 'shuts down'} when it runs out. You can add more at any time. Each start takes at least ${minStartHours} hours, or all that is left if that is less.`)}</p>
       <p className="mp-small">{t('自己的 iPhone 不能用数据线插到云端 Mac 上，测试请用模拟器或 TestFlight。', 'You cannot plug your own iPhone into a cloud Mac. Test with the simulator or TestFlight.')}</p>
       <fieldset className="mp-choice">

@@ -21,7 +21,7 @@ export default function MacRecords({ runs, minStartHours }: { runs: MacRun[]; mi
         { name: t('开机时间', 'Started'), cell: run => run.startedAt ? dateTime(run.startedAt, lang) : <None /> },
         { name: t('使用时长', 'Time used'), cell: run => run.startedAt && run.endedAt ? length(usedMinutes(run), lang) : <None /> },
         { name: t('扣除时长', 'Hours taken'), cell: run => run.state === 'failed' ? length(0, lang) : length(run.chargedMinutes, lang), number: true },
-      ]} /> : <p>{t('还没有结束的记录。', 'No finished sessions yet.')}</p>}
+      ]} /> : <p className="mp-empty">{t('还没有结束的记录。', 'No finished sessions yet.')}</p>}
       <p className="mp-small">{t(`最多显示最近 20 次开机。每次开机最少扣 ${minStartHours} 小时，剩余不够就扣完为止。`, `Up to the latest 20 starts are shown. Each start takes at least ${minStartHours} hours, or all that is left if that is less.`)}</p>
     </Card>
   );

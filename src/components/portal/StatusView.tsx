@@ -23,7 +23,7 @@ export default function StatusView({ tools: { request } }: { tools: Pick<Tools, 
   const list = (items: (Outage | Maintenance)[], empty: string) => items.length ? <ul className="mp-incidents">{items.map((item, i) => {
     const { title, lines } = describe(item, lang, t, time);
     return <li key={i}><strong>{title}</strong>{lines.map(line => <p key={line}>{line}</p>)}</li>;
-  })}</ul> : <p>{empty}</p>;
+  })}</ul> : <p className="mp-empty">{empty}</p>;
   return (
     <div className="mp-grid">
       <Card wide title={t('各地区', 'Locations')}>
@@ -32,7 +32,7 @@ export default function StatusView({ tools: { request } }: { tools: Pick<Tools, 
           { name: t('地区', 'Location'), cell: r => r.name[lang] },
           { name: t('状态', 'Status'), cell: r => <Badge good={r.state === 'ok'}>{stateText(r.state, t)}</Badge> },
           { name: t('检查时间', 'Checked'), cell: r => r.checkedAt ? time(r.checkedAt) : '—' },
-        ]} /> : <p>{t('还没有检查结果。', 'There are no check results yet.')}</p>}
+        ]} /> : <p className="mp-empty">{t('还没有检查结果。', 'There are no check results yet.')}</p>}
         <p>{t(
           `每 ${status.checkEveryMinutes} 分钟检查一次：VPN 查服务器能不能连，云端 Mac 查远程桌面的入口，不包括还有没有机器可租。`,
           `Checked every ${status.checkEveryMinutes} minutes: whether each VPN server can be reached, and whether the remote desktop entrance for Macs responds. It does not show whether a Mac is free to rent.`,

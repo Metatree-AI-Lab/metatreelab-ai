@@ -76,7 +76,7 @@ function Documents({ billing, tools }: { billing: Billing; tools: Tools }) {
         { name: 'GST', cell: document => document.gstCents === null ? '—' : money(document.gstCents), number: true },
         { name: t('金额', 'Amount'), cell: document => money(document.amountCents), number: true },
         { name: t('下载', 'Download'), cell: document => <span className="mp-actions-left">{save(document, 'pdf')}{document.month && save(document, 'csv')}</span> },
-      ]} /> : <p>{t('还没有文件。充值到账后，收据或发票会出现在这里；每个月结束后出一份月结单。', 'Nothing here yet. A receipt or an invoice appears once a top-up arrives, and a statement after each month.')}</p>}
+      ]} /> : <p className="mp-empty">{t('还没有文件。充值到账后，收据或发票会出现在这里；每个月结束后出一份月结单。', 'Nothing here yet. A receipt or an invoice appears once a top-up arrives, and a statement after each month.')}</p>}
       {(older ? older.more : billing.more) && <>
         {failed && <p role="alert">{t('没有读取成功，请再试一次。', 'Could not load. Please try again.')}</p>}
         <button type="button" className="mp-button" disabled={loading} onClick={load}>{loading ? t('正在读取…', 'Loading…') : t('查看更早的文件', 'Show earlier documents')}</button>
@@ -99,7 +99,7 @@ function Profile({ billing: { profile }, tools }: { billing: Billing; tools: Too
   return (
     <Card wide title={t('开票资料', 'Billing details')}>
       <p>{t('只用在以后开的文件上，已经开出的不会变。', 'Used for documents issued from now on. Earlier ones do not change.')}</p>
-      <form className="mp-form" onSubmit={submit}>
+      <form className="mp-form mp-two" onSubmit={submit}>
         <label>{t('开票名称', 'Billing name')}<input name="name" defaultValue={profile.name} maxLength={200} pattern=".*\S.*" autoComplete="organization" required /></label>
         <label>{t('国家或地区', 'Country or region')}<select name="country" value={country} onChange={event => setCountry(event.target.value)} required>
           <option value="">{t('请选择', 'Choose one')}</option>

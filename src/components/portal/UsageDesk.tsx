@@ -105,7 +105,7 @@ export default function UsageDesk({ data, range, setRange, company, own, activit
             ])}
           </select></label>
         </div>
-        {rows.length ? <Table label={t('用量', 'Usage')} rows={rows.slice(0, shown)} id={line => line.key} columns={columns} /> : <p>{t('这段时间没有使用。', 'Nothing was used in this period.')}</p>}
+        {rows.length ? <Table label={t('用量', 'Usage')} rows={rows.slice(0, shown)} id={line => line.key} columns={columns} /> : <p className="mp-empty">{t('这段时间没有使用。', 'Nothing was used in this period.')}</p>}
         {rows.length > shown && <button type="button" className="mp-button" onClick={() => setShown(shown + PAGE * 2)}>{t(`再看一些（共 ${count(rows.length)} 行）`, `Show more (${count(rows.length)} rows)`)}</button>}
         <p className="mp-small">{t('日期按你所在的时区算，专属 VPN 的流量按 UTC 日期算。', 'Dates are in your time zone. Dedicated VPN data is counted by UTC date.')}</p>
       </Card>
@@ -128,7 +128,7 @@ export default function UsageDesk({ data, range, setRange, company, own, activit
           { name: t('时间', 'Time'), cell: row => dateTime(row.at, lang) },
           { name: t('谁', 'Who'), cell: row => row.by },
           { name: t('做了什么', 'What'), cell: row => activityText(row, lang) },
-        ]} /> : <p>{t('还没有记录。以后谁加了员工、改了席位或上限，都会记在这里。', 'Nothing yet. When somebody adds an employee or changes a seat or a limit, it appears here.')}</p>}
+        ]} /> : <p className="mp-empty">{t('还没有记录。以后谁加了员工、改了席位或上限，都会记在这里。', 'Nothing yet. When somebody adds an employee or changes a seat or a limit, it appears here.')}</p>}
         {more && <button type="button" className="mp-button" onClick={more}>{t('再看一些', 'Show more')}</button>}
       </Card>}
       <Card wide title={own ? t('公司能看到你的什么', 'What your company can see about you') : t('这里记录什么', 'What is recorded here')}>

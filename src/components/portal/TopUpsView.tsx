@@ -61,17 +61,17 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
       {query.has('new') && ledger.balanceCents <= 0 && <Card wide title={t('账号已建好，先充值', 'Your account is ready. Top up first')}>
         <p>{t('VPN 和云端 Mac 都从余额里扣款。充值到账后，就可以开通套餐、购买小时数。', 'VPN and Cloud Mac are both paid from your balance. Once the money arrives, you can open a plan or buy hours.')}</p>
       </Card>}
-      <Card title={t('余额', 'Balance')}>
-        <strong className="mp-big">{money(ledger.balanceCents)}</strong>
+      <Card wide title={t('余额', 'Balance')}>
+        <strong className="mp-huge">{money(ledger.balanceCents)}</strong>
         {ledger.heldCents > 0 && <p className="mp-small">{t(`另有 ${money(ledger.heldCents)} 已冻结，用于正在开通的专属 VPN。`, `Another ${money(ledger.heldCents)} is held for the dedicated VPN being set up.`)}</p>}
         <p>{prepayment[lang]}</p>
       </Card>
-      <Card title={t('充值', 'Top up')}>
+      <Card wide title={t('充值', 'Top up')}>
         {ledger.topUp && billing && !billing.profile.country ? <>
           <p>{t('先填开票名称和国家，再来充值。每笔充值都会开收据或发票，开出后不能改。', 'Enter your billing name and country first. Every top-up gets a receipt or an invoice, which cannot be changed later.')}</p>
           <button type="button" className="mp-button mp-main" onClick={() => tools.go({ view: 'billing' })}>{t('去填开票资料', 'Enter billing details')}</button>
         </> : ledger.topUp ? <>
-          <form className="mp-form" onSubmit={submit}>
+          <form className="mp-form mp-pay" onSubmit={submit}>
             <label>{t('充值金额（澳元）', 'Amount (AUD)')}
               <input type="number" name="amount" step="0.01" min={ledger.topUp.min / 100} max={ledger.topUp.max / 100} inputMode="decimal" required />
             </label>
@@ -108,7 +108,7 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
           { name: t('类型', 'Type'), cell: entry => describe(entry, lang).type },
           { name: t('金额', 'Amount'), cell: entry => signed(entry.amountCents), number: true },
           { name: t('余额', 'Balance'), cell: entry => money(entry.balanceAfterCents), number: true },
-        ]} /> : !ledger.more && <p>{t('还没有记录。', 'No records yet.')}</p>}
+        ]} /> : !ledger.more && <p className="mp-empty">{t('还没有记录。', 'No records yet.')}</p>}
         {ledger.more && <>
           <p className="mp-small">{oldest && t(`已查到 ${dateTime(oldest.at, lang)} 之后的记录。`, `Records since ${dateTime(oldest.at, lang)} are shown.`)}</p>
           {failed && <p role="alert">{t('没有读取成功，请再试一次。', 'Could not load. Please try again.')}</p>}

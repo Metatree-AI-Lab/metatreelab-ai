@@ -183,7 +183,7 @@ export type Macs = {
 export type Person = { id: string; email: string; name: string; role: 'admin' | 'member'; status: 'active' | 'inactive' };
 
 /** /business/auth/me, which still answers after the account or the company was switched off. */
-export type Me = { role: string; status: string; business: { name: string; status: string } | null };
+export type Me = { name?: string; email?: string; role: string; status: string; business: { name: string; status: string } | null };
 
 export class ApiError extends Error {
   status: number;

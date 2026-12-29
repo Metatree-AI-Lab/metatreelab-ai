@@ -65,7 +65,7 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
               {seat.upgrades.map(item => <option key={item.plan} value={item.plan}>{plans.find(plan => plan.id === item.plan)?.name}（{money(item.cents)}）</option>)}
             </select>
           ) : '—' },
-        ]} /> : <p>{t('还没有席位。买了之后在这里分给员工。', 'No seats yet. Buy some, then give them to employees here.')}</p>}
+        ]} /> : <p className="mp-empty">{t('还没有席位。买了之后在这里分给员工。', 'No seats yet. Buy some, then give them to employees here.')}</p>}
         <ul className="mp-points mp-small">
           <li>{t('席位先从余额扣款再开通，余额不够就不开通，也不会欠费。', 'Seats are paid from your balance before they open. If it does not cover them, nothing opens and nothing is owed.')}</li>
           <li>{t('到期时余额不够，这个席位就停用，员工和密钥马上不能用。', 'If your balance does not cover a renewal, that seat ends and the employee and their keys stop at once.')}</li>
@@ -113,7 +113,7 @@ function Buy({ plans, balance, tools, actions }: { plans: AiPlan[]; balance: num
           {(['month', 'year'] as const).map(value => <button key={value} type="button" aria-pressed={value === term} onClick={() => setTerm(value)}>{termName(value, t)}</button>)}
         </div>
         <label className="mp-short">{t('席位数（1 到 50）', 'Seats (1 to 50)')}<input inputMode="numeric" value={text} aria-invalid={!valid || undefined} onChange={event => setText(event.target.value)} /></label>
-        <p className="mp-strong">{t('合计 ', 'Total ')}{valid ? money(total) : '—'}</p>
+        <p className="mp-strong">{t('合计 ', 'Total ')}<b>{valid ? money(total) : '—'}</b></p>
         {valid && <Shortage need={total} balance={balance} topUp={() => tools.go({ view: 'topups' })} />}
         <button className="mp-button mp-main" disabled={tools.busy || !valid || balance < total}>{t('购买', 'Buy')}</button>
       </form>

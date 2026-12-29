@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type SubmitEvent, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type SubmitEvent, type ReactNode } from 'react';
 import { localizedHref, type Locale } from '../../config/site';
 import type { AiOverview } from './ai';
 import { AiSeatsView, AiView, UsageView } from './AiViews';
@@ -8,13 +8,15 @@ import { emailProblem, endedBy, endedText, origin, refusedText, type Ended } fro
 import { Ledger } from './ledger';
 import { clearSession, readSession, saveSession, type Session } from './session';
 import { errorText } from './errors';
-import { planIds } from './text';
+import { money, planIds } from './text';
 import { Lang, useConfirm, useLang } from './ui';
 import type { Admin, Go, Tools } from './types';
 import { AuthShell, Field, FormNote, Other, PasswordInput } from './AuthShell';
 import BasicView from './BasicView';
 import BillingView from './BillingView';
 import { saveFile } from './billing';
+import { Icon } from './Icon';
+import Frame, { type Account, type MenuGroup } from './Frame';
 import InviteView, { type SignedIn } from './InviteView';
 import { ConsentText } from './Consent';
 import MacsView from './MacsView';
@@ -22,6 +24,7 @@ import MemberView from './MemberView';
 import Overview from './Overview';
 import { ChangeView, ForgotView, SetView } from './PasswordViews';
 import RegisterView from './RegisterView';
+import SettingsView from './SettingsView';
 import SpeedView from './SpeedView';
 import SpendingView from './SpendingView';
 import StaffView from './StaffView';
@@ -31,6 +34,14 @@ import { lastDays } from './usage';
 import VpnView from './VpnView';
 import './portal.css';
 
+/** How the menu is ordered. */
+const groups: { zh?: string; en?: string; ids: string[] }[] = [
+  { ids: ['overview'] },
+  { zh: '服务', en: 'Services', ids: ['vpn', 'speed', 'ai-seats', 'ai', 'macs'] },
+  { zh: '公司', en: 'Company', ids: ['staff', 'usage'] },
+  { zh: '费用', en: 'Money', ids: ['topups', 'spending', 'billing'] },
+  { ids: ['settings', 'status'] },
+];
 const views = {
   overview: { zh: '总览', en: 'Overview', show: Overview },
   vpn: { zh: 'VPN', en: 'VPN', show: VpnView },
@@ -46,6 +57,21 @@ const views = {
   status: { zh: '服务状态', en: 'Service status', show: StatusView },
 };
 type View = keyof typeof views;
+/** One line under the title: what the page is for. */
+const about: Partial<Record<string, { zh: string; en: string }>> = {
+  overview: { zh: '余额、要处理的事和正在用的服务', en: 'Your balance, what needs doing and the services in use' },
+  vpn: { zh: '开通套餐、获取配置和续费', en: 'Open a plan, get your configuration and renew' },
+  speed: { zh: '看看现在连各个地区有多快', en: 'See how fast each location is right now' },
+  'ai-seats': { zh: '买席位，分给员工，设每月上限', en: 'Buy seats, hand them out and set monthly limits' },
+  macs: { zh: '小时数、开机连接和使用记录', en: 'Hours, starting and connecting, and past sessions' },
+  staff: { zh: '新建账号，分配和收回席位', en: 'Create accounts, assign seats and take them back' },
+  usage: { zh: '谁用了什么、用了多少', en: 'Who used what, and how much' },
+  topups: { zh: '给余额充值，查看到账记录', en: 'Add to your balance and see what has arrived' },
+  spending: { zh: '余额花在了哪里', en: 'Where your balance went' },
+  billing: { zh: '收据、发票、月结单和开票资料', en: 'Receipts, invoices, statements and billing details' },
+  settings: { zh: '账号、密码和语言', en: 'Account, password and language' },
+  status: { zh: '各地区现在能不能用', en: 'Whether each location is working' },
+};
 
 function useQuery(): [URLSearchParams, Go] {
   const [query, setQuery] = useState(() => new URLSearchParams(location.search));
@@ -115,55 +141,41 @@ function Portal({ api }: { api: string }) {
   const open = (view: string) => { end(null); go({ view }); };
   const toSignIn = () => { end(null); go({}); };
   if (page === 'invite') return (
-    <Shell auth query={query} token={token}>
+    <Shell query={query} token={token}>
       <InviteView api={api} token={token} signIn={toSignIn} done={next => { go({ view: 'topups', new: '1' }, true); begin(next); }} />
     </Shell>
   );
   if (page === 'set') return (
-    <Shell auth query={query} token={token}>
+    <Shell query={query} token={token}>
       <SetView api={api} token={token} done={() => { go({}, true); end('reset'); }} forgot={() => open('forgot-password')} />
     </Shell>
   );
   if (!session) return (
-    <Shell auth query={query}>
+    <Shell query={query}>
       {page === 'register' ? <RegisterView api={api} done={registered} signIn={toSignIn} />
         : page === 'forgot' ? <ForgotView api={api} signIn={toSignIn} />
         : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
     </Shell>
   );
-  return (
-    <Shell auth={page === 'password'} query={query} action={<>
-      {page === 'portal' && <button type="button" className="mp-link" onClick={() => go({ view: 'password' })}>{t('修改密码', 'Password')}</button>}
-      <button type="button" className="mp-link" onClick={() => { end(null); go({}, true); }}>{t('退出登录', 'Sign out')}</button>
-    </>}>
-      {page === 'password'
-        ? <ChangeView api={api} token={session.token} expired={() => end('expired')} cancel={() => go({})} done={() => { go({}, true); end('changed'); }} />
-        : <Workspace key={session.token} api={api} token={session.token} query={query} go={go} end={end} />}
+  const signOut = () => { end(null); go({}, true); };
+  if (page === 'password') return (
+    <Shell query={query} action={<button type="button" className="mp-link" onClick={signOut}>{t('退出登录', 'Sign out')}</button>}>
+      <ChangeView api={api} token={session.token} expired={() => end('expired')} cancel={() => go({ view: 'settings' })} done={() => { go({}, true); end('changed'); }} />
     </Shell>
   );
+  return <Workspace key={session.token} api={api} token={session.token} query={query} go={go} end={end} account={{ switchHref: otherPage(lang, query), signOut }} />;
 }
 
-function Shell({ auth, query, token, action, children }: { auth?: boolean; query: URLSearchParams; token?: string; action?: ReactNode; children: ReactNode }) {
-  const { lang, t } = useLang();
-  const other = lang === 'zh' ? 'en' : 'zh';
-  // The other language opens as a new page, so it needs the token again.
+/** The same page in the other language. It opens as a new page, so a token from an email has to go along. */
+function otherPage(lang: Locale, query: URLSearchParams, token?: string) {
   const next = new URLSearchParams(query);
   if (token) next.set('token', token);
-  const switchHref = localizedHref('/services/enterprise/portal/', other) + (next.size ? '?' + next : '');
-  if (auth) return <AuthShell switchHref={switchHref} action={action}>{children}</AuthShell>;
-  return (
-    <div className="mp">
-      <header className="mp-top">
-        <a href={localizedHref('/services/enterprise/', lang)} aria-label={t('返回企业服务', 'Back to enterprise services')}>
-          <img src="/logo.png" alt="Metatree AI Lab" width="300" height="97" />
-        </a>
-        <span className="mp-name">{t('企业门户', 'Business portal')}</span>
-        <a className="mp-link" href={switchHref} lang={other}>{other === 'zh' ? '中文' : 'English'}</a>
-        {action}
-      </header>
-      {children}
-    </div>
-  );
+  return localizedHref('/services/enterprise/portal/', lang === 'zh' ? 'en' : 'zh') + (next.size ? '?' + next : '');
+}
+
+function Shell({ query, token, action, children }: { query: URLSearchParams; token?: string; action?: ReactNode; children: ReactNode }) {
+  const { lang } = useLang();
+  return <AuthShell switchHref={otherPage(lang, query, token)} action={action}>{children}</AuthShell>;
 }
 
 function Login({ api, ended, done, open }: { api: string; ended: Ended; done: (session: SignedIn) => void; open: (view: string) => void }) {
@@ -224,7 +236,7 @@ type Data = { company: string } & Extra & (
   | { member: Partial<Record<PlanId, MemberPlan>>; macs: Macs | null }
   | { admin: Pick<Admin, 'plans' | 'company' | 'personal' | 'macs' | 'people' | 'billing'> });
 
-function Workspace({ api, token, query, go, end }: { api: string; token: string; query: URLSearchParams; go: Go; end: (why: Ended) => void }) {
+function Workspace({ api, token, query, go, end, account }: { api: string; token: string; query: URLSearchParams; go: Go; end: (why: Ended) => void; account: Account }) {
   const { lang, t } = useLang();
   const [data, setData] = useState<Data>();
   const [notice, setNotice] = useState<{ text: string; bad: boolean }>();
@@ -389,11 +401,12 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
   const asked = query.get('view');
   // What is closed is not in the menu, and its address leads to the first page.
   const has = (id: View) => (id === 'ai' || id === 'ai-seats' ? Boolean(data?.ai) : id === 'usage' ? Boolean(data?.monitor) : id === 'speed' ? Boolean(data?.speed) : true);
+  const settings = asked === 'settings';
   const view: View = asked && Object.hasOwn(views, asked) && has(asked as View) ? asked as View : query.has('plan') ? 'vpn' : 'overview';
   const memberTitle = data && 'member' in data && data.macs ? t('我的服务', 'My services') : t('我的 VPN', 'My VPN');
   const memberViews: [View, string][] = [['overview', memberTitle], ...(['ai', 'usage', 'speed'] as const).filter(has).map((id): [View, string] => [id, id === 'ai' ? 'AI' : id === 'usage' ? t('我的用量', 'My usage') : views.speed[lang]])];
   const memberView = memberViews.some(([id]) => id === view) ? view : view === 'ai-seats' && has('ai') ? 'ai' : 'overview';
-  const title = !data ? '' : 'admin' in data ? views[view][lang] : 'basic' in data ? t('我的账号', 'My account') : memberViews.find(([id]) => id === memberView)![1];
+  const title = !data ? '' : settings ? t('设置', 'Settings') : 'admin' in data ? views[view][lang] : 'basic' in data ? t('我的账号', 'My account') : memberViews.find(([id]) => id === memberView)![1];
   useEffect(() => { if (title) document.title = title + ' — ' + t('企业门户', 'Business portal'); }, [title, lang]);
   useEffect(() => { setNotice(undefined); }, [view]);
 
@@ -403,55 +416,41 @@ function Workspace({ api, token, query, go, end }: { api: string; token: string;
       <button type="button" className="mp-link" onClick={() => setNotice(undefined)}>{t('关闭', 'Close')}</button>
     </div>
   );
+  const open = (id: string) => go({ view: id });
   if (!data) return (
-    <main className="mp-login">
+    <Frame account={account} menu={[]} open={open}>
       {notice
         ? <section className="mp-card"><p role="alert">{notice.text}</p><button type="button" className="mp-button" disabled={busy} onClick={reload}>{t('重试', 'Try again')}</button></section>
-        : <p role="status">{t('正在读取…', 'Loading…')}</p>}
-    </main>
+        : <div role="status" className="mp-loading"><span className="mp-visually-hidden">{t('正在读取…', 'Loading…')}</span><i /><i /><i /></div>}
+    </Frame>
   );
+  const line = settings ? about.settings : 'admin' in data ? view === 'macs' && !data.admin.macs.available ? { zh: '提交申请，由我们为你开通', en: 'Send a request and we set it up for you' } : about[view] : undefined;
   const heading = (
-    <div className="mp-heading">
-      <div><p>{data.company}</p><h1>{title}</h1></div>
-      <button type="button" className="mp-button" disabled={busy} onClick={reload}>{busy ? t('请稍候…', 'Please wait…') : t('刷新', 'Refresh')}</button>
-    </div>
+    <header className="mp-heading">
+      <div><h1>{title}</h1>{line && <p>{line[lang]}</p>}</div>
+      {!settings && <button type="button" className="mp-button mp-refresh" disabled={busy} onClick={reload}><Icon name="refresh" />{busy ? t('请稍候…', 'Please wait…') : t('刷新', 'Refresh')}</button>}
+    </header>
   );
-  if ('basic' in data) return (
-    <main className="mp-main-area mp-single">{heading}<BasicView {...data.basic} tools={tools} />{status}{dialog}</main>
-  );
-  if ('member' in data) return (
-    <main className="mp-main-area mp-single">
-      {memberViews.length > 1 && <nav className="mp-tabs" aria-label={t('门户菜单', 'Portal menu')}>
-        {memberViews.map(([id, name]) => <button key={id} type="button" aria-pressed={id === memberView} onClick={() => go({ view: id })}>{name}</button>)}
-      </nav>}
+  const last = { id: 'settings', name: t('设置', 'Settings') };
+  const framed = (menu: MenuGroup[], current: string, body: ReactNode, balance?: ReactNode) => (
+    <Frame account={account} menu={menu} current={settings ? 'settings' : current} company={data.company} balance={balance} open={open}>
       {heading}
-      {memberView === 'ai' ? <AiView ai={data.ai} tools={tools} />
-        : memberView === 'usage' ? <UsageView own company={data.company} tools={tools} />
-        : memberView === 'speed' ? <SpeedView api={api} tools={tools} />
-        : <MemberView plans={data.member} macs={data.macs} tools={tools} />}
-      {status}{dialog}
-    </main>
+      {settings ? <SettingsView account={account} billing={'admin' in data && Boolean(data.admin.billing)} tools={tools} /> : body}
+      {status}
+      {dialog}
+    </Frame>
   );
-  const shown = (Object.keys(views) as View[]).filter(id => has(id) && (id !== 'billing' || data.admin.billing) && (id !== 'staff' || !data.admin.personal));
+  if ('basic' in data) return framed([{ items: [{ id: 'overview', name: t('我的账号', 'My account') }, last] }], 'overview', <BasicView {...data.basic} tools={tools} />);
+  if ('member' in data) return framed([{ items: [...memberViews.map(([id, name]) => ({ id, name })), last] }], memberView,
+    memberView === 'ai' ? <AiView ai={data.ai} tools={tools} />
+      : memberView === 'usage' ? <UsageView own company={data.company} tools={tools} />
+      : memberView === 'speed' ? <SpeedView api={api} tools={tools} />
+      : <MemberView plans={data.member} macs={data.macs} tools={tools} />);
+  const shown = (id: View) => has(id) && (id !== 'billing' || data.admin.billing) && (id !== 'staff' || !data.admin.personal);
+  const menu = groups.map((group): MenuGroup => ({ name: group[lang], items: group.ids.flatMap(id => id === 'settings' ? [last] : shown(id as View) ? [{ id, name: views[id as View][lang] }] : []) }));
   const Show = views[view].show;
-  const open = (event: MouseEvent, id: View) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    go({ view: id });
-  };
-  return (
-    <div className="mp-frame">
-      <nav className="mp-nav" aria-label={t('门户菜单', 'Portal menu')}>
-        {shown.map(id => (
-          <a key={id} href={'?view=' + id} aria-current={id === view ? 'page' : undefined} onClick={event => open(event, id)}>{views[id][lang]}</a>
-        ))}
-      </nav>
-      <main className="mp-main-area">
-        {heading}
-        <Show {...data.admin} ai={data.ai} monitor={data.monitor} speed={data.speed} api={api} ledger={ledger} query={query} tools={tools} />
-        {status}
-        {dialog}
-      </main>
-    </div>
-  );
+  return framed(menu, view, <Show {...data.admin} ai={data.ai} monitor={data.monitor} speed={data.speed} api={api} ledger={ledger} query={query} tools={tools} />, <>
+    <span className="mp-side-balance">{t('余额', 'Balance')} <b>{money(ledger.balanceCents)}</b></span>
+    {ledger.heldCents > 0 && <small>{t(`另有 ${money(ledger.heldCents)} 冻结中`, `Another ${money(ledger.heldCents)} is held`)}</small>}
+  </>);
 }

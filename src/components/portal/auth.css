@@ -1,5 +1,5 @@
 /* Sign-in, registration and password pages. The bar follows .nav in Nav.astro, the picture is a frame of the home page video. */
-.mp-auth { --bar: 5.8rem; background: var(--bg-base); }
+.mp-auth { --bar: 5.8rem; --mp-field: var(--bg-elevated); background: var(--bg-base); }
 .mp-glass { position: sticky; top: var(--space-3); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: var(--bar); max-width: var(--container-max); margin: 0 max(var(--container-pad), calc((100% - var(--container-max)) / 2)); padding-inline: var(--space-4); background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(16px) saturate(120%); -webkit-backdrop-filter: blur(16px) saturate(120%); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .mp-glass-logo img { display: block; width: auto; height: 36px; }
 .mp-glass nav { display: flex; align-items: center; gap: var(--space-4); font-size: var(--fs-body-sm); font-weight: var(--fw-medium); }

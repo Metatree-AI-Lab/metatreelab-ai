@@ -58,7 +58,7 @@ export default function SpendingView({ company, ledger, query, tools }: Admin) {
               : `${day(entry.periodStart, lang)} – ${day(entry.periodEnd, lang)}` },
             { name: t('金额', 'Amount'), cell: entry => signed(entry.amountCents), number: true },
             { name: t('余额', 'Balance'), cell: entry => money(entry.balanceAfterCents), number: true },
-          ]} /> : <p>{t('这段时间没有消费。', 'No spending in this period.')}</p>}
+          ]} /> : <p className="mp-empty">{t('这段时间没有消费。', 'No spending in this period.')}</p>}
       </Card>
       <p className="mp-wide mp-small">{t('合计为扣费减去退回余额的金额，不含充值和余额调整，这两项在“充值”页。时间和月份按你所在的时区显示。', 'The total is charges minus amounts returned to your balance. Top-ups and balance adjustments are not included; they are on the Top-ups page. Times and months are in your time zone.')}</p>
     </div>

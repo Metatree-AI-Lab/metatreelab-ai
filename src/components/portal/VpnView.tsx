@@ -11,7 +11,7 @@ const dedicated = enterpriseServices.find(service => service.id === 'dedicated-v
 export default function VpnView(props: Admin) {
   const { lang } = useLang();
   const ids = allPlans.filter(plan => props.plans[plan]);
-  const id = ids.find(plan => plan === props.query.get('plan')) ?? ids.at(-1)!;
+  const id = ids.find(plan => plan === props.query.get('plan')) ?? ids.find(plan => props.plans[plan]!.active) ?? ids.at(-1)!;
   return (
     <>
       {ids.length > 1 && <div className="mp-tabs">
@@ -32,6 +32,8 @@ function Plan({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
   const team = id === 'team-vpn';
   const own = id === 'basic-vpn';
   const cost = plan.unitCents * (team ? plan.seats : 1);
+  // Without a gateway there is nothing to show about one, so opening or renewing the plan takes its place.
+  const plain = team || (!active && !own && (!gateway || gateway.state === 'none'));
   const toggle = () => tools.act(
     () => tools.request(`/business/${id}/auto-renew`, 'POST', { enabled: !autoRenew }),
     autoRenew ? t('已关闭自动续费。', 'Automatic renewal is off.') : t('已打开自动续费。', 'Automatic renewal is on.'),
@@ -48,13 +50,13 @@ function Plan({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
           ...(own ? [] : [[t('席位', 'Seats'), t(`已占用 ${seats.length} / ${plan.seats}`, `${seats.length} of ${plan.seats} in use`)] as [string, string]]),
         ]} />
         {own ? <p>{t('一个人用一个账号，和其他客户共用服务器，没有固定 IP。', 'One account for one person, on a server shared with other customers, without a fixed IP.')}</p> : team
-          ? <p>{t('共享服务器和区域出口，按员工人数购买席位。', 'A shared server and regional exit, with one seat per employee.')}</p>
+          ? <p>{t('共享服务器和区域出口，按员工人数购买席位。', 'A shared server and regional exit, with one seat per employee.')} {t('没有专属网关和固定 IP。', 'There is no dedicated gateway or fixed IP.')}</p>
           : <ul className="mp-points">{dedicated.included[lang].map(line => <li key={line}>{line}</li>)}</ul>}
         {!own && <button type="button" className="mp-link" onClick={() => tools.go({ view: 'staff' })}>{t('管理员工席位', 'Manage employee seats')} →</button>}
       </Card>
       {own ? <Card title={t('我的配置', 'My configuration')}>
         {active ? <Access plan={id} tools={tools} /> : <p>{t('开通后，在这里获取配置或扫码。', 'Once the plan is open, get your configuration or scan the code here.')}</p>}
-      </Card> : <Card title={t('网关', 'Gateway')}>
+      </Card> : !plain && <Card title={t('网关', 'Gateway')}>
         <Facts rows={[
           [t('网关状态', 'Gateway status'), gateway && gateway.state !== 'none' ? gateway.state === 'failed' ? t('没有开通成功', 'Setup failed') : gateway.state === 'suspended' && !suspended ? stateName('inactive', t) : stateName(gateway.state, t) : <None />],
           [t('固定出口 IP', 'Fixed outbound IP'), gateway?.ipv4 ? <code>{gateway.ipv4}</code> : <None />],
@@ -67,10 +69,8 @@ function Plan({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
           <p className="mp-small">{t('读数时间 ', 'Measured ')}{dateTime(traffic.measuredAt, lang)}</p>
         </>}
         {!active && gateway?.state === 'suspended' && gateway.ipv4 && !suspended && <p>{t('到期后网关和 IP 保留 7 天，这期间重新开通马上恢复，IP 不变。', 'The gateway and its IP are kept for 7 days after the end date. Open the plan again within that time to get them back at once.')}</p>}
-        {team && <p>{t('团队套餐使用共享出口，没有专属网关和固定 IP。', 'The team plan uses a shared exit, without a dedicated gateway or fixed IP.')}</p>}
       </Card>}
-      {!own && active && plans[id]!.seat && <Card wide title={t('我的配置', 'My configuration')}><OwnSeat id={id} plan={plans[id]!} tools={tools} /></Card>}
-      <Card wide title={active ? t('续费', 'Renewal') : t('开通', 'Open this plan')}>
+      <Card wide={!plain} title={active ? t('续费', 'Renewal') : t('开通', 'Open this plan')}>
         {active && !suspended ? <>
           <p>{autoRenew
             ? t(`到期时从余额扣 ${money(cost)}，自动续一个月。余额不够就停用。`, `At the end date, ${money(cost)} is taken from your balance for another month. If the balance is too low, the plan stops.`)
@@ -79,6 +79,7 @@ function Plan({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
           <button type="button" className="mp-button" disabled={tools.busy} onClick={toggle}>{autoRenew ? t('关闭自动续费', 'Turn off automatic renewal') : t('打开自动续费', 'Turn on automatic renewal')}</button>
         </> : <Open id={id} plan={plans[id]!} balance={ledger.balanceCents} tools={tools} />}
       </Card>
+      {!own && active && plans[id]!.seat && <Card wide title={t('我的配置', 'My configuration')}><OwnSeat id={id} plan={plans[id]!} tools={tools} /></Card>}
     </div>
   );
 }

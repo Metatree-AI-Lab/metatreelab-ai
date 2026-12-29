@@ -99,6 +99,21 @@ export default function StaffDesk({ plans: given, mac, people, tools, actions, e
   ];
   return (
     <div className="mp-grid">
+      <Card wide title={t('员工', 'Employees')} action={
+        <span className="mp-small">{planIds.map(id => `${planName(id, lang)} ${plans[id].seats.length} / ${plans[id].plan.seats}`).join(' · ')}</span>
+      }>
+        {rows.size ? <Table label={t('员工', 'Employees')} rows={[...rows.values()]} id={row => row.id} columns={columns} /> : <p className="mp-empty">{t('还没有分配席位。', 'No seats have been assigned.')}</p>}
+        {mac && !access && <p className="mp-small">{t('开通云端 Mac 后，可以在这里授权员工使用。', 'Once you have a cloud Mac, you can allow employees to use it here.')}</p>}
+      </Card>
+      {people && actions.create && <Card wide title={t('新建员工账号', 'Create an employee account')}>
+        <p>{t('对方会收到邮件，点里面的链接设置密码后就能登录。管理员可以充值、购买和管理员工，员工只能用分给自己的服务。', 'They get an email with a link to set a password, and can then sign in. Administrators can top up, buy and manage employees. Employees only use what is given to them.')}</p>
+        <form className="mp-form mp-inline mp-new" onSubmit={create}>
+          <label>{t('姓名', 'Name')}<input name="name" pattern=".*\S.*" autoComplete="off" required /></label>
+          <label>{t('邮箱', 'Email')}<input type="email" name="email" autoComplete="off" required /></label>
+          <label>{t('身份', 'Role')}<select name="role"><option value="member">{t('员工', 'Employee')}</option><option value="admin">{t('管理员', 'Administrator')}</option></select></label>
+          <button className="mp-button" disabled={tools.busy}>{t('新建账号', 'Create account')}</button>
+        </form>
+      </Card>}
       {planIds.length > 0 && <Card wide title={t('邀请员工使用 VPN', 'Invite an employee to the VPN')}>
         {open.length ? <>
           <p>{t('员工要先有企业账号。待接受的邀请也占用席位。', 'The employee needs a business account first. Pending invitations also take a seat.')}</p>
@@ -113,21 +128,6 @@ export default function StaffDesk({ plans: given, mac, people, tools, actions, e
         </>}
         {!people && <a className="mp-link" href={contactHref(lang)}>{t('员工还没有企业账号？联系我们', 'No business account for an employee yet? Contact us')} →</a>}
       </Card>}
-      {people && actions.create && <Card wide title={t('新建员工账号', 'Create an employee account')}>
-        <p>{t('对方会收到邮件，点里面的链接设置密码后就能登录。管理员可以充值、购买和管理员工，员工只能用分给自己的服务。', 'They get an email with a link to set a password, and can then sign in. Administrators can top up, buy and manage employees. Employees only use what is given to them.')}</p>
-        <form className="mp-form mp-inline mp-new" onSubmit={create}>
-          <label>{t('姓名', 'Name')}<input name="name" pattern=".*\S.*" autoComplete="off" required /></label>
-          <label>{t('邮箱', 'Email')}<input type="email" name="email" autoComplete="off" required /></label>
-          <label>{t('身份', 'Role')}<select name="role"><option value="member">{t('员工', 'Employee')}</option><option value="admin">{t('管理员', 'Administrator')}</option></select></label>
-          <button className="mp-button" disabled={tools.busy}>{t('新建账号', 'Create account')}</button>
-        </form>
-      </Card>}
-      <Card wide title={t('员工', 'Employees')} action={
-        <span className="mp-small">{planIds.map(id => `${planName(id, lang)} ${plans[id].seats.length} / ${plans[id].plan.seats}`).join(' · ')}</span>
-      }>
-        {rows.size ? <Table label={t('员工', 'Employees')} rows={[...rows.values()]} id={row => row.id} columns={columns} /> : <p>{t('还没有分配席位。', 'No seats have been assigned.')}</p>}
-        {mac && !access && <p className="mp-small">{t('开通云端 Mac 后，可以在这里授权员工使用。', 'Once you have a cloud Mac, you can allow employees to use it here.')}</p>}
-      </Card>
     </div>
   );
 }
