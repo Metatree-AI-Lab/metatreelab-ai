@@ -1,56 +1,39 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { siteConfig } from '../../config/site';
-
-const pitchUrl = 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf';
+import LandiqShots from '../../components/showcase/LandiqShots.astro';
 ---
 
 <BaseLayout
-  title="LandIQ AI Pitch Deck — Property Marketing Showcase"
-  description="AI-generated pitch deck for LandIQ, an AI-powered property development platform. Example of what Metatree Lab delivers for property clients."
+  title="LandIQ Product Screens — AI Property Development Platform"
+  description="LandIQ is an AI property development platform we built: planning data, site pipeline and document Q&A. See the product screens."
   locale="en"
   path="/showcase/landiq-pitch/"
 >
   <section class="showcase">
     <div class="showcase__header container-x">
       <div class="showcase__meta">
-        <span class="section-label">/ SHOWCASE — AI-GENERATED PITCH DECK</span>
+        <span class="section-label">/ SHOWCASE — A PRODUCT WE BUILT</span>
         <h1 class="showcase__title">LandIQ — AI Property Development Platform</h1>
         <p class="showcase__subtitle">
-          This pitch deck was created using our AI-powered marketing collateral service.
-          High-quality presentations delivered in days, not weeks.
+          LandIQ is our own product. It helps property development teams check planning data, track sites and ask questions of their planning documents. These are its screens.
         </p>
       </div>
       <div class="showcase__actions">
-        <a href={pitchUrl} target="_blank" rel="noreferrer" class="btn-primary">
-          Open fullscreen ↗
-        </a>
         <a href="/services/property/" class="btn-ghost">
           ← Back to Property Services
         </a>
       </div>
     </div>
 
-    <div class="showcase__embed">
-      <iframe
-        src={pitchUrl}
-        title="LandIQ Pitch Deck"
-        class="showcase__iframe"
-        allow="fullscreen"
-        loading="lazy"
-      ></iframe>
-      <button class="showcase__fullscreen-btn" id="fullscreen-btn" aria-label="Toggle fullscreen">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
-        </svg>
-      </button>
+    <div class="showcase__shots container-x">
+      <LandiqShots locale="en" />
     </div>
 
     <div class="showcase__cta container-x">
       <div class="showcase__cta-card">
-        <h2 class="showcase__cta-title">Want a pitch deck like this for your project?</h2>
+        <h2 class="showcase__cta-title">Want to build a product like this?</h2>
         <p class="showcase__cta-desc">
-          Our AI-powered collateral service delivers pitch decks, marketing posters, flyers, and A4 brochures in 1-3 days.
+          Tell us about your workflow and the problem you want to solve, and we’ll work out how to build it.
         </p>
         <a href="/contact/" class="btn-primary">
           ↓ Get in touch
@@ -59,22 +42,6 @@ const pitchUrl = 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf'
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  const btn = document.getElementById('fullscreen-btn');
-  const iframe = document.querySelector('.showcase__iframe') as HTMLIFrameElement | null;
-  const embed = document.querySelector('.showcase__embed') as HTMLElement | null;
-
-  if (btn && embed) {
-    btn.addEventListener('click', () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
-      } else {
-        embed.requestFullscreen();
-      }
-    });
-  }
-</script>
 
 <style>
   .showcase {
@@ -118,57 +85,6 @@ const pitchUrl = 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf'
     flex-shrink: 0;
   }
 
-  .showcase__embed {
-    position: relative;
-    width: 100%;
-    max-width: var(--container-max);
-    margin-inline: auto;
-    aspect-ratio: 16 / 9;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg-elevated);
-  }
-
-  .showcase__iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    display: block;
-  }
-
-  .showcase__fullscreen-btn {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
-    padding: var(--space-2);
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    color: var(--text-primary);
-    cursor: pointer;
-    transition: all var(--dur-normal) var(--ease-out);
-    z-index: 10;
-  }
-
-  .showcase__fullscreen-btn:hover {
-    background: rgba(0, 0, 0, 0.9);
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
-  }
-
-  /* Fullscreen mode */
-  .showcase__embed:fullscreen {
-    border-radius: 0;
-    border: none;
-  }
-
-  .showcase__embed:fullscreen .showcase__fullscreen-btn {
-    top: var(--space-4);
-    right: var(--space-4);
-  }
-
   .showcase__cta {
     margin-top: var(--space-7);
   }
@@ -207,12 +123,6 @@ const pitchUrl = 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf'
     }
     .showcase__title {
       font-size: var(--fs-h3);
-    }
-    .showcase__embed {
-      border-radius: 0;
-      margin-inline: calc(-1 * var(--space-3));
-      width: calc(100% + var(--space-3) * 2);
-      max-width: none;
     }
   }
 </style>

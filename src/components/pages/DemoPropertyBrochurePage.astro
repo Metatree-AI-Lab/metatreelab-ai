@@ -2,13 +2,12 @@
 /**
  * DemoPropertyBrochurePage — "Auto Pitch Deck" demo.
  *
- * The preview is a REAL embedded deck (iframe), not a CSS mock: pick a project and
- * the live, real Metatree-made deck loads inline in a 16:9 frame. A short "AI is
- * generating…" shimmer plays before it reveals. Front-end-only; the decks are real
- * artefacts, the "generation" is a scripted flourish.
+ * LandIQ shows real product screenshots; AISA is a real deck embedded in a 16:9 frame,
+ * with a short scripted "generating" shimmer before it reveals.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
+import LandiqShots from '../showcase/LandiqShots.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
 
@@ -24,17 +23,17 @@ type Bi = { en: string; zh: string };
 const copy = zh
   ? {
       sectionLabel: '/ DEMO — 投资路演 PPT 一键生成',
-      title: '选个项目，AI 几秒出一套投资级 PPT——下面就是真实成品，直接看。',
+      title: '先看我们做的产品，再翻一套真实的路演 PPT。',
       subtitle:
-        '下面内嵌的就是我们真实交付、并已上线的 LandIQ 投资路演 PPT 和楼书——可以直接翻、还能下载 PDF，不是截图、不是假页。换个项目就换一套。真实部署会读你自己的项目资料、套你的品牌，几秒出片。',
+        'LandIQ 是我们自己做的 AI 房产开发平台，下面是产品截图。切换到 AISA，可以直接翻看我们做的招生路演 PPT。接到你公司后，会读你自己的项目资料、套你的品牌来做。',
       pickLabel: '选一个真实项目',
       generating: 'AI 生成中…',
       regenerate: '↻ 重新生成',
       realBadge: '● 真实成品 · 可翻页',
-      previewName: '路演 PPT · 实时预览',
+      previewName: 'AISA 招生路演 PPT',
+      shotsName: 'LandIQ 产品截图',
       openNew: '↗ 新窗口打开',
-      dlPdf: '⬇ 下载 PDF',
-      disclaimer: '上面是真实项目的成品。接到你公司后，用你自己的项目资料和品牌模板来做',
+      disclaimer: '这是真实项目的成品。接到你公司后，用你自己的项目资料和品牌模板来做',
       explainLabel: '/ 这套系统帮你省什么',
       explainTitle: '把「做一套投资路演 PPT」从一整周压缩到几秒钟',
       explainPoints: [
@@ -49,17 +48,17 @@ const copy = zh
     }
   : {
       sectionLabel: '/ DEMO — Auto Pitch Deck',
-      title: 'Pick a project, AI builds an investor-grade deck in seconds — here’s the real thing.',
+      title: 'See a product we built, then flip through a real pitch deck.',
       subtitle:
-        'Embedded below is the real, live LandIQ investor pitch deck & brochure we delivered — flip through it, download the PDF. Not a screenshot, not a mock. Switch projects to switch. A real deployment reads your own files, applies your brand, and builds it in seconds.',
+        'LandIQ is our own AI property development platform, shown here in product screenshots. Switch to AISA to flip through an admissions deck we made. Set up for your company, it reads your own files and applies your brand.',
       pickLabel: 'Pick a real project',
       generating: 'AI generating…',
       regenerate: '↻ Regenerate',
       realBadge: '● Real deck · flip through it',
-      previewName: 'Pitch Deck · Live Preview',
+      previewName: 'AISA admissions deck',
+      shotsName: 'LandIQ product screens',
       openNew: '↗ Open in new tab',
-      dlPdf: '⬇ Download PDF',
-      disclaimer: 'Above is a deck from a real project. Set up for your company, it builds from your own files and brand',
+      disclaimer: 'This deck is from a real project. Set up for your company, it builds from your own files and brand',
       explainLabel: '/ What this saves you',
       explainTitle: 'Turns “build an investor deck” from a week into a few seconds',
       explainPoints: [
@@ -73,42 +72,33 @@ const copy = zh
       backToHub: '← Back to all demos',
     };
 
-// Real, embeddable decks we actually delivered & shipped live.
-// url = embedded in the iframe; pdf = the real downloadable file.
-const decks: { id: string; chip: Bi; sub: Bi; url: string; pdf: string }[] = [
+const deckUrl = '/aisa-pitch/aisa-pitch.html';
+
+// LandIQ has no url: it shows product screenshots. AISA is a deck embedded in the iframe.
+const decks: { id: string; chip: Bi; sub: Bi; url: string }[] = [
   {
-    id: 'landiq-pitch',
-    chip: { en: 'LandIQ — investor pitch deck', zh: 'LandIQ — 投资路演 PPT' },
-    sub: { en: 'AI property feasibility platform · real PDF', zh: 'AI 房产可行性平台 · 真实 PDF' },
-    url: 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf',
-    pdf: 'https://landgear.github.io/landiq-brand/LandIQ-Pitch-Deck.pdf',
-  },
-  {
-    id: 'landiq-brochure',
-    chip: { en: 'LandIQ — investor brochure', zh: 'LandIQ — 项目楼书 Brochure' },
-    sub: { en: 'One-page investor brochure · real PDF', zh: '投资人楼书一页纸 · 真实 PDF' },
-    url: 'https://landgear.github.io/landiq-brand/LandIQ-Brochure.pdf',
-    pdf: 'https://landgear.github.io/landiq-brand/LandIQ-Brochure.pdf',
+    id: 'landiq',
+    chip: { en: 'LandIQ — product screens', zh: 'LandIQ — 产品截图' },
+    sub: { en: 'AI property development platform', zh: 'AI 房产开发平台' },
+    url: '',
   },
   {
     id: 'aisa',
     chip: { en: 'AISA — admissions deck', zh: 'AISA — 招生路演 PPT' },
     sub: { en: 'Adelaide schools alliance', zh: '阿德莱德学校联盟招生' },
-    url: '/aisa-pitch/aisa-pitch.html',
-    pdf: '',
+    url: deckUrl,
   },
 ];
 
-const decksLocalized = decks.map((d) => ({ id: d.id, chip: d.chip[locale], sub: d.sub[locale], url: d.url, pdf: d.pdf }));
+const decksLocalized = decks.map((d) => ({ id: d.id, chip: d.chip[locale], sub: d.sub[locale], url: d.url }));
 const decksJson = JSON.stringify(decksLocalized);
-const first = decksLocalized[0];
 
 const contactHref = localizedHref('/contact/', locale);
 const hubHref = localizedHref('/demo/', locale);
 
 const description = zh
-  ? '在线体验 AI 投资路演 PPT：直接内嵌我们真实交付的 LandIQ 投资路演 PPT 与楼书 PDF（可翻页、可下载），外加 AISA 招生路演。真实部署用你自己的项目资料几秒出片。'
-  : 'Try the AI pitch-deck demo: the real LandIQ investor pitch deck & brochure (PDF) embed below — flip through and download — plus the AISA admissions deck. A real deployment builds it from your own files in seconds.';
+  ? '看我们自己做的 AI 房产开发平台 LandIQ 的产品截图，再直接翻看 AISA 招生路演 PPT。接到你公司后，用你自己的项目资料来做。'
+  : 'See product screens from LandIQ, the AI property development platform we built, then flip through the AISA admissions deck. Set up for your company, it builds from your own files.';
 ---
 
 <BaseLayout title={zh ? '在线体验 · 投资路演 PPT 一键生成' : 'Demo · Auto Pitch Deck'} description={description} locale={locale}>
@@ -131,21 +121,31 @@ const description = zh
             ))}
           </div>
         </div>
-        <div class="pb__actions">
+        <div class="pb__actions" id="pb-actions" hidden>
           <button class="btn-primary pb__gen" id="pb-gen" type="button">{copy.regenerate}</button>
-          <button class="btn-ghost pb__export" id="pb-pdf" type="button">{copy.dlPdf}</button>
         </div>
       </div>
 
+      <!-- LandIQ product screenshots -->
+      <div class="pb__preview card-glass" id="pb-shots">
+        <header class="pb__preview-head">
+          <span class="pb__preview-left">
+            <span class="pb__dot" aria-hidden="true"></span>
+            <span class="pb__preview-name">{copy.shotsName}</span>
+          </span>
+        </header>
+        <div class="pb__shots"><LandiqShots locale={locale} /></div>
+      </div>
+
       <!-- Real embedded deck preview -->
-      <div class="pb__preview card-glass">
+      <div class="pb__preview card-glass" id="pb-deck" hidden>
         <header class="pb__preview-head">
           <span class="pb__preview-left">
             <span class="pb__dot" aria-hidden="true"></span>
             <span class="pb__preview-name">{copy.previewName}</span>
             <span class="pb__real">{copy.realBadge}</span>
           </span>
-          <a class="pb__open" id="pb-open" href={first.url} target="_blank" rel="noopener">{copy.openNew}</a>
+          <a class="pb__open" id="pb-open" href={deckUrl} target="_blank" rel="noopener">{copy.openNew}</a>
         </header>
 
         <div class="pb__frame">
@@ -157,7 +157,7 @@ const description = zh
           <iframe
             id="pb-iframe"
             class="pb__iframe"
-            src={first.url}
+            src="about:blank"
             title={copy.previewName}
             loading="lazy"
             referrerpolicy="no-referrer"
@@ -201,7 +201,9 @@ const description = zh
     var overlay = document.getElementById('pb-overlay');
     var openLink = document.getElementById('pb-open');
     var genBtn = document.getElementById('pb-gen');
-    var pdfBtn = document.getElementById('pb-pdf');
+    var actions = document.getElementById('pb-actions');
+    var shots = document.getElementById('pb-shots');
+    var deck = document.getElementById('pb-deck');
     var currentId = DECKS[0].id;
     var busy = false;
     var timers = [];
@@ -214,6 +216,11 @@ const description = zh
       var d = byId[id];
       if (!d) return;
       currentId = id;
+      var hasDeck = !!d.url;
+      if (shots) shots.hidden = hasDeck;
+      if (deck) deck.hidden = !hasDeck;
+      if (actions) actions.hidden = !hasDeck;
+      if (!hasDeck) return;
       if (openLink) openLink.setAttribute('href', d.url);
       busy = true;
       if (overlay) overlay.hidden = false;
@@ -241,14 +248,6 @@ const description = zh
       showDeck(currentId);
     });
 
-    // Real PDF download — opens the actual file for the current deck (falls back to the embed url).
-    if (pdfBtn) pdfBtn.addEventListener('click', function () {
-      if (busy) return;
-      var d = byId[currentId];
-      var href = d && d.pdf ? d.pdf : (d ? d.url : '');
-      if (href) window.open(href, '_blank', 'noopener');
-    });
-    // Lands on the real deck already loaded (no gating click).
   }
 
   initPitchDeck();
@@ -290,7 +289,6 @@ const description = zh
 
   .pb__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
   .pb__gen { font-size: var(--fs-body-sm); }
-  .pb__export { font-size: var(--fs-body-sm); }
 
   /* ===== Real embedded deck preview ===== */
   .pb__preview { border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; }
@@ -310,6 +308,9 @@ const description = zh
   }
   .pb__open { font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary); }
   .pb__open:hover { color: var(--brand-primary); }
+
+  .pb__shots { padding: var(--space-4); }
+  .pb__preview[hidden], .pb__actions[hidden] { display: none; }
 
   .pb__frame {
     position: relative;

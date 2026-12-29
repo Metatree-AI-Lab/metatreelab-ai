@@ -1,54 +1,39 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-
-const pitchUrl = 'https://australiaitgroup.github.io/landiq/pitch';
+import LandiqShots from '../../../components/showcase/LandiqShots.astro';
 ---
 
 <BaseLayout
-  title="LandIQ AI 路演 PPT — 房产营销展示"
-  description="LandIQ 的 AI 生成路演 PPT，展示 Metatree Lab 为房产客户交付的营销物料能力。"
+  title="LandIQ 产品截图 — AI 房产开发平台"
+  description="LandIQ 是我们自己做的 AI 房产开发平台：查规划数据、管理地块项目、向规划文件提问。这里是产品界面截图。"
   locale="zh"
   path="/zh/showcase/landiq-pitch/"
 >
   <section class="showcase">
     <div class="showcase__header container-x">
       <div class="showcase__meta">
-        <span class="section-label">/ SHOWCASE — AI 生成的路演 PPT</span>
+        <span class="section-label">/ 案例 — 我们自己做的产品</span>
         <h1 class="showcase__title">LandIQ — AI 房产开发平台</h1>
         <p class="showcase__subtitle">
-          这份 路演 PPT 使用我们的 AI 营销物料服务制作。几天就能交付。
+          LandIQ 是我们自己做的产品，帮房产开发团队查规划数据、管理地块项目、向规划文件提问。下面是它的产品界面。
         </p>
       </div>
       <div class="showcase__actions">
-        <a href={pitchUrl} target="_blank" rel="noreferrer" class="btn-primary">
-          全屏打开 ↗
-        </a>
         <a href="/zh/services/property/" class="btn-ghost">
           ← 返回房产营销
         </a>
       </div>
     </div>
 
-    <div class="showcase__embed">
-      <iframe
-        src={pitchUrl}
-        title="LandIQ 路演 PPT"
-        class="showcase__iframe"
-        allow="fullscreen"
-        loading="lazy"
-      ></iframe>
-      <button class="showcase__fullscreen-btn" id="fullscreen-btn" aria-label="全屏切换">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
-        </svg>
-      </button>
+    <div class="showcase__shots container-x">
+      <LandiqShots locale="zh" />
     </div>
 
     <div class="showcase__cta container-x">
       <div class="showcase__cta-card">
-        <h2 class="showcase__cta-title">想要一份这样的 路演 PPT？</h2>
+        <h2 class="showcase__cta-title">想做一个这样的产品？</h2>
         <p class="showcase__cta-desc">
-          我们的 AI 营销物料服务可在 1-3 天内交付 路演 PPT、海报、传单和 A4 手册。
+          把你的业务流程和想解决的问题告诉我们，一起看看怎么做。
         </p>
         <a href="/zh/contact/" class="btn-primary">
           ↓ 联系我们
@@ -57,21 +42,6 @@ const pitchUrl = 'https://australiaitgroup.github.io/landiq/pitch';
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  const btn = document.getElementById('fullscreen-btn');
-  const embed = document.querySelector('.showcase__embed') as HTMLElement | null;
-
-  if (btn && embed) {
-    btn.addEventListener('click', () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
-      } else {
-        embed.requestFullscreen();
-      }
-    });
-  }
-</script>
 
 <style>
   .showcase {
@@ -115,51 +85,6 @@ const pitchUrl = 'https://australiaitgroup.github.io/landiq/pitch';
     flex-shrink: 0;
   }
 
-  .showcase__embed {
-    position: relative;
-    width: 100%;
-    max-width: var(--container-max);
-    margin-inline: auto;
-    aspect-ratio: 16 / 9;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--bg-elevated);
-  }
-
-  .showcase__iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    display: block;
-  }
-
-  .showcase__fullscreen-btn {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-3);
-    padding: var(--space-2);
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    color: var(--text-primary);
-    cursor: pointer;
-    transition: all var(--dur-normal) var(--ease-out);
-    z-index: 10;
-  }
-
-  .showcase__fullscreen-btn:hover {
-    background: rgba(0, 0, 0, 0.9);
-    border-color: var(--brand-primary);
-    color: var(--brand-primary);
-  }
-
-  .showcase__embed:fullscreen {
-    border-radius: 0;
-    border: none;
-  }
-
   .showcase__cta {
     margin-top: var(--space-7);
   }
@@ -197,12 +122,6 @@ const pitchUrl = 'https://australiaitgroup.github.io/landiq/pitch';
     }
     .showcase__title {
       font-size: var(--fs-h3);
-    }
-    .showcase__embed {
-      border-radius: 0;
-      margin-inline: calc(-1 * var(--space-3));
-      width: calc(100% + var(--space-3) * 2);
-      max-width: none;
     }
   }
 </style>
