@@ -46,13 +46,15 @@ export type Entry = {
   periodEnd?: string;
   at: string;
 };
+export type Provider = 'stripe' | 'airwallex';
 export type BalancePage = {
   /** Free to spend; held money is not part of it. */
   balanceCents: number;
   heldCents?: number;
   more: boolean;
   entries: Entry[];
-  topUp: { min: number; max: number } | null;
+  /** Without `providers`, only Stripe. */
+  topUp: { min: number; max: number; providers?: Provider[] } | null;
 };
 
 export type BillingProfile = { name: string; country?: string; abn?: string; address?: string; email?: string };

@@ -1,9 +1,11 @@
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { prepayment } from '../../data/enterprise';
 import { legalVersions } from './actions';
+import type { Provider } from './api';
 import { isOpen } from './billing';
 import Consent from './Consent';
 import { isSpending } from './ledger';
+import { providerName } from './payment';
 import PaymentStatus from './PaymentStatus';
 import { describe } from './statement';
 import { contactHref, dateTime, money, signed } from './text';
@@ -12,13 +14,17 @@ import { Card, Table, useLang } from './ui';
 
 export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
   const { lang, t } = useLang();
-  const [payment, setPayment] = useState<{ url: string; cents: number }>();
+  const [payment, setPayment] = useState<{ url: string; id: string; cents: number; provider: Provider }>();
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   // Kept after it leaves the address, so the result stays on the page.
   const paid = query.get('paid');
-  const [following, setFollowing] = useState(paid);
-  useEffect(() => { if (paid) setFollowing(paid); }, [paid]);
+  const via: Provider = query.get('via') === 'airwallex' ? 'airwallex' : 'stripe';
+  const [following, setFollowing] = useState(paid ? { id: paid, via } : null);
+  useEffect(() => { if (paid) setFollowing({ id: paid, via }); }, [paid, via]);
+  const providers = ledger.topUp?.providers?.length ? ledger.topUp.providers : ['stripe' as const];
+  const [chosen, setChosen] = useState<Provider>();
+  const provider = chosen && providers.includes(chosen) ? chosen : providers[0];
   const rows = ledger.entries.filter(entry => !isSpending(entry));
   const noRefund = t('没用完的余额不退，只能继续使用。法律另有规定的除外。', 'Unused balance is not refunded and can only be used for our services, except where the law requires otherwise.');
   const oldest = ledger.entries.at(-1);
@@ -29,8 +35,11 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
     const cents = Math.round(Number(new FormData(form).get('amount')) * 100);
     setPayment(undefined);
     await tools.act(async () => {
-      const { url } = await tools.request<{ url: string }>('/business/balance/top-ups', 'POST', { amountCents: cents, locale: lang, ...legalVersions });
-      setPayment({ url, cents });
+      const { url, id } = await tools.request<{ url: string; id: string }>('/business/balance/top-ups', 'POST', {
+        // A server that does not offer a choice does not know the field.
+        amountCents: cents, locale: lang, ...(ledger.topUp?.providers ? { provider } : {}), ...legalVersions,
+      });
+      setPayment({ url, id, cents, provider });
       form.reset();
     });
   }
@@ -46,7 +55,7 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
   }
   return (
     <div className="mp-grid">
-      {following && <PaymentStatus key={following} id={following} tools={tools} />}
+      {following && <PaymentStatus key={following.id} id={following.id} provider={following.via} tools={tools} />}
       {query.has('new') && ledger.balanceCents <= 0 && <Card wide title={t('账号已建好，先充值', 'Your account is ready. Top up first')}>
         <p>{t('VPN 和云端 Mac 都从余额里扣款。充值到账后，就可以开通套餐、购买小时数。', 'VPN and Cloud Mac are both paid from your balance. Once the money arrives, you can open a plan or buy hours.')}</p>
       </Card>}
@@ -64,11 +73,18 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
             <label>{t('充值金额（澳元）', 'Amount (AUD)')}
               <input type="number" name="amount" step="0.01" min={ledger.topUp.min / 100} max={ledger.topUp.max / 100} inputMode="decimal" required />
             </label>
+            {providers.length > 1 && <fieldset className="mp-choice">
+              <legend>{t('怎么付', 'How to pay')}</legend>
+              <div className="mp-options">{providers.map(one => (
+                <label key={one} className="mp-option"><input type="radio" name="provider" checked={one === provider} onChange={() => { setChosen(one); setPayment(undefined); }} /><span>{providerName(one, t)}</span></label>
+              ))}</div>
+            </fieldset>}
             <p>{noRefund}</p>
             <Consent name="terms" />
             <button className="mp-button mp-main" disabled={tools.busy}>{t('下一步', 'Continue')}</button>
+            {provider === 'airwallex' && <p className="mp-small">{t('付款页会在新标签页打开，付完回到这里看到账结果。', 'The payment page opens in a new tab. Come back here afterwards to see when the money arrives.')}</p>}
           </form>
-          {payment && <p role="status"><a className="mp-link" href={payment.url}>{t(`去付款 ${money(payment.cents)}`, `Pay ${money(payment.cents)}`)} →</a><br />{noRefund}<br />{t('付款确认后余额才会增加，可能要等一会儿再刷新。', 'Your balance goes up once the payment is confirmed. You may need to wait a moment and refresh.')}</p>}
+          {payment && <p role="status"><a className="mp-link" href={payment.url} {...(payment.provider === 'airwallex' ? { target: '_blank', rel: 'noopener', onClick: () => tools.go({ view: 'topups', paid: payment.id, via: 'airwallex' }, true) } : {})}>{t(`去付款 ${money(payment.cents)}`, `Pay ${money(payment.cents)}`)} →</a><br />{noRefund}<br />{t('付款确认后余额才会增加，可能要等一会儿再刷新。', 'Your balance goes up once the payment is confirmed. You may need to wait a moment and refresh.')}</p>}
         </> : <>
           <p>{t('告诉我们要充多少，我们把付款方式发给你，到账后加进余额。', 'Tell us how much you want to add. We will send you the payment details and add it to your balance once it arrives.')}</p>
           <p>{noRefund}</p>

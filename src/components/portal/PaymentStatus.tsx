@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ApiError } from './api';
+import { ApiError, type Provider } from './api';
 import { nextCheck, paymentText, type PaymentCheck } from './payment';
 import { money } from './text';
 import type { Tools } from './types';
 import { Card, useLang } from './ui';
 
 /** Follows one payment after the customer comes back from the payment page. */
-export default function PaymentStatus({ id, tools: { request, refresh, go } }: { id: string; tools: Pick<Tools, 'request' | 'refresh' | 'go'> }) {
+export default function PaymentStatus({ id, provider, tools: { request, refresh, go } }: { id: string; provider: Provider; tools: Pick<Tools, 'request' | 'refresh' | 'go'> }) {
   const { t } = useLang();
   const [check, setCheck] = useState<PaymentCheck>({ status: 'pending', amountCents: 0 });
   const [unknown, setUnknown] = useState(false);
@@ -44,7 +44,7 @@ export default function PaymentStatus({ id, tools: { request, refresh, go } }: {
   if (unknown) return null;
   return (
     <Card wide title={t('这次付款', 'Your payment')}>
-      <p role="status" className={check.status === 'failed' || check.status === 'review' ? 'mp-warn' : undefined}>{paymentText(check, t, money)}</p>
+      <p role="status" className={check.status === 'failed' || check.status === 'review' ? 'mp-warn' : undefined}>{paymentText(check, t, money, provider)}</p>
     </Card>
   );
 }

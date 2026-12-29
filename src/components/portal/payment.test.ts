@@ -10,3 +10,8 @@ test('only a paid payment is said to be in the balance', () => {
   assert.deepEqual(texts.map(text => text.includes('has been added')), [false, true, false, false]);
   assert.match(texts[1], /^A\$50 /);
 });
+test('a payment in another tab is not said to be under way before it is paid', () => {
+  const pending = { status: 'pending' as const, amountCents: 0 };
+  assert.match(paymentText(pending, (_, en) => en, String, 'airwallex'), /after you pay/);
+  assert.match(paymentText(pending, (_, en) => en, String), /confirming your payment/);
+});
