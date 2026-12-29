@@ -1,10 +1,11 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { localizedHref } from '../../config/site';
+import AuthMotion from './AuthMotion';
 import { useLang } from './ui';
 import './portal.css';
 import './auth.css';
 
-/** Sign-in, registration and password pages: the picture and what the portal is for, next to the form. */
+/** Sign-in, registration and password pages: the video and what the portal is for, next to the form. */
 export function AuthShell({ switchHref, action, children }: { switchHref: string; action?: ReactNode; children: ReactNode }) {
   const { lang, t } = useLang();
   const to = (path: string) => localizedHref(path, lang);
@@ -23,8 +24,8 @@ export function AuthShell({ switchHref, action, children }: { switchHref: string
       </header>
       <div className="mp-auth-body">
         <aside className="mp-auth-brand">
-          <img src="/enterprise/portal.webp" alt="" width="1240" height="930" />
-          <div>
+          <AuthMotion />
+          <div className="mp-auth-words">
             <p className="mp-auth-title">{lang === 'zh' ? <><span>一个账号，</span><span>管好整家公司。</span></> : <><span>One account</span> <span>for your whole team.</span></>}</p>
             <p className="mp-auth-text">{t('企业 VPN、AI 会员、云端 Mac、员工和账单，都在这里申请和管理。', 'Request and manage business VPN, AI membership, Cloud Mac, employees and billing in one place.')}</p>
           </div>
