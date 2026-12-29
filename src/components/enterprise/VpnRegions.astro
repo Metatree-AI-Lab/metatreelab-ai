@@ -1,0 +1,61 @@
+---
+import type { Locale } from '../../config/site';
+import { vpnCountryCount, vpnPlaceCount, vpnRegions } from '../../data/vpn-regions';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const copy = locale === 'zh'
+  ? {
+      title: '服务器可以放在哪里',
+      count: `${vpnCountryCount} 个国家和地区，${vpnPlaceCount} 个地点可选。`,
+      notes: [
+        '你选的是服务器的位置，固定出口 IP 也就在那里。它和员工人在哪里是两回事。',
+        '开通前，我们会和你确认这个地区当时能不能开、是不是同一个价格。',
+        '中国大陆没有服务器地点，从中国大陆跨境连接我们也不承诺。',
+      ],
+    }
+  : {
+      title: 'Where your server can be',
+      count: `${vpnPlaceCount} locations in ${vpnCountryCount} countries and regions.`,
+      notes: [
+        'You are choosing where the server is, and that is also where your fixed outbound IP is. It is separate from where your staff are.',
+        'Before setup, we confirm with you whether that location is available at the time and whether the price is the same.',
+        'There is no server location in mainland China, and we do not promise cross-border connections from there.',
+      ],
+    };
+---
+<section id="regions">
+  <h2>{copy.title}</h2>
+  <p class="count">{copy.count}</p>
+  <div class="regions">
+    {vpnRegions.map(region => (
+      <div class="region">
+        <h3>{region.name[locale]}</h3>
+        <ul>
+          {region.places.map(({ country, city }) => (
+            <li><strong>{country[locale]}</strong>{city && <> <span>{city[locale]}</span></>}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <ul class="notes">{copy.notes.map(note => <li>{note}</li>)}</ul>
+</section>
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); scroll-margin-top: 11rem; }
+  h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
+  h3 { font-size: var(--fs-body-lg); line-height: var(--lh-snug); }
+  .count { font-size: var(--fs-body-lg); color: var(--text-primary); }
+  .region { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); border-top: 1px solid var(--border-strong); }
+  .region:last-child { border-bottom: 1px solid var(--border-strong); }
+  .region ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .region strong { color: var(--text-primary); font-weight: var(--fw-semibold); }
+  .region li span { display: inline-block; color: var(--text-secondary); }
+  .notes { display: grid; gap: var(--space-1); max-width: 80rem; margin: 0; padding-left: 1.25em; list-style: disc; color: var(--text-secondary); }
+  .notes li::marker { color: var(--brand-primary); }
+  @media (max-width: 900px) {
+    .region { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+    .region ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

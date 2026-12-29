@@ -6,6 +6,7 @@ import DedicatedMac from '../enterprise/DedicatedMac.astro';
 import MacRates from '../enterprise/MacRates.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
 import Prices from '../enterprise/Prices.astro';
+import VpnRegions from '../enterprise/VpnRegions.astro';
 import MacDemo from '../demo/MacDemo';
 import VpnDemo from '../demo/VpnDemo';
 import '../enterprise/diagram.css';
@@ -74,6 +75,8 @@ const schema = [
       </div>
       {offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={service?.apply.offering ?? 'dedicated-vpn'} />}
     </header>
+
+    {offer === 'dedicated-vpn' && <VpnRegions locale={locale} />}
 
     {offer === 'cloud-mac' && pricing && (
       <section id="pricing">

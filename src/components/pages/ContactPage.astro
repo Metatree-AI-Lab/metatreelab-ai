@@ -4,6 +4,7 @@ import PageHero from '../ui/PageHero.astro';
 import { siteConfig, type Locale } from '../../config/site';
 import { applyLabel, applyNote } from '../../data/apply';
 import { dedicatedMacs } from '../../data/dedicated-macs';
+import { placeName, vpnRegions } from '../../data/vpn-regions';
 import { buildContactPage, buildLocalBusiness } from '../../lib/schema';
 
 interface Props {
@@ -144,6 +145,7 @@ const contactSchema = [
       const isPersonal = offering?.id === 'basic-vpn';
       const wantedMac = document.getElementById('wanted-mac') as HTMLSelectElement;
       const isDedicatedMac = offering?.id === 'remote-mac' && params.get('model') === australianMac.id;
+      const serverRegion = document.getElementById('server-region') as HTMLSelectElement;
       if (offering) {
         const applyFor = isDedicatedMac ? australianMac : offering;
         const request = lang === 'zh'
@@ -178,6 +180,8 @@ const contactSchema = [
           document.getElementById('team-seats-field')!.hidden = seats.disabled;
           wantedMac.disabled = !(active && isDedicatedMac);
           document.getElementById('wanted-mac-field')!.hidden = wantedMac.disabled;
+          serverRegion.disabled = !(active && offering?.id === 'dedicated-vpn');
+          document.getElementById('server-region-field')!.hidden = serverRegion.disabled;
           if (active && !brief.value) brief.value = prefix;
           if (!active && brief.value === prefix) brief.value = '';
         }
@@ -206,6 +210,7 @@ const contactSchema = [
           description: [
             ...(seats.disabled ? [] : [`${lang === 'zh' ? '使用人数' : 'Employees'}: ${seats.valueAsNumber}`]),
             ...(wantedMac.disabled ? [] : [`${lang === 'zh' ? '想要的 Mac' : 'Wanted Mac'}: ${wantedMac.value}`]),
+            ...(serverRegion.disabled ? [] : [`${lang === 'zh' ? '服务器地区' : 'Server location'}: ${serverRegion.value}`]),
             brief.value,
           ].join('\n'),
         };
@@ -295,6 +300,18 @@ const contactSchema = [
               <select id="wanted-mac" disabled class="field__input">
                 {dedicatedMacs.map(mac => <option>{mac.name}</option>)}
                 <option>{locale === 'zh' ? '还没想好' : 'Not sure yet'}</option>
+              </select>
+            </div>
+
+            <div class="field" id="server-region-field" hidden>
+              <label for="server-region" class="field__label">{locale === 'zh' ? '服务器地区' : 'Server location'}</label>
+              <select id="server-region" disabled class="field__input">
+                <option>{locale === 'zh' ? '还没想好' : 'Not sure yet'}</option>
+                {vpnRegions.map(region => (
+                  <optgroup label={region.name[locale]}>
+                    {region.places.map(place => <option>{placeName(place, locale)}</option>)}
+                  </optgroup>
+                ))}
               </select>
             </div>
 

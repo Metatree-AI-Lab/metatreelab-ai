@@ -2,6 +2,7 @@
 import { localizedHref, type Locale } from '../../config/site';
 import { dedicatedMacs } from '../../data/dedicated-macs';
 import { offers, type OfferId } from '../../data/offers';
+import { vpnCountries } from '../../data/vpn-regions';
 import Prices from './Prices.astro';
 interface Props {
   locale: Locale;
@@ -18,18 +19,19 @@ const all = shown.length === offers.length;
 ---
 <div class:list={['cards', all && 'cards--all']}>
   {shown.map(offer => (
-    <a class="card" id={anchor(offer.id)} href={localizedHref(offer.path, locale)}>
+    <div class="card" id={anchor(offer.id)}>
       {offer.id === 'dedicated-mac' && (
         <div class="photos">
           {dedicatedMacs.map(mac => <img src={mac.photo} alt={mac.name} width="960" height="720" loading="lazy" decoding="async" />)}
         </div>
       )}
-      <h3>{offer.title[locale]}</h3>
+      <h3><a class="open" href={localizedHref(offer.path, locale)}>{offer.title[locale]}</a></h3>
       <p>{offer.line[locale]}</p>
       {(details || (all && offer.id === 'cloud-mac')) && <ul>{offer.includes[locale].map(item => <li>{item}</li>)}</ul>}
+      {details && offer.id === 'dedicated-vpn' && <a class="places" href={`${localizedHref(offer.path, locale)}#regions`}>{vpnCountries[locale]} →</a>}
       <p class="price"><strong><Prices text={offer.price[locale]} /></strong><span><Prices text={offer.per[locale]} /></span></p>
-      <span class="more">{locale === 'zh' ? '看详情' : 'See details'} →</span>
-    </a>
+      <span class="more" aria-hidden="true">{locale === 'zh' ? '看详情' : 'See details'} →</span>
+    </div>
   ))}
 </div>
 <style>
@@ -37,9 +39,16 @@ const all = shown.length === offers.length;
   .cards--all { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .cards--all .card { grid-column: span 2; }
   .cards--all .card:nth-child(n + 4) { grid-column: span 3; }
-  .card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); scroll-margin-top: 11rem; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
-  .card:hover { border-color: var(--brand-primary); color: var(--text-primary); }
-  .card:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+  .card { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); scroll-margin-top: 11rem; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
+  .card:hover { border-color: var(--brand-primary); }
+  /* The title link covers the card, and the link to the locations sits above it. */
+  .open, .open:hover { color: inherit; }
+  .open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+  .open:focus-visible { outline: none; }
+  .open:focus-visible::after { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+  .places { position: relative; z-index: 1; justify-self: start; align-self: flex-start; padding-block: var(--space-1); color: var(--brand-accent); font-weight: var(--fw-semibold); }
+  .places:hover { text-decoration: underline; }
+  .places:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
   .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: var(--space-2); }
   .photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
   h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
