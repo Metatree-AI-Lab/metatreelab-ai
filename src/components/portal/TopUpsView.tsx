@@ -25,6 +25,8 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
   const providers = ledger.topUp?.providers?.length ? ledger.topUp.providers : ['stripe' as const];
   const [chosen, setChosen] = useState<Provider>();
   const provider = chosen && providers.includes(chosen) ? chosen : providers[0];
+  // Followed and no longer in the address: it is settled, so it must not be paid again.
+  const settled = !!payment && following?.id === payment.id && paid !== payment.id;
   const rows = ledger.entries.filter(entry => !isSpending(entry));
   const noRefund = t('没用完的余额不退，只能继续使用。法律另有规定的除外。', 'Unused balance is not refunded and can only be used for our services, except where the law requires otherwise.');
   const oldest = ledger.entries.at(-1);
@@ -84,7 +86,7 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
             <button className="mp-button mp-main" disabled={tools.busy}>{t('下一步', 'Continue')}</button>
             {provider === 'airwallex' && <p className="mp-small">{t('付款页会在新标签页打开，付完回到这里看到账结果。', 'The payment page opens in a new tab. Come back here afterwards to see when the money arrives.')}</p>}
           </form>
-          {payment && <p role="status"><a className="mp-link" href={payment.url} {...(payment.provider === 'airwallex' ? { target: '_blank', rel: 'noopener', onClick: () => tools.go({ view: 'topups', paid: payment.id, via: 'airwallex' }, true) } : {})}>{t(`去付款 ${money(payment.cents)}`, `Pay ${money(payment.cents)}`)} →</a><br />{noRefund}<br />{t('付款确认后余额才会增加，可能要等一会儿再刷新。', 'Your balance goes up once the payment is confirmed. You may need to wait a moment and refresh.')}</p>}
+          {payment && !settled && <p role="status"><a className="mp-link" href={payment.url} {...(payment.provider === 'airwallex' ? { target: '_blank', rel: 'noopener', onClick: () => tools.go({ view: 'topups', paid: payment.id, via: 'airwallex' }, true) } : {})}>{t(`去付款 ${money(payment.cents)}`, `Pay ${money(payment.cents)}`)} →</a><br />{noRefund}<br />{t('付款确认后余额才会增加，可能要等一会儿再刷新。', 'Your balance goes up once the payment is confirmed. You may need to wait a moment and refresh.')}</p>}
         </> : <>
           <p>{t('告诉我们要充多少，我们把付款方式发给你，到账后加进余额。', 'Tell us how much you want to add. We will send you the payment details and add it to your balance once it arrives.')}</p>
           <p>{noRefund}</p>
