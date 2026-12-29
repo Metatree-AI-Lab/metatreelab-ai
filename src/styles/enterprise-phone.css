@@ -49,6 +49,8 @@
   .phonebar strong { color: var(--text-primary); font-size: 19px; font-variant-numeric: tabular-nums; }
   .phonebar p > span { overflow: hidden; color: var(--text-secondary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 
+  html.phone-app #plans .plan .btn-primary { width: 100%; justify-content: center; }
+
   /* Header and footer of the site, on these pages only. */
   html.phone-app .nav :is(.nav__locale, .nav__login) { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
   html.phone-app .nav__burger { min-width: 44px; min-height: 44px; }

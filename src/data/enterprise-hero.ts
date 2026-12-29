@@ -56,12 +56,12 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
   'basic-vpn': {
     zh: {
       h1: '个人 VPN：一个人，一个账号',
-      lead: '只有你自己用，不用填公司名。手机和电脑连上就能用。',
+      lead: '只有你自己用，不用填公司名。只连一个国家，选轻量版更省。',
       facts: { saves: '不用填公司资料，也不用管席位。', ready: '注册、充值，点“开通”，马上能用。', runs: '你自己，登录后台就能管。' },
     },
     en: {
-      h1: 'Individual VPN: one person, one account',
-      lead: 'Just for you, with no company name needed. Connect from your phone or computer.',
+      h1: 'Personal VPN: one person, one account',
+      lead: 'Just for you, with no company name needed. If you only use one country, Light costs less.',
       facts: { saves: 'No company details to fill in and no seats to manage.', ready: 'Sign up, top up and open it. It works right away.', runs: 'You do, from your own client portal.' },
     },
   },
