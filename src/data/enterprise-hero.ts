@@ -57,12 +57,12 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
     zh: {
       h1: '个人 VPN：一个人，一个账号',
       lead: '只有你自己用，不用填公司名。手机和电脑连上就能用。',
-      facts: { saves: '不用填公司资料，也不用管席位。', ready: '注册、充值，点“开通”，马上能用。', runs: '你自己。想换国家，自己随时换。' },
+      facts: { saves: '不用填公司资料，也不用管席位。', ready: '注册、充值，点“开通”，马上能用。', runs: '你自己，登录后台就能管。' },
     },
     en: {
       h1: 'Individual VPN: one person, one account',
       lead: 'Just for you, with no company name needed. Connect from your phone or computer.',
-      facts: { saves: 'No company details to fill in and no seats to manage.', ready: 'Sign up, top up and open it. It works right away.', runs: 'You do. Switch country whenever you like.' },
+      facts: { saves: 'No company details to fill in and no seats to manage.', ready: 'Sign up, top up and open it. It works right away.', runs: 'You do, from your own client portal.' },
     },
   },
   'team-vpn': {
@@ -100,19 +100,19 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
   'cloud-mac': {
     zh: {
       h1: '云端 Mac：不用买 Mac，也能做 iPhone App',
-      lead: '按小时租一台真正的苹果电脑，开发同事远程连上，就能写代码、测试、打包。',
+      lead: '短租一台真正的苹果电脑，开发同事远程连上，就能写代码、测试、打包。',
       facts: {
-        saves: '偶尔发一版，不用专门买一台 Mac。没用完的小时数留着下次用。',
-        ready: whenOpen('买好小时数就能开机，机器准备好就能连。', '先提交申请，不收钱。确认有机器、谈好总价，再付款开通。'),
+        saves: '偶尔发一版，不用专门买一台 Mac。没用完的时间留着下次用。',
+        ready: whenOpen('买好时间就能开机，机器准备好就能连。', '先提交申请，不收钱。确认有机器、谈好总价，再付款开通。'),
         runs: '机器由我们准备，哪些人能用由你们定。',
       },
     },
     en: {
       h1: 'Cloud Mac: build iPhone apps without buying a Mac',
-      lead: 'Rent a real Apple computer by the hour. Your developers connect remotely to write code, test and package the app.',
+      lead: 'Rent a real Apple computer for as long as you need it. Your developers connect remotely to write code, test and package the app.',
       facts: {
-        saves: 'No Mac to buy for the odd release. Unused hours stay for next time.',
-        ready: whenOpen('Buy hours, start the Mac, and connect once it is ready.', 'Apply first, free of charge. You pay after we confirm a Mac is available and agree the total.'),
+        saves: 'No Mac to buy for the odd release. Unused time stays for next time.',
+        ready: whenOpen('Buy time, start the Mac, and connect once it is ready.', 'Apply first, free of charge. You pay after we confirm a Mac is available and agree the total.'),
         runs: 'We prepare the machine, and you decide who can use it.',
       },
     },
