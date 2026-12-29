@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'reac
 import { invitationRefused, origin, PASSWORD_MIN, passwordProblem, passwordRefused, type Refusal } from './account';
 import { legalVersions } from './actions';
 import { ApiError, client } from './api';
+import { Field, FormNote, PasswordInput } from './AuthShell';
 import Consent from './Consent';
 import { errorText } from './errors';
 import { Page } from './PasswordViews';
@@ -19,7 +20,6 @@ export default function InviteView({ api, token, done, signIn }: { api: string; 
   const [failed, setFailed] = useState('');
   const [form, setForm] = useState({ name: '', password: '' });
   const [agreed, setAgreed] = useState(false);
-  const [visible, setVisible] = useState(false);
   const [problem, setProblem] = useState<{ field?: Field; text: string }>();
   const [busy, setBusy] = useState(false);
   const inputs = useRef<HTMLDivElement>(null);
@@ -74,20 +74,19 @@ export default function InviteView({ api, token, done, signIn }: { api: string; 
     </main>
   );
   const field = (name: 'name' | 'password') => ({
-    name, required: true, value: form[name], 'aria-invalid': problem?.field === name || undefined, 'aria-describedby': problem?.field === name ? 'mp-problem' : undefined,
+    name, required: true, value: form[name],
     onChange: (event: { target: { value: string } }) => { setForm({ ...form, [name]: event.target.value }); setProblem(undefined); },
   });
   return (
     <Page title={t(`加入 ${invitation.businessName}`, `Join ${invitation.businessName}`)} onSubmit={submit}>
       <div ref={inputs} className="mp-fields">
         <p>{t('设置姓名和密码后，你就是企业管理员，可以充值、开通服务和添加员工。', 'Set your name and password. You will be the administrator, who can top up, open services and add employees.')}</p>
-        <label>{t('登录邮箱', 'Sign-in email')}<input type="email" value={invitation.email ?? ''} autoComplete="username" readOnly /></label>
-        <label>{t('你的姓名', 'Your name')}<input {...field('name')} autoComplete="name" /></label>
-        <label>{t(`密码（至少 ${PASSWORD_MIN} 位）`, `Password (at least ${PASSWORD_MIN} characters)`)}<input type={visible ? 'text' : 'password'} {...field('password')} autoComplete="new-password" /></label>
-        <label className="mp-check"><input type="checkbox" checked={visible} onChange={event => setVisible(event.target.checked)} /><span>{t('显示密码', 'Show password')}</span></label>
+        <Field label={t('登录邮箱', 'Sign-in email')}>{props => <input {...props} type="email" value={invitation.email ?? ''} autoComplete="username" readOnly />}</Field>
+        <Field label={t('你的姓名', 'Your name')} error={problem?.field === 'name' ? problem.text : undefined}>{props => <input {...props} {...field('name')} autoComplete="name" placeholder={t('怎么称呼你', 'Full name')} />}</Field>
+        <Field label={t('密码', 'Password')} error={problem?.field === 'password' ? problem.text : undefined}>{props => <PasswordInput {...props} {...field('password')} autoComplete="new-password" placeholder={t(`至少 ${PASSWORD_MIN} 位`, `At least ${PASSWORD_MIN} characters`)} />}</Field>
         <Consent name="terms" checked={agreed} invalid={problem?.field === 'terms'} onChange={next => { setAgreed(next); setProblem(undefined); }} />
       </div>
-      <p role="alert" id="mp-problem" className="mp-error">{problem?.text}</p>
+      <FormNote>{problem && (!problem.field || problem.field === 'terms') && problem.text}</FormNote>
       <button className="mp-button mp-main" disabled={busy}>{busy ? t('正在建立账号…', 'Creating…') : t('接受邀请', 'Accept invitation')}</button>
       {toSignIn}
     </Page>

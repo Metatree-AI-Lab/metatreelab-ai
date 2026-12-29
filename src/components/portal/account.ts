@@ -45,14 +45,18 @@ export const emailProblem = (email: string, t: T): Problem | undefined =>
   !email.trim() ? { field: 'email', text: t('请填写邮箱。', 'Enter your email address.') }
     : !validEmail(email) ? { field: 'email', text: t('邮箱格式不对，请检查。', 'This email address is not valid.') } : undefined;
 
+export const codeProblem = (code: string, t: T): Problem | undefined =>
+  new RegExp(`^\\d{${CODE_LENGTH}}$`).test(code) ? undefined
+    : { field: 'code', text: t(`请填写邮件里的 ${CODE_LENGTH} 位验证码。`, `Enter the ${CODE_LENGTH}-digit code from the email.`) };
+
 /** The first thing to correct, in the order of the form. */
 export function registrationProblem(form: Registration, t: T): Problem | undefined {
   if (!form.personal && !form.company.trim()) return { field: 'company', text: t('请填写公司名称。', 'Enter your company name.') };
   if (!form.name.trim()) return { field: 'name', text: t('请填写你的姓名。', 'Enter your name.') };
   const email = emailProblem(form.email, t);
   if (email) return email;
-  if (!new RegExp(`^\\d{${CODE_LENGTH}}$`).test(form.code))
-    return { field: 'code', text: t(`请填写邮件里的 ${CODE_LENGTH} 位验证码。`, `Enter the ${CODE_LENGTH}-digit code from the email.`) };
+  const code = codeProblem(form.code, t);
+  if (code) return code;
   if (form.password.length < PASSWORD_MIN) return { field: 'password', text: tooShort(t) };
 }
 

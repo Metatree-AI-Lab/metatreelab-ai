@@ -4,13 +4,14 @@ import type { AiOverview } from './ai';
 import { AiSeatsView, AiView, UsageView } from './AiViews';
 import { ApiError, client, fetchFile, notOpen, streamer, type AdminPlan, type Billing, type BalancePage, type Macs, type MemberPlan, type Person, type PlanId, type Request, type Booking, type MacAccess, type MacRun, type MacStatus, type Me, type Stream } from './api';
 import { withConsent } from './actions';
-import { endedBy, endedText, origin, refusedText, type Ended } from './account';
+import { emailProblem, endedBy, endedText, origin, refusedText, type Ended } from './account';
 import { Ledger } from './ledger';
 import { clearSession, readSession, saveSession, type Session } from './session';
 import { errorText } from './errors';
 import { planIds } from './text';
 import { Lang, useConfirm, useLang } from './ui';
 import type { Admin, Go, Tools } from './types';
+import { AuthShell, Field, FormNote, Other, PasswordInput } from './AuthShell';
 import BasicView from './BasicView';
 import BillingView from './BillingView';
 import { saveFile } from './billing';
@@ -114,24 +115,24 @@ function Portal({ api }: { api: string }) {
   const open = (view: string) => { end(null); go({ view }); };
   const toSignIn = () => { end(null); go({}); };
   if (page === 'invite') return (
-    <Shell query={query} token={token}>
+    <Shell auth query={query} token={token}>
       <InviteView api={api} token={token} signIn={toSignIn} done={next => { go({ view: 'topups', new: '1' }, true); begin(next); }} />
     </Shell>
   );
   if (page === 'set') return (
-    <Shell query={query} token={token}>
+    <Shell auth query={query} token={token}>
       <SetView api={api} token={token} done={() => { go({}, true); end('reset'); }} forgot={() => open('forgot-password')} />
     </Shell>
   );
   if (!session) return (
-    <Shell query={query}>
+    <Shell auth query={query}>
       {page === 'register' ? <RegisterView api={api} done={registered} signIn={toSignIn} />
         : page === 'forgot' ? <ForgotView api={api} signIn={toSignIn} />
         : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
     </Shell>
   );
   return (
-    <Shell query={query} action={<>
+    <Shell auth={page === 'password'} query={query} action={<>
       {page === 'portal' && <button type="button" className="mp-link" onClick={() => go({ view: 'password' })}>{t('修改密码', 'Password')}</button>}
       <button type="button" className="mp-link" onClick={() => { end(null); go({}, true); }}>{t('退出登录', 'Sign out')}</button>
     </>}>
@@ -142,13 +143,14 @@ function Portal({ api }: { api: string }) {
   );
 }
 
-function Shell({ query, token, action, children }: { query: URLSearchParams; token?: string; action?: ReactNode; children: ReactNode }) {
+function Shell({ auth, query, token, action, children }: { auth?: boolean; query: URLSearchParams; token?: string; action?: ReactNode; children: ReactNode }) {
   const { lang, t } = useLang();
   const other = lang === 'zh' ? 'en' : 'zh';
   // The other language opens as a new page, so it needs the token again.
   const next = new URLSearchParams(query);
   if (token) next.set('token', token);
-  const search = next.size ? '?' + next : '';
+  const switchHref = localizedHref('/services/enterprise/portal/', other) + (next.size ? '?' + next : '');
+  if (auth) return <AuthShell switchHref={switchHref} action={action}>{children}</AuthShell>;
   return (
     <div className="mp">
       <header className="mp-top">
@@ -156,7 +158,7 @@ function Shell({ query, token, action, children }: { query: URLSearchParams; tok
           <img src="/logo.png" alt="Metatree AI Lab" width="300" height="97" />
         </a>
         <span className="mp-name">{t('企业门户', 'Business portal')}</span>
-        <a className="mp-link" href={localizedHref('/services/enterprise/portal/', other) + search} lang={other}>{other === 'zh' ? '中文' : 'English'}</a>
+        <a className="mp-link" href={switchHref} lang={other}>{other === 'zh' ? '中文' : 'English'}</a>
         {action}
       </header>
       {children}
@@ -168,11 +170,21 @@ function Login({ api, ended, done, open }: { api: string; ended: Ended; done: (s
   const { lang, t } = useLang();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(() => endedText(ended, t));
+  const [wrong, setWrong] = useState<{ field: 'email' | 'password'; text: string }>();
+  const good = ended === 'registered' || ended === 'reset' || ended === 'changed';
+  const [news, setNews] = useState(good);
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const target = event.currentTarget;
+    const form = new FormData(target);
+    const email = emailProblem(String(form.get('email')), t);
+    const missing = email ? { field: 'email' as const, text: email.text }
+      : form.get('password') ? undefined : { field: 'password' as const, text: t('请填写密码。', 'Enter your password.') };
+    setWrong(missing);
+    if (missing) { target.querySelector<HTMLElement>(`[name="${missing.field}"]`)?.focus(); return; }
     setBusy(true);
     setMessage(undefined);
+    setNews(false);
     try {
       done(await signIn(api, lang, form.get('email'), form.get('password')));
     } catch (problem) {
@@ -182,17 +194,25 @@ function Login({ api, ended, done, open }: { api: string; ended: Ended; done: (s
       setBusy(false);
     }
   }
+  const error = (field: 'email' | 'password') => (wrong?.field === field ? wrong.text : undefined);
+  const typed = () => setWrong(undefined);
   return (
     <main className="mp-login">
-      <form className="mp-card" onSubmit={submit}>
-        <h1>{t('登录企业门户', 'Sign in to your business portal')}</h1>
-        <p>{t('用你在这里注册的账号，或公司给你的账号登录。', 'Use the account you created here, or the one your company gave you.')}</p>
-        <label>{t('邮箱', 'Email')}<input type="email" name="email" autoComplete="username" required /></label>
-        <label>{t('密码', 'Password')}<input type="password" name="password" autoComplete="current-password" required /></label>
-        <p role="alert" className={ended === 'registered' || ended === 'reset' || ended === 'changed' ? undefined : 'mp-error'}>{message?.text}{message?.contact && <> <a className="mp-link" href="mailto:hello@metatreelab.ai">hello@metatreelab.ai</a></>}</p>
+      <form className="mp-card" onSubmit={submit} noValidate>
+        <header className="mp-auth-head">
+          <h1>{t('登录', 'Sign in')}</h1>
+          <p>{t('用你注册的账号，或公司给你的账号。', 'Use the account you created, or the one your company gave you.')}</p>
+        </header>
+        <Field label={t('邮箱', 'Email')} error={error('email')}>
+          {props => <input {...props} type="email" name="email" autoComplete="username" placeholder="name@company.com" required onChange={typed} />}
+        </Field>
+        <Field label={t('密码', 'Password')} error={error('password')}
+          aside={<button type="button" className="mp-link" onClick={() => open('forgot-password')}>{t('忘记密码？', 'Forgot password?')}</button>}>
+          {props => <PasswordInput {...props} name="password" autoComplete="current-password" placeholder={t('输入密码', 'Enter your password')} required onChange={typed} />}
+        </Field>
+        <FormNote good={news}>{message && <>{message.text}{message.contact && <> <a className="mp-link" href="mailto:hello@metatreelab.ai">hello@metatreelab.ai</a></>}</>}</FormNote>
         <button className="mp-button mp-main" disabled={busy}>{busy ? t('正在登录…', 'Signing in…') : t('登录', 'Sign in')}</button>
-        <button type="button" className="mp-link" onClick={() => open('forgot-password')}>{t('忘记密码？', 'Forgot your password?')}</button>
-        <button type="button" className="mp-link" onClick={() => open('register')}>{t('还没有账号？注册', 'No account yet? Create one')} →</button>
+        <Other text={t('还没有账号？', 'No account yet?')} action={t('注册新账号', 'Create an account')} onClick={() => open('register')} />
       </form>
     </main>
   );
