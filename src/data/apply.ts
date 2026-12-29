@@ -7,6 +7,11 @@ export const selfService = SELF_SERVICE_PATH !== '';
 /** The first value once customers can serve themselves, the second while they can only apply. */
 export const whenOpen = <T>(open: T, apply: T): T => (selfService ? open : apply);
 
+/** Customers open these in the portal themselves, whatever SELF_SERVICE_PATH says. */
+export const sharedVpn = (offering?: string) => offering === 'team-vpn' || offering === 'basic-vpn';
+
+export const sharedNote = { zh: '注册、充值，点“开通”马上就能用，不用等人处理。', en: 'Sign up, top up and open it yourself. It works right away.' };
+
 export const applyLabel = { zh: '提交申请', en: 'Apply' };
 export const applyNote = { zh: '提交后我们联系你确认并开通。', en: 'After you apply, we contact you to confirm the details and set it up.' };
 
@@ -14,12 +19,15 @@ export const applyNote = { zh: '提交后我们联系你确认并开通。', en:
 export function startLink(lang: Locale, offering?: Offering, model?: string, hours?: number) {
   // Bought in the portal by the customer, whatever SELF_SERVICE_PATH says.
   if (offering === 'ai-membership') return { href: `${localizedHref('/services/enterprise/portal/', lang)}?view=register`, label: lang === 'zh' ? '注册开通' : 'Sign up', note: lang === 'zh' ? '注册后充值，在后台自己开通。' : 'Top up after you sign up, then start it yourself in the portal.' };
+  // The shared VPN opens as soon as the balance covers it.
+  if (sharedVpn(offering)) return { href: `${localizedHref('/services/enterprise/portal/', lang)}?view=register&plan=${offering}`, label: lang === 'zh' ? '直接开通' : 'Get started', note: sharedNote[lang] };
   const query = new URLSearchParams({ service: 'enterprise-services' });
   if (offering) query.set('offering', offering);
   if (model) query.set('model', model);
   if (hours) query.set('hours', String(hours));
-  // Personal accounts and the monthly Mac are always set up by us.
-  const open = selfService && offering !== undefined && offering !== 'basic-vpn' && model !== australianMac.id;
+  if (offering === 'dedicated-vpn') return { href: `${localizedHref('/contact/', lang)}?${query}#contact-form`, label: lang === 'zh' ? '先联系客服' : 'Contact us first', note: lang === 'zh' ? '独立服务器由客服确认地区后为你开通。' : 'We confirm the location with you, then set up your server.' };
+  // The monthly Mac is always set up by us.
+  const open = selfService && offering !== undefined && model !== australianMac.id;
   if (!open) return { href: `${localizedHref('/contact/', lang)}?${query}#contact-form`, label: applyLabel[lang], note: applyNote[lang] };
   const buy = offering === 'remote-mac';
   return { href: `${localizedHref(SELF_SERVICE_PATH, lang)}?${query}`, label: lang === 'zh' ? (buy ? '购买小时数' : '开通') : buy ? 'Buy hours' : 'Get started', note: '' };

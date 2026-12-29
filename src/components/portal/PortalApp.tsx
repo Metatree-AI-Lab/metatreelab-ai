@@ -8,7 +8,7 @@ import { emailProblem, endedBy, endedText, origin, refusedText, type Ended } fro
 import { Ledger } from './ledger';
 import { clearSession, readSession, saveSession, type Session } from './session';
 import { errorText } from './errors';
-import { money, planIds } from './text';
+import { allPlans, money, planIds } from './text';
 import { Lang, useConfirm, useLang } from './ui';
 import type { Admin, Go, Tools } from './types';
 import { AuthShell, Field, FormNote, Other, PasswordInput } from './AuthShell';
@@ -60,8 +60,8 @@ type View = keyof typeof views;
 /** One line under the title: what the page is for. */
 const about: Partial<Record<string, { zh: string; en: string }>> = {
   overview: { zh: '余额、要处理的事和正在用的服务', en: 'Your balance, what needs doing and the services in use' },
-  vpn: { zh: '开通套餐、获取配置和续费', en: 'Open a plan, get your configuration and renew' },
-  speed: { zh: '看看现在连各个地区有多快', en: 'See how fast each location is right now' },
+  vpn: { zh: '选国家、开通、连接', en: 'Choose a country, open and connect' },
+  speed: { zh: '看你到每个国家的 VPN 有多快，帮你选国家', en: 'See how fast the VPN in each country is for you, and pick one' },
   'ai-seats': { zh: '买席位，分给员工，设每月上限', en: 'Buy seats, hand them out and set monthly limits' },
   macs: { zh: '小时数、开机连接和使用记录', en: 'Hours, starting and connecting, and past sessions' },
   staff: { zh: '新建账号，分配和收回席位', en: 'Create accounts, assign seats and take them back' },
@@ -131,15 +131,18 @@ function Portal({ api }: { api: string }) {
     if (titles[page]) document.title = titles[page] + ' — ' + t('企业门户', 'Business portal');
   }, [page, lang]);
 
+  // Someone who came to open a plan is led back to it after signing in or topping up.
+  const plan = allPlans.find(id => id === query.get('plan'));
+  const wanted: Record<string, string> = plan ? { plan } : {};
   // A new company has nothing to use until it tops up, so that page comes first.
   async function registered(email: string, password: string) {
     const next = await signIn(api, lang, email, password).catch(() => null);
-    go({ view: 'topups', new: '1' }, true);
+    go(plan ? { view: 'vpn', plan } : { view: 'topups', new: '1' }, true);
     if (next) begin(next);
     else end('registered');
   }
-  const open = (view: string) => { end(null); go({ view }); };
-  const toSignIn = () => { end(null); go({}); };
+  const open = (view: string) => { end(null); go({ view, ...wanted }); };
+  const toSignIn = () => { end(null); go(wanted); };
   if (page === 'invite') return (
     <Shell query={query} token={token}>
       <InviteView api={api} token={token} signIn={toSignIn} done={next => { go({ view: 'topups', new: '1' }, true); begin(next); }} />
@@ -152,7 +155,7 @@ function Portal({ api }: { api: string }) {
   );
   if (!session) return (
     <Shell query={query}>
-      {page === 'register' ? <RegisterView api={api} done={registered} signIn={toSignIn} />
+      {page === 'register' ? <RegisterView api={api} personal={plan === 'basic-vpn'} done={registered} signIn={toSignIn} />
         : page === 'forgot' ? <ForgotView api={api} signIn={toSignIn} />
         : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
     </Shell>
@@ -444,7 +447,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
   if ('member' in data) return framed([{ items: [...memberViews.map(([id, name]) => ({ id, name })), last] }], memberView,
     memberView === 'ai' ? <AiView ai={data.ai} tools={tools} />
       : memberView === 'usage' ? <UsageView own company={data.company} tools={tools} />
-      : memberView === 'speed' ? <SpeedView api={api} tools={tools} />
+      : memberView === 'speed' ? <SpeedView tools={tools} />
       : <MemberView plans={data.member} macs={data.macs} tools={tools} />);
   const shown = (id: View) => has(id) && (id !== 'billing' || data.admin.billing) && (id !== 'staff' || !data.admin.personal);
   const menu = groups.map((group): MenuGroup => ({ name: group[lang], items: group.ids.flatMap(id => id === 'settings' ? [last] : shown(id as View) ? [{ id, name: views[id as View][lang] }] : []) }));

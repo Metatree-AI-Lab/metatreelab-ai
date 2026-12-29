@@ -1,6 +1,6 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import type { Locale } from '../../config/site';
-import { selfService, startLink } from '../../data/apply';
+import { startLink } from '../../data/apply';
 import { dedicatedPrice, dedicatedQuote, enterpriseServices, sharedTotal, sharedVpnQuote } from '../../data/enterprise';
 import { planName } from './text';
 import type { Person, PlanId, Seat } from './types';
@@ -74,8 +74,7 @@ function Demo({ plan, restart }: { plan: PlanId; restart: () => void }) {
   const guide: [string, string][] = [
     team ? [t('先定几个人用', 'How many people?'), t('几个人用就买几个席位。这里不收钱，也不会提交申请。', 'One seat for each person. Nothing is charged here, and no application is sent.')]
       : [t('先看包含什么', 'See what is included'), t('一台独享服务器一个价，不按人头算。这里不收钱，也不会提交申请。', 'One price for one private server, however many of its seats you fill. Nothing is charged here, and no application is sent.')],
-    [t('邀请第一位员工', 'Invite your first employee'), t('邮箱已经填好，点“邀请”就行。', 'The email address is filled in, so just press Invite.')
-      + (selfService ? '' : t('这个后台还没开放自助使用，先看席位怎么算。', ' You cannot use this desk yourself yet, so watch how the seats are counted.'))],
+    [t('邀请第一位员工', 'Invite your first employee'), t('邮箱已经填好，点“邀请”就行。', 'The email address is filled in, so just press Invite.')],
     [t(`等${waiting?.name} 接受`, `Waiting for ${waiting?.name}`), t('待接受的邀请也占一个席位。现在换到员工那边，接受邀请。', 'A pending invitation takes a seat too. Now switch sides and accept it as the employee.')],
     [t('有人离职，就停用账号', 'Someone leaves? Disable the account'), t('在表格里点“停用账号”，看看席位会怎样。', 'Press Disable account in the table and see what happens to the seat.')],
     [t(`${disabled?.name} 已停用，席位收回来了`, `${disabled?.name} is disabled and the seat is free`), t('对方不能再用 VPN，空出来的席位可以分给别人。', 'They can no longer use the VPN. The free seat can go to someone else.')],

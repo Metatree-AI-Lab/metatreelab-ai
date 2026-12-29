@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { prepayment } from '../../data/enterprise';
 import { legalVersions } from './actions';
 import type { Provider } from './api';
+import { dropPurchase, keptPurchase } from './purchase';
 import { isOpen } from './billing';
 import Consent from './Consent';
 import { isSpending } from './ledger';
@@ -9,7 +10,7 @@ import { errorText } from './errors';
 import { providerName, readOrder, saveOrder, type OpenOrder, type PaymentCheck } from './payment';
 import PaymentStatus from './PaymentStatus';
 import { describe } from './statement';
-import { contactHref, dateTime, money, signed } from './text';
+import { contactHref, dateTime, money, planName, signed } from './text';
 import type { Admin } from './types';
 import { Card, Table, useLang } from './ui';
 
@@ -28,8 +29,11 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
   const { lang, t } = useLang();
   // What was entered before going to the payment page, for when the customer comes back without paying.
   const [order] = useState(readOrder);
-  const [amount, setAmount] = useState(String(order ? order.cents / 100 : 100));
-  const [own, setOwn] = useState(!!order && !QUICK.includes(order.cents / 100));
+  const [purchase, setPurchase] = useState(keptPurchase);
+  const missing = purchase?.missingCents;
+  const first = missing ? Math.min(ledger.topUp?.max ?? missing, Math.max(ledger.topUp?.min ?? 0, missing)) : order ? order.cents : 10_000;
+  const [amount, setAmount] = useState(String(first / 100));
+  const [own, setOwn] = useState(!QUICK.includes(first / 100));
   const [opening, setOpening] = useState(false);
   const started = useRef(false);
   const stop = () => { started.current = false; setOpening(false); };
@@ -112,7 +116,12 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
     <div className="mp-grid">
       {following && <PaymentStatus key={following.id} id={following.id} provider={following.via} balanceCents={ledger.balanceCents} tools={tools}
         failed={() => setFollowing({ ...following, failed: true })} leave={() => setFollowing(null)} />}
-      {choosing && query.has('new') && ledger.balanceCents <= 0 && <Card wide title={t('账号已建好，先充值', 'Your account is ready. Top up first')}>
+      {choosing && purchase && <Card wide title={t(`正在开通${planName(purchase.plan, lang)}`, `Opening ${planName(purchase.plan, lang)}`)}>
+        <p>{missing ? t(`还差 ${money(missing)}，金额已经填好。到账后自动开通，不用再点。`, `${money(missing)} is still needed, and the amount is filled in. The plan opens by itself once the money arrives.`) : t('先选几个人用，再按差的金额充值。', 'Choose the number of people first, then top up what is missing.')}</p>
+        <div className="mp-actions-left"><button type="button" className={missing ? 'mp-link' : 'mp-button mp-main'} onClick={() => tools.go({ view: 'vpn', plan: purchase.plan })}>{missing ? t('← 回到 VPN', '← Back to the VPN') : t('去选人数', 'Choose the number') + ' →'}</button>
+        <button type="button" className="mp-link" onClick={() => { dropPurchase(); setPurchase(null); }}>{t('只充值，不开通', 'Only top up')}</button></div>
+      </Card>}
+      {choosing && query.has('new') && !purchase && ledger.balanceCents <= 0 && <Card wide title={t('账号已建好，先充值', 'Your account is ready. Top up first')}>
         <p>{t('VPN 和云端 Mac 都从余额里扣款。充值到账后，就可以开通套餐、购买小时数。', 'VPN and Cloud Mac are both paid from your balance. Once the money arrives, you can open a plan or buy hours.')}</p>
       </Card>}
       {choosing && <Card wide title={t('余额', 'Balance')}>
@@ -135,7 +144,7 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
                 <label className="mp-option"><input type="radio" name="quick" checked={own} onChange={() => { setOwn(true); setAmount(''); }} /><span>{t('其他金额', 'Other amount')}</span></label>
               </div>
               {own && <label className="mp-own">{t('金额（澳元）', 'Amount (AUD)')}
-                <input type="number" step="0.01" min={ledger.topUp.min / 100} max={ledger.topUp.max / 100} inputMode="decimal" required autoFocus={!order} value={amount} onChange={event => setAmount(event.target.value)} />
+                <input type="number" step="0.01" min={ledger.topUp.min / 100} max={ledger.topUp.max / 100} inputMode="decimal" required autoFocus={!order && !purchase} value={amount} onChange={event => setAmount(event.target.value)} />
               </label>}
               {seats > 0 && <p className="mp-small">{t(`大约够 ${seats} 个 VPN 席位用一个月。`, `Enough for about ${seats} VPN ${seats === 1 ? 'seat' : 'seats'} for a month.`)}</p>}
             </fieldset>
@@ -155,7 +164,7 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
           <a className="mp-button mp-main" href={contactHref(lang)}>{t('联系我们充值', 'Contact us to top up')}</a>
         </>}
       </Card>}
-      {billing?.bankTransfer && <Card wide title={t('银行转账', 'Bank transfer')}>
+      {billing?.bankTransfer && (!purchase || billing.requests.some(isOpen)) && <Card wide title={t('银行转账', 'Bank transfer')}>
         {billing.requests.some(isOpen) ? <>
           <p>{t('有付款单等你付款，收款账户和付款编号都在上面。', 'You have a payment request to pay. It shows the account and the reference to use.')}</p>
           <button type="button" className="mp-link" onClick={() => tools.go({ view: 'billing' })}>{t('查看付款单', 'View payment requests')} →</button>

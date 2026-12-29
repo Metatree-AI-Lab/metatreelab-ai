@@ -42,6 +42,9 @@ const vpnRegions: Record<string, { zh: string; en: string }> = {
   australia: { zh: '澳洲', en: 'Australia' }, singapore: { zh: '新加坡', en: 'Singapore' }, japan: { zh: '日本', en: 'Japan' }, korea: { zh: '韩国', en: 'South Korea' },
 };
 export const vpnRegion = (id: string, lang: Locale) => vpnRegions[id]?.[lang] ?? id;
+const vpnCities: Record<string, { zh: string; en: string }> = { australia: { zh: '悉尼', en: 'Sydney' }, japan: { zh: '东京', en: 'Tokyo' }, korea: { zh: '首尔', en: 'Seoul' } };
+/** Nothing for Singapore, which is its own city. */
+export const vpnCity = (country: string, lang: Locale) => vpnCities[country]?.[lang];
 export const contactHref = (lang: Locale, offering?: PlanId | 'remote-mac' | 'ai-membership') =>
   localizedHref('/contact/', lang) + '?service=enterprise-services' + (offering ? '&offering=' + offering : '') + '#contact-form';
 

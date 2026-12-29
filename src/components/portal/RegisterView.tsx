@@ -14,9 +14,9 @@ type Trouble = { field?: Problem['field'] | 'terms'; text: string };
 /** A new company with its first administrator, or one person: first the email address and its code, then the rest.
  * The server says whether it needs the code, and checks it together with everything else, so a wrong one leads back to the first step.
  * `done` signs in with what was entered. */
-export default function RegisterView({ api, done, signIn }: { api: string; done: (email: string, password: string) => Promise<void>; signIn: () => void }) {
+export default function RegisterView({ api, personal, done, signIn }: { api: string; personal: boolean; done: (email: string, password: string) => Promise<void>; signIn: () => void }) {
   const { lang, t } = useLang();
-  const [form, setForm] = useState<Registration>({ personal: false, company: '', size: sizes[0], name: '', title: '', phone: '', email: '', code: '', password: '' });
+  const [form, setForm] = useState<Registration>({ personal, company: '', size: sizes[0], name: '', title: '', phone: '', email: '', code: '', password: '' });
   const [problem, setProblem] = useState<Trouble>();
   const [busy, setBusy] = useState<'code' | 'register'>();
   const [sent, setSent] = useState('');

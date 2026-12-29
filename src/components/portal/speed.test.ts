@@ -1,60 +1,48 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cityName, fastest, latencyText, measure, speedText, type SpeedRow, type SpeedTicket } from './speed.ts';
+import { countryOf, latencyText, latencyTo, quickest } from './speed.ts';
 import { translate } from './text.ts';
 
-const ticket: SpeedTicket = { id: 'a'.repeat(32), node: null, downBytes: 12_000, upBytes: 6_000, downPart: 4_000, upPart: 500 };
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
-type Seen = { url: string; method: string; headers: unknown; bytes: number };
-function line({ ping = true, down = true, up = true } = {}) {
-  const seen: Seen[] = [];
+const line = (answers: (n: number) => boolean) => {
+  const seen: { url: string; init: RequestInit }[] = [];
   const load = (async (url: string, init: RequestInit) => {
-    const body = init.body as Blob | undefined;
-    seen.push({ url, method: init.method ?? 'GET', headers: init.headers, bytes: body?.size ?? 0 });
-    await wait(4);
-    if (url.endsWith('ping')) { if (!ping) throw new TypeError('offline'); return new Response(null, { status: 204 }); }
-    if (init.method === 'POST') return new Response(null, { status: up ? 204 : 404 });
-    if (!down) return new Response(null, { status: 404 });
-    const bytes = Number(new URL(url).searchParams.get('bytes'));
-    return new Response(new ReadableStream({
-      async start(out) { for (let sent = 0; sent < bytes; sent += 1000) { await wait(3); out.enqueue(new Uint8Array(1000)); } out.close(); },
-    }));
+    seen.push({ url, init });
+    await wait(5);
+    if (!answers(seen.length)) throw new TypeError('offline');
+    return new Response('healthy');
   }) as unknown as typeof fetch;
   return { load, seen };
-}
+};
 
-test('a test measures all three, in order, and stays within what was given', async () => {
-  const { load, seen } = line();
-  const steps: string[] = [];
-  const values = await measure('http://127.0.0.1', ticket, step => steps.push(step), load);
-  assert.deepEqual(steps, ['latency', 'down', 'up']);
-  assert.ok(values.latencyMs! >= 3 && values.latencyMs! < 500);
-  assert.ok(values.downMbps! > 0 && values.upMbps! > 0);
-  assert.equal(seen.filter(({ url }) => url.includes('?bytes=4000')).length, 3);
-  assert.equal(seen.reduce((sum, { bytes }) => sum + bytes, 0), 6_000);
-  // A header would make the browser ask for permission before every request.
-  assert.ok(seen.every(({ headers }) => headers === undefined));
+test('each country is measured at the data centre its servers stand in, without extra headers', async () => {
+  for (const [country, centre] of [['singapore', 'ap-southeast-1'], ['japan', 'ap-northeast-1'], ['korea', 'ap-northeast-2'], ['australia', 'ap-southeast-2']]) {
+    const { load, seen } = line(() => true);
+    const ms = await latencyTo(country, load);
+    assert.ok(ms! >= 4 && ms! < 200, String(ms));
+    assert.ok(seen.every(({ url, init }) => new URL(url).hostname.includes(`.${centre}.`) && !init.headers && init.credentials === 'omit'));
+  }
 });
 
-test('what does not get through is not measured, and never a zero', async () => {
-  const values = await measure('http://127.0.0.1', ticket, () => {}, line({ ping: false, down: false, up: false }).load);
-  assert.deepEqual(values, { latencyMs: null, downMbps: null, upMbps: null });
-  for (const lang of ['zh', 'en'] as const) assert.match(speedText(null, translate(lang)) + latencyText(null, translate(lang)), /^(测不到测不到|Not measuredNot measured)$/);
+test('what does not answer stays empty, and nothing is made up', async () => {
+  const silent = line(() => false);
+  assert.equal(await latencyTo('japan', silent.load), null);
+  assert.equal(silent.seen.length, 2, 'an unreachable country is not asked again and again');
+  assert.equal(await latencyTo('japan', line(n => n < 5).load), null, 'two answers are too few');
+  const nowhere = line(() => true);
+  assert.equal(await latencyTo('mars', nowhere.load), null);
+  assert.equal(nowhere.seen.length, 0);
 });
 
-test('the fastest server is only named after two were tested lately', () => {
-  const now = Date.parse('2026-12-20T00:00:00Z');
-  const japan = { kind: 'shared', region: 'japan' } as const, korea = { kind: 'shared', region: 'korea' } as const, singapore = { kind: 'shared', region: 'singapore' } as const;
-  const row = (node: SpeedRow['node'], downMbps: number | null, at = '2026-12-19T00:00:00Z'): SpeedRow => ({ id: at, at, node, country: null, city: null, latencyMs: 1, downMbps, upMbps: 1 });
-  const nodes = [japan, korea, singapore];
-  assert.equal(fastest({ nodes, tests: [row(japan, 50), row(null, 900)] }, now), null);
-  assert.equal(fastest({ nodes, tests: [row(japan, 50), row(korea, 80), row(japan, 500)] }, now), korea);
-  assert.equal(fastest({ nodes, tests: [row(japan, 50), row(korea, 80, '2026-10-01T00:00:00Z')] }, now), null);
-  assert.equal(fastest({ nodes, tests: [row(japan, 50), row(singapore, null)] }, now), null);
+test('the quickest country needs at least two to compare', () => {
+  assert.equal(quickest({ singapore: 90, japan: 120, korea: null }), 'singapore');
+  assert.equal(quickest({ singapore: 90, japan: null }), null);
+  assert.equal(quickest({}), null);
 });
 
-test('the city is written in the language of the page', () => {
-  assert.equal(cityName({ city: 'Melbourne', country: 'AU' }, 'en'), 'Melbourne, Australia');
-  assert.equal(cityName({ city: 'Melbourne', country: 'AU' }, 'zh'), 'Melbourne，澳大利亚');
-  assert.equal(cityName({ city: null, country: null }, 'zh'), '—');
+test('numbers and names as shown', () => {
+  const zh = translate('zh');
+  assert.equal(latencyText(null, zh), '没测到');
+  assert.equal(latencyText(87.6, zh), '88 毫秒');
+  assert.equal(countryOf('japan2'), 'japan');
 });

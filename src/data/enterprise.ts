@@ -113,6 +113,7 @@ export const auTerm = {
 };
 
 /** Where the shared VPNs have servers. Everyone can use all of them and change at any time. */
+export const sharedVpnRegions = ['singapore', 'japan', 'korea', 'australia'] as const;
 export const sharedVpnCountries = { zh: '新加坡、日本、韩国、澳洲', en: 'Singapore, Japan, South Korea and Australia' } as const;
 export function sharedVpnQuote(lang: Locale) {
   return lang === 'zh' ? `${sharedPrice} / 人 / 月起` : `From ${sharedPrice} per person per month`;

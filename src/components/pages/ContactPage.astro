@@ -185,6 +185,15 @@ const contactSchema = [
           if (active && !brief.value) brief.value = prefix;
           if (!active && brief.value === prefix) brief.value = '';
         }
+        // Chosen in the portal, so nobody enters it twice.
+        const place = [...serverRegion.options].find(({ text }) => text === params.get('location'));
+        if (place) serverRegion.value = place.value;
+        try {
+          const known = JSON.parse(sessionStorage.getItem('metatree-applicant') ?? '{}') as { email?: string; company?: string };
+          const email = document.getElementById('email') as HTMLInputElement;
+          if (!email.value && known.email) email.value = known.email;
+          if (!company.value && known.company) company.value = known.company;
+        } catch { /* Then it is typed in. */ }
         showOffering();
         select.addEventListener('change', showOffering);
       }

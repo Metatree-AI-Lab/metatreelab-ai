@@ -1,0 +1,24 @@
+import type { PlanId } from './api';
+
+/** A plan someone was opening when the balance ran short. Kept for this tab, because paying leads away from the portal. */
+export type Purchase = { plan: PlanId; seats?: number; missingCents?: number; /** The money for it has arrived, so it opens by itself. */ paid?: boolean };
+const KEY = 'metatree-vpn-purchase';
+
+export function keepPurchase(purchase: Purchase) {
+  try { sessionStorage.setItem(KEY, JSON.stringify({ ...purchase, at: Date.now() })); } catch { /* Without storage only the way back is lost. */ }
+}
+export function keptPurchase(): Purchase | null {
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as (Purchase & { at: number }) | null;
+    // Old intentions must not spend money that was added for something else.
+    return kept && Date.now() - kept.at < 2 * 3_600_000 ? kept : null;
+  } catch { return null; }
+}
+export function dropPurchase() {
+  try { sessionStorage.removeItem(KEY); } catch { /* Nothing was kept. */ }
+}
+
+/** What the portal already knows, so nobody types it again on the contact page. Left out of the address. */
+export function keepApplicant(applicant: { email?: string; company?: string }) {
+  try { sessionStorage.setItem('metatree-applicant', JSON.stringify(applicant)); } catch { /* Then it is typed again. */ }
+}

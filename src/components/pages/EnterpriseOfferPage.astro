@@ -31,7 +31,7 @@ const { compare, includes, manage, demo, pricing } = copy;
 const service = offer === 'vpn' ? undefined : offerById(offer);
 // Chinese breaks after the colon, never inside a word.
 const titleParts = copy.title.split(/(?<=：)/);
-const start = startLink(locale, service?.apply.offering, service?.apply.model);
+const start = startLink(locale, offer === 'vpn' ? 'team-vpn' : service?.apply.offering, service?.apply.model);
 const isAi = offer === 'ai-membership';
 const wanted = service?.apply.offering ?? 'dedicated-vpn';
 const vpnOrMac = wanted === 'ai-membership' ? 'dedicated-vpn' : wanted;

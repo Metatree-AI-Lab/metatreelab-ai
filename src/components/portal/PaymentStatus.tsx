@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError, type Provider } from './api';
 import { clearOrder, nextCheck, paymentText, readOrder, type PaymentCheck } from './payment';
+import { keepPurchase, keptPurchase } from './purchase';
 import { money } from './text';
 import type { Tools } from './types';
 import { Card, useLang } from './ui';
@@ -50,7 +51,14 @@ export default function PaymentStatus({ id, provider, balanceCents, tools: { req
         setCheck(next);
         settled();
         if (next.status === 'failed') failed();
-        if (next.status === 'paid') void refresh().then(() => setCurrent(true), () => {});
+        if (next.status === 'paid') void refresh().then(() => {
+          setCurrent(true);
+          // Paid in order to open a plan, so that carries on by itself.
+          const purchase = keptPurchase();
+          if (!purchase?.missingCents) return;
+          keepPurchase({ ...purchase, paid: true });
+          go({ view: 'vpn', plan: purchase.plan });
+        }, () => {});
         return;
       }
       const wait = nextCheck(Date.now() - started);

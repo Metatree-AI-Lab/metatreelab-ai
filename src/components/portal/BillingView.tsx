@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
+import { keptPurchase } from './purchase';
 import type { Billing, BillingDocument, PaymentRequest } from './api';
 import { amountIn, countries, documentName, fileName, isOpen } from './billing';
 import { day, money, monthName } from './text';
@@ -93,8 +94,9 @@ function Profile({ billing: { profile }, tools }: { billing: Billing; tools: Too
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries([...new FormData(event.currentTarget)].map(([name, value]) => [name, String(value).trim()]));
-    await tools.act(() => tools.request('/business/billing/profile', 'PUT', data),
-      profile.country ? t('开票资料已保存。', 'Your billing details are saved.') : t('开票资料已保存，可以去充值了。', 'Your billing details are saved. You can top up now.'));
+    if (await tools.act(() => tools.request('/business/billing/profile', 'PUT', data),
+      profile.country ? t('开票资料已保存。', 'Your billing details are saved.') : t('开票资料已保存，可以去充值了。', 'Your billing details are saved. You can top up now.'))
+      && !profile.country && keptPurchase()) tools.go({ view: 'topups' });
   }
   return (
     <Card wide title={t('开票资料', 'Billing details')}>

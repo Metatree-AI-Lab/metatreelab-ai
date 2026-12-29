@@ -1,4 +1,4 @@
-import { applyNote, whenOpen } from './apply';
+import { sharedNote, whenOpen } from './apply';
 import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, prepayment, priceFrom, sharedPrice, sharedVpnCountries } from './enterprise';
 import { offerById } from './offers';
 import type { PageCopy } from './enterprise-pages';
@@ -13,7 +13,7 @@ const devices = { zh: 'iPhone、iPad、Android、Mac 和 Windows', en: 'iPhone, 
 export const vpnPage: Pages = {
   zh: {
     title: '企业 VPN：团队账号与固定出口 IP',
-    description: '个人、团队和企业专属三种 VPN 放在一起比：谁适合用、有没有固定 IP、怎么收费。看完就知道该申请哪一种。',
+    description: '个人、团队和企业专属三种 VPN 放在一起比：谁适合用、有没有固定 IP、怎么收费。共享的两种注册后自己就能开通。',
     lead: '三种 VPN 名字听着差不多，挑起来确实头大。其实只要想清楚两件事：几个人用，对方要不要你报一个固定 IP。',
     audience: {
       title: '你是哪一种情况',
@@ -39,27 +39,27 @@ export const vpnPage: Pages = {
       ],
     },
     steps: {
-      title: '申请到开通',
-      intro: '三种 VPN 都是这个顺序。先聊清楚再付钱，不用担心充了值才发现你们那边开不了。',
+      title: '怎么开通',
+      intro: '个人和团队用的共享 VPN 自己开，不用等人。企业专属 VPN 先联系客服，由我们开服务器。',
       items: [
-        { title: '提交申请', text: '告诉我们几个人用、人在哪个地区。' },
-        { title: '我们确认并报价', text: '看当地规定能不能提供，能开再给报价。' },
-        { title: '充值并开通', text: '确认报价后再充值，我们来开通。' },
+        { title: '注册账号', text: '填邮箱和密码，个人不用填公司。' },
+        { title: '充值，点“开通”', text: '选好几个人用，从余额扣一个月，马上生效。' },
+        { title: '选国家，连上', text: `${sharedVpnCountries.zh}，扫码导入配置就能连。` },
       ],
     },
     faq: {
       title: '还拿不准？',
       items: [
         { q: '基础 VPN 和企业专属 VPN 差在哪？', a: '基础 VPN 和其他客户共用服务器，按人收费，没有固定出口 IP。企业专属 VPN 单独给你们公司一台服务器和一个固定出口 IP，按台收费。没人要你报 IP、也不在意共用的话，基础版就够了。' },
-        { q: '中国大陆能用吗？', a: '直说：中国大陆跨境连接我们不承诺。如果团队里有人在那边，申请时请写明，别默认能用。' },
-        { q: '其他地区都能开吗？', a: '先告诉我们团队在哪里，我们按当地规定确认能不能提供，确认之后再谈开通。' },
+        { q: '中国大陆能用吗？', a: '直说：中国大陆跨境连接我们不承诺。如果团队里有人在那边，别默认能用。' },
+        { q: '其他地区能用吗？', a: '有些地方对 VPN 有自己的规定，请先确认你所在地区允许使用。拿不准就先问我们，再充值。' },
       ],
     },
-    cta: { title: '说说你们的情况', text: '几个人用、人在哪里、要不要固定 IP，把这三件事写给我们，拿不准选哪种也没关系。' },
+    cta: { title: '没人要你们报固定 IP？', text: '那就选共享的，几分钟就能连上。' },
   },
   en: {
     title: 'Business VPN for Teams, with a Fixed IP Option',
-    description: 'Compare our individual, team and dedicated VPNs: who each one suits, whether it has a fixed IP and how it is charged. Then apply for the one you need.',
+    description: 'Compare our individual, team and dedicated VPNs: who each one suits, whether it has a fixed IP and how it is charged. The shared ones you open yourself.',
     lead: 'Three VPNs with similar names are hard to choose between. It comes down to two questions: how many people need it, and has anyone asked you for a fixed IP address?',
     audience: {
       title: 'Which one sounds like you?',
@@ -85,48 +85,48 @@ export const vpnPage: Pages = {
       ],
     },
     steps: {
-      title: 'From application to connection',
-      intro: 'All three work the same way. We talk it through before any money changes hands, so you know first whether we can serve your location.',
+      title: 'Getting set up',
+      intro: 'You open the shared VPN yourself, for one person or a team, without waiting for anyone. For the dedicated VPN, contact us first and we set up the server.',
       items: [
-        { title: 'Apply', text: 'Tell us how many people need it and where they are.' },
-        { title: 'We check and quote', text: 'We check the local rules, and quote if we can provide it.' },
-        { title: 'Top up and connect', text: 'You top up once you are happy with the quote, and we set it up.' },
+        { title: 'Sign up', text: 'An email address and a password. Individuals need no company.' },
+        { title: 'Top up and choose Open', text: 'Pick the number of people. One month comes out of your balance and it works right away.' },
+        { title: 'Choose a country and connect', text: `${sharedVpnCountries.en}. Scan the code to load your configuration.` },
       ],
     },
     faq: {
       title: 'Still not sure?',
       items: [
         { q: 'What is the difference between the basic and dedicated VPN?', a: 'The basic VPN shares servers with other customers, is charged per person and has no fixed IP. The dedicated VPN gives your company its own server and fixed outbound IP, charged per server. If nobody has asked for your IP and sharing is fine, basic will do.' },
-        { q: 'Does it work from mainland China?', a: 'Plainly: we do not promise cross-border connections from mainland China. If any of your team are there, tell us when you apply and do not assume it will work.' },
-        { q: 'Can you set it up anywhere else?', a: 'Tell us where your team is. We check the local rules and confirm whether we can provide the service before going further.' },
+        { q: 'Does it work from mainland China?', a: 'Plainly: we do not promise cross-border connections from mainland China. If any of your team are there, do not assume it will work.' },
+        { q: 'Does it work anywhere else?', a: 'Some places have their own rules on VPNs, so check that yours allows them. If you are unsure, ask us before you top up.' },
       ],
     },
-    cta: { title: 'Tell us about your setup', text: 'How many people, where they are, and whether you need a fixed IP. Send us those three answers, even if you are not sure which VPN fits.' },
+    cta: { title: 'Nobody asked for a fixed IP?', text: 'Then take the shared one. You can be connected in a few minutes.' },
   },
 };
 
 export const personalVpnPage: Pages = {
   zh: {
     title: '单独 VPN（个人）：一个人，一个账号',
-    description: '自己一个人用的 VPN：买一个账号，不用填公司名，按月收费。先申请，确认你所在的地区能开，再充值开通。',
+    description: '自己一个人用的 VPN：买一个账号，不用填公司名，按月收费。注册、充值，点“开通”马上能用。',
     lead: '就你一个人用，不想填公司资料，也用不着管什么席位？那买一个账号就够了。',
     audience: {
       title: '适合你吗',
       items: [
         { title: '只给自己开一个', text: '自由职业、在家办公，或者单纯想自己有个账号，都可以。' },
-        { title: '没有公司，也不想填公司', text: '申请时写你的名字和邮箱就行。' },
+        { title: '没有公司，也不想填公司', text: '注册时选“我自己”，填名字和邮箱就行。' },
         { title: '同事也要用？', text: '那按人数买更合适，每人一个账号，有人离职还能收回来。', href: link.team, more: '看基础 VPN（团队）' },
       ],
     },
     includes: { title: '买到的是什么', items: ['1 个账号，只给你一个人用', `你自己的一份配置，导入 VPN 应用就能连，支持 ${devices.zh}`, `4 个国家的服务器都能连，随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用', '不含固定出口 IP。对方要你报固定 IP 的话，要选企业专属 VPN'] },
     steps: {
       title: '怎么开通',
-      intro: applyNote.zh,
+      intro: sharedNote.zh,
       items: [
-        { title: '写上你在哪里', text: '名字、邮箱，还有你平时在哪个地区用。' },
-        { title: '等我们确认', text: '我们看当地规定能不能提供。开不了会直接告诉你，这时候还没收过钱。' },
+        { title: '注册账号', text: '选“我自己”，填名字、邮箱和密码。' },
         { title: '充值', text: '充够要用的月份，费用按月从余额里扣。' },
-        { title: '导入配置，连上', text: '我们把配置给你，导入 VPN 应用，打开开关就好。' },
+        { title: '点“开通”', text: '扣一个月费用，马上生效。' },
+        { title: '选国家，连上', text: '扫码把配置导入 VPN 应用，打开开关就好。' },
       ],
     },
     pricing: { title: '价格', intro: `每人每月 ${sharedPrice} 起。${prepayment.zh}` },
@@ -135,33 +135,33 @@ export const personalVpnPage: Pages = {
       items: [
         { q: '能和朋友、同事合用一个账号吗？', a: '一个账号只给一个人用。两个人以上，请选基础 VPN（团队），按人数买。' },
         { q: '有固定 IP 吗？', a: '没有，出口是和其他客户共用的。' },
-        { q: '我在中国大陆，能用吗？', a: '中国大陆跨境连接我们不承诺。你如果要在那边用，申请时写清楚，我们如实告诉你。' },
+        { q: '我在中国大陆，能用吗？', a: '中国大陆跨境连接我们不承诺。要在那边用的话，别默认能连上。' },
         { q: '能不能先用，月底再付？', a: '不能，要先充值再开通，也不做月结。' },
       ],
     },
-    cta: { title: '给自己开一个', text: '写上名字、邮箱和所在地区，三行字就够我们开始确认了。' },
+    cta: { title: '给自己开一个', text: '一个名字、一个邮箱，几分钟就能连上。' },
   },
   en: {
     title: 'Standalone VPN: One Person, One Account',
-    description: 'A VPN account just for you. No company name needed, charged by the month. Apply first, and top up only after we confirm we can serve your location.',
+    description: 'A VPN account just for you. No company name needed, charged by the month. Sign up, top up and open it yourself.',
     lead: 'It is only you, there is no company to register, and you have no wish to manage seats. Then one account is all you need.',
     audience: {
       title: 'Is this the right one?',
       items: [
         { title: 'You want one for yourself', text: 'Freelancing, working from home, or simply wanting an account of your own all count.' },
-        { title: 'You have no company to name', text: 'Your own name and email are enough to apply.' },
+        { title: 'You have no company to name', text: 'Choose “Just me” when you sign up. Your name and email are enough.' },
         { title: 'Colleagues need it too?', text: 'Buying by headcount fits better: one account each, and you can take one back when someone leaves.', href: link.team, more: 'See the team VPN' },
       ],
     },
     includes: { title: 'What you get', items: ['1 account, for you alone', `Your own configuration to load into the VPN app on ${devices.en}`, `Servers in 4 countries, and you can switch any time: ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP. If someone needs one from you, choose the dedicated VPN'] },
     steps: {
       title: 'Getting set up',
-      intro: applyNote.en,
+      intro: sharedNote.en,
       items: [
-        { title: 'Tell us where you are', text: 'Your name, email and the region you will use it in.' },
-        { title: 'Wait for our check', text: 'We look at the local rules. If we cannot provide it, we say so, and you have paid nothing.' },
+        { title: 'Sign up', text: 'Choose “Just me”, then enter your name, email and a password.' },
         { title: 'Top up', text: 'Add enough for the months you want. The fee comes out of your balance each month.' },
-        { title: 'Load it and connect', text: 'We send your configuration. Load it into the VPN app and switch it on.' },
+        { title: 'Choose Open', text: 'One month is taken from your balance and it works right away.' },
+        { title: 'Choose a country and connect', text: 'Scan the code to load your configuration into the VPN app, and switch it on.' },
       ],
     },
     pricing: { title: 'Pricing', intro: `From ${sharedPrice} per person per month. ${prepayment.en}` },
@@ -170,11 +170,11 @@ export const personalVpnPage: Pages = {
       items: [
         { q: 'Can I share the account with a friend or colleague?', a: 'One account is for one person. For two people or more, choose the basic team VPN and buy by headcount.' },
         { q: 'Does it come with a fixed IP?', a: 'No. The exit is shared with other customers.' },
-        { q: 'I am in mainland China. Will it work?', a: 'We do not promise cross-border connections from mainland China. If that is where you will use it, say so when you apply and we will give you a straight answer.' },
-        { q: 'Can I use it now and pay later?', a: 'No. You top up before we set it up, and there is no monthly invoicing.' },
+        { q: 'I am in mainland China. Will it work?', a: 'We do not promise cross-border connections from mainland China. If that is where you will use it, do not assume it will connect.' },
+        { q: 'Can I use it now and pay later?', a: 'No. You top up before you open it, and there is no monthly invoicing.' },
       ],
     },
-    cta: { title: 'Get one for yourself', text: 'Your name, email and region. Three lines are enough for us to start checking.' },
+    cta: { title: 'Get one for yourself', text: 'A name and an email address, and you can be connected in a few minutes.' },
   },
 };
 
@@ -194,40 +194,36 @@ export const teamVpnPage: Pages = {
     includes: { title: '每个席位包含什么', items: ['1 个员工账号，只给这位员工用', `1 份员工自己的配置，支持 ${devices.zh}`, '员工离职后席位可以收回，再分给别人', `4 个国家的服务器，员工自己选、随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用，不含固定出口 IP'] },
     steps: {
       title: '怎么开通',
-      intro: '先确认能开、价格也没问题，再充值。',
+      intro: sharedNote.zh,
       items: [
-        { title: '报上公司和人数', text: '公司名、几个人用、员工分别在哪些地区。' },
-        { title: '我们确认并报价', text: '员工在几个地区，我们就看几个地区的规定，再按人数报价。' },
-        { title: '充值，准备账号', text: whenOpen('充值后开通套餐，席位马上就能分。', '充值后把员工名单给我们，我们按名单准备账号。') },
-        { title: '员工开始用', text: whenOpen('管理员发邀请，员工接受后就能领到自己的配置。', '每位员工拿到自己的配置，导入 VPN 应用就能连。') },
+        { title: '注册公司账号', text: '填公司名、邮箱和密码。' },
+        { title: '选人数', text: '几个人用就选几个，每月多少钱当场看到。' },
+        { title: '充值并开通', text: '从余额扣一个月，席位马上就能分。' },
+        { title: '员工开始用', text: '管理员发邀请，员工接受后就能领到自己的配置。' },
       ],
     },
     manage: {
       title: '员工进出怎么管',
-      intro: whenOpen('谁能用、谁该收回，管理员自己说了算，不用在群里到处转发配置文件。', '谁能用、谁该收回，你们定个管理员说了算。自助后台还没开放，现在有人入职或离职，管理员告诉我们，我们来处理。'),
-      items: whenOpen([
-        { title: '先有企业账号，再给席位', text: '员工要先有企业账号，还没有就告诉我们。有了账号，管理员就能分配席位或发邀请。待接受的邀请也占席位，发错了记得撤掉。' },
+      intro: '谁能用、谁该收回，管理员自己说了算，不用在群里到处转发配置文件。',
+      items: [
+        { title: '先有企业账号，再给席位', text: '管理员填员工的姓名和邮箱就能建账号，员工会收到设置密码的邮件。有了账号，管理员就能分配席位或发邀请。待接受的邀请也占席位，发错了记得撤掉。' },
         { title: '员工自己领配置', text: '员工登录后点接受，拿到只属于自己的配置，扫码或复制导入 VPN 应用。' },
         { title: '离职一起收回', text: '停用员工账号，VPN 席位一起收回，席位可以给别人。' },
         { title: '续费', text: '套餐到期默认自动续费，可以关掉；余额不够会停用。' },
-      ], [
-        { title: '有人入职', text: '把名字和所在地区告诉我们。有空席位就直接分，没有就加一个。' },
-        { title: '有人离职', text: '账号停用，VPN 席位一起收回，可以给别人。' },
-        { title: '人还在，但不用 VPN 了', text: '单独撤销席位就好，不影响别的。' },
-      ]),
+      ],
     },
-    demo: { title: '点一遍，看席位怎么收回', intro: whenOpen('不用注册，直接把邀请和收回席位的流程点一遍。不收钱，也不会提交任何信息，点错了也没事。', '邀请一位员工，再让对方离职，看看席位怎么空出来。这里不收钱，也不会提交任何信息，点错了也没事。') },
+    demo: { title: '点一遍，看席位怎么收回', intro: '不用注册，直接把邀请和收回席位的流程点一遍。不收钱，也不会提交任何信息，点错了也没事。' },
     pricing: { title: '价格', intro: `每个员工每月 ${sharedPrice} 起，几个人用就乘以几。${prepayment.zh}` },
     faq: {
       title: '常见问题',
       items: [
-        { q: '员工离职了，账号怎么办？', a: whenOpen('管理员停用该员工的账号，VPN 席位会一起收回，可以再分给新同事。', '让管理员告诉我们，我们停用账号，VPN 席位一起收回，可以再分给新同事。') },
+        { q: '员工离职了，账号怎么办？', a: '管理员停用该员工的账号，VPN 席位会一起收回，可以再分给新同事。' },
         { q: '两个员工能共用一个席位吗？', a: '不能，一个席位只对应一位员工。不过员工换了，席位可以收回来再分。' },
-        { q: '有同事在中国大陆出差，能用吗？', a: '中国大陆跨境连接我们不承诺，请在申请里写明有谁会去、去多久，别默认能用。' },
+        { q: '有同事在中国大陆出差，能用吗？', a: '中国大陆跨境连接我们不承诺，出差前别默认能用。' },
         { q: '能按月底的人数结账吗？', a: '不能，要先充值，费用从余额里扣，不做月结。' },
       ],
     },
-    cta: { title: '数一数几个人要用', text: '把人数和大家所在的地区写给我们，就可以开始报价了。' },
+    cta: { title: '数一数几个人要用', text: '选好人数就能开通，同事今天就能连上。' },
   },
   en: {
     title: 'Team VPN: One Account per Employee',
@@ -244,40 +240,36 @@ export const teamVpnPage: Pages = {
     includes: { title: 'What each seat includes', items: ['1 employee account, for that person only', `1 configuration of their own, for ${devices.en}`, 'The right to take the seat back and give it to someone else', `Servers in 4 countries, chosen by each employee and changed any time: ${sharedVpnCountries.en}`, 'Servers shared with other customers, without a fixed outbound IP'] },
     steps: {
       title: 'Getting set up',
-      intro: 'You top up only after we confirm we can provide it and you are happy with the price.',
+      intro: sharedNote.en,
       items: [
-        { title: 'Give us the headcount', text: 'Your company name, how many people need it, and the regions they work in.' },
-        { title: 'We check and quote', text: 'We check the rules for every region your people are in, then quote by headcount.' },
-        { title: 'Top up, and accounts are prepared', text: whenOpen('Once you top up and start the plan, seats are ready to assign.', 'After you top up, send us your staff list and we prepare the accounts from it.') },
-        { title: 'Your people connect', text: whenOpen('Your admin sends invitations. Each person accepts and receives their own configuration.', 'Each person gets their own configuration to load into the VPN app.') },
+        { title: 'Create a company account', text: 'Your company name, an email address and a password.' },
+        { title: 'Choose the number of people', text: 'You see the monthly price at once.' },
+        { title: 'Top up and open', text: 'One month comes out of your balance, and seats are ready to assign.' },
+        { title: 'Your people connect', text: 'Your admin sends invitations. Each person accepts and receives their own configuration.' },
       ],
     },
     manage: {
       title: 'When people join and leave',
-      intro: whenOpen('Your admin decides who gets access and who loses it. No more passing config files around the group chat.', 'Your admin decides who gets access and who loses it. You cannot manage this online yourself yet, so when someone joins or leaves, your admin tells us and we take care of it.'),
-      items: whenOpen([
-        { title: 'Account first, then a seat', text: 'Each employee needs a business account, so tell us who is still missing one. Your admin then assigns a seat or sends an invitation. A pending invitation still holds a seat, so cancel any sent by mistake.' },
+      intro: 'Your admin decides who gets access and who loses it. No more passing config files around the group chat.',
+      items: [
+        { title: 'Account first, then a seat', text: 'Your admin creates an account with a name and an email address, and the employee gets an email to set a password. Your admin then assigns a seat or sends an invitation. A pending invitation still holds a seat, so cancel any sent by mistake.' },
         { title: 'Staff collect their own setup', text: 'They sign in, accept, and scan or copy a configuration that is theirs alone into the VPN app.' },
         { title: 'When someone leaves', text: 'Deactivate their account and the VPN seat comes back with it, ready for someone else.' },
         { title: 'Renewal', text: 'The plan renews automatically unless you switch that off, and stops if your balance runs short.' },
-      ], [
-        { title: 'Someone joins', text: 'Tell us their name and region. We assign a free seat, or add one if there is none.' },
-        { title: 'Someone leaves', text: 'Their account is deactivated and the VPN seat comes back with it, ready for someone else.' },
-        { title: 'They stay, but no longer need it', text: 'The seat can be revoked on its own. Nothing else changes.' },
-      ]),
+      ],
     },
-    demo: { title: 'Click through how a seat comes back', intro: whenOpen('No sign-up needed. Invite someone and take the seat back yourself. Nothing is charged and nothing you do is submitted.', 'Invite an employee, have them leave, and watch the seat become free. Nothing is charged and nothing you do here is submitted.') },
+    demo: { title: 'Click through how a seat comes back', intro: 'No sign-up needed. Invite someone and take the seat back yourself. Nothing is charged and nothing you do is submitted.' },
     pricing: { title: 'Pricing', intro: `From ${sharedPrice} per employee per month, multiplied by the number of people. ${prepayment.en}` },
     faq: {
       title: 'Common questions',
       items: [
-        { q: 'What happens to the account when someone leaves?', a: whenOpen('Your admin deactivates it. The VPN seat is taken back at the same time and can go to someone new.', 'Your admin tells us, and we deactivate it. The VPN seat is taken back at the same time and can go to someone new.') },
+        { q: 'What happens to the account when someone leaves?', a: 'Your admin deactivates it. The VPN seat is taken back at the same time and can go to someone new.' },
         { q: 'Can two employees share a seat?', a: 'No, a seat belongs to one employee. When people change, though, you can take it back and assign it again.' },
-        { q: 'A colleague is travelling to mainland China. Will it work?', a: 'We do not promise cross-border connections from mainland China. Tell us in the application who is going and for how long, and do not assume it will work.' },
+        { q: 'A colleague is travelling to mainland China. Will it work?', a: 'We do not promise cross-border connections from mainland China. Do not assume it will work on the trip.' },
         { q: 'Can we be invoiced by headcount at the end of the month?', a: 'No. You top up first, and the fee comes out of your balance.' },
       ],
     },
-    cta: { title: 'Count who needs it', text: 'Send us the number of people and where they are, and we can start on a quote.' },
+    cta: { title: 'Count who needs it', text: 'Choose the number of people and open it. Your team can connect today.' },
   },
 };
 

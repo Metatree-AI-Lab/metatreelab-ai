@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { sharedVpnRegions } from '../../data/enterprise';
 import type { PlanId } from './api';
+import Countries from './Countries';
+import { countryOf } from './speed';
 import { vpnRegion } from './text';
 import type { Tools } from './types';
-import { Copy, Facts, None, useLang } from './ui';
+import { Copy, useLang } from './ui';
 
 /** Kept on this page only: never in storage, and the QR code is drawn here. */
 export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) {
@@ -15,7 +18,8 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
   const [config, setConfig] = useState<Issued>();
   useEffect(() => {
     tools.request<{ authorized: boolean; region?: string | null; regions?: string[] }>(path).then(access => {
-      const open = access.regions ?? [];
+      const order = (one: string) => sharedVpnRegions.findIndex(country => country === countryOf(one));
+      const open = [...access.regions ?? []].sort((a, b) => order(a) - order(b));
       setRegions(open);
       setRegion(open.includes(access.region ?? '') ? access.region! : open[0] ?? '');
       setAvailable(access.authorized);
@@ -33,7 +37,7 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
       setConfig(await tools.request<Issued>(path + (again ? '/reissue' : ''), 'POST', region ? { region } : undefined));
     });
   }
-  if (!available) return <Facts rows={[[t('VPN 配置', 'VPN configuration'), available === undefined ? t('正在读取…', 'Loading…') : <None />]]} />;
+  if (!available) return <p role="status">{available === undefined ? t('正在读取…', 'Loading…') : t('配置还没准备好，过一分钟点“刷新”。', 'The configuration is not ready yet. Choose Refresh in a minute.')}</p>;
   /** The account stays the same, so nothing that is already set up stops working. */
   async function change(next: string) {
     const before = region;
@@ -41,14 +45,11 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
     if (config && !await tools.act(async () => setConfig(await tools.request<Issued>(path, 'POST', { region: next })))) setRegion(before);
   }
   return <>
-    {regions.length > 0 && <div className="mp-form">
-      <label>{t('国家', 'Country')}<select name="region" value={region} disabled={tools.busy} onChange={event => change(event.target.value)}>{regions.map(one => <option key={one} value={one}>{vpnRegion(one, lang)}</option>)}</select></label>
-      <p className="mp-small">{t('随时可以换国家，不用重新生成配置。', 'You can switch country at any time without creating a new configuration.')}</p>
-    </div>}
-    <div className="mp-actions-left">
-      {!config && <button type="button" className="mp-button mp-main" disabled={tools.busy} onClick={() => issue(false)}>{t('获取我的配置', 'Get my configuration')}</button>}
-      <button type="button" className="mp-button" disabled={tools.busy} onClick={() => issue(true)}>{t('重新生成', 'Create new one')}</button>
-    </div>
+    {regions.length > 0 && <>
+      <p>{t('选一个国家，随时可以换。', 'Choose a country. You can switch at any time.')}</p>
+      <Countries tools={tools} regions={regions} value={region} change={next => void change(next)} disabled={tools.busy} />
+    </>}
+    {!config && <button type="button" className="mp-button mp-main mp-big" disabled={tools.busy} onClick={() => issue(false)}>{region ? t(`连接${vpnRegion(countryOf(region), lang)}`, `Connect to ${vpnRegion(countryOf(region), lang)}`) : t('获取我的配置', 'Get my configuration')}</button>}
     {config && <>
       <p>{t('这份配置只给你自己用，不要转发给别人。', 'This is for you only. Do not pass it on.')}</p>
       {config.subscription ? <>
@@ -62,6 +63,7 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
           <Single link={config.credential} />
         </details>
       </> : <Single link={config.credential} />}
+      <p className="mp-small">{t('配置泄露了，或者换了设备想让旧的失效？', 'Has it leaked, or should an old device stop working?')} <button type="button" className="mp-link" disabled={tools.busy} onClick={() => issue(true)}>{t('重新生成', 'Create new one')}</button></p>
     </>}
   </>;
 }
@@ -89,13 +91,34 @@ function Import({ link, open, openLabel, children }: { link: string; open?: stri
     </div>
     <div className="mp-qr">
       <QrCode key={link} value={link} label={t('VPN 配置二维码', 'QR code of your VPN configuration')} />
-      {open && <ol>
-        <li>{t('安装 Hiddify：', 'Install Hiddify: ')}<a className="mp-link" href="https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532" target="_blank" rel="noopener">iPhone / iPad</a>{t('，', ', ')}<a className="mp-link" href="https://github.com/hiddify/hiddify-app/releases" target="_blank" rel="noopener">Android / Mac / Windows</a></li>
-        <li>{t('手机扫码，或复制配置后选“从剪贴板添加”。', 'Scan the code on a phone, or copy the configuration and choose “Add from clipboard”.')}</li>
-        <li>{t('点连接，并允许添加 VPN 配置。', 'Connect, and allow the app to add a VPN.')}</li>
-      </ol>}
+      {open && <Install />}
     </div>
   </>;
+}
+
+const systems = [
+  { id: 'ios', name: 'iPhone / iPad', phone: true, href: 'https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532' },
+  { id: 'android', name: 'Android', phone: true, href: 'https://github.com/hiddify/hiddify-app/releases' },
+  { id: 'mac', name: 'Mac', phone: false, href: 'https://github.com/hiddify/hiddify-app/releases' },
+  { id: 'windows', name: 'Windows', phone: false, href: 'https://github.com/hiddify/hiddify-app/releases' },
+];
+function here() {
+  const agent = navigator.userAgent;
+  return /iPhone|iPad/.test(agent) ? 'ios' : /Android/.test(agent) ? 'android' : /Windows/.test(agent) ? 'windows' : 'mac';
+}
+/** The steps for one system, starting with the one this page is open on. */
+function Install() {
+  const { t } = useLang();
+  const [chosen, setChosen] = useState(here);
+  const system = systems.find(one => one.id === chosen)!;
+  return <div className="mp-install">
+    <div className="mp-tabs">{systems.map(one => <button key={one.id} type="button" aria-pressed={one.id === chosen} onClick={() => setChosen(one.id)}>{one.name}</button>)}</div>
+    <ol>
+      <li>{t(`在 ${system.name} 上安装 Hiddify：`, `Install Hiddify on your ${system.name}: `)}<a className="mp-link" href={system.href} target="_blank" rel="noopener">{system.id === 'ios' ? 'App Store' : t('下载', 'Download')}</a></li>
+      <li>{system.phone ? t('打开 Hiddify，点加号扫这个码；就在这台手机上看的话，复制链接，选“从剪贴板添加”。', 'Open Hiddify, tap plus and scan this code. If you are reading this on the same phone, copy the link and choose “Add from clipboard”.') : t('复制链接，打开 Hiddify，点加号，选“从剪贴板添加”。', 'Copy the link, open Hiddify, choose plus, then “Add from clipboard”.')}</li>
+      <li>{t('点连接，并允许添加 VPN 配置。', 'Connect, and allow the app to add a VPN.')}</li>
+    </ol>
+  </div>;
 }
 
 function QrCode({ value, label }: { value: string; label: string }) {
