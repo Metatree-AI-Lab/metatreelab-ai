@@ -1,6 +1,7 @@
+import { byDay } from '../../data/enterprise';
 import type { ReactNode } from 'react';
 import type { Macs, MacRun } from './api';
-import { barelyUsed, heldUntil, minutesLeft, pauseEnds, runEnd, usableMinutes, usedMinutes } from './hours';
+import { barelyUsed, heldUntil, leastStart, minutesLeft, pauseEnds, runEnd, usableMinutes, usedMinutes } from './hours';
 import { contactHref, dateTime, length, regionName, stateName } from './text';
 import type { MacActions, Page } from './types';
 import { Badge, Card, Facts, None, useLang } from './ui';
@@ -10,7 +11,8 @@ type Props = { run: MacRun; macs: Macs; tools: Page; actions: MacActions; buy?: 
 
 export default function MacRunCard({ run, macs, tools, actions, buy, children }: Props) {
   const { lang, t } = useLang();
-  const { minStartHours, keepDiskDays, holdHours } = macs.rules;
+  const { keepDiskDays, holdHours } = macs.rules;
+  const minStartHours = leastStart(macs, run.model);
   const name = `${regionName(run.region, lang)} · ${run.name}`;
   const used = usedMinutes(run);
   const running = run.state === 'running';
@@ -118,7 +120,7 @@ export default function MacRunCard({ run, macs, tools, actions, buy, children }:
       {paused && run.pauseReason === 'noshow' && <p className="mp-warn">{t('到预约时间后 30 分钟没人连接，所以暂停了。', 'Paused because nobody connected within 30 minutes of the scheduled start.')}</p>}
       {paused && run.pauseReason === 'traffic' && <p className="mp-warn">{t('送的流量用完，余额也不够，所以暂停了。', 'Paused because the included traffic is used up and the balance is too low. ')}{buy ? t('充值或加买小时数后再点“继续”。', 'Top up or buy more hours, then choose Resume.') : t('请企业管理员充值或加买小时数，再点“继续”。', 'Ask your administrator to top up or buy more hours, then choose Resume.')}</p>}
       {paused && usable < 1 && <p className="mp-warn">{t('小时数用完了，所以暂停了。', 'Paused because the hours ran out. ')}{buy ? run.graceUntil ? t(`在 ${dateTime(run.graceUntil, lang)} 前加买就能继续，不加买会关机。`, `Buy more before ${dateTime(run.graceUntil, lang)} to go on, or the Mac is shut down.`) : t('加买后就能继续。', 'Buy more to go on.') : t('请企业管理员加买，再点“继续”。', 'Ask your administrator to buy more, then choose Resume.')} {more}</p>}
-      {buy && (running || paused) && barelyUsed(run, minStartHours) && <p className="mp-small">{t(`这几天平均每天用不到 ${minStartHours} 小时。如果长期这样用，可以看看按月租的澳洲独立 Mac，不用算小时数。`, `You have used less than ${minStartHours} hours a day so far. If that is how you work, a dedicated Mac in Australia, rented by the month, does not count hours. `)} <a className="mp-link" href={contactHref(lang, 'remote-mac').replace('#', '&model=au-dedicated#')}>{t('了解澳洲独立 Mac', 'Ask about a dedicated Mac')} →</a></p>}
+      {buy && (running || paused) && !byDay(run.model) && barelyUsed(run, minStartHours) && <p className="mp-small">{t(`这几天平均每天用不到 ${minStartHours} 小时。如果长期这样用，可以看看按月租的澳洲独立 Mac，不用算小时数。`, `You have used less than ${minStartHours} hours a day so far. If that is how you work, a dedicated Mac in Australia, rented by the month, does not count hours. `)} <a className="mp-link" href={contactHref(lang, 'remote-mac').replace('#', '&model=au-dedicated#')}>{t('了解澳洲独立 Mac', 'Ask about a dedicated Mac')} →</a></p>}
       {running && children}
       {(running || paused) && <>
         <div className="mp-actions-left">

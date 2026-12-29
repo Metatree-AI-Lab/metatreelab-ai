@@ -1,4 +1,4 @@
-import { includedGb, macHours, macTraffic } from '../../data/enterprise.ts';
+import { includedGb, macHours, macTraffic, startHours } from '../../data/enterprise.ts';
 import { macModels } from '../../data/mac-models.ts';
 import type { MacModel, MacRun, Macs } from './types';
 
@@ -9,7 +9,7 @@ export type MacState = { macs: Macs; meters: Record<string, Meter>; bought: numb
 const HOUR = 60;
 const GB = 1e9;
 const WINDOW = macHours.windowHours * HOUR;
-const LEAST = macHours.minPerStart * HOUR;
+const leastOf = (model: string) => startHours(model) * HOUR;
 const iso = (minutes = 0) => new Date(Date.now() + minutes * 60_000).toISOString();
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
@@ -67,7 +67,7 @@ export function start(state: MacState, model: string): MacState {
 export function ready(state: MacState, id: string): MacState {
   const run = state.macs.runs.find(item => item.id === id);
   if (run?.state !== 'starting') return state;
-  const least = Math.min(LEAST, left(state.macs, run.model));
+  const least = Math.min(leastOf(run.model), left(state.macs, run.model));
   const macs = setRun(take(state.macs, run.model, least), id, { state: 'running', chargedMinutes: least });
   return show({
     ...state,
@@ -109,7 +109,7 @@ function tick(state: MacState, id: string): MacState {
   used[day] ??= 0;
   least[day] ??= 0;
   if (run.state === 'running') used[day] += 1;
-  if (day && run.keepMachine) least[day] += LEAST / WINDOW;
+  if (day && run.keepMachine) least[day] += leastOf(run.model) / WINDOW;
   const next = { elapsed: meter.elapsed + 1, used, least };
   const extra = Math.max(0, charge(next) - run.chargedMinutes);
   if (extra > left(state.macs, run.model)) {
@@ -119,7 +119,7 @@ function tick(state: MacState, id: string): MacState {
     return { ...state, macs: setRun(state.macs, id, { keepMachine: false }) };
   }
   let macs = setRun(take(state.macs, run.model, extra), id, { chargedMinutes: run.chargedMinutes + extra });
-  if (run.keepMachine && left(macs, run.model) < LEAST) macs = setRun(macs, id, { keepMachine: false });
+  if (run.keepMachine && left(macs, run.model) < leastOf(run.model)) macs = setRun(macs, id, { keepMachine: false });
   const after = { macs, bought: state.bought, meters: { ...state.meters, [id]: next } };
   const { state: now, graceUntil } = find(after, id);
   if (now === 'paused' && graceUntil) {

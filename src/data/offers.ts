@@ -71,7 +71,7 @@ export const offers: Offer[] = [
       en: ['A real Mac that is yours alone while you use it', `A ${macDiskGb} GB disk, and ${macTraffic.gbPerDay} GB of traffic for every 24 hours`, 'Unused hours stay for next time'],
     },
     price: { zh: `${cheapestMac.starting} 起`, en: `From ${cheapestMac.starting}` },
-    per: { zh: `含 ${macHours.min} 小时，约 ${cheapestMac.hourly} / 小时`, en: `including ${macHours.min} hours, about ${cheapestMac.hourly} per hour` },
+    per: { zh: `M1 用一整天，${macHours.min} 小时内随便用`, en: `for a full day on an M1, with no hourly charge` },
     apply: { offering: 'remote-mac' },
   },
   {

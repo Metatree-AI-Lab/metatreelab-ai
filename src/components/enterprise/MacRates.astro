@@ -3,7 +3,7 @@ import MacOffer from '../mac/MacOffer';
 import Prices from './Prices.astro';
 import type { Locale } from '../../config/site';
 import { selfService, startLink, whenOpen } from '../../data/apply';
-import { cloudMacs, macAvailability, macDiscounts, macDiskGb, macHours, macIncluded, macRegions, macStartRule, macTrafficRule, macUnusedRule, macUses } from '../../data/enterprise';
+import { byDay, cloudMacs, macAvailability, macDayDiscounts, macDayRule, macDiscounts, macDiskGb, macHours, macIncluded, macRegions, macStartRule, macTrafficRule, macUnusedRule, macUses } from '../../data/enterprise';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
@@ -30,8 +30,21 @@ const rules = [
   t('你选的机型一直没有空机时，可以免费换成同价或更低价的机型。','If your model stays unavailable, you can move your hours to one at the same or a lower price, free of charge.'),
   t('云端 Mac 用于软件开发和测试，使用前需要同意 Apple 的许可条款。','Cloud Macs are for software development and testing. You need to accept Apple’s licence terms before use.'),
 ];
+const dayRules = [
+  ...whenOpen([], [t('自助开机和关机还没开放。下面是按天的计费规则，怎么开机、暂停和关机，开通时和你说清楚。','You cannot start or stop a Mac yourself yet. These are the rules for counting days; we explain how to start, pause and shut down when we set it up.')]),
+  t('按天预付，1 天起，要几天定几天。天数只能用在你选的机房和机型上。','Days are prepaid, from 1 day, in any whole number. They can only be used for the location and model you choose.'),
+  macDayDiscounts[locale],
+  t('能连上才开始算时间，开机等待和关机清理都不算。','Time counts only once you can connect. Waiting for startup and cleanup does not count.') + (locale === 'zh' ? '' : ' ') + macDayRule[locale],
+  t('24 小时里提前关机，这一天也算用掉了。中途休息用暂停就好，回来不用重新开机。','If you shut down before the 24 hours are over, the day still counts as used. For a break, use pause, and you can resume without starting it again.'),
+  t('满 24 小时的时候，你正在用就接着用，多出来的按实际时间扣；正在暂停就自动关机。','After 24 hours, a Mac in use keeps running and the extra time counts as you use it. A paused Mac shuts down.'),
+  t('连续几天都要用，可以保留机器，第二天不用重新开机，每天扣一天，最后不满一天按比例算。','Using it several days in a row? The Mac can be kept for you, so you skip the next startup. Each day takes one day, or a proportional share if you shut down earlier.'),
+  t(`天数用完会先暂停，等你 ${macHours.graceMinutes} 分钟加买，不加就关机，不会欠费。`,`When your days run out, the Mac pauses for ${macHours.graceMinutes} minutes so you can add more, then shuts down. You owe nothing.`),
+  rules.find(rule => rule.includes(t('天，之后清掉', 'days after shutdown, then deleted')))!,
+  t('没有空机、开机失败或机器出故障，都不扣天数，已经扣的会退回。机器按时租好后你再取消，扣一天。','If no Mac is available, a startup fails or the Mac breaks down, no days are used, and any already taken are returned. If you cancel after a Mac has been reserved for you on time, one day is used.'),
+  ...rules.slice(-2),
+];
 ---
-<div class="mac-rates">
+<div class="mac-rates" data-plan="day">
   <MacOffer client:load locale={locale} />
 
   <section id="models">
@@ -57,7 +70,7 @@ const rules = [
         {macs.map(mac => (
           <tr data-region={mac.region} data-memory={mac.memoryGb}>
             <th scope="row">{macUses[mac.chip][locale]}</th>
-            {[mac.chip, `${mac.memoryGb} GB`, macRegions[mac.region][locale], mac.starting, mac.hourly].map((value, i) => (
+            {[mac.chip, `${mac.memoryGb} GB`, macRegions[mac.region][locale], mac.starting, byDay(mac.id) ? t('按天算，不收小时费', 'by the day, no hourly charge') : mac.hourly].map((value, i) => (
               <td data-name={columns[i + 1]}><span class:list={[i === 3 && 'total']}><Prices text={value} /></span></td>
             ))}
             <td class="apply"><a href={start(mac)} aria-label={`${choose}${t('：', ': ')}${mac.name} · ${place(mac)}`}>{choose} →</a></td>
@@ -70,15 +83,17 @@ const rules = [
   </section>
 
   <section>
-    <h3>{t('价格包含什么，怎么扣小时数', 'What the price includes, and how hours are counted')}</h3>
+    <h3><span data-for="day">{t('价格包含什么，M1 怎么按天算', 'What the price includes, and how days on an M1 are counted')}</span><span data-for="hour">{t('价格包含什么，怎么扣小时数', 'What the price includes, and how hours are counted')}</span></h3>
     <ul>
       <li>{macIncluded[locale]}</li>
       <li><Prices text={macTrafficRule[locale]} /></li>
-      <li>{macStartRule[locale]}</li>
+      <li data-for="day">{macDayRule[locale]}</li>
+      <li data-for="hour">{macStartRule[locale]}</li>
     </ul>
     <details>
       <summary>{t('完整计费规则', 'All the rules')}</summary>
-      <ul>{rules.map(rule => <li>{rule}</li>)}</ul>
+      <ul data-for="day">{dayRules.map(rule => <li>{rule}</li>)}</ul>
+      <ul data-for="hour">{rules.map(rule => <li>{rule}</li>)}</ul>
     </details>
   </section>
 </div>
@@ -103,6 +118,8 @@ const rules = [
 </script>
 
 <style>
+  /* Only the rules of the model that is chosen above. */
+  [data-plan='day'] [data-for='hour'], [data-plan='hour'] [data-for='day'] { display: none; }
   .mac-rates { display: grid; gap: var(--space-6); min-width: 0; }
   section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
   section { scroll-margin-top: 11rem; }

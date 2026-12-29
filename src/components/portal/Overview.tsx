@@ -1,3 +1,4 @@
+import { byDay } from '../../data/enterprise';
 import type { PlanId } from './api';
 import { amountIn, isOpen } from './billing';
 import { heldUntil } from './hours';
@@ -85,7 +86,7 @@ export default function Overview({ plans, macs, ai, billing, ledger, tools }: Ad
           ))}
           {paused.map(run => (
             <li key={run.id}>
-              <span><b>{regionName(run.region, lang)} · {run.name}</b> {run.keepMachine ? t('机器一直保留，每 24 小时最少扣 8 小时', 'Machine kept, at least 8 hours taken per 24 hours') : <>{t('机器保留到 ', 'Machine kept until ')}{heldUntil(run) ? dateTime(heldUntil(run)!, lang) : <None />}</>}</span>
+              <span><b>{regionName(run.region, lang)} · {run.name}</b> {run.keepMachine ? byDay(run.model) ? t('机器一直保留，每天扣一天', 'Machine kept, one day taken per day') : t('机器一直保留，每 24 小时最少扣 8 小时', 'Machine kept, at least 8 hours taken per 24 hours') : <>{t('机器保留到 ', 'Machine kept until ')}{heldUntil(run) ? dateTime(heldUntil(run)!, lang) : <None />}</>}</span>
               <Badge>{run.keepMachine ? t('已暂停', 'Paused') : t('已暂停，到期会关机', 'Paused, shuts down when the hold ends')}</Badge>
               <button type="button" className="mp-link" onClick={() => tools.go({ view: 'macs' })}>{t('去继续', 'Resume')} →</button>
             </li>

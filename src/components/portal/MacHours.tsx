@@ -1,5 +1,6 @@
 import { type ReactNode, type SubmitEvent } from 'react';
 import type { Macs } from './api';
+import { leastStart } from './hours';
 import { dateTime, length, regionName } from './text';
 import type { MacActions, Page } from './types';
 import { appleTerms, Card, useLang } from './ui';
@@ -7,7 +8,7 @@ import { appleTerms, Card, useLang } from './ui';
 /** The hours the company has, with the start button. */
 export default function MacHours({ macs, tools, actions, admin, children }: { macs: Macs; tools: Page; actions: MacActions; admin: boolean; children?: ReactNode }) {
   const { lang, t } = useLang();
-  const { minStartHours, keepDiskDays, holdHours, scheduling } = macs.rules;
+  const { keepDiskDays, holdHours, scheduling } = macs.rules;
   const ready = macs.hours.filter(item => item.minutesLeft > 0);
 
   function schedule(event: SubmitEvent<HTMLFormElement>) {
@@ -28,7 +29,7 @@ export default function MacHours({ macs, tools, actions, admin, children }: { ma
 
   async function start({ model, region, name: machine, minutesLeft: minutes }: Macs['hours'][number], at?: Date) {
     const name = `${regionName(region, lang)} · ${machine}`;
-    const least = length(Math.min(minutes, minStartHours * 60), lang);
+    const least = length(Math.min(minutes, leastStart(macs, model) * 60), lang);
     const terms = macs.access?.terms;
     if (!await tools.ask({
       title: at ? t(`预约 ${dateTime(at.toISOString(), lang)} 开机 ${name}？`, `Start ${name} at ${dateTime(at.toISOString(), lang)}?`) : t(`开机 ${name}？`, `Start ${name}?`),
@@ -70,7 +71,7 @@ export default function MacHours({ macs, tools, actions, admin, children }: { ma
                 {macs.disks.filter(disk => disk.model === item.model).map(disk => <small key={disk.id} className="mp-block">{t(`工作盘保留到 ${dateTime(disk.keepUntil, lang)}，之后清掉。`, `Work disk kept until ${dateTime(disk.keepUntil, lang)}, then deleted.`)}</small>)}
                 {waiting && <small className="mp-block mp-warn">{t(`上次关机后还在清理，预计 ${dateTime(cleaning, lang)} 以后可以再开。`, `Still being cleaned after the last shutdown. You can start again after about ${dateTime(cleaning, lang)}.`)}</small>}
                 {!item.minutesLeft && <small className="mp-block mp-warn">{t('没有剩余小时数，加买后才能开机。', 'No hours left. Buy more to start this Mac.')}</small>}
-                {item.minutesLeft > 0 && item.minutesLeft < minStartHours * 60 && <small className="mp-block">{t(`不到 ${minStartHours} 小时也能开机，开机时会全部扣掉。`, `You can still start with less than ${minStartHours} hours. All of it is taken at the start.`)}</small>}
+                {item.minutesLeft > 0 && item.minutesLeft < leastStart(macs, item.model) * 60 && <small className="mp-block">{t(`不到 ${leastStart(macs, item.model)} 小时也能开机，开机时会全部扣掉。`, `You can still start with less than ${leastStart(macs, item.model)} hours. All of it is taken at the start.`)}</small>}
                 {admin && macs.available && item.minutesLeft > 0 && Boolean(item.swapTo?.length) && <span className="mp-block">{t('这款机器一直没有空机，可以免费换成：', 'This model has not been free for a while. Change to one of these at no charge:')}
                   <span className="mp-actions-left">{macs.models.filter(model => item.swapTo!.includes(model.id)).map(model =>
                     <button key={model.id} type="button" className="mp-button" disabled={tools.busy} onClick={() => swap(item, model)}>{regionName(model.region, lang)} · {model.name}</button>)}</span></span>}

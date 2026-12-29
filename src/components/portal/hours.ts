@@ -1,3 +1,4 @@
+import { byDay, startHours } from '../../data/enterprise.ts';
 import type { MacModel, MacRun, Macs } from './api';
 
 type Priced = Pick<MacModel, 'dayCents' | 'discounts'>;
@@ -11,6 +12,9 @@ export const hoursCents = (model: Priced, hours: number) =>
 export const usableMinutes = (macs: Macs, run: MacRun) =>
   minutesLeft(macs, run.model) + (run.reservedMinutes ?? Math.max(0, run.chargedMinutes - usedMinutes(run)));
 export const minutesLeft = (macs: Macs, model: string) => macs.hours.find(item => item.model === model)?.minutesLeft ?? 0;
+
+/** The least a start takes: a whole day on the models sold by the day. */
+export const leastStart = (macs: Macs, model: string) => byDay(model) ? startHours(model) : macs.rules.minStartHours;
 
 /** When a Mac stops by itself. Only certain while no other one shares its hours. */
 export function runEnd(run: MacRun, macs: Macs) {

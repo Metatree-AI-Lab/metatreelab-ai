@@ -1,7 +1,7 @@
 import type { Locale } from '../config/site';
 import { applyNote, whenOpen } from './apply';
 // Prices and rules come from enterprise.ts. No numbers are written out here.
-import { auTerm, australianMac, macDiskGb, macHours, macTraffic, macTrafficRule, macUnusedRule } from './enterprise';
+import { auTerm, australianMac, macDayRule, macDiskGb, macHours, macTraffic, macTrafficRule, macUnusedRule } from './enterprise';
 import { aiPage } from './ai-page';
 import { aiSetupPage } from './ai-setup-page';
 import { offerById, type OfferId } from './offers';
@@ -28,8 +28,8 @@ export type PageCopy = {
 const macPage: Record<Locale, PageCopy> = {
   zh: {
     title: '云端 Mac 租用：没有 Mac 也能做 iOS 开发',
-    description: whenOpen('手上只有 Windows 或 iPad，也能在浏览器里打开真正的 macOS 桌面，用 Xcode 写代码、用模拟器测试、打包，再通过 TestFlight 发到 iPhone。按小时买。', '不用先买一台 Mac，也能用 Xcode 写代码、用模拟器测试、打包，再通过 TestFlight 发到 iPhone。按小时计费，提交申请后我们联系你确认并开通。'),
-    lead: 'App 想做 iOS 版，手边却只有一台 Windows，总不能为了试一下先搬台 Mac 回家吧。' + whenOpen('我们让你在浏览器里打开一台真正的 macOS 桌面，一位客户独占一台，按小时买着用。', '我们给你准备一台真正的 Mac，一位客户独占一台，按小时计费。先提交申请，机型、时间和连接方式都和你确认好再开通。'),
+    description: whenOpen('手上只有 Windows 或 iPad，也能在浏览器里打开真正的 macOS 桌面，用 Xcode 写代码、用模拟器测试、打包，再通过 TestFlight 发到 iPhone。按天或按小时买。', '不用先买一台 Mac，也能用 Xcode 写代码、用模拟器测试、打包，再通过 TestFlight 发到 iPhone。按天或按小时计费，提交申请后我们联系你确认并开通。'),
+    lead: 'App 想做 iOS 版，手边却只有一台 Windows，总不能为了试一下先搬台 Mac 回家吧。' + whenOpen('我们让你在浏览器里打开一台真正的 macOS 桌面，一位客户独占一台，按天或按小时买着用。', '我们给你准备一台真正的 Mac，一位客户独占一台，按天或按小时计费。先提交申请，机型、时间和连接方式都和你确认好再开通。'),
     audience: {
       title: '适合谁',
       items: [
@@ -78,15 +78,16 @@ const macPage: Record<Locale, PageCopy> = {
     },
     pricing: {
       title: '租一台云端 Mac',
-      intro: `选一款，最少买 ${macHours.min} 小时。小时数可以分几天用，每次开机最少扣 ${macHours.minPerStart} 小时。`,
+      intro: `选一款，${macHours.min} 小时起。怎么扣，选好机型就会写明。`,
     },
     faq: {
       title: '常见问题',
       items: [
         { q: '没有 Mac，能不能上架 iOS App？', a: '开发、测试、打包和发 TestFlight 都可以在云端 Mac 上做，上架要用到的 Apple ID 和开发者证书由你自己登录操作。能不能通过审核由 Apple 决定。' },
-        { q: '最少扣几小时？', a: `每次从开机到关机最少扣 ${macHours.minPerStart} 小时，中间暂停不扣。小时数 ${macHours.min} 小时起。` },
+        { q: 'M1 怎么算？', a: `按天。${macDayRule.zh}` },
+        { q: '其他机型怎么算？', a: `按小时。每次从开机到关机最少扣 ${macHours.minPerStart} 小时，中间暂停不扣，${macHours.min} 小时起买。` },
         { q: '人走了、连接断开，还扣不扣？', a: `扣。断开连接不等于停机，暂停或关机才停止扣时。开机满 ${macHours.windowHours} 小时的时候如果还暂停着，会自动关机。` },
-        { q: '连续几天都要用怎么办？', a: `可以保留机器，不用每次重新开机。首个 ${macHours.windowHours} 小时之后，每 ${macHours.windowHours} 小时最少扣 ${macHours.minPerStart} 小时，不满 ${macHours.windowHours} 小时按比例算。` },
+        { q: '连续几天都要用怎么办？', a: `可以保留机器，不用每次重新开机。首个 ${macHours.windowHours} 小时之后，M1 每天扣一天，其他机型每 ${macHours.windowHours} 小时最少扣 ${macHours.minPerStart} 小时，不满 ${macHours.windowHours} 小时按比例算。` },
         { q: '文件保留多久？', a: `关机后保留 ${macHours.keepDataDays} 天，不另收费，清掉前会提醒你。重要文件还是自己备一份。` },
         { q: '能不能插自己的 iPhone？', a: '不能，没法用数据线把你的手机接到云端的机器上。请用模拟器测，或者通过 TestFlight 装到手机上测。' },
         { q: '没用完能不能退？', a: `${macUnusedRule.zh}如果是我们的故障、没有空机或开不起来，不扣小时数。` },
@@ -102,8 +103,8 @@ const macPage: Record<Locale, PageCopy> = {
   },
   en: {
     title: 'Cloud Mac Rental for iOS Development Without a Mac',
-    description: whenOpen('Open a real macOS desktop in your browser from Windows or iPad. Build in Xcode, test in the simulator and send builds to your iPhone with TestFlight.', 'Build in Xcode, test in the simulator and send builds to your iPhone with TestFlight, without buying a Mac. Charged by the hour. Apply and we set it up with you.'),
-    lead: 'You want an iOS version of your app, but the machine on your desk runs Windows. ' + whenOpen('Open a real macOS desktop in your browser instead: one Mac, yours alone, paid for by the hour.', 'We can get a real Mac ready for you instead: yours alone, charged by the hour. Apply first, and we agree the model, the dates and how you connect before setting it up.'),
+    description: whenOpen('Open a real macOS desktop in your browser from Windows or iPad. Build in Xcode, test in the simulator and send builds to your iPhone with TestFlight.', 'Build in Xcode, test in the simulator and send builds to your iPhone with TestFlight, without buying a Mac. Charged by the day or the hour. Apply and we set it up with you.'),
+    lead: 'You want an iOS version of your app, but the machine on your desk runs Windows. ' + whenOpen('Open a real macOS desktop in your browser instead: one Mac, yours alone, paid for by the day or the hour.', 'We can get a real Mac ready for you instead: yours alone, charged by the day or the hour. Apply first, and we agree the model, the dates and how you connect before setting it up.'),
     audience: {
       title: 'Who it is for',
       items: [
@@ -152,15 +153,16 @@ const macPage: Record<Locale, PageCopy> = {
     },
     pricing: {
       title: 'Rent a cloud Mac',
-      intro: `Choose a model and buy at least ${macHours.min} hours. You can spread them over several days, and each start uses at least ${macHours.minPerStart} hours.`,
+      intro: `Choose a model, from ${macHours.min} hours. How a start is counted is shown once you pick one.`,
     },
     faq: {
       title: 'Common questions',
       items: [
         { q: 'Can I publish an iOS app without owning a Mac?', a: 'You can build, test, package and send TestFlight builds from a cloud Mac, signing in with your own Apple ID and developer certificate to publish. Apple decides whether your app passes review.' },
-        { q: 'What is the minimum charge each time?', a: `Each session, from startup to shutdown, uses at least ${macHours.minPerStart} hours. Paused time is not counted. The smallest amount of hours is ${macHours.min}.` },
+        { q: 'How is an M1 counted?', a: `By the day. ${macDayRule.en}` },
+        { q: 'And the other models?', a: `By the hour. Each session, from startup to shutdown, uses at least ${macHours.minPerStart} hours. Paused time is not counted. The smallest amount of hours is ${macHours.min}.` },
         { q: 'If I disconnect, do the hours keep counting?', a: `Yes. Disconnecting does not stop the Mac; a pause or a shutdown stops the clock. A Mac still paused at the ${macHours.windowHours}-hour mark shuts down.` },
-        { q: 'What if I need it for several days running?', a: `The Mac can be kept for you, so you skip the next startup. After the first ${macHours.windowHours} hours, each further ${macHours.windowHours} hours uses at least ${macHours.minPerStart} hours, or a proportional share of that.` },
+        { q: 'What if I need it for several days running?', a: `The Mac can be kept for you, so you skip the next startup. After the first ${macHours.windowHours} hours, an M1 uses one day for each day it is kept. Other models use at least ${macHours.minPerStart} hours for each further ${macHours.windowHours}, or a proportional share of that.` },
         { q: 'How long are my files kept?', a: `For ${macHours.keepDataDays} days after shutdown at no extra charge, with a reminder before they are cleared. Back up anything important.` },
         { q: 'Can I plug in my own iPhone?', a: 'No, there is no way to cable your phone to a Mac in the cloud. Test in the simulator, or install the build on your phone through TestFlight.' },
         { q: 'Can I get a refund for unused hours?', a: `${macUnusedRule.en} If we have a fault, no Mac is available or it fails to start, no hours are used.` },

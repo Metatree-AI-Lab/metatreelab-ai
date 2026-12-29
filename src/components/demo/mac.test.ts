@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cloudMacs, gbLabel, includedGb, macHours, macHoursQuote } from '../../data/enterprise.ts';
+import { byDay, cloudMacs, gbLabel, includedGb, macHours, macHoursQuote } from '../../data/enterprise.ts';
 import { hoursCents, usableMinutes } from './hours.ts';
 import { add, demoModels, keep, newMacState, pass, pause, ready, resume, send, start, stop, type MacState } from './mac.ts';
 
@@ -11,7 +11,7 @@ const facts = (state: MacState) => {
 };
 
 test('the demo asks the same price as the price list', () => {
-  for (const mac of cloudMacs) for (const hours of [24, 25, 159, 160, 359, 360, 720, 1000])
+  for (const mac of cloudMacs) for (const hours of byDay(mac.id) ? [24, 144, 168, 336, 360, 720, 1008] : [24, 25, 159, 160, 359, 360, 720, 1000])
     assert.equal(hoursCents(demoModels.find(model => model.id === mac.id)!, hours), macHoursQuote('en', mac.id, String(hours))!.cost.AUD * 100);
 });
 test('nothing is taken before the Mac can be reached', () => {
@@ -31,6 +31,20 @@ test('three hours cost the minimum, and pauses add up', () => {
   assert.deepEqual(facts(state), ['running', 8, 8, 16]);
   assert.deepEqual(facts(pass(state, 2)), ['running', 10, 10, 14]);
   assert.deepEqual(facts(stop(state, '1')), ['stopped', 8, 8, 16]);
+});
+test('an M1 takes a whole day at the start, and nothing more within it', () => {
+  const m1 = ready(start(add(newMacState(), 'sg-m1', 48), 'sg-m1'), '1');
+  assert.deepEqual(facts(pause(pass(m1, 3), '1')), ['paused', 3, 24, 24]);
+  assert.deepEqual(facts(pass(m1, 24)), ['running', 24, 24, 24]);
+  assert.deepEqual(facts(stop(pass(m1, 1), '1')), ['stopped', 1, 24, 24]);
+});
+test('an M1 is sold in whole days at one price everywhere', () => {
+  for (const id of cloudMacs.map(mac => mac.id).filter(byDay)) {
+    const total = (days: number) => macHoursQuote('en', id, String(days * 24))!.total.split(' / ')[0];
+    // 7, 15 and 30 days at 95, 92 and 88 percent, rounded up to whole dollars.
+    assert.deepEqual([1, 7, 15, 30].map(total), ['A$69', 'A$459', 'A$953', 'A$1,822']);
+    assert.equal(macHoursQuote('en', id, '25'), null);
+  }
 });
 test('a paused Mac shuts down after 24 hours, one in use does not', () => {
   assert.deepEqual(facts(pass(pause(pass(on(48), 3), '1'), 24)), ['stopped', 3, 8, 40]);
@@ -74,8 +88,8 @@ test('traffic comes with the hours, and each reminder is given once', () => {
 
 test('the hourly price is the total divided by the hours, after the discount', () => {
   const quote = (id: string, hours: number) => macHoursQuote('en', id, String(hours))!;
-  assert.equal(quote('sg-m1', 160).total.split(' / ')[0], 'A$672');
-  assert.equal(quote('sg-m1', 160).hourly.split(' / ')[0], 'A$4.20');
+  assert.equal(quote('m2', 160).total.split(' / ')[0], 'A$773');
+  assert.equal(quote('m2', 160).hourly.split(' / ')[0], 'A$4.83');
   // For the smallest purchase it is the hourly price on the price list.
   for (const mac of cloudMacs) assert.equal(quote(mac.id, macHours.min).hourly, mac.hourly, mac.id);
 });

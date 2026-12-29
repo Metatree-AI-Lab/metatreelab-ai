@@ -79,12 +79,15 @@ function cloudModel(region: keyof typeof macRegions, id: string, name: string, h
     region, id, name, chip, memoryGb: Number(memory), hourly: prices(hourly, true), starting: prices(daily), daily,
   };
 }
+// The same price in every location.
+const m1Day = { AUD: 69, USD: 45, CNY: 301 };
+const m1Hour = { AUD: 2.88, USD: 1.88, CNY: 12.54 };
 export const cloudMacs = [
-  cloudModel('singapore', 'sg-m1', 'M1 16 GB', { AUD: 4.42, USD: 2.88, CNY: 19.54 }, { AUD: 106, USD: 69, CNY: 469 }),
+  cloudModel('singapore', 'sg-m1', 'M1 16 GB', m1Hour, m1Day),
   cloudModel('sydney', 'syd-m2', 'M2 24 GB', { AUD: 6.33, USD: 4.13, CNY: 27.88 }, { AUD: 152, USD: 99, CNY: 669 }),
   cloudModel('sydney', 'syd-m4', 'M4 24 GB', { AUD: 8.25, USD: 5.38, CNY: 36.21 }, { AUD: 198, USD: 129, CNY: 869 }),
   cloudModel('sydney', 'syd-m2-pro', 'M2 Pro 32 GB', { AUD: 10.83, USD: 7.04, CNY: 47.46 }, { AUD: 260, USD: 169, CNY: 1139 }),
-  cloudModel('us', 'm1', 'M1 16 GB', { AUD: 3.79, USD: 2.46, CNY: 16.63 }, { AUD: 91, USD: 59, CNY: 399 }),
+  cloudModel('us', 'm1', 'M1 16 GB', m1Hour, m1Day),
   cloudModel('us', 'm2', 'M2 24 GB', { AUD: 5.08, USD: 3.29, CNY: 22.04 }, { AUD: 122, USD: 79, CNY: 529 }),
   cloudModel('us', 'm4', 'M4 24 GB', { AUD: 7, USD: 4.54, CNY: 30.38 }, { AUD: 168, USD: 109, CNY: 729 }),
   cloudModel('us', 'm2-pro', 'M2 Pro 32 GB', { AUD: 8.25, USD: 5.38, CNY: 36.21 }, { AUD: 198, USD: 129, CNY: 869 }),
@@ -95,7 +98,7 @@ export const cloudMacs = [
   cloudModel('canada', 'ca-m2', 'M2 24 GB', { AUD: 5.08, USD: 3.29, CNY: 22.04 }, { AUD: 122, USD: 79, CNY: 529 }),
   cloudModel('germany', 'de-m2', 'M2 24 GB', { AUD: 5.71, USD: 3.71, CNY: 24.96 }, { AUD: 137, USD: 89, CNY: 599 }),
   cloudModel('germany', 'de-m4', 'M4 24 GB', { AUD: 8.25, USD: 5.38, CNY: 36.21 }, { AUD: 198, USD: 129, CNY: 869 }),
-  cloudModel('ireland', 'ie-m1', 'M1 16 GB', { AUD: 3.79, USD: 2.46, CNY: 16.63 }, { AUD: 91, USD: 59, CNY: 399 }),
+  cloudModel('ireland', 'ie-m1', 'M1 16 GB', m1Hour, m1Day),
   cloudModel('ireland', 'ie-m4', 'M4 24 GB', { AUD: 7.63, USD: 4.96, CNY: 33.29 }, { AUD: 183, USD: 119, CNY: 799 }),
 ] as const;
 /** What each configuration suits. Based on the chip and memory only. */
@@ -146,19 +149,37 @@ export const macHours = {
   keepDataDays: 7,
   windowHours: 24,
   graceMinutes: 30,
+  /** The models that are sold and used by the day. */
+  byDay: ['sg-m1', 'm1', 'ie-m1'],
   // From this many hours in one purchase, the customer pays this percentage.
   discounts: [
     { hours: 160, percent: 95 },
     { hours: 360, percent: 92 },
     { hours: 720, percent: 88 },
   ],
+  // 7, 15 and 30 days.
+  dayDiscounts: [
+    { hours: 168, percent: 95 },
+    { hours: 360, percent: 92 },
+    { hours: 720, percent: 88 },
+  ],
   minPercent: { 'm1-ultra': 95, 'm4-max': 95, 'm3-ultra': 95 } as Record<string, number>,
 };
+export const byDay = (model: string) => macHours.byDay.includes(model);
+/** The least a start takes on this model. */
+export const startHours = (model: string) => byDay(model) ? macHours.minPerStartM1 : macHours.minPerStart;
+export const discountsOf = (model: string) => byDay(model) ? macHours.dayDiscounts : macHours.discounts;
+/** "7 天" for a model that is sold by the day, "160 小时" for the others. */
+export function macAmount(lang: Locale, model: string, hours: number) {
+  const days = hours / 24;
+  if (byDay(model)) return lang === 'zh' ? `${days} 天` : days === 1 ? '1 day' : `${days} days`;
+  return lang === 'zh' ? `${hours} 小时` : `${hours} hours`;
+}
 /** One short price per service for the menu and the cards. */
 export const priceFrom = {
   sharedVpn: { zh: `${lightPrice} / 月起`, en: `From ${lightPrice} per month` },
   dedicatedVpn: { zh: dedicatedQuote('zh'), en: dedicatedQuote('en') },
-  cloudMac: { zh: `${cheapestMac.starting} 起，含 ${macHours.min} 小时`, en: `From ${cheapestMac.starting}, including ${macHours.min} hours` },
+  cloudMac: { zh: `${cheapestMac.starting} 起，用 ${macHours.min} 小时`, en: `From ${cheapestMac.starting} for ${macHours.min} hours` },
   australianMac: { zh: `${australianMac.monthly} / 月，${australianMonths} 个月起订`, en: `${australianMac.monthly} per month, ${australianMonths}-month minimum` },
   enterprise: { zh: `${lightPrice} / 月起`, en: `From ${lightPrice} per month` },
 };
@@ -177,6 +198,14 @@ export const macDiscounts = {
 export const macStartRule = {
   zh: `从开机到关机算一次，每次最少扣 ${macHours.minPerStart} 小时，中间几段使用时间合在一起算。剩余不到 ${macHours.minPerStart} 小时也能开机，扣完为止。`,
   en: `From startup to shutdown counts as one session, and each session uses at least ${macHours.minPerStart} hours, adding up all the time you used. With fewer than ${macHours.minPerStart} hours left you can still start, and only what is left is used.`,
+};
+export const macDayDiscounts = {
+  zh: `一次买得多就打折：${macHours.dayDiscounts.map(step => `满 ${step.hours / 24} 天 ${discountLabel('zh', step.percent)}`).join('，')}。`,
+  en: `Buy more at once and pay less: ${macHours.dayDiscounts.map(step => `${discountLabel('en', step.percent)} from ${step.hours / 24} days`).join(', ')}.`,
+};
+export const macDayRule = {
+  zh: `每次开机算一整天。从能连上起的 ${macHours.minPerStartM1} 小时内，随时连、随便用，不另收小时费。没用完的天数留着下次用，不退款。`,
+  en: `Each start counts as one full day. For ${macHours.minPerStartM1} hours from the moment you can connect, use it whenever you like with no hourly charge. Unused days stay for next time but are not refundable.`,
 };
 export const macUnusedRule = {
   zh: '没用完的小时数留着下次用，不退款。',
@@ -205,9 +234,9 @@ export const macTrafficRule = {
 export function macHoursQuote(lang: Locale, model: string | null, hoursText: string | null) {
   const item = cloudMacs.find(option => option.id === model);
   const hours = /^\d{1,5}$/.test(hoursText ?? '') ? Number(hoursText) : 0;
-  if (!item || hours < macHours.min) return null;
+  if (!item || hours < macHours.min || (byDay(item.id) && hours % 24)) return null;
   const quote = (count: number) => {
-    const step = macHours.discounts.filter(option => count >= option.hours).at(-1);
+    const step = discountsOf(item.id).filter(option => count >= option.hours).at(-1);
     const percent = Math.max(step?.percent ?? 100, macHours.minPercent[item.id] ?? 0);
     // Whole numbers until the end, so only the total is rounded up.
     const price = (daily: number) => Math.ceil(daily * count * percent / 2400);
@@ -216,7 +245,7 @@ export function macHoursQuote(lang: Locale, model: string | null, hoursText: str
   };
   const current = quote(hours);
   // Just below a discount, buying up to it can cost less in total.
-  const next = macHours.discounts.find(option => option.hours > hours);
+  const next = discountsOf(item.id).find(option => option.hours > hours);
   const larger = next && quote(next.hours);
   return { ...current, cheaper: larger && larger.cost.AUD < current.cost.AUD ? larger : null };
 }
@@ -229,19 +258,19 @@ export function macQuote(lang: Locale, model: string | null, hoursText: string |
   const item = cloudMacs.find(option => option.id === model);
   if (!item) return [];
   const quote = macHoursQuote(lang, model, hoursText);
+  const day = byDay(item.id);
   return [
     (zh ? '云端 Mac · ' : 'Cloud Mac · ') + macRegions[item.region][lang] + ' · ' + item.name,
     ...(quote ? [
-      zh ? `需要的小时数 · ${quote.hours} 小时` : `Hours needed · ${quote.hours}`,
+      (zh ? '需要 · ' : 'Needed · ') + macAmount(lang, item.id, quote.hours),
       (zh ? '折扣 · ' : 'Discount · ') + quote.discount,
       (zh ? '总价 · ' : 'Total · ') + quote.total,
       (zh ? '含流量 · ' : 'Traffic included · ') + quote.traffic,
     ] : [
-      item.hourly + (zh ? ' / 小时' : ' per hour'),
+      ...(day ? [] : [item.hourly + (zh ? ' / 小时' : ' per hour')]),
       startingLabel[lang] + ' · ' + item.starting,
     ]),
-    macStartRule[lang],
-    macUnusedRule[lang],
+    ...(day ? [macDayRule[lang]] : [macStartRule[lang], macUnusedRule[lang]]),
     macIncluded[lang],
     macTrafficRule[lang],
     macAvailability[lang],

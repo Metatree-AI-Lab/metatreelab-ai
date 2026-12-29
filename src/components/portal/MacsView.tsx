@@ -41,7 +41,7 @@ export function MacDesk({ macs, tools, admin = false, buy, offer }: { macs: Macs
       </MacHours>}
       {used && typeof macs.traffic?.includedBytes === 'number' && <MacTraffic traffic={macs.traffic} />}
       {offer}
-      {macs.runs.some(run => !ongoing(run)) && <MacRecords runs={macs.runs} minStartHours={macs.rules.minStartHours} />}
+      {macs.runs.some(run => !ongoing(run)) && <MacRecords runs={macs.runs} />}
     </div>
   );
 }

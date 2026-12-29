@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { siteConfig } from '../../config/site';
-import { auTerm, australianMac, australianMonths, macHours, macHoursQuote } from '../../data/enterprise';
+import { auTerm, australianMac, australianMonths, byDay, macAmount, macHours, macHoursQuote } from '../../data/enterprise';
 import { dedicatedMacs } from '../../data/dedicated-macs';
 import { macModels } from '../../data/mac-models';
-import MacShop, { macTitle, wholeHours, type Choice } from '../mac/MacShop';
+import MacShop, { fitChoice, macTitle, wholeHours, type Choice } from '../mac/MacShop';
 import { client, type Macs, type Me } from './api';
 import { hoursCents } from './hours';
 import { listPrice, money } from './text';
@@ -24,7 +24,7 @@ const leastHours = (macs: Macs) => macs.available ? macs.rules.minHours : macHou
 export function firstChoice(query: URLSearchParams, macs: Macs): Choice {
   const models = macs.available ? macs.models : macModels;
   const [model, hours] = [query.get('model'), query.get('hours') ?? ''];
-  return { model: models.some(item => item.id === model) ? model! : 'sg-m1', hours: wholeHours(hours, leastHours(macs)) ? hours : String(leastHours(macs)) };
+  return fitChoice({ model: models.some(item => item.id === model) ? model! : 'sg-m1', hours: wholeHours(hours, leastHours(macs)) ? hours : String(leastHours(macs)) });
 }
 
 type Props = { macs: Macs; balance: number; company: string; query: URLSearchParams; choice: Choice; choose: (choice: Choice) => void; actions: MacActions; tools: Tools };
@@ -60,7 +60,7 @@ export default function MacApply({ macs, balance, company, query, choice, choose
   }
   function applyHourly() {
     const model = macModels.find(item => item.id === choice.model)!;
-    const what = `${macTitle(model, lang)} · ${t(`${hours} 小时`, `${hours} hours`)}`;
+    const what = `${macTitle(model, lang)} · ${macAmount(lang, model.id, hours)}`;
     void send(what, [t('从企业门户申请云端 Mac。', 'Cloud Mac request from the business portal.'), what, model.name, t('总价：', 'Total: ') + quote(model.id, hours).total]);
   }
   async function buy() {
@@ -72,11 +72,12 @@ export default function MacApply({ macs, balance, company, query, choice, choose
       return;
     }
     const name = macTitle(forSale, lang);
+    const amount = macAmount(lang, forSale.id, hours);
     if (await tools.ask({
-      title: t(`买 ${hours} 小时 ${name}？`, `Buy ${hours} hours of ${name}?`),
-      body: t(`现在从余额扣 ${money(cost)}。小时数只能用在这个机房的这款机型，没用完留着下次用，不退款。`, `${money(cost)} is taken from your balance now. The hours are for this model in this region. Unused hours stay for next time and are not refunded.`),
-      action: t('确认购买', 'Buy hours'),
-    })) await tools.act(() => actions.buy(forSale.id, hours), t(`已买 ${hours} 小时，现在就能用。`, `${hours} hours added and ready to use.`));
+      title: t(`买 ${amount} ${name}？`, `Buy ${amount} of ${name}?`),
+      body: t(`现在从余额扣 ${money(cost)}。只能用在这个机房的这款机型，没用完留着下次用，不退款。`, `${money(cost)} is taken from your balance now. It is for this model in this region. What you do not use stays for next time and is not refunded.`),
+      action: t('确认购买', 'Buy'),
+    })) await tools.act(() => actions.buy(forSale.id, hours), t(`已买 ${amount}，现在就能用。`, `${amount} added and ready to use.`));
   }
   function applyDedicated() {
     const { name } = dedicatedMacs.find(item => item.id === machine)!;
@@ -93,7 +94,7 @@ export default function MacApply({ macs, balance, company, query, choice, choose
   );
   const note = t('现在不扣钱。确认有机器后联系你付款开通。', 'Nothing is charged now. We contact you to pay once a machine is confirmed.');
   const kinds = [
-    { id: 'hourly', photo: '/enterprise/mac-studio.webp', name: t('云端 Mac', 'Cloud Mac'), line: t(`24 小时 A$${cheapest.dayCents / 100} 起，约 ${money(cheapest.dayCents / 24)} / 小时`, `24 hours from A$${cheapest.dayCents / 100}, about ${money(cheapest.dayCents / 24)} an hour`) },
+    { id: 'hourly', photo: '/enterprise/mac-studio.webp', name: t('云端 Mac', 'Cloud Mac'), line: t(`24 小时 A$${cheapest.dayCents / 100} 起`, `24 hours from A$${cheapest.dayCents / 100}`) },
     { id: 'dedicated', photo: '/enterprise/imac.webp', name: australianMac[lang], line: t(`每月 ${australianMac.monthly.split(' / ')[0]}，${australianMonths} 个月起订`, `${australianMac.monthly.split(' / ')[0]} a month, ${australianMonths}-month minimum`) },
   ] as const;
   return (
@@ -108,7 +109,7 @@ export default function MacApply({ macs, balance, company, query, choice, choose
       </div>
       {kind === 'hourly' && forSale ? (
         <MacShop lang={lang} models={macs.models} choice={choice} choose={choose} minHours={minHours} price={(model, count, unit) => <>{listPrice(hoursCents(model, count))}{unit && <small>{unit}</small>}</>} hourly={(model, count) => money(hoursCents(model, count) / count)}>
-          <button type="button" className="mp-button mp-main ms-go" disabled={tools.busy || !hours} onClick={buy}>{hours && balance < cost ? t(`还差 ${money(cost - balance)}，去付款`, `Pay the missing ${money(cost - balance)}`) : t('买小时数', 'Buy hours')}</button>
+          <button type="button" className="mp-button mp-main ms-go" disabled={tools.busy || !hours} onClick={buy}>{hours && balance < cost ? t(`还差 ${money(cost - balance)}，去付款`, `Pay the missing ${money(cost - balance)}`) : byDay(choice.model) ? t('买天数', 'Buy days') : t('买小时数', 'Buy hours')}</button>
         </MacShop>
       ) : kind === 'hourly' ? (
         <MacShop lang={lang} models={macModels} choice={choice} choose={choose} minHours={minHours} price={(model, count, unit) => <Amount text={quote(model.id, count).total} unit={unit} />} hourly={(model, count) => quote(model.id, count).hourly.split(' / ')[0]}>

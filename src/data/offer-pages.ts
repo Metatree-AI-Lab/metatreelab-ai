@@ -382,17 +382,17 @@ export const dedicatedMacPage: Pages = {
       items: [
         { title: '每天都要用的开发者', text: '把它当成一台放在远处的工作机，今天没写完，明天接着写。' },
         { title: '想让每月花费固定的团队', text: '不用估这个月要跑多少小时，账好算。' },
-        { title: '只是偶尔打个包？', text: `那按小时买更省，${priceFrom.cloudMac.zh}。`, href: link.cloudMac, more: '看云端 Mac' },
+        { title: '只是偶尔打个包？', text: `那租云端 Mac 更省，${priceFrom.cloudMac.zh}。`, href: link.cloudMac, more: '看云端 Mac' },
       ],
     },
     includes: { title: '包含什么', items: ['一台放在澳洲的实体 Mac', '租期里只给你一位客户用', '每月固定价，不用算小时数', 'Mac mini、iMac、MacBook Pro 三种可选，价格一样', '具体机型、配置和连接方式，提交后和你确认，合适再付款'] },
     compare: {
       title: '和云端 Mac 怎么选',
-      intro: '一个像长租，一个像按小时租。看你一个月里有多少天真的在用。',
+      intro: '一个像长租，一个像短租。看你一个月里有多少天真的在用。',
       columns: ['澳洲独立 Mac', '云端 Mac'],
       rows: [
         { name: '适合', cells: ['长期、每天开发和测试', '偶尔用，或集中用几天'] },
-        { name: '怎么收费', cells: ['每月固定价', '按小时，用多少扣多少'] },
+        { name: '怎么收费', cells: ['每月固定价', '按天或按小时，看机型'] },
         { name: '价格', cells: [`${australianMac.monthly} / 月`, priceFrom.cloudMac.zh] },
         { name: '至少要买', cells: [auTerm.zh, `${macHours.min} 小时`] },
         { name: '机房', cells: ['澳洲', macPlaces.zh] },
@@ -431,17 +431,17 @@ export const dedicatedMacPage: Pages = {
       items: [
         { title: 'Developers who use one every day', text: 'Treat it as your work machine that happens to live elsewhere. Stop tonight, carry on tomorrow.' },
         { title: 'Teams that want a steady bill', text: 'No guessing how many hours this month will take.' },
-        { title: 'Only packaging a build now and then?', text: `Buying hours costs less: ${priceFrom.cloudMac.en.replace('From', 'from')}.`, href: link.cloudMac, more: 'See cloud Macs' },
+        { title: 'Only packaging a build now and then?', text: `A cloud Mac costs less: ${priceFrom.cloudMac.en.replace('From', 'from')}.`, href: link.cloudMac, more: 'See cloud Macs' },
       ],
     },
     includes: { title: 'What is included', items: ['One physical Mac located in Australia', 'Yours alone for the whole rental', 'A fixed monthly price, with no hours to count', 'A choice of Mac mini, iMac or MacBook Pro, all at the same price', 'The exact model, configuration and way to connect, confirmed with you before you pay'] },
     compare: {
       title: 'This or a cloud Mac?',
-      intro: 'One is a long lease, the other is rented by the hour. Think about how many days a month you would really use it.',
+      intro: 'One is a long lease, the other a short stay. Think about how many days a month you would really use it.',
       columns: ['Dedicated Mac', 'Cloud Mac'],
       rows: [
         { name: 'Best for', cells: ['Daily development and testing over months', 'Occasional use, or a few busy days'] },
-        { name: 'Charged', cells: ['Fixed price per month', 'By the hour, as you use it'] },
+        { name: 'Charged', cells: ['Fixed price per month', 'By the day or the hour, depending on the model'] },
         { name: 'Price', cells: [`${australianMac.monthly} per month`, priceFrom.cloudMac.en] },
         { name: 'Smallest purchase', cells: [auTerm.en, `${macHours.min} hours`] },
         { name: 'Location', cells: ['Australia', macPlaces.en] },
