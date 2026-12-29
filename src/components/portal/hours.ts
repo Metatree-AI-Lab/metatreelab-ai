@@ -1,9 +1,10 @@
 import type { MacModel, MacRun, Macs } from './api';
 
-export const percentFor = (model: MacModel, hours: number) =>
+type Priced = Pick<MacModel, 'dayCents' | 'discounts'>;
+export const percentFor = (model: Priced, hours: number) =>
   model.discounts.filter(step => hours >= step.hours).at(-1)?.percent ?? 100;
 /** Whole dollars, rounded up once at the end, exactly like the server. */
-export const hoursCents = (model: MacModel, hours: number) =>
+export const hoursCents = (model: Priced, hours: number) =>
   Math.ceil(((model.dayCents / 100) * hours * percentFor(model, hours)) / 2400) * 100;
 
 /** What a paused run can still use, including the time already taken for it. */

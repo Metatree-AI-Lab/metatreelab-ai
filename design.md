@@ -1284,10 +1284,12 @@ metatree/
 
 ## 照片来源与许可（内部记录）
 
-澳洲独立 Mac 的三张照片在 `public/enterprise/`，都裁成 4:3、转黑白并压暗，画面里没有品牌标志。是图库照片，页面上不要写成自己机房的实拍。
+云端 Mac 和澳洲独立 Mac 的照片在 `public/enterprise/`，都裁成 4:3、转黑白并压暗。`mac-studio.webp` 和 `mac-mini-2020.webp` 是产品原样，机身上有苹果标志。是图库照片，页面上不要写成自己机房的实拍。
 
 | 文件 | 机器 | 来源 | 许可 |
 |---|---|---|---|
 | `mac-mini.webp` | Mac mini（2024 款背面） | [Wikimedia Commons，AzureSaturn](https://commons.wikimedia.org/wiki/File:Mac_mini_(M4,_2024)_-_Backside.jpg) | CC0，可商用、可修改 |
+| `mac-mini-2020.webp` | Mac mini（2020 款背面，M1、M2 和 M2 Pro 用这张） | [Wikimedia Commons，Gerd Fahrenhorst](https://commons.wikimedia.org/wiki/File:Mac_mini_2020_(A1)_rear_view.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，可商用、可修改，用到的页面必须署名 |
+| `mac-studio.webp` | Mac Studio（Ultra 和 Max 用这张） | [Wikimedia Commons，AzureSaturn](https://commons.wikimedia.org/wiki/File:Apple_Studio_Display_and_Mac_Studio_with_Peripherals.jpg) | CC0，可商用、可修改 |
 | `imac.webp` | iMac 24 寸 | [Unsplash，Ishtiaq Khan Parag](https://unsplash.com/photos/a-computer-monitor-sitting-on-top-of-a-desk-Qyc13QBGaM4) | [Unsplash License](https://unsplash.com/license)，可商用、可修改 |
 | `macbook-pro.webp` | MacBook Pro | [Pexels，Nikolaos Dimou](https://www.pexels.com/photo/macbook-pro-2506947/) | [Pexels License](https://www.pexels.com/license/)，可商用、可修改 |

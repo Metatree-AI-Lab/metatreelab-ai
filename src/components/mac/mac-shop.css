@@ -1,0 +1,63 @@
+.ms { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(24rem, 30rem); gap: var(--space-5); align-items: start; color: var(--text-primary); }
+.ms-steps { display: grid; gap: var(--space-5); min-width: 0; }
+.ms fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ms legend { padding: 0; margin-bottom: var(--space-3); color: var(--text-primary); font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); }
+.ms small { font-size: var(--fs-body-sm); font-weight: var(--fw-regular); color: var(--text-secondary); }
+.ms b { font-weight: var(--fw-semibold); }
+.ms p { margin: 0; color: var(--text-secondary); }
+
+.ms-places { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ms-places button { display: grid; gap: 0.2rem; min-height: 5.6rem; padding: 0.8rem 1.6rem; text-align: left; color: var(--text-primary); background: var(--ms-field, #050506); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.ms-places button:hover, .ms label.ms-card:hover, .ms .ms-hours label:hover { border-color: var(--text-secondary); }
+.ms-places button[aria-pressed='true'], .ms label.ms-card:has(input:checked), .ms .ms-hours label:has(input:checked) { border-color: var(--brand-primary); background: rgba(0, 229, 160, 0.07); }
+
+.ms-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: var(--space-3); }
+.ms label.ms-card { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 0; overflow: hidden; color: var(--text-primary); background: var(--ms-field, #050506); border: 1px solid var(--border-strong); border-radius: 1.6rem; cursor: pointer; }
+.ms-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.ms-about { display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.6rem; padding: 1.6rem; }
+.ms-about > b { font-size: var(--fs-body-lg); line-height: var(--lh-snug); }
+.ms-about > span { color: var(--text-secondary); font-size: var(--fs-body-sm); line-height: 1.5; }
+.ms-about > strong { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; line-height: 1.4; padding-top: 0.6rem; font-size: var(--fs-h4); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.ms .ms-card input, .ms .ms-hours input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; }
+.ms :is(.ms-card, .ms-hours label):has(input:focus-visible), .ms :is(button, a, summary):focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+
+.ms-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.ms .ms-hours label { position: relative; display: grid; align-content: start; gap: 0.3rem; min-width: 0; padding: 1.2rem 1.4rem; color: var(--text-primary); background: var(--ms-field, #050506); border: 1px solid var(--border-strong); border-radius: var(--radius-md); cursor: pointer; font-variant-numeric: tabular-nums; }
+.ms .ms-hours label > small { color: var(--brand-accent); }
+.ms details { margin-top: var(--space-3); }
+.ms summary { min-height: 4.4rem; display: inline-flex; align-items: center; color: var(--brand-accent); cursor: pointer; }
+.ms-usage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); align-items: end; }
+.ms .ms-usage label { display: grid; gap: var(--space-2); max-width: none; color: var(--text-secondary); font-size: var(--fs-body-sm); }
+.ms .ms-usage input { width: 100%; min-height: 4.8rem; padding: 0 var(--space-3); color: var(--text-primary); background: var(--ms-field, #050506); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font-size: max(16px, var(--fs-body)); }
+.ms .ms-credit { font-size: 12px; color: var(--text-tertiary); }
+.ms-credit a { color: inherit; text-decoration: underline; }
+
+.ms-total { position: sticky; top: 9rem; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-3); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 1.6rem; }
+.ms-total > div { display: grid; gap: var(--space-1); }
+.ms-total > div > p:first-child { color: var(--text-primary); font-weight: var(--fw-semibold); }
+.ms-total > div > strong { font-size: var(--fs-h2); line-height: var(--lh-snug); font-variant-numeric: tabular-nums; }
+.ms-total .ms-go { width: 100%; justify-content: center; text-align: center; }
+.ms-total > p { font-size: var(--fs-body-sm); }
+.ms .ms-wrong { color: #f5b841; }
+
+@media (max-width: 1200px) {
+  .ms { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .ms-total { position: sticky; top: auto; bottom: var(--ms-bottom, var(--space-2)); z-index: 5; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 1.4rem 1.6rem; background: #101312; border-color: var(--brand-primary); box-shadow: 0 -1rem 4rem rgba(0, 0, 0, 0.6); }
+  .ms-total .ms-go { width: auto; }
+  .ms-total > div > strong { font-size: var(--fs-h4); }
+  .ms-total > p { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .ms-hours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ms-usage { grid-template-columns: minmax(0, 1fr); }
+  .ms label.ms-card { grid-template: auto / 12.5rem minmax(0, 1fr); }
+  .ms-card img { height: 100%; aspect-ratio: auto; }
+  .ms-about { padding: 1.2rem 1.4rem; }
+  .ms-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ms-total > div { gap: 0; font-size: var(--fs-body-sm); }
+  .ms-total { gap: 0.6rem var(--space-3); padding: 1.2rem 1.4rem; }
+  .ms-total > div { line-height: 1.4; }
+  .ms-total > p { font-size: 12px; line-height: 1.4; }
+}
+.ms-better { min-height: 4.4rem; padding: 0; border: 0; background: none; color: var(--brand-accent); text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.ms-total .btn-primary { border-color: var(--brand-primary); }

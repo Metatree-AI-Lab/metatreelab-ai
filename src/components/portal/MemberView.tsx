@@ -30,7 +30,7 @@ export default function MemberView({ plans, macs, tools }: { plans: Partial<Reco
           );
         })}
       </div>
-      {macs && <section className="mp-section"><h2>{t('云端 Mac', 'Cloud Mac')}</h2><MacDesk macs={macs} balance={null} tools={tools} /></section>}
+      {macs && <section className="mp-section"><h2>{t('云端 Mac', 'Cloud Mac')}</h2><MacDesk macs={macs} tools={tools} /></section>}
       <section className="mp-section"><h2>{t('服务状态', 'Service status')}</h2><StatusView tools={tools} /></section>
     </>
   );

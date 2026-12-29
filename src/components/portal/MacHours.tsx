@@ -1,9 +1,8 @@
-import { useState, type ReactNode, type SubmitEvent } from 'react';
+import { type ReactNode, type SubmitEvent } from 'react';
 import type { Macs } from './api';
-import { cheaperHours, hoursCents, minutesLeft, percentFor } from './hours';
-import { applyText, contactHref, dateTime, length, money, regionName } from './text';
+import { dateTime, length, regionName } from './text';
 import type { MacActions, Page } from './types';
-import { appleTerms, Badge, Card, Shortage, useLang } from './ui';
+import { appleTerms, Card, useLang } from './ui';
 
 /** The hours the company has, with the start button. */
 export default function MacHours({ macs, tools, actions, admin, children }: { macs: Macs; tools: Page; actions: MacActions; admin: boolean; children?: ReactNode }) {
@@ -81,7 +80,7 @@ export default function MacHours({ macs, tools, actions, admin, children }: { ma
             </li>
           );
         })}
-      </ul> : <p className="mp-empty">{admin && !macs.available ? t('还没有小时数。申请开通后会显示在这里。', 'No hours yet. They appear here once your Mac is set up.') : admin ? t('还没有小时数。先买小时数，付款后就能开机。', 'No hours yet. Buy hours first; you can start a Mac once they are paid.') : t('还没有小时数，请企业管理员购买。', 'No hours yet. Ask your administrator to buy some.')}</p>}
+      </ul> : <p className="mp-empty">{admin ? t('还没有小时数。先买小时数，付款后就能开机。', 'No hours yet. Buy hours first; you can start a Mac once they are paid.') : t('还没有小时数，请企业管理员购买。', 'No hours yet. Ask your administrator to buy some.')}</p>}
       {scheduling && macs.available && ready.length > 0 && <form className="mp-form mp-inline" onSubmit={schedule}>
         <label>{t('预约开机时间', 'Schedule a start')}<input type="datetime-local" name="start" required /></label>
         <label>{t('机器', 'Mac')}<select name="machine">{ready.map(item => <option key={item.model} value={item.model}>{regionName(item.region, lang)} · {item.name}</option>)}</select></label>
@@ -89,85 +88,6 @@ export default function MacHours({ macs, tools, actions, admin, children }: { ma
       </form>}
       {children}
       <p className="mp-small">{t(`没用完的小时数留着下次用。关机后工作盘保留 ${keepDiskDays} 天。`, `Unused hours stay for next time. The work disk is kept for ${keepDiskDays} days after a shutdown.`)}</p>
-    </Card>
-  );
-}
-
-export function BuyHours({ macs, balance, tools, actions, chosen, choose }: { macs: Macs; balance: number; tools: Page; actions: MacActions; chosen: string; choose: (model: string) => void }) {
-  const { lang, t } = useLang();
-  const { minHours, minStartHours, holdHours } = macs.rules;
-  const regions = [...new Set(macs.models.map(model => model.region))];
-  const model = macs.models.find(item => item.id === chosen) ?? macs.models[0];
-  const [text, setText] = useState(String(minHours));
-  if (!model) return null;
-  const { region } = model;
-  const models = macs.models.filter(item => item.region === region);
-
-  const hours = Number(text);
-  const valid = Number.isSafeInteger(hours) && hours >= minHours;
-  const cost = hoursCents(model, hours);
-  const percent = percentFor(model, hours);
-  const better = valid ? cheaperHours(model, hours) : null;
-  const name = `${regionName(model.region, lang)} · ${model.name}`;
-  // 95 percent of the price is 95 折 in Chinese and 5% off in English.
-  const off = (value: number) => value < 100 ? t(`${value % 10 ? value : value / 10}\u00a0折`, `${100 - value}%\u00a0off`) : '';
-
-  async function buy() {
-    if (!await tools.ask({
-      title: t(`买 ${hours} 小时 ${name}？`, `Buy ${hours} hours of ${name}?`),
-      body: t(`现在从余额扣 ${money(cost)}。小时数只能用在这个机房的这款机型，没用完留着下次用，不退款。`, `${money(cost)} is taken from your balance now. The hours are for this model in this region. Unused hours stay for next time and are not refunded.`),
-      action: t('确认购买', 'Buy hours'),
-    })) return;
-    await tools.act(
-      () => actions.buy(model.id, hours),
-      t(`已买 ${hours} 小时，现在就能用。`, `${hours} hours added and ready to use.`),
-    );
-  }
-  return (
-    <Card wide id="buy-hours" title={macs.available ? t('买小时数', 'Buy hours') : t('申请云端 Mac', 'Request a cloud Mac')}>
-      <p>{t(`最少买 ${minHours} 小时，用多少扣多少，用完自动${holdHours ? '暂停' : '关机'}，可以随时加买。每次开机最少扣 ${minStartHours} 小时，剩余不够就扣完为止。`, `Buy at least ${minHours} hours. Time is taken as you use it, and the Mac ${holdHours ? 'is paused' : 'shuts down'} when it runs out. You can add more at any time. Each start takes at least ${minStartHours} hours, or all that is left if that is less.`)}</p>
-      <p className="mp-small">{t('自己的 iPhone 不能用数据线插到云端 Mac 上，测试请用模拟器或 TestFlight。', 'You cannot plug your own iPhone into a cloud Mac. Test with the simulator or TestFlight.')}</p>
-      <fieldset className="mp-choice">
-        <legend>{t('机房', 'Region')}</legend>
-        <div className="mp-tabs">{regions.map(id => <button key={id} type="button" aria-pressed={id === region} onClick={() => choose(macs.models.find(item => item.region === id)!.id)}>{regionName(id, lang)}</button>)}</div>
-      </fieldset>
-      <fieldset className="mp-choice">
-        <legend>{t('机型', 'Model')}</legend>
-        <div className="mp-options">
-          {models.map(item => (
-            <label key={item.id} className="mp-option">
-              <input type="radio" name="model" checked={item.id === model.id} onChange={() => choose(item.id)} />
-              <span><b>{item.name}</b><small>{t(`${minHours} 小时 ${money(hoursCents(item, minHours))}`, `${money(hoursCents(item, minHours))} for ${minHours} hours`)}
-                {minutesLeft(macs, item.id) > 0 && t(`，还剩 ${length(minutesLeft(macs, item.id), lang)}`, `, ${length(minutesLeft(macs, item.id), lang)} left`)}</small></span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className="mp-choice">
-        <legend>{t('小时数', 'Hours')}</legend>
-        <div className="mp-options mp-packs">
-          {[minHours, ...model.discounts.map(step => step.hours)].map(value => (
-            <label key={value} className="mp-option">
-              <input type="radio" name="hours" checked={hours === value} onChange={() => setText(String(value))} />
-              <span><b>{value} {t('小时', 'hours')}</b><small>{[money(hoursCents(model, value)), off(percentFor(model, value))].filter(Boolean).join(' · ')}</small></span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {macs.available ? <>
-        <label className="mp-short">{t(`或者自己填（${minHours} 小时起）`, `Or enter your own (from ${minHours})`)}
-          <input type="number" inputMode="numeric" min={minHours} step="1" value={text} onChange={event => setText(event.target.value)} /></label>
-        {valid ? <>
-          <p>{name} · {t(`${hours} 小时`, `${hours} hours`)}{off(percent) && ' · ' + off(percent)} · <b className="mp-strong">{money(cost)}</b></p>
-          {better && <p className="mp-warn">{t(`买 ${better} 小时更便宜，只要 ${money(hoursCents(model, better))}。`, `${better} hours cost less: ${money(hoursCents(model, better))}.`)}{' '}
-            <button type="button" className="mp-link" onClick={() => setText(String(better))}>{t(`改成 ${better} 小时`, `Change to ${better} hours`)}</button></p>}
-          <Shortage need={cost} balance={balance} topUp={() => tools.go({ view: 'topups' })} />
-        </> : <p className="mp-warn">{t(`请填写不少于 ${minHours} 的整数。`, `Enter a whole number of at least ${minHours}.`)}</p>}
-        <button type="button" className="mp-button mp-main" disabled={tools.busy || !valid || balance < cost} onClick={buy}>{t('买小时数', 'Buy hours')}</button>
-      </> : <>
-        <p>{applyText(t)}</p>
-        <a className="mp-button mp-main" href={contactHref(lang, 'remote-mac')}>{t('联系我们开通', 'Request a cloud Mac')}</a>
-      </>}
     </Card>
   );
 }

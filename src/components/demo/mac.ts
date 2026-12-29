@@ -1,4 +1,5 @@
-import { cloudMacs, includedGb, macHours, macTraffic } from '../../data/enterprise.ts';
+import { includedGb, macHours, macTraffic } from '../../data/enterprise.ts';
+import { macModels } from '../../data/mac-models.ts';
 import type { MacModel, MacRun, Macs } from './types';
 
 /** The time of one session, in minutes. Each entry is one 24 hours of the machine. */
@@ -12,11 +13,7 @@ const LEAST = macHours.minPerStart * HOUR;
 const iso = (minutes = 0) => new Date(Date.now() + minutes * 60_000).toISOString();
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-export const demoModels: MacModel[] = cloudMacs.map(mac => ({
-  id: mac.id, region: mac.region, name: mac.name,
-  dayCents: mac.daily.AUD * 100,
-  discounts: macHours.discounts.map(step => ({ hours: step.hours, percent: Math.max(step.percent, macHours.minPercent[mac.id] ?? 0) })),
-}));
+export const demoModels: MacModel[] = macModels;
 
 export const newMacState = (): MacState => ({ bought: 0, meters: {}, macs: { hours: [], disks: [], runs: [] } });
 

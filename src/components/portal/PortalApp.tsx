@@ -427,7 +427,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
         : <div role="status" className="mp-loading"><span className="mp-visually-hidden">{t('正在读取…', 'Loading…')}</span><i /><i /><i /></div>}
     </Frame>
   );
-  const line = settings ? about.settings : 'admin' in data ? view === 'macs' && !data.admin.macs.available ? { zh: '提交申请，由我们为你开通', en: 'Send a request and we set it up for you' } : about[view] : undefined;
+  const line = settings ? about.settings : 'admin' in data ? view === 'macs' && !data.admin.macs.available ? { zh: '按小时租，或者在澳洲按月独用一台', en: 'Rent by the hour, or have one to yourself in Australia by the month' } : about[view] : undefined;
   const heading = (
     <header className="mp-heading">
       <div><h1>{title}</h1>{line && <p>{line[lang]}</p>}</div>

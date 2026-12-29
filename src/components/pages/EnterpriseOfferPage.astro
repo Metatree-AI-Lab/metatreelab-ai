@@ -75,7 +75,8 @@ const schema = [
             ? <a class="btn-primary" href={start.href}>{start.label} →</a>
             : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')} ↓</a>}
           {demo && <a class="btn-ghost" href="#demo">{demo.title} ↓</a>}
-          {offer === 'cloud-mac' && <a class="btn-ghost" href="#pricing">{t('看机型和价格', 'See models and prices')} ↓</a>}
+          {offer === 'cloud-mac' && <a class="btn-ghost" href="#pricing">{t('选机型，看价格', 'Choose a model')} ↓</a>}
+          {offer === 'cloud-mac' && <a class="btn-ghost" href="#au-dedicated">{t('澳洲独立 Mac，按月租', 'Dedicated Mac by the month')} ↓</a>}
         </div>
         {service && start.note && <p>{start.note}</p>}
       </div>

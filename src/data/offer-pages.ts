@@ -1,5 +1,5 @@
 import { sharedNote, whenOpen } from './apply';
-import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, prepayment, priceFrom, sharedPrice, sharedVpnCountries } from './enterprise';
+import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, macPlaces, prepayment, priceFrom, sharedPrice, sharedVpnCountries } from './enterprise';
 import { offerById } from './offers';
 import type { PageCopy } from './enterprise-pages';
 // Prices and rules come from enterprise.ts. No numbers are written out here.
@@ -395,7 +395,7 @@ export const dedicatedMacPage: Pages = {
         { name: '怎么收费', cells: ['每月固定价', '按小时，用多少扣多少'] },
         { name: '价格', cells: [`${australianMac.monthly} / 月`, priceFrom.cloudMac.zh] },
         { name: '至少要买', cells: [auTerm.zh, `${macHours.min} 小时`] },
-        { name: '机房', cells: ['澳洲', '新加坡、悉尼、美国'] },
+        { name: '机房', cells: ['澳洲', macPlaces.zh] },
         { name: '机型', cells: ['Mac mini、iMac、MacBook Pro', `${cloudMacs.length} 款可选`] },
       ],
     },
@@ -444,7 +444,7 @@ export const dedicatedMacPage: Pages = {
         { name: 'Charged', cells: ['Fixed price per month', 'By the hour, as you use it'] },
         { name: 'Price', cells: [`${australianMac.monthly} per month`, priceFrom.cloudMac.en] },
         { name: 'Smallest purchase', cells: [auTerm.en, `${macHours.min} hours`] },
-        { name: 'Location', cells: ['Australia', 'Singapore, Sydney or the United States'] },
+        { name: 'Location', cells: ['Australia', macPlaces.en] },
         { name: 'Models', cells: ['Mac mini, iMac or MacBook Pro', `${cloudMacs.length} to choose from`] },
       ],
     },

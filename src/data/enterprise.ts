@@ -52,7 +52,15 @@ export const macRegions = {
   singapore: { zh: '新加坡', en: 'Singapore' },
   sydney: { zh: '悉尼', en: 'Sydney' },
   us: { zh: '美国', en: 'United States' },
+  canada: { zh: '加拿大', en: 'Canada' },
+  germany: { zh: '德国', en: 'Germany' },
+  ireland: { zh: '爱尔兰', en: 'Ireland' },
 } as const;
+/** "Singapore, Sydney, ... or Ireland" */
+export const macPlaces = {
+  zh: Object.values(macRegions).map(name => name.zh).join('、'),
+  en: Object.values(macRegions).map(name => name.en).join(', ').replace(/, ([^,]+)$/, ' or $1').replace('United States', 'the United States'),
+};
 // daily is the price of 24 hours and the base of every purchase; hourly is only shown.
 function cloudModel(region: keyof typeof macRegions, id: string, name: string, hourly: Prices, daily: Prices) {
   const [, chip, memory] = name.match(/^(.+) (\d+) GB$/)!;
@@ -68,10 +76,16 @@ export const cloudMacs = [
   cloudModel('us', 'm1', 'M1 16 GB', { AUD: 3.79, USD: 2.46, CNY: 16.63 }, { AUD: 91, USD: 59, CNY: 399 }),
   cloudModel('us', 'm2', 'M2 24 GB', { AUD: 5.08, USD: 3.29, CNY: 22.04 }, { AUD: 122, USD: 79, CNY: 529 }),
   cloudModel('us', 'm4', 'M4 24 GB', { AUD: 7, USD: 4.54, CNY: 30.38 }, { AUD: 168, USD: 109, CNY: 729 }),
+  cloudModel('us', 'm2-pro', 'M2 Pro 32 GB', { AUD: 8.25, USD: 5.38, CNY: 36.21 }, { AUD: 198, USD: 129, CNY: 869 }),
   cloudModel('us', 'm4-pro', 'M4 Pro 48 GB', { AUD: 10.83, USD: 7.04, CNY: 47.46 }, { AUD: 260, USD: 169, CNY: 1139 }),
   cloudModel('us', 'm1-ultra', 'M1 Ultra 128 GB', { AUD: 24.88, USD: 16.21, CNY: 108.29 }, { AUD: 597, USD: 389, CNY: 2599 }),
   cloudModel('us', 'm4-max', 'M4 Max 128 GB', { AUD: 31.29, USD: 20.38, CNY: 136.21 }, { AUD: 751, USD: 489, CNY: 3269 }),
   cloudModel('us', 'm3-ultra', 'M3 Ultra 256 GB', { AUD: 62.58, USD: 40.79, CNY: 272.88 }, { AUD: 1502, USD: 979, CNY: 6549 }),
+  cloudModel('canada', 'ca-m2', 'M2 24 GB', { AUD: 5.08, USD: 3.29, CNY: 22.04 }, { AUD: 122, USD: 79, CNY: 529 }),
+  cloudModel('germany', 'de-m2', 'M2 24 GB', { AUD: 5.71, USD: 3.71, CNY: 24.96 }, { AUD: 137, USD: 89, CNY: 599 }),
+  cloudModel('germany', 'de-m4', 'M4 24 GB', { AUD: 8.25, USD: 5.38, CNY: 36.21 }, { AUD: 198, USD: 129, CNY: 869 }),
+  cloudModel('ireland', 'ie-m1', 'M1 16 GB', { AUD: 3.79, USD: 2.46, CNY: 16.63 }, { AUD: 91, USD: 59, CNY: 399 }),
+  cloudModel('ireland', 'ie-m4', 'M4 24 GB', { AUD: 7.63, USD: 4.96, CNY: 33.29 }, { AUD: 183, USD: 119, CNY: 799 }),
 ] as const;
 /** What each configuration suits. Based on the chip and memory only. */
 export const macUses: Record<string, Record<Locale, string>> = {
@@ -86,16 +100,6 @@ export const macUses: Record<string, Record<Locale, string>> = {
 };
 const lowestPrice = Math.min(...cloudMacs.map(mac => mac.daily.AUD));
 export const cheapestMac = cloudMacs.find(mac => mac.daily.AUD === lowestPrice)!;
-/** Three starting points, chosen by price and configuration. */
-export const macPicks = [
-  { mac: cheapestMac, level: { zh: '入门', en: 'Starter' }, use: { zh: '先试一次，或者做小型 App：起步价最低的一款', en: 'A first try or a smaller app, at the lowest starting price' } },
-  { mac: cloudMacs.find(mac => mac.id === 'syd-m4')!, level: { zh: '日常开发', en: 'Everyday development' }, use: { zh: '每天写 iOS App，Xcode 和模拟器一起开', en: 'Everyday iOS work, with Xcode and the simulator open together' } },
-  { mac: cloudMacs.find(mac => mac.id === 'm4-pro')!, level: { zh: '高性能', en: 'High performance' }, use: { zh: '编译大型项目，或者跑自动构建', en: 'Compiling large projects or running automated builds' } },
-];
-export const macGroups = [
-  { zh: '亚太机房', en: 'Asia Pacific', regions: ['singapore', 'sydney'] },
-  { zh: '美国机房', en: 'United States', regions: ['us'] },
-].map(group => ({ ...group, macs: cloudMacs.filter(mac => group.regions.includes(mac.region)) }));
 export const macAvailability = {
   zh: '开通前会确认当时有没有机器。',
   en: 'Before setup, we confirm that a machine is available at that time.',

@@ -1,9 +1,9 @@
 ---
-import MacCalculator from './MacCalculator.astro';
+import MacOffer from '../mac/MacOffer';
 import Prices from './Prices.astro';
 import type { Locale } from '../../config/site';
 import { selfService, startLink, whenOpen } from '../../data/apply';
-import { cloudMacs, macAvailability, macDiscounts, macDiskGb, macHours, macIncluded, macPicks, macRegions, macStartRule, macTrafficRule, macUnusedRule, macUses } from '../../data/enterprise';
+import { cloudMacs, macAvailability, macDiscounts, macDiskGb, macHours, macIncluded, macRegions, macStartRule, macTrafficRule, macUnusedRule, macUses } from '../../data/enterprise';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
@@ -32,22 +32,7 @@ const rules = [
 ];
 ---
 <div class="mac-rates">
-  <section>
-    <h3>{t('不知道选哪款？从这三款里挑', 'Not sure which one? Pick from these three')}</h3>
-    <div class="models">
-      {macPicks.map(({ mac, level, use }) => (
-        <article class="model">
-          <p class="level">{level[locale]}</p>
-          <p class="use">{use[locale]}</p>
-          <h4>{t(`Mac · ${mac.chip} 芯片`, `Mac · ${mac.chip} chip`)}</h4>
-          <p>{t(`${mac.memoryGb} GB 内存 · ${macDiskGb} GB 硬盘 · ${place(mac)}`, `${mac.memoryGb} GB memory · ${macDiskGb} GB disk · ${place(mac)}`)}</p>
-          <p class="price"><strong><Prices text={mac.starting} /></strong>{t(`，可用 ${macHours.min} 小时`, ` for ${macHours.min} hours`)}<small><Prices text={t(`相当于每小时 ${mac.hourly}`, `Works out at ${mac.hourly} per hour`)} /></small></p>
-          <a class="btn-primary" href={start(mac)} aria-label={`${choose}${t('：', ': ')}${mac.name} · ${place(mac)}`}>{choose} →</a>
-        </article>
-      ))}
-    </div>
-    <p>{t('怎么看配置：M1、M2、M3、M4 是苹果芯片的代数，数字越大越新；后面带 Pro、Max、Ultra 的更强。内存越大，能同时开的东西越多。', 'Reading the specs: M1, M2, M3 and M4 are generations of Apple chips, and a higher number is newer. Pro, Max and Ultra versions are more powerful. More memory lets you keep more open at once.')}</p>
-  </section>
+  <MacOffer client:load locale={locale} />
 
   <section id="models">
     <h3>{t(`全部 ${cloudMacs.length} 款，价格从低到高`, `All ${cloudMacs.length} models, lowest price first`)}</h3>
@@ -80,10 +65,9 @@ const rules = [
         ))}
       </tbody>
     </table>
+    <p>{t('怎么看配置：M1、M2、M3、M4 是苹果芯片的代数，数字越大越新；后面带 Pro、Max、Ultra 的更强。内存越大，能同时开的东西越多。', 'Reading the specs: M1, M2, M3 and M4 are generations of Apple chips, and a higher number is newer. Pro, Max and Ultra versions are more powerful. More memory lets you keep more open at once.')}</p>
     <p>{t(`每款都是 ${macDiskGb} GB 硬盘。`, `Every model has a ${macDiskGb} GB disk. `)}{macAvailability[locale]}</p>
   </section>
-
-  <MacCalculator locale={locale} />
 
   <section>
     <h3>{t('价格包含什么，怎么扣小时数', 'What the price includes, and how hours are counted')}</h3>
@@ -120,23 +104,13 @@ const rules = [
 
 <style>
   .mac-rates { display: grid; gap: var(--space-6); min-width: 0; }
-  section, .model { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
+  section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); min-width: 0; }
   section { scroll-margin-top: 11rem; }
-  .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr)); gap: var(--space-3); }
-  .model { padding: var(--space-4); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); gap: var(--space-2); align-content: start; scroll-margin-top: 11rem; color: var(--text-primary); }
-  .models .model { grid-template-rows: auto 1fr auto auto auto auto; }
-  .model .btn-primary { justify-self: start; border-color: var(--brand-primary); }
-  .level { color: var(--brand-primary); font-weight: var(--fw-semibold); }
-  .price { padding-block: var(--space-2); color: var(--text-primary); }
-  .price strong { font-size: var(--fs-h3); line-height: var(--lh-snug); }
-  .price, td { font-variant-numeric: tabular-nums; }
-  small { display: block; font-size: var(--fs-body-sm); color: var(--text-secondary); }
+  td { font-variant-numeric: tabular-nums; }
   td a, summary { color: var(--brand-accent); font-weight: var(--fw-semibold); }
   h3, h4 { font-size: var(--fs-h4); font-weight: var(--fw-bold); line-height: var(--lh-snug); }
   ul { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.25em; list-style: disc; }
   p, li { color: var(--text-secondary); line-height: var(--lh-normal); }
-  p.level { color: var(--brand-primary); }
-  p.use, p.price { color: var(--text-primary); }
   summary { padding-block: var(--space-2); cursor: pointer; }
   details ul { padding-top: var(--space-2); }
 
