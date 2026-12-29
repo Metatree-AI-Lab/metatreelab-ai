@@ -1,0 +1,63 @@
+---
+import Prices from './Prices.astro';
+import { localizedHref, type Locale } from '../../config/site';
+import { startLink } from '../../data/apply';
+import { dedicatedMacs } from '../../data/dedicated-macs';
+import { auTerm, australianMac } from '../../data/enterprise';
+import { offerById } from '../../data/offers';
+interface Props {
+  locale: Locale;
+  /** Where the hourly Macs are: on this page, or on their own page. */
+  hourly?: string;
+}
+const { locale, hourly = localizedHref(offerById('cloud-mac').path, Astro.props.locale) } = Astro.props;
+const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
+const start = startLink(locale, 'remote-mac', australianMac.id);
+---
+<section class="dedicated" id={australianMac.id}>
+  <header>
+    <h2>{australianMac[locale]}</h2>
+    <p>{t('放在澳洲的实体 Mac，只给你一个人用。按月固定收费，不用算小时数。', 'A physical Mac in Australia that only you use. One fixed price a month, with no hours to count.')}</p>
+  </header>
+  <ul>
+    {dedicatedMacs.map(mac => (
+      <li>
+        <img src={mac.photo} alt={mac.alt[locale]} width="960" height="720" loading="lazy" decoding="async" />
+        <h3>{mac.name}</h3>
+        <p>{mac.use[locale]}</p>
+      </li>
+    ))}
+  </ul>
+  <div class="buy">
+    <div>
+      <p class="price"><strong><Prices text={australianMac.monthly} />{t(' / 月', ' / month')}</strong></p>
+      <p><Prices text={auTerm[locale]} /></p>
+      <p>{t('三种都是这个价。具体机型和配置，提交后和你确认。', 'All three cost the same. We confirm the exact model and configuration with you after you apply.')}</p>
+    </div>
+    <div class="choose">
+      <a class="btn-primary" href={start.href}>{t('申请澳洲独立 Mac', 'Apply for a dedicated Mac')} →</a>
+      <p>{t('天天都要用，选这个。偶尔打个包、集中用几天，', 'Need a Mac every day? Choose this one. For the odd build or a few busy days, ')}<a href={hourly}>{t('按小时租更省', 'renting by the hour costs less')}</a>{t('。', '.')}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .dedicated { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding: var(--space-6); background: var(--bg-elevated); border: 1px solid var(--brand-primary); border-radius: var(--radius-lg); scroll-margin-top: 11rem; }
+  header { display: grid; gap: var(--space-2); }
+  header p { font-size: var(--fs-body-lg); }
+  h2 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
+  h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
+  p { color: var(--text-secondary); line-height: var(--lh-normal); }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  li { display: grid; align-content: start; gap: var(--space-2); }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-md); margin-bottom: var(--space-1); }
+  .buy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); align-items: end; padding-top: var(--space-4); border-top: 1px solid var(--border-strong); }
+  .price strong { font-size: var(--fs-h2); line-height: var(--lh-snug); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .choose { display: grid; gap: var(--space-3); justify-items: start; }
+  .choose p a { color: var(--brand-accent); font-weight: var(--fw-semibold); }
+  .btn-primary { border-color: var(--brand-primary); }
+  a:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+  @media (max-width: 899px) {
+    .dedicated { padding: var(--space-4) var(--space-3); }
+    ul, .buy { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

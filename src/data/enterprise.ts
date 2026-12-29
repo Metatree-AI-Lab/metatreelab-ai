@@ -106,8 +106,8 @@ export const australianMac = {
   monthly: prices(australianMonthly),
 } as const;
 export const auTerm = {
-  zh: `${australianMonths} 个月起订，首次预付 ${australianMonths} 个月，共 ${australianPrepaid}。`,
-  en: `Minimum ${australianMonths} months, with the first ${australianMonths} months prepaid: ${australianPrepaid}.`,
+  zh: `${australianMonths} 个月起订，首次预付 ${australianPrepaid}。`,
+  en: `${australianMonths}-month minimum, with ${australianPrepaid} paid upfront.`,
 };
 
 export function sharedVpnQuote(lang: Locale) {

@@ -1,10 +1,9 @@
 ---
 import MacCalculator from './MacCalculator.astro';
 import Prices from './Prices.astro';
-import { localizedHref, type Locale } from '../../config/site';
+import type { Locale } from '../../config/site';
 import { selfService, startLink, whenOpen } from '../../data/apply';
-import { offerById } from '../../data/offers';
-import { australianMac, cloudMacs, macAvailability, macDiscounts, macDiskGb, macHours, macIncluded, macPicks, macRegions, macStartRule, macTrafficRule, macUnusedRule, macUses } from '../../data/enterprise';
+import { cloudMacs, macAvailability, macDiscounts, macDiskGb, macHours, macIncluded, macPicks, macRegions, macStartRule, macTrafficRule, macUnusedRule, macUses } from '../../data/enterprise';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
@@ -12,7 +11,6 @@ type Mac = (typeof cloudMacs)[number];
 const start = (mac: Mac) => startLink(locale, 'remote-mac', mac.id).href;
 const choose = selfService ? t('买这款', 'Buy hours on this one') : t('申请这款', 'Apply for this one');
 const place = (mac: Mac) => t(`${macRegions[mac.region].zh}机房`, macRegions[mac.region].en);
-const monthly = offerById('dedicated-mac');
 const memories = [...new Set(cloudMacs.map(mac => mac.memoryGb))].sort((a, b) => a - b);
 const macs = [...cloudMacs].sort((a, b) => a.daily.AUD - b.daily.AUD);
 const columns = [t('适合做什么', 'Good for'), t('芯片', 'Chip'), t('内存', 'Memory'), t('机房', 'Location'), t(`买 ${macHours.min} 小时多少钱`, `Price for ${macHours.min} hours`), t('相当于每小时', 'Per hour')];
@@ -99,13 +97,6 @@ const rules = [
       <ul>{rules.map(rule => <li>{rule}</li>)}</ul>
     </details>
   </section>
-
-  <a class="model" id={australianMac.id} href={localizedHref(monthly.path, locale)}>
-    <h3>{t('天天都要用？看看', 'Need one every day? See the ')}{australianMac[locale]}</h3>
-    <p>{monthly.line[locale]}</p>
-    <p class="price"><strong><Prices text={monthly.price[locale]} /></strong> <span><Prices text={monthly.per[locale]} /></span></p>
-    <span class="more">{t('看详情', 'See details')} →</span>
-  </a>
 </div>
 
 <script>
@@ -133,7 +124,6 @@ const rules = [
   section { scroll-margin-top: 11rem; }
   .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr)); gap: var(--space-3); }
   .model { padding: var(--space-4); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); gap: var(--space-2); align-content: start; scroll-margin-top: 11rem; color: var(--text-primary); }
-  a.model:hover { border-color: var(--brand-primary); color: var(--text-primary); }
   .models .model { grid-template-rows: auto 1fr auto auto auto auto; }
   .model .btn-primary { justify-self: start; border-color: var(--brand-primary); }
   .level { color: var(--brand-primary); font-weight: var(--fw-semibold); }
@@ -141,7 +131,7 @@ const rules = [
   .price strong { font-size: var(--fs-h3); line-height: var(--lh-snug); }
   .price, td { font-variant-numeric: tabular-nums; }
   small { display: block; font-size: var(--fs-body-sm); color: var(--text-secondary); }
-  .more, td a, summary { color: var(--brand-accent); font-weight: var(--fw-semibold); }
+  td a, summary { color: var(--brand-accent); font-weight: var(--fw-semibold); }
   h3, h4 { font-size: var(--fs-h4); font-weight: var(--fw-bold); line-height: var(--lh-snug); }
   ul { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.25em; list-style: disc; }
   p, li { color: var(--text-secondary); line-height: var(--lh-normal); }
@@ -158,7 +148,8 @@ const rules = [
 
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-top: 1px solid var(--border-strong); text-align: left; vertical-align: top; font-weight: var(--fw-regular); }
-  thead th { border-top: 0; color: var(--text-secondary); font-size: var(--fs-body-sm); }
+  thead :is(th, td) { border-top: 0; }
+  thead th { color: var(--text-secondary); font-size: var(--fs-body-sm); }
   tbody th { min-width: 20rem; font-weight: var(--fw-semibold); }
   .total { font-weight: var(--fw-bold); }
   td a { white-space: nowrap; }

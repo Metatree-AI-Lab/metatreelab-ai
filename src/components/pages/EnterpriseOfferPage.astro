@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AccessDiagram from '../enterprise/VpnDiagram.astro';
 import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
+import DedicatedMac from '../enterprise/DedicatedMac.astro';
 import MacRates from '../enterprise/MacRates.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
 import Prices from '../enterprise/Prices.astro';
@@ -34,7 +35,7 @@ const others: Record<keyof typeof offerPages, OfferId[]> = {
   'basic-vpn': ['team-vpn', 'dedicated-vpn', 'cloud-mac'],
   'team-vpn': ['basic-vpn', 'dedicated-vpn', 'cloud-mac'],
   'dedicated-vpn': ['basic-vpn', 'team-vpn', 'cloud-mac'],
-  'cloud-mac': ['dedicated-mac', 'team-vpn', 'dedicated-vpn'],
+  'cloud-mac': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
   'dedicated-mac': ['cloud-mac', 'team-vpn', 'dedicated-vpn'],
 };
 
@@ -81,6 +82,7 @@ const schema = [
         <MacRates locale={locale} />
       </section>
     )}
+    {isMac && <DedicatedMac locale={locale} hourly={offer === 'cloud-mac' ? '#pricing' : undefined} />}
 
     {!service && (
       <section id="choose">

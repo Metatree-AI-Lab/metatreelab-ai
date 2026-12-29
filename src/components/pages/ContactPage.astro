@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import { siteConfig, type Locale } from '../../config/site';
 import { applyLabel, applyNote } from '../../data/apply';
+import { dedicatedMacs } from '../../data/dedicated-macs';
 import { buildContactPage, buildLocalBusiness } from '../../lib/schema';
 
 interface Props {
@@ -106,7 +107,7 @@ const contactSchema = [
   />
 
   <script>
-    import { enterpriseServices, sharedVpnQuote, dedicatedQuote, macQuote, prepayment } from '../../data/enterprise';
+    import { australianMac, enterpriseServices, sharedVpnQuote, dedicatedQuote, macQuote, prepayment } from '../../data/enterprise';
     import { inCurrency, type Currency } from '../../lib/prices';
 
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
@@ -141,10 +142,13 @@ const contactSchema = [
       const plan = document.getElementById('vpn-application')!;
       const isTeam = offering?.id === 'team-vpn';
       const isPersonal = offering?.id === 'basic-vpn';
+      const wantedMac = document.getElementById('wanted-mac') as HTMLSelectElement;
+      const isDedicatedMac = offering?.id === 'remote-mac' && params.get('model') === australianMac.id;
       if (offering) {
+        const applyFor = isDedicatedMac ? australianMac : offering;
         const request = lang === 'zh'
-          ? `我想申请${offering.zh}。`
-          : `I would like to apply for ${offering.en}.`;
+          ? `我想申请${applyFor.zh}。`
+          : `I would like to apply for ${isDedicatedMac ? 'a ' : ''}${applyFor.en}.`;
         let prefix = offering.id === 'dedicated-vpn'
           ? [request, dedicatedQuote(lang), ...offering.included[lang], ''].join('\n')
           : `${request}\n`;
@@ -156,7 +160,7 @@ const contactSchema = [
           prefix = `${title} · ${quote}\n`;
         }
         if (offering.id === 'remote-mac') {
-          prefix = [request, ...macQuote(lang, params.get('model'), params.get('hours')), ''].join('\n');
+          prefix = [request, ...macQuote(lang, params.get('model'), params.get('hours')).slice(isDedicatedMac ? 1 : 0), ''].join('\n');
         }
         // The currency chosen on the service pages.
         prefix = inCurrency(prefix, document.documentElement.dataset.currency as Currency);
@@ -172,6 +176,8 @@ const contactSchema = [
           if (seats.required) company.pattern = '.*\\S.*';
           else company.removeAttribute('pattern');
           document.getElementById('team-seats-field')!.hidden = seats.disabled;
+          wantedMac.disabled = !(active && isDedicatedMac);
+          document.getElementById('wanted-mac-field')!.hidden = wantedMac.disabled;
           if (active && !brief.value) brief.value = prefix;
           if (!active && brief.value === prefix) brief.value = '';
         }
@@ -197,8 +203,11 @@ const contactSchema = [
           email: (document.getElementById('email') as HTMLInputElement).value,
           phone: (document.getElementById('phone') as HTMLInputElement).value || undefined,
           services: [(document.getElementById('services') as HTMLSelectElement).value || 'other'],
-          description: seats.disabled ? brief.value :
-            `${lang === 'zh' ? '使用人数' : 'Employees'}: ${seats.valueAsNumber}\n${brief.value}`,
+          description: [
+            ...(seats.disabled ? [] : [`${lang === 'zh' ? '使用人数' : 'Employees'}: ${seats.valueAsNumber}`]),
+            ...(wantedMac.disabled ? [] : [`${lang === 'zh' ? '想要的 Mac' : 'Wanted Mac'}: ${wantedMac.value}`]),
+            brief.value,
+          ].join('\n'),
         };
 
         try {
@@ -279,6 +288,14 @@ const contactSchema = [
             <div class="field" id="team-seats-field" hidden>
               <label for="team-seats" class="field__label">{locale === 'zh' ? '使用人数（每人一个席位）' : 'Number of employees (one seat each)'}</label>
               <input id="team-seats" type="number" inputmode="numeric" min="1" step="1" disabled class="field__input" />
+            </div>
+
+            <div class="field" id="wanted-mac-field" hidden>
+              <label for="wanted-mac" class="field__label">{locale === 'zh' ? '想要哪种 Mac' : 'Which Mac would you like?'}</label>
+              <select id="wanted-mac" disabled class="field__input">
+                {dedicatedMacs.map(mac => <option>{mac.name}</option>)}
+                <option>{locale === 'zh' ? '还没想好' : 'Not sure yet'}</option>
+              </select>
             </div>
 
             <div class="field">

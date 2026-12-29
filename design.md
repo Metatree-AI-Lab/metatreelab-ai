@@ -1281,3 +1281,13 @@ metatree/
 **文档版本**：v2.3 · 2026-04-16
 **文档性质**：PRD + Design Spec
 **维护者**：Metatree Lab · Powered by JR Academy
+
+## 照片来源与许可（内部记录）
+
+澳洲独立 Mac 的三张照片在 `public/enterprise/`，都裁成 4:3、转黑白并压暗，画面里没有品牌标志。是图库照片，页面上不要写成自己机房的实拍。
+
+| 文件 | 机器 | 来源 | 许可 |
+|---|---|---|---|
+| `mac-mini.webp` | Mac mini（2024 款背面） | [Wikimedia Commons，AzureSaturn](https://commons.wikimedia.org/wiki/File:Mac_mini_(M4,_2024)_-_Backside.jpg) | CC0，可商用、可修改 |
+| `imac.webp` | iMac 24 寸 | [Unsplash，Ishtiaq Khan Parag](https://unsplash.com/photos/a-computer-monitor-sitting-on-top-of-a-desk-Qyc13QBGaM4) | [Unsplash License](https://unsplash.com/license)，可商用、可修改 |
+| `macbook-pro.webp` | MacBook Pro | [Pexels，Nikolaos Dimou](https://www.pexels.com/photo/macbook-pro-2506947/) | [Pexels License](https://www.pexels.com/license/)，可商用、可修改 |

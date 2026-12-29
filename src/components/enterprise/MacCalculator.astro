@@ -2,11 +2,12 @@
 import type { Locale } from '../../config/site';
 import { startLink } from '../../data/apply';
 import Prices from './Prices.astro';
-import { macGroups, macHours, macDiskGb, macHoursQuote, macRegions, overagePrice } from '../../data/enterprise';
+import { cheapestMac, macGroups, macHours, macDiskGb, macHoursQuote, macRegions, overagePrice } from '../../data/enterprise';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
-const first = macGroups[0].macs[0];
+// The model behind the "from" price at the top of the page.
+const first = cheapestMac;
 const initial = macHoursQuote(locale, first.id, String(macHours.min))!;
 const start = startLink(locale, 'remote-mac', first.id, macHours.min);
 ---
@@ -17,7 +18,7 @@ const start = startLink(locale, 'remote-mac', first.id, macHours.min);
       <select name="model" autocomplete="off">
         {macGroups.map(group => (
           <optgroup label={group[locale]}>
-            {group.macs.map(mac => <option value={mac.id}>{mac.name} · {macRegions[mac.region][locale]}</option>)}
+            {group.macs.map(mac => <option value={mac.id} selected={mac.id === first.id}>{mac.name} · {macRegions[mac.region][locale]}</option>)}
           </optgroup>
         ))}
       </select>

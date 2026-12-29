@@ -1,5 +1,6 @@
 ---
 import { localizedHref, type Locale } from '../../config/site';
+import { dedicatedMacs } from '../../data/dedicated-macs';
 import { offers, type OfferId } from '../../data/offers';
 import Prices from './Prices.astro';
 interface Props {
@@ -13,13 +14,19 @@ const { locale, only, details = false } = Astro.props;
 // Ids that older links to the overview page use.
 const anchor = (id: OfferId) => (id === 'cloud-mac' ? 'remote-mac' : id);
 const shown = offers.filter(offer => !only || only.includes(offer.id));
+const all = shown.length === offers.length;
 ---
-<div class:list={['cards', shown.length === offers.length && 'cards--all']}>
+<div class:list={['cards', all && 'cards--all']}>
   {shown.map(offer => (
     <a class="card" id={anchor(offer.id)} href={localizedHref(offer.path, locale)}>
+      {offer.id === 'dedicated-mac' && (
+        <div class="photos">
+          {dedicatedMacs.map(mac => <img src={mac.photo} alt={mac.name} width="960" height="720" loading="lazy" decoding="async" />)}
+        </div>
+      )}
       <h3>{offer.title[locale]}</h3>
       <p>{offer.line[locale]}</p>
-      {details && <ul>{offer.includes[locale].map(item => <li>{item}</li>)}</ul>}
+      {(details || (all && offer.id === 'cloud-mac')) && <ul>{offer.includes[locale].map(item => <li>{item}</li>)}</ul>}
       <p class="price"><strong><Prices text={offer.price[locale]} /></strong><span><Prices text={offer.per[locale]} /></span></p>
       <span class="more">{locale === 'zh' ? '看详情' : 'See details'} →</span>
     </a>
@@ -33,6 +40,8 @@ const shown = offers.filter(offer => !only || only.includes(offer.id));
   .card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); scroll-margin-top: 11rem; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); transition: border-color var(--dur-fast) var(--ease-out); }
   .card:hover { border-color: var(--brand-primary); color: var(--text-primary); }
   .card:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+  .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-bottom: var(--space-2); }
+  .photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); }
   h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
   ul { display: grid; gap: var(--space-1); margin: 0; padding-left: 1.2em; list-style: disc; color: var(--text-secondary); }
   .price { display: grid; margin-top: auto; padding-top: var(--space-2); }
