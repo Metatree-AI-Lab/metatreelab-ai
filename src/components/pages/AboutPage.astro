@@ -163,6 +163,15 @@ const description = locale === 'zh'
               />
             </div>
             <img
+              class="parent__openai"
+              src="/partners/openai-select-partner.webp"
+              alt="OpenAI Select Partner"
+              width="564"
+              height="266"
+              loading="lazy"
+              decoding="async"
+            />
+            <img
               class="parent__claude"
               src="/partners/claude-partner-certified.svg"
               alt="Claude Certified Services Partner"
@@ -330,6 +339,7 @@ const description = locale === 'zh'
   }
 
   .parent__aside {
+    max-width: 50rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -371,6 +381,16 @@ const description = locale === 'zh'
     width: 98px;
     height: 98px;
     border-radius: 50%;
+  }
+
+  .parent__openai {
+    display: block;
+    width: 216px;
+    height: auto;
+    padding: 6px;
+    background: #fff;
+    border-radius: var(--radius-md);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
   }
 
   .parent__claude {
