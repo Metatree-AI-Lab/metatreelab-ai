@@ -4,7 +4,7 @@ import { enterpriseServices, macDiskGb, macHours, macPlaces, macTraffic, overage
 /** A string is a paragraph, a list of strings is a bullet list. */
 export type LegalPage = { title: string; description: string; lead: string; sections: { id: string; title: string; body: (string | string[])[] }[] };
 
-const { min, minPerStart, keepDataDays, windowHours, graceMinutes } = macHours;
+const { min, minPerStart, minPerStartM1, keepDataDays, windowHours, graceMinutes } = macHours;
 const { gbPerDay, alertPercents } = macTraffic;
 const dedicated = enterpriseServices[1];
 
@@ -67,7 +67,7 @@ export const terms: Record<Locale, LegalPage> = {
         body: [
           '购买',
           [
-            `最少买 ${min} 小时，按整小时购买。`,
+            `最少买 ${min} 小时，按整小时购买。M1 按整天购买，一天是 24 小时。`,
             '小时数绑定购买时选的机房和机型，不会过期。',
             '一般不能换机型。只有原机型没有空机时，才可以按一比一换到同价或更低价、当时有空机的机型。',
             '没有空机时不能购买，也不能开机，不扣小时数和费用。',
@@ -75,14 +75,17 @@ export const terms: Record<Locale, LegalPage> = {
           '计时和扣除',
           [
             '能连上机器才开始计时。暂停或关机后停止计时。只关掉网页不会停止计时。',
-            `从开机到关机算一次，每次最少扣 ${minPerStart} 小时。剩余不到 ${minPerStart} 小时的，扣完为止。`,
-            `开了“保留机器”时，第一个 ${windowHours} 小时之后，每 ${windowHours} 小时最少扣 ${minPerStart} 小时，不满 ${windowHours} 小时的按比例计算。`,
+            '从开机到关机算一次。每次最少扣多少看机型，以购买时页面写明的为准。',
+            `M1：每次开机扣 ${minPerStartM1} 小时，从能连上时算起的 ${minPerStartM1} 小时内可以随时连接和使用，不再另外扣。`,
+            `其他机型：每次最少扣 ${minPerStart} 小时。`,
+            '剩余的小时数不够最少扣的，扣完为止。',
+            `开了“保留机器”时，第一个 ${windowHours} 小时之后，每 ${windowHours} 小时 M1 扣 ${minPerStartM1} 小时，其他机型最少扣 ${minPerStart} 小时，不满 ${windowHours} 小时的按比例计算。`,
             `没开“保留机器”时，暂停中的机器会在 ${windowHours} 小时窗口结束时自动关机。`,
             `小时数用完后，机器暂停。${graceMinutes} 分钟内不加买，机器会关机。`,
           ],
           '取消和预约',
           [
-            `机器已经开始准备后取消开机，最少扣 ${minPerStart} 小时。`,
+            `机器已经开始准备后取消开机，M1 扣 ${minPerStartM1} 小时，其他机型最少扣 ${minPerStart} 小时。`,
             '预约的开机，在机器开始准备前取消，不扣小时数。',
           ],
         ],
@@ -186,7 +189,7 @@ export const terms: Record<Locale, LegalPage> = {
           [
             '管理员和员工都不能登录使用。',
             'VPN 配置立即失效。恢复后，员工要重新获取 VPN 配置。',
-            `正在使用的 Mac 会断开并关机，按平时的规则结算：最少扣 ${minPerStart} 小时，还没开好的不扣。`,
+            `正在使用的 Mac 会断开并关机，按平时的规则结算：M1 扣 ${minPerStartM1} 小时，其他机型最少扣 ${minPerStart} 小时，还没开好的不扣。`,
             '剩余的余额和小时数保留，恢复后接着用。',
             '已经付费的 VPN 月份在停用期间照常计算。',
             `关机满 ${keepDataDays} 天的文件照常清除。`,
@@ -280,7 +283,7 @@ export const terms: Record<Locale, LegalPage> = {
         body: [
           'Buying hours',
           [
-            `The minimum purchase is ${min} hours, in whole hours.`,
+            `The minimum purchase is ${min} hours, in whole hours. M1 is sold in whole days of 24 hours.`,
             'Hours are tied to the location and model you choose when you buy, and do not expire.',
             'You generally cannot change models. Only if your model has no machine free can you move your hours, one for one, to a model at the same or a lower price that has a machine free at the time.',
             'If no machine is free, you cannot buy or start one, and nothing is deducted or charged.',
@@ -288,14 +291,17 @@ export const terms: Record<Locale, LegalPage> = {
           'Timing and deductions',
           [
             'Timing starts once you can connect to the machine. It stops when the machine is paused or shut down. Closing the web page does not stop it.',
-            `Each startup to shutdown counts as one session, and each session uses at least ${minPerStart} hours. If you have fewer than ${minPerStart} hours left, only what is left is used.`,
-            `If “keep the machine” is on, then after the first ${windowHours} hours, each further ${windowHours} hours uses at least ${minPerStart} hours, pro rata for a part period.`,
+            'Each startup to shutdown counts as one session. The least a session uses depends on the model, as stated on the page when you buy.',
+            `M1: each start uses ${minPerStartM1} hours. For ${minPerStartM1} hours from the moment you can connect, you can connect and use it at any time with nothing more deducted.`,
+            `Other models: each session uses at least ${minPerStart} hours.`,
+            'If you have fewer hours left than the minimum, only what is left is used.',
+            `If “keep the machine” is on, then after the first ${windowHours} hours, each further ${windowHours} hours uses ${minPerStartM1} hours on an M1 and at least ${minPerStart} hours on other models, pro rata for a part period.`,
             `If “keep the machine” is off, a paused machine shuts down automatically at the end of its ${windowHours}-hour window.`,
             `When your hours run out, the machine pauses. If you do not buy more within ${graceMinutes} minutes, it shuts down.`,
           ],
           'Cancellations and bookings',
           [
-            `If you cancel a startup after we have begun preparing the machine, at least ${minPerStart} hours are used.`,
+            `If you cancel a startup after we have begun preparing the machine, ${minPerStartM1} hours are used on an M1 and at least ${minPerStart} hours on other models.`,
             'If you cancel a booked startup before we begin preparing the machine, no hours are used.',
           ],
         ],
@@ -399,7 +405,7 @@ export const terms: Record<Locale, LegalPage> = {
           [
             'Nobody in your company, including administrators, can sign in or use the services.',
             'VPN configurations stop working immediately. After the account is restored, employees need to get new VPN configurations.',
-            `Macs in use are disconnected and shut down, and hours are settled under the usual rules: at least ${minPerStart} hours, with nothing deducted for a machine that was not yet ready.`,
+            `Macs in use are disconnected and shut down, and hours are settled under the usual rules: ${minPerStartM1} hours for an M1 and at least ${minPerStart} hours for other models, with nothing deducted for a machine that was not yet ready.`,
             'Your remaining balance and hours are kept, and you can use them once the account is restored.',
             'VPN months you have already paid for keep running during the suspension.',
             `Files are still erased once a machine has been shut down for ${keepDataDays} days.`,

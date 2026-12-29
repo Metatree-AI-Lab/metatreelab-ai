@@ -141,6 +141,8 @@ export function dedicatedQuote(lang: Locale) {
 export const macHours = {
   min: 24,
   minPerStart: 8,
+  /** M1 is used by the day: a start takes these hours, and nothing more within them. */
+  minPerStartM1: 24,
   keepDataDays: 7,
   windowHours: 24,
   graceMinutes: 30,
