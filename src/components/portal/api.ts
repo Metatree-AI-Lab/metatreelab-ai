@@ -44,8 +44,14 @@ export type Entry = {
   region?: string;
   periodStart?: string;
   periodEnd?: string;
+  /** Only for a top-up: what a coupon added, and what was paid when that was not AUD. */
+  discountCents?: number;
+  paidIn?: { currency: PayCurrency; cents: number };
   at: string;
 };
+export type PayCurrency = 'AUD' | 'USD' | 'CNY';
+/** One currency to pay in. A$1 is `rate` of it. */
+export type Offer = { currency: PayCurrency; rate: number; providers: Provider[]; methods: string[] };
 export type Provider = 'stripe' | 'airwallex';
 export type BalancePage = {
   /** Free to spend; held money is not part of it. */
@@ -53,8 +59,8 @@ export type BalancePage = {
   heldCents?: number;
   more: boolean;
   entries: Entry[];
-  /** Without `providers`, only Stripe. */
-  topUp: { min: number; max: number; providers?: Provider[] } | null;
+  /** Without `providers`, only Stripe. Without `currencies`, only AUD and no coupons. */
+  topUp: { min: number; max: number; providers?: Provider[]; currencies?: Offer[] } | null;
 };
 
 export type BillingProfile = { name: string; country?: string; abn?: string; address?: string; email?: string };
@@ -189,8 +195,8 @@ export class ApiError extends Error {
   status: number;
   /** The server's reason, such as SEATS_IN_USE. Never shown as it is. */
   code: string;
-  /** availableAt with MAC_CLEANING, usedBy with DESKTOP_IN_USE, role when a suspended company signs in. */
-  detail: { availableAt?: string | null; usedBy?: string | null; role?: string; code?: string };
+  /** availableAt with MAC_CLEANING, usedBy with DESKTOP_IN_USE, minCents and maxCents with a coupon that needs another amount, role when a suspended company signs in. */
+  detail: { availableAt?: string | null; usedBy?: string | null; role?: string; code?: string; minCents?: number; maxCents?: number };
   constructor(status: number, code = '', detail: ApiError['detail'] = {}) {
     super(`Request failed: ${status} ${code}`);
     this.status = status;

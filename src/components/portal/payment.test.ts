@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nextCheck, paymentText } from './payment.ts';
+import { creditFor, nextCheck, paidText, paymentText, priceFor, providerName } from './payment.ts';
 
 test('a payment is asked about often at first, then less, then no more', () => {
   assert.deepEqual([0, 59_000, 60_000, 19 * 60_000, 20 * 60_000].map(nextCheck), [5_000, 5_000, 20_000, 20_000, null]);
@@ -14,4 +14,21 @@ test('a payment in another tab is not said to be under way before it is paid', (
   const pending = { status: 'pending' as const, amountCents: 0 };
   assert.match(paymentText(pending, (_, en) => en, String, 'airwallex'), /after you pay/);
   assert.match(paymentText(pending, (_, en) => en, String), /confirming your payment/);
+});
+test('the price in another currency always covers what is missing', () => {
+  assert.equal(creditFor(10_000, 0.6519), 15_340);
+  for (const rate of [1, 0.6519, 4.3563]) for (const cents of [1, 50, 1900, 7_601, 123_457]) {
+    const price = priceFor(cents, rate);
+    assert.ok(creditFor(price, rate) >= cents, `${cents} at ${rate}`);
+    assert.ok(price === 0 || creditFor(price - 1, rate) < cents, `${cents} at ${rate} is the lowest`);
+  }
+});
+test('the history says what was paid only when that differs', () => {
+  const zh = (text: string) => text;
+  assert.equal(paidText({ amountCents: 10_000 }, zh), '');
+  assert.equal(paidText({ amountCents: 10_000, discountCents: 10_000 }, zh), '实付 A$0.00，优惠 A$100.00');
+  assert.equal(paidText({ amountCents: 15_340, paidIn: { currency: 'USD', cents: 10_000 } }, zh), '实付 US$100.00');
+});
+test('only the payment methods that the account has are named', () => {
+  assert.equal(providerName('airwallex', text => text, ['card', 'alipaycn', 'other']), 'Airwallex，支付宝、银行卡');
 });

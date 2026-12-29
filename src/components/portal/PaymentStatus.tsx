@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ApiError, type Provider } from './api';
 import { clearOrder, nextCheck, paymentText, readOrder, type PaymentCheck } from './payment';
 import { keepPurchase, keptPurchase, placeOf } from './purchase';
+import { amountIn } from './billing';
 import { money } from './text';
 import type { Tools } from './types';
 import { Card, useLang } from './ui';
@@ -23,6 +24,7 @@ export default function PaymentStatus({ id, provider, balanceCents, tools: { req
   const [check, setCheck] = useState<PaymentCheck>({ status: 'pending', amountCents: 0 });
   const [current, setCurrent] = useState(false);
   const order = readOrder();
+  const price = order && amountIn(order.payCents ?? order.cents, order.currency ?? 'AUD');
   useEffect(() => {
     const started = Date.now();
     let stopped = false;
@@ -82,7 +84,7 @@ export default function PaymentStatus({ id, provider, balanceCents, tools: { req
         <button type="button" className="mp-link" onClick={leave}>{t('再充一笔', 'Top up again')}</button>
       </>}
       {status === 'pending' && <>
-        {order?.id === id && provider === 'airwallex' && <p><a className="mp-link" href={order.url} target="_blank" rel="noopener">{t(`还没付？打开付款页 ${money(order.cents)}`, `Not paid yet? Open the payment page for ${money(order.cents)}`)} →</a></p>}
+        {order?.id === id && provider === 'airwallex' && <p><a className="mp-link" href={order.url} target="_blank" rel="noopener">{t(`还没付？打开付款页 ${price}`, `Not paid yet? Open the payment page for ${price}`)} →</a></p>}
         <button type="button" className="mp-link" onClick={() => { go({ view: 'topups' }, true); leave(); }}>{t('没有付，改金额或付款方式', 'I have not paid. Change the amount or method')}</button>
       </>}
     </Card>

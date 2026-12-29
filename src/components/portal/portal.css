@@ -418,3 +418,12 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp .mp-models li { display: grid; grid-template-columns: 20rem minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-1) var(--space-3); padding-block: var(--space-2); border-bottom: 1px solid var(--border-hairline); }
 .mp-models small { color: var(--text-secondary); font-size: var(--fs-body-sm); }
 @media (max-width: 900px) { .mp .mp-models li { grid-template-columns: minmax(0, 1fr); } }
+.mp-coupon { width: 100%; display: grid; justify-items: start; gap: var(--space-2); }
+.mp-coupon > div { width: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }
+.mp-coupon label { flex: 0 1 28rem; }
+.mp-coupon input { text-transform: uppercase; }
+.mp-pay > .mp-choice.mp-wide { grid-column: 1 / -1; }
+.mp-who { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.mp-who label { flex: 1 1 24rem; }
+.mp-options.mp-three { grid-template-columns: repeat(3, minmax(0, 17rem)); }
+@media (max-width: 720px) { .mp-options.mp-three { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mp label.mp-option:is(.mp-three *) { padding-inline: 1.2rem; } }

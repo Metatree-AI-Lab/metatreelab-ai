@@ -431,7 +431,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
   const heading = (
     <header className="mp-heading">
       <div><h1>{title}</h1>{line && <p>{line[lang]}</p>}</div>
-      {!settings && <button type="button" className="mp-button mp-refresh" disabled={busy} onClick={reload}><Icon name="refresh" />{busy ? t('请稍候…', 'Please wait…') : t('刷新', 'Refresh')}</button>}
+      {!settings && view !== 'topups' && <button type="button" className="mp-button mp-refresh" disabled={busy} onClick={reload}><Icon name="refresh" />{busy ? t('请稍候…', 'Please wait…') : t('刷新', 'Refresh')}</button>}
     </header>
   );
   const last = { id: 'settings', name: t('设置', 'Settings') };

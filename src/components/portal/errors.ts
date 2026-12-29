@@ -1,10 +1,10 @@
 import type { Locale } from '../../config/site';
 import { aiErrors } from './ai';
 import { ApiError } from './api';
-import { dateTime, type T } from './text';
+import { dateTime, money, type T } from './text';
 
 export function errorText(error: unknown, t: T) {
-  const { status, code, detail: { availableAt, usedBy } } = error instanceof ApiError ? error : new ApiError(-1);
+  const { status, code, detail: { availableAt, usedBy, minCents, maxCents } } = error instanceof ApiError ? error : new ApiError(-1);
   const again = availableAt && dateTime(availableAt, t('zh', 'en') as Locale);
   const known: Record<string, string> = {
     BILLING_DETAILS_REQUIRED: t('请先在“发票和账单”里填好开票国家。', 'First enter your country under Billing.'),
@@ -12,6 +12,19 @@ export function errorText(error: unknown, t: T) {
     ABN_NEEDS_AU: t('只有澳大利亚的企业才有 ABN。', 'Only businesses in Australia have an ABN.'),
     FILE_NOT_READY: t('文件还在生成，请过一两分钟再下载。', 'The file is still being made. Try again in a minute or two.'),
     ...aiErrors(t),
+    COUPON_NOT_FOUND: t('没有这个优惠券，请检查有没有输错。', 'There is no such coupon. Check the code for typing mistakes.'),
+    COUPON_EXPIRED: t('这个优惠券已经过期。', 'This coupon has expired.'),
+    COUPON_NOT_YET_VALID: t('这个优惠券还没到开始使用的日期。', 'This coupon is not valid yet.'),
+    COUPON_INACTIVE: t('这个优惠券已经停用。', 'This coupon is no longer in use.'),
+    USAGE_LIMIT_REACHED: t('这个优惠券已经被用完了。', 'This coupon has been used up.'),
+    USER_LIMIT_REACHED: t('你们公司已经用过这个优惠券了。', 'Your company has already used this coupon.'),
+    MIN_PURCHASE_NOT_MET: minCents ? t(`到账金额满 ${money(minCents)} 才能用这个优惠券。`, `This coupon needs a top-up of at least ${money(minCents)}.`) : t('充值金额太少，用不了这个优惠券。', 'The amount is too low for this coupon.'),
+    COUPON_TOP_UP_OVER_LIMIT: maxCents ? t(`这个优惠券一次最多到账 ${money(maxCents)}，请改小金额。`, `This coupon is for top-ups of up to ${money(maxCents)}. Choose a lower amount.`) : t('充值金额太大，用不了这个优惠券。', 'The amount is too high for this coupon.'),
+    ...Object.fromEntries(['SCOPE_NOT_APPLICABLE', 'ITEM_NOT_APPLICABLE', 'COUPON_NOT_AUTHORIZED', 'COUPON_FREE_NOT_LIMITED'].map(name => [name, t('这个优惠券不能用于企业充值。', 'This coupon cannot be used for a top-up.')])),
+    COUPON_PAY_TOO_LOW: t('减完以后要付的钱太少，付款页收不了，请充多一点。', 'What is left to pay is too little for a payment. Choose a higher amount.'),
+    COUPON_CHANGED: t('优惠有变化，没有扣款。请核对新的金额再付。', 'The discount has changed. You were not charged. Check the new amount before paying.'),
+    RATE_CHANGED: t('汇率有更新，没有扣款。请核对到账金额再付。', 'The exchange rate has been updated. You were not charged. Check the amount before paying.'),
+    CURRENCY_NOT_OPEN: t('现在不能用这个币种付款，请换一个。', 'This currency cannot be used right now. Choose another one.'),
     SEATS_IN_USE: t('席位数不能少于已占用的席位。', 'The number of seats cannot be lower than the seats in use.'),
     PLAN_ALREADY_OPEN: t('这个套餐已经开通了，没有重复扣款。', 'This plan is already open. You were not charged again.'),
     PLAN_SUSPENDED: t('这个套餐已暂停，请先恢复。', 'This plan is suspended. Resume it first.'),

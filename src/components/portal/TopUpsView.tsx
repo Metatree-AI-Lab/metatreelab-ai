@@ -1,44 +1,22 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { prepayment } from '../../data/enterprise';
-import { legalVersions } from './actions';
 import type { Provider } from './api';
 import { dropPurchase, keptPurchase, placeOf } from './purchase';
 import { isOpen } from './billing';
-import Consent from './Consent';
 import { isSpending } from './ledger';
-import { errorText } from './errors';
-import { providerName, readOrder, saveOrder, type OpenOrder, type PaymentCheck } from './payment';
+import { clearOrder, paidText } from './payment';
 import PaymentStatus from './PaymentStatus';
 import { describe } from './statement';
 import { contactHref, dateTime, money, planName, signed } from './text';
 import type { Admin } from './types';
+import TopUpForm from './TopUpForm';
 import { Card, Table, useLang } from './ui';
-
-/** Through a link, because the portal asks before other ways of leaving while a Mac is on. */
-function leaveFor(url: string) {
-  const link = document.createElement('a');
-  link.href = url;
-  document.body.append(link);
-  link.click();
-  link.remove();
-}
-
-const QUICK = [50, 100, 200, 500, 1000];
 
 export default function TopUpsView({ plans, personal, ledger, billing, query, tools }: Admin) {
   const { lang, t } = useLang();
-  // What was entered before going to the payment page, for when the customer comes back without paying.
-  const [order] = useState(readOrder);
   const [purchase, setPurchase] = useState(keptPurchase);
   const missing = purchase?.missingCents;
   const buying = purchase && (purchase.ai ? t(` AI 会员 ${purchase.ai.name}，${purchase.seats} 个席位`, `AI membership ${purchase.ai.name}, ${purchase.seats} ${purchase.seats === 1 ? 'seat' : 'seats'}`) : planName(purchase.plan, lang));
-  const first = missing ? Math.min(ledger.topUp?.max ?? missing, Math.max(ledger.topUp?.min ?? 0, missing)) : order ? order.cents : 10_000;
-  const [amount, setAmount] = useState(String(first / 100));
-  const [own, setOwn] = useState(!QUICK.includes(first / 100));
-  const [opening, setOpening] = useState(false);
-  const started = useRef(false);
-  const stop = () => { started.current = false; setOpening(false); };
-  const [problem, setProblem] = useState('');
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   // Kept after it leaves the address, so the result stays on the page.
@@ -46,63 +24,24 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
   const via: Provider = query.get('via') === 'airwallex' ? 'airwallex' : 'stripe';
   const [following, setFollowing] = useState(paid ? { id: paid, via, failed: false } : null);
   useEffect(() => { if (paid) setFollowing({ id: paid, via, failed: false }); }, [paid, via]);
-  // The browser may bring this page back just as it was left.
+  const { request, refresh, go } = tools;
+  const cancelled = query.get('cancelled');
   useEffect(() => {
-    const back = (event: PageTransitionEvent) => { if (event.persisted) stop(); };
-    addEventListener('pageshow', back);
-    return () => removeEventListener('pageshow', back);
-  }, []);
-  const providers = ledger.topUp?.providers?.length ? ledger.topUp.providers : ['stripe' as const];
-  const [chosen, setChosen] = useState<Provider | undefined>(order?.provider);
-  const provider = chosen && providers.includes(chosen) ? chosen : providers[0];
-  const cents = Math.round(Number(amount) * 100);
-  // The price the server charges, so this never promises more than the balance buys.
-  const seatCents = plans[personal ? 'basic-vpn' : 'team-vpn']?.plan.unitCents;
-  const seats = seatCents ? personal ? Number(cents >= seatCents) : Math.floor(cents / seatCents) : 0;
+    if (!cancelled) return;
+    // Back from the payment page without paying, so its coupon is free again. If it was paid after all, that shows.
+    const next = (view: Record<string, string>) => { clearOrder(); go({ view: 'topups', ...view }, true); };
+    request<{ status: string }>(`/business/balance/top-ups/${encodeURIComponent(cancelled)}/cancel`, 'POST')
+      .then(({ status }) => next(status === 'failed' ? {} : { paid: cancelled }), () => next({}));
+  }, [cancelled, request, go]);
+  useEffect(() => {
+    const back = () => { if (!document.hidden) void refresh().catch(() => {}); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [refresh]);
   const rows = ledger.entries.filter(entry => !isSpending(entry));
   const choosing = !following || following.failed;
   const oldest = ledger.entries.at(-1);
 
-  /** The page that is still open for the same payment, or a new one. */
-  async function paymentPage(): Promise<OpenOrder | 'done'> {
-    const saved = readOrder();
-    if (saved && saved.cents === cents && saved.provider === provider) {
-      const { status } = await tools.request<PaymentCheck>(`/business/balance/top-ups/${saved.id}/check`, 'POST');
-      if (status === 'pending') return saved;
-      if (status !== 'failed') { tools.go({ view: 'topups', paid: saved.id, via: saved.provider }, true); return 'done'; }
-    }
-    const { url, id } = await tools.request<{ url: string; id: string }>('/business/balance/top-ups', 'POST', {
-      // A server that does not offer a choice does not know the field.
-      amountCents: cents, locale: lang, ...(ledger.topUp?.providers ? { provider } : {}), ...legalVersions,
-    });
-    const made = { id, url, cents, provider, at: Date.now() };
-    saveOrder(made);
-    return made;
-  }
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    // Two quick clicks both arrive before the button is shown as disabled.
-    if (started.current) return;
-    started.current = true;
-    setOpening(true);
-    setProblem('');
-    // Airwallex does not lead back here, so its page gets its own tab. Browsers only allow that right at the click.
-    const tab = provider === 'airwallex' ? window.open('', '_blank') : null;
-    try {
-      const page = await paymentPage();
-      if (page === 'done') { tab?.close(); stop(); return; }
-      if (provider === 'airwallex') tools.go({ view: 'topups', paid: page.id, via: provider }, true);
-      if (tab) {
-        tab.opener = null;
-        tab.location.href = page.url;
-        stop();
-      } else leaveFor(page.url);
-    } catch (error) {
-      tab?.close();
-      setProblem(errorText(error, t));
-      stop();
-    }
-  }
   // Other records can lie between two of these, so keep reading until one more turns up.
   async function older() {
     setLoading(true);
@@ -131,36 +70,8 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
         <p>{prepayment[lang]}</p>
       </Card>}
       {choosing && <Card wide title={t('充值', 'Top up')}>
-        {ledger.topUp && billing && !billing.profile.country ? <>
-          <p>{t('先填开票名称和国家，再来充值。每笔充值都会开收据或发票，开出后不能改。', 'Enter your billing name and country first. Every top-up gets a receipt or an invoice, which cannot be changed later.')}</p>
-          <button type="button" className="mp-button mp-main" onClick={() => tools.go({ view: 'billing' })}>{t('去填开票资料', 'Enter billing details')}</button>
-        </> : ledger.topUp ? <>
-          <form className="mp-form mp-pay" onSubmit={submit}>
-            <fieldset className="mp-choice" disabled={opening}>
-              <legend>{t('充多少（澳元）', 'How much (AUD)')}</legend>
-              <div className="mp-options mp-packs mp-quick">
-                {QUICK.map(one => (
-                  <label key={one} className="mp-option"><input type="radio" name="quick" checked={!own && amount === String(one)} onChange={() => { setOwn(false); setAmount(String(one)); }} /><span>A${one.toLocaleString('en-AU')}</span></label>
-                ))}
-                <label className="mp-option"><input type="radio" name="quick" checked={own} onChange={() => { setOwn(true); setAmount(''); }} /><span>{t('其他金额', 'Other amount')}</span></label>
-              </div>
-              {own && <label className="mp-own">{t('金额（澳元）', 'Amount (AUD)')}
-                <input type="number" step="0.01" min={ledger.topUp.min / 100} max={ledger.topUp.max / 100} inputMode="decimal" required autoFocus={!order && !purchase} value={amount} onChange={event => setAmount(event.target.value)} />
-              </label>}
-              {seats > 0 && <p className="mp-small">{t(`大约够 ${seats} 个 VPN 席位用一个月。`, `Enough for about ${seats} VPN ${seats === 1 ? 'seat' : 'seats'} for a month.`)}</p>}
-            </fieldset>
-            {providers.length > 1 && <fieldset className="mp-choice" disabled={opening}>
-              <legend>{t('怎么付', 'How to pay')}</legend>
-              <div className="mp-options">{providers.map(one => (
-                <label key={one} className="mp-option"><input type="radio" name="provider" checked={one === provider} onChange={() => setChosen(one)} /><span>{providerName(one, t)}</span></label>
-              ))}</div>
-            </fieldset>}
-            <div className="mp-terms"><Consent name="terms" note={t('没用完的余额不退，法律另有规定的除外。', 'Unused balance is not refunded, except where the law requires otherwise.')} /></div>
-            {provider === 'airwallex' && <p className="mp-small">{t('付款页在新标签页打开。付完回到这个页面，到账结果会自动显示。', 'The payment page opens in a new tab. Come back to this page afterwards; the result appears by itself.')}</p>}
-            {problem && <p role="alert" className="mp-warn">{problem}</p>}
-            <button className="mp-button mp-main" disabled={opening} aria-live="polite">{opening ? t('正在打开付款页…', 'Opening the payment page…') : cents > 0 ? t(`去付款 ${money(cents)}`, `Pay ${money(cents)}`) : t('去付款', 'Pay')}</button>
-          </form>
-        </> : <>
+        {ledger.topUp ? <TopUpForm topUp={ledger.topUp} plans={plans} personal={personal} billing={billing} missing={missing} buying={!!purchase} held={!!cancelled} tools={tools} />
+        : <>
           <p>{t('告诉我们要充多少，我们把付款方式发给你，到账后加进余额。', 'Tell us how much you want to add. We will send you the payment details and add it to your balance once it arrives.')}</p>
           <a className="mp-button mp-main" href={contactHref(lang)}>{t('联系我们充值', 'Contact us to top up')}</a>
         </>}
@@ -177,7 +88,7 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
       {(rows.length > 0 || ledger.more) && <Card wide title={t('充值和调整记录', 'Top-ups and adjustments')}>
         {rows.length > 0 && <Table label={t('充值和调整记录', 'Top-ups and adjustments')} rows={rows} id={entry => entry.id} columns={[
           { name: t('时间', 'Time'), cell: entry => dateTime(entry.at, lang) },
-          { name: t('类型', 'Type'), cell: entry => describe(entry, lang).type },
+          { name: t('类型', 'Type'), cell: entry => <span>{describe(entry, lang).type}{paidText(entry, t) && <small>{paidText(entry, t)}</small>}</span> },
           { name: t('金额', 'Amount'), cell: entry => signed(entry.amountCents), number: true },
           { name: t('余额', 'Balance'), cell: entry => money(entry.balanceAfterCents), number: true },
         ]} />}
