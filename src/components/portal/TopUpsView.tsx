@@ -1,9 +1,10 @@
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import { prepayment } from '../../data/enterprise';
 import { legalVersions } from './actions';
 import { isOpen } from './billing';
 import Consent from './Consent';
 import { isSpending } from './ledger';
+import PaymentStatus from './PaymentStatus';
 import { describe } from './statement';
 import { contactHref, dateTime, money, signed } from './text';
 import type { Admin } from './types';
@@ -14,6 +15,10 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
   const [payment, setPayment] = useState<{ url: string; cents: number }>();
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Kept after it leaves the address, so the result stays on the page.
+  const paid = query.get('paid');
+  const [following, setFollowing] = useState(paid);
+  useEffect(() => { if (paid) setFollowing(paid); }, [paid]);
   const rows = ledger.entries.filter(entry => !isSpending(entry));
   const noRefund = t('没用完的余额不退，只能继续使用。法律另有规定的除外。', 'Unused balance is not refunded and can only be used for our services, except where the law requires otherwise.');
   const oldest = ledger.entries.at(-1);
@@ -41,6 +46,7 @@ export default function TopUpsView({ ledger, billing, query, tools }: Admin) {
   }
   return (
     <div className="mp-grid">
+      {following && <PaymentStatus key={following} id={following} tools={tools} />}
       {query.has('new') && ledger.balanceCents <= 0 && <Card wide title={t('账号已建好，先充值', 'Your account is ready. Top up first')}>
         <p>{t('VPN 和云端 Mac 都从余额里扣款。充值到账后，就可以开通套餐、购买小时数。', 'VPN and Cloud Mac are both paid from your balance. Once the money arrives, you can open a plan or buy hours.')}</p>
       </Card>}
