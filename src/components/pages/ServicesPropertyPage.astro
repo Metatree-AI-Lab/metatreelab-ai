@@ -22,10 +22,10 @@ const copy = locale === 'zh'
       caseName: 'Forma Property',
       caseDesc: '悉尼一家房地产开发商集团的主站。编辑级极简风，商业 + 住宅项目集合展示，面向投资人和高净值买家的品牌定位。',
       caseView: '查看案例 →',
-      pitchHeading: '/ AI 生成的路演 PPT',
-      pitchName: 'LandIQ Pitch Deck',
-      pitchDesc: '一份 18 页的 AI 房产开发平台投资者路演 PPT，使用我们的 AI 营销物料服务设计和交付。点击查看完整页面。',
-      pitchCta: '查看路演 PPT →',
+      pitchHeading: '/ 我们自己做的产品',
+      pitchName: 'LandIQ 产品截图',
+      pitchDesc: 'LandIQ 是我们自己做的 AI 房产开发平台，可以查规划数据、管理地块项目、向规划文件提问。',
+      pitchCta: '查看产品截图 →',
       industryHeading: '/ WHY METATREE — 我们懂澳洲房产',
       industryItems: [
         { label: '销售节奏', text: '熟悉从楼花、样板间到交割的全流程时间线' },
@@ -44,10 +44,10 @@ const copy = locale === 'zh'
       caseName: 'Forma Property',
       caseDesc: 'Sydney-based property developer group main site. Editorial minimal aesthetic, commercial + residential portfolio, investor-grade positioning for high-net-worth buyers.',
       caseView: 'View case →',
-      pitchHeading: '/ AI-GENERATED PITCH DECK',
-      pitchName: 'LandIQ Pitch Deck',
-      pitchDesc: 'An 18-slide investor pitch deck for an AI property development platform — designed and delivered using our AI-powered collateral service. Click to view the full interactive presentation.',
-      pitchCta: 'View pitch deck →',
+      pitchHeading: '/ A PRODUCT WE BUILT',
+      pitchName: 'LandIQ product screenshots',
+      pitchDesc: 'LandIQ is the AI property development platform we built: check planning data, track sites and ask questions of planning documents.',
+      pitchCta: 'View product screenshots →',
       industryHeading: '/ WHY METATREE — We know Australian property',
       industryItems: [
         { label: 'Sales rhythm', text: 'We know the full off-the-plan / display suite / settlement timeline inside out.' },
@@ -151,7 +151,7 @@ const propertySchema = buildItemList(
     </div>
   </section>
 
-  <!-- AI PITCH DECK SHOWCASE -->
+  <!-- LANDIQ PRODUCT SHOWCASE -->
   <section class="p-case">
     <div class="p-case__inner container-x">
       <span class="section-label">{copy.pitchHeading}</span>
@@ -159,7 +159,7 @@ const propertySchema = buildItemList(
       <div class="p-case__card">
         <div class="p-case__pattern"></div>
         <div class="p-case__body">
-          <div class="p-case__tag section-label">AI · PITCH DECK · 2025</div>
+          <div class="p-case__tag section-label">{locale === 'zh' ? 'AI · 房产开发平台' : 'AI · PROPERTY PLATFORM'}</div>
           <h3 class="p-case__name">{copy.pitchName}</h3>
           <p class="p-case__desc">{copy.pitchDesc}</p>
           <a
