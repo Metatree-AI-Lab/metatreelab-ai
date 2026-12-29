@@ -54,6 +54,8 @@ const all = shown.length === offers.length;
   .price strong { font-size: var(--fs-h3); line-height: var(--lh-snug); color: var(--text-primary); font-variant-numeric: tabular-nums; }
   .price > span { font-size: var(--fs-body-sm); }
   .more { color: var(--brand-accent); font-weight: var(--fw-semibold); }
+  /* A card alone in the last row fills it. */
+  .card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   @media (max-width: 899px) {
     .cards { grid-template-columns: minmax(0, 1fr); }
   }

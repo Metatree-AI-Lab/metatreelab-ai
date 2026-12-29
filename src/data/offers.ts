@@ -1,9 +1,9 @@
 import type { Locale } from '../config/site';
 import type { Offering } from './apply';
-import { aiMembership, aiPriceFrom, australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, sharedPrice, sharedVpnCountries } from './enterprise';
+import { aiMembership, aiPriceFrom, aiSetup, aiSetupPrice, australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, sharedPrice, sharedVpnCountries } from './enterprise';
 
 type Text = Record<Locale, string>;
-export type OfferId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn' | 'cloud-mac' | 'dedicated-mac' | 'ai-membership';
+export type OfferId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn' | 'cloud-mac' | 'dedicated-mac' | 'ai-membership' | 'ai-setup';
 export type Offer = {
   id: OfferId;
   path: string;
@@ -100,6 +100,19 @@ export const offers: Offer[] = [
     price: { zh: `${aiPriceFrom} 起`, en: `From ${aiPriceFrom}` },
     per: { zh: '每个席位每月', en: 'per seat per month' },
     apply: { offering: 'ai-membership' },
+  },
+  {
+    id: 'ai-setup',
+    path: '/services/enterprise/ai-setup/',
+    title: { zh: aiSetup.zh, en: aiSetup.en },
+    line: { zh: '用你自己的邮箱开账号，我们带着你装好、跑通第一个任务', en: 'Open an account with your own email, with help from sign-up to your first task' },
+    includes: {
+      zh: ['帮忙选套餐、设置付款', '安装 Claude Code 或 Codex', '账号归你自己，身份验证由你本人完成'],
+      en: ['Help with choosing a plan and setting up payment', 'Claude Code or Codex installed', 'The account is yours, and you complete any identity check yourself'],
+    },
+    price: { zh: aiSetupPrice, en: aiSetupPrice },
+    per: { zh: '每个账号，一次性服务费，不含官方订阅费', en: 'per account, a one-off service fee. The official subscription is not included' },
+    apply: { offering: 'ai-setup' },
   },
 ];
 export const offerById = (id: OfferId) => offers.find(offer => offer.id === id)!;

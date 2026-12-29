@@ -1282,6 +1282,10 @@ metatree/
 **文档性质**：PRD + Design Spec
 **维护者**：Metatree Lab · Powered by JR Academy
 
+## 客服二维码（内部记录）
+
+`public/enterprise/wechat-amelia.png` 是匠人客服 Amelia 的个人微信（`u.wechat.com/EAsSawSNVetwos14eWKKxz4`），复制自 jr-academy-ai 仓库的 `docs/assets/sales-wechat-qr/amelia-wechat-qr.png`，只压缩了颜色。2026-12-29 解码核对，和 Super Admin 里 Amelia 现用的那张内容相同。码上没有写有效期；Amelia 在微信里重置二维码后这张会失效，要换图。
+
 ## 照片来源与许可（内部记录）
 
 云端 Mac 和澳洲独立 Mac 的照片在 `public/enterprise/`，都裁成 4:3、转黑白并压暗。`mac-studio.webp` 和 `mac-mini-2020.webp` 是产品原样，机身上有苹果标志。是图库照片，页面上不要写成自己机房的实拍。

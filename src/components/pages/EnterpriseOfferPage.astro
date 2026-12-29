@@ -8,11 +8,14 @@ import DedicatedMac from '../enterprise/DedicatedMac.astro';
 import MacRates from '../enterprise/MacRates.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
 import Prices from '../enterprise/Prices.astro';
+import WechatCard from '../enterprise/WechatCard.astro';
 import VpnRegions from '../enterprise/VpnRegions.astro';
 import MacDemo from '../demo/MacDemo';
 import VpnDemo from '../demo/VpnDemo';
 import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
+import { noDistillation } from '../../data/ai-models';
+import { supportedPlaces } from '../../data/ai-setup-page';
 import { startLink } from '../../data/apply';
 import { offerPages } from '../../data/enterprise-pages';
 import { offerById, type OfferId } from '../../data/offers';
@@ -27,14 +30,15 @@ interface Props {
 const { locale, offer } = Astro.props;
 const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
 const copy = offerPages[offer][locale];
-const { compare, includes, manage, demo, pricing } = copy;
+const { compare, includes, prepare, manage, demo, pricing } = copy;
 const service = offer === 'vpn' ? undefined : offerById(offer);
 // Chinese breaks after the colon, never inside a word.
 const titleParts = copy.title.split(/(?<=：)/);
 const start = startLink(locale, offer === 'vpn' ? 'team-vpn' : service?.apply.offering, service?.apply.model);
 const isAi = offer === 'ai-membership';
+const isSetup = offer === 'ai-setup';
 const wanted = service?.apply.offering ?? 'dedicated-vpn';
-const vpnOrMac = wanted === 'ai-membership' ? 'dedicated-vpn' : wanted;
+const vpnOrMac = wanted === 'ai-membership' || wanted === 'ai-setup' ? 'dedicated-vpn' : wanted;
 const isMac = offer === 'cloud-mac' || offer === 'dedicated-mac';
 const others: Record<keyof typeof offerPages, OfferId[]> = {
   'vpn': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
@@ -44,6 +48,8 @@ const others: Record<keyof typeof offerPages, OfferId[]> = {
   'cloud-mac': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
   'dedicated-mac': ['cloud-mac', 'team-vpn', 'dedicated-vpn'],
   'ai-membership': ['team-vpn', 'dedicated-vpn', 'cloud-mac'],
+  // No VPN here: accounts are only opened where the makers support them.
+  'ai-setup': ['ai-membership', 'cloud-mac', 'dedicated-mac'],
 };
 
 const schema = [
@@ -63,7 +69,7 @@ const schema = [
   <div class="offer container-x">
     <header class:list={['offer__hero', offer === 'dedicated-mac' && 'offer__hero--text']}>
       <div class="offer__text">
-        <span class="section-label">{isAi ? '/ AI MEMBERSHIP' : isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
+        <span class="section-label">{isAi ? '/ AI MEMBERSHIP' : isSetup ? '/ ACCOUNT SETUP' : isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
         <h1>{titleParts.map(part => <span>{part}</span>)}</h1>
         <p class="offer__lead">{copy.lead}</p>
         <CurrencySwitch locale={locale} />
@@ -72,15 +78,23 @@ const schema = [
         )}
         <div class="offer__actions">
           {service
-            ? <a class="btn-primary" href={start.href}>{start.label} →</a>
+            ? <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>
             : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')} ↓</a>}
           {demo && <a class="btn-ghost" href="#demo">{demo.title} ↓</a>}
           {offer === 'cloud-mac' && <a class="btn-ghost" href="#pricing">{t('选机型，看价格', 'Choose a model')} ↓</a>}
           {offer === 'cloud-mac' && <a class="btn-ghost" href="#au-dedicated">{t('澳洲独立 Mac，按月租', 'Dedicated Mac by the month')} ↓</a>}
         </div>
         {service && start.note && <p>{start.note}</p>}
+        {isSetup && (
+          <p>
+            {t('只服务 Claude 和 OpenAI 官方支持的国家和地区：', 'Only for countries and regions that Claude and OpenAI officially support: ')}
+            <a class="offer__link" href={supportedPlaces.claude} target="_blank" rel="noreferrer">{t('Claude 名单', 'Claude’s list')} ↗</a>
+            {t('、', ' and ')}
+            <a class="offer__link" href={supportedPlaces.openai} target="_blank" rel="noreferrer">{t('OpenAI 名单', 'OpenAI’s list')} ↗</a>
+          </p>
+        )}
       </div>
-      {isAi ? <AiDiagram locale={locale} /> : offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={vpnOrMac} />}
+      {isAi ? <AiDiagram locale={locale} /> : isSetup ? <WechatCard locale={locale} /> : offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={vpnOrMac} />}
     </header>
 
     {offer === 'dedicated-vpn' && <VpnRegions locale={locale} />}
@@ -121,6 +135,13 @@ const schema = [
       </section>
     )}
 
+    {prepare && (
+      <section id="prepare">
+        <h2>{prepare.title}</h2>
+        <ul class="offer__list">{prepare.items.map(item => <li>{item}</li>)}</ul>
+      </section>
+    )}
+
     {compare && (
       <section id="compare">
         <h2>{compare.title}</h2>
@@ -141,6 +162,7 @@ const schema = [
         <h2>{t('能用哪些模型', 'Which models you can use')}</h2>
         <p class="offer__intro">{t('高一档包含低一档的全部模型。', 'Each plan also includes every model of the plans below it.')}</p>
         <AiModels locale={locale} />
+        <p class="offer__rule">{noDistillation[locale]}</p>
       </section>
     )}
 
@@ -151,6 +173,17 @@ const schema = [
         {copy.steps.items.map((item, i) => <li class="card-glass"><span class="offer__number">{String(i + 1).padStart(2, '0')}</span><h3>{item.title}</h3><p><Prices text={item.text} /></p></li>)}
       </ol>
     </section>
+
+    {isSetup && (
+      <section id="rules">
+        <h2>{t('先说清楚', 'Good to know')}</h2>
+        <ul class="offer__list">
+          <li>{t('Claude 或 ChatGPT 的订阅费，由你直接付给对方，不在服务费里。', 'You pay the Claude or ChatGPT subscription directly to the provider. It is not part of our fee.')}</li>
+          <li>{t('我们是独立的服务方，不代表 Anthropic 或 OpenAI。', 'We are an independent service and do not act for Anthropic or OpenAI.')}</li>
+          <li>{noDistillation[locale]}</li>
+        </ul>
+      </section>
+    )}
 
     {demo && (
       <section id="demo">
@@ -190,7 +223,7 @@ const schema = [
       <h2>{copy.cta.title}</h2>
       <p class="offer__intro">{copy.cta.text}{t('', ' ')}{start.note}</p>
       <div class="offer__actions">
-        <a class="btn-primary" href={start.href}>{start.label} →</a>
+        <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>
         <a class="btn-ghost" href={localizedHref('/services/enterprise/', locale)}>{t('看全部企业服务', 'See all enterprise services')} →</a>
       </div>
     </section>
@@ -219,6 +252,7 @@ const schema = [
   .offer__list { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.25em; list-style: disc; font-size: var(--fs-body-lg); color: var(--text-secondary); }
   .offer__list li::marker { color: var(--brand-primary); }
   .offer__intro { max-width: 80rem; }
+  .offer__rule { font-weight: var(--fw-semibold); color: var(--text-primary); }
   .offer > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); scroll-margin-top: 11rem; }
   .offer__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .offer__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }

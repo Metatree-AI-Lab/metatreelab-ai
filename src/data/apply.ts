@@ -1,8 +1,8 @@
 import { localizedHref, type Locale } from '../config/site.ts';
 import { SELF_SERVICE_PATH } from '../config/switches.ts';
-import { australianMac, type aiMembership, type enterpriseServices } from './enterprise.ts';
+import { australianMac, type aiMembership, type aiSetup, type enterpriseServices } from './enterprise.ts';
 
-export type Offering = (typeof enterpriseServices)[number]['id'] | typeof aiMembership.id;
+export type Offering = (typeof enterpriseServices)[number]['id'] | typeof aiMembership.id | typeof aiSetup.id;
 export const selfService = SELF_SERVICE_PATH !== '';
 /** The first value once customers can serve themselves, the second while they can only apply. */
 export const whenOpen = <T>(open: T, apply: T): T => (selfService ? open : apply);
@@ -19,6 +19,8 @@ export const applyNote = { zh: '提交后我们联系你确认并开通。', en:
 export function startLink(lang: Locale, offering?: Offering, model?: string, hours?: number) {
   // Bought in the portal by the customer, whatever SELF_SERVICE_PATH says.
   if (offering === 'ai-membership') return { href: `${localizedHref('/services/enterprise/portal/', lang)}?view=register`, label: lang === 'zh' ? '注册开通' : 'Sign up', note: lang === 'zh' ? '注册后充值，在后台自己开通。' : 'Top up after you sign up, then start it yourself in the portal.' };
+  // Arranged with a person: the button leads to the WeChat code on the page itself.
+  if (offering === 'ai-setup') return { href: `${localizedHref('/services/enterprise/ai-setup/', lang)}#wechat`, label: lang === 'zh' ? '扫码联系客服' : 'Contact us on WeChat', note: '' };
   // The shared VPN opens as soon as the balance covers it.
   if (sharedVpn(offering)) return { href: `${localizedHref('/services/enterprise/portal/', lang)}?view=register&plan=${offering}`, label: lang === 'zh' ? '直接开通' : 'Get started', note: sharedNote[lang] };
   const query = new URLSearchParams({ service: 'enterprise-services' });

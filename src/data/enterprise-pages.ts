@@ -3,6 +3,7 @@ import { applyNote, whenOpen } from './apply';
 // Prices and rules come from enterprise.ts. No numbers are written out here.
 import { auTerm, australianMac, macDiskGb, macHours, macTraffic, macTrafficRule, macUnusedRule } from './enterprise';
 import { aiPage } from './ai-page';
+import { aiSetupPage } from './ai-setup-page';
 import { offerById, type OfferId } from './offers';
 import { dedicatedMacPage, dedicatedVpnPage, personalVpnPage, teamVpnPage, vpnPage } from './offer-pages';
 
@@ -13,6 +14,8 @@ export type PageCopy = {
   lead: string;
   audience: { title: string; items: Item[] };
   includes?: { title: string; items: string[] };
+  /** What the customer has ready before the start. */
+  prepare?: { title: string; items: string[] };
   compare?: { title: string; intro: string; columns: string[]; rows: { name: string; cells: string[] }[] };
   steps: { title: string; intro: string; items: Item[] };
   manage?: { title: string; intro: string; items: Item[] };
@@ -182,6 +185,7 @@ export const offerPages: Record<OfferId | 'vpn', Record<Locale, PageCopy>> = {
   'cloud-mac': macPage,
   'dedicated-mac': dedicatedMacPage,
   'ai-membership': aiPage,
+  'ai-setup': aiSetupPage,
 };
 
 export const homeEntry: Record<Locale, { title: string; subtitle: string }> = {

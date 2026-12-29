@@ -34,3 +34,9 @@ export const groupModels = <M extends { id: string; kind: string }>(models: M[])
 const digits = (value: number) => 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
 /** An estimate shows two digits. */
 export const roughly = (credits: number) => Math.round(credits / digits(credits)) * digits(credits);
+
+/** Shown wherever the models or the accounts are offered. */
+export const noDistillation = {
+  zh: '不得用本服务或模型的输出蒸馏、训练或微调其他模型。',
+  en: 'You must not use this service or model outputs for model distillation, or to train or fine-tune other models.',
+} as const;

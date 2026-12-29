@@ -2,12 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
+import AiModels from '../enterprise/AiModels.astro';
 import ModelDiagram from '../enterprise/ModelDiagram.astro';
 import CompanyOsFlow from '../enterprise/CompanyOsFlow.astro';
 import '../enterprise/diagram.css';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
+import { noDistillation } from '../../data/ai-models';
 import { startLink } from '../../data/apply';
-import { offers } from '../../data/offers';
+import { offerById, offers } from '../../data/offers';
 
 interface Props {
   locale: Locale;
@@ -21,7 +23,7 @@ const copy = locale === 'zh'
       heroAlt: '深色地球上由绿色线条连接起来的网络节点',
       title: '企业 VPN 与远程 Mac 接入',
       subtitle: '要给团队开 VPN，给客户报一个固定 IP，或者手边没有 Mac 却要做 iOS 版？点开对应的卡片，里面写了包含什么、多少钱、怎么申请。',
-      description: '个人、团队和企业专属 VPN，云端 Mac、澳洲独立 Mac 和 AI 会员：各适合谁、起步价多少、怎么开通，一页看清。',
+      description: '个人、团队和企业专属 VPN，云端 Mac、澳洲独立 Mac、AI 会员和 Claude / Codex 账号协助开通：各适合谁、多少钱、怎么开通，一页看清。',
       choose: '你需要哪一种',
       compare: '三种 VPN 拿不准？放在一起比一比',
       availability: '申请时，先告诉我们团队在哪里',
@@ -35,10 +37,12 @@ const copy = locale === 'zh'
           '设置成员权限和用量上限',
           '上线后提供支持',
           '海外团队用 OpenAI、Claude',
-          '中国团队用当地可用的模型，例如豆包、通义千问、DeepSeek',
+          '中国团队用当地可用的模型，例如豆包、通义千问、DeepSeek，按团队单独接入',
           '具体可用的模型，按团队所在地区和公司情况确认',
         ],
         cta: '咨询 AI 模型支持',
+        listTitle: 'AI 会员现在能用的模型',
+        listLink: '看 AI 会员的档位和价格',
       },
       product: {
         label: '/ PRODUCT',
@@ -65,7 +69,7 @@ const copy = locale === 'zh'
       heroAlt: 'Network nodes joined by green lines across a dark globe',
       title: 'Business VPN and remote Mac access',
       subtitle: 'Need a VPN for your team, a fixed IP to give a client, or an iOS build with no Mac in sight? Open the card that fits to see what is included, what it costs and how to apply.',
-      description: 'Individual, team and dedicated VPNs, cloud Macs, a dedicated Mac in Australia and AI membership: who each one suits, what it starts at and how to get it.',
+      description: 'Individual, team and dedicated VPNs, cloud Macs, a dedicated Mac in Australia, AI membership and Claude or Codex account setup: who each one suits, what it starts at and how to get it.',
       choose: 'Which one do you need?',
       compare: 'Not sure which VPN? Compare the three',
       availability: 'When you apply, tell us where your team is',
@@ -79,10 +83,12 @@ const copy = locale === 'zh'
           'Set member permissions and usage limits',
           'Support after go-live',
           'Teams outside China use OpenAI and Claude',
-          'Teams in China use locally available models, such as Doubao, Qwen and DeepSeek',
+          'Teams in China use locally available models, such as Doubao, Qwen and DeepSeek, connected separately for each team',
           'Which models you can use is confirmed for your team’s region and company',
         ],
         cta: 'Ask about AI model support',
+        listTitle: 'Models you can use now with AI membership',
+        listLink: 'See AI membership plans and prices',
       },
       product: {
         label: '/ PRODUCT',
@@ -162,6 +168,12 @@ const serviceSchema = [
           <a href={contactHref} class="btn-primary ent__button">{copy.models.cta} →</a>
         </div>
         <ModelDiagram locale={locale} />
+        <div class="ent__models">
+          <h3>{copy.models.listTitle}</h3>
+          <AiModels locale={locale} />
+          <p class="ent__rule">{noDistillation[locale]}</p>
+          <a class="ent__more" href={localizedHref(offerById('ai-membership').path, locale)}>{copy.models.listLink} →</a>
+        </div>
       </article>
 
       <article class="card-glass ent__card" id="company-os">
@@ -262,6 +274,10 @@ const serviceSchema = [
     flex-direction: column;
     gap: var(--space-3);
   }
+
+  .ent__models { grid-column: 1 / -1; display: grid; gap: var(--space-3); min-width: 0; }
+  .ent__models > h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
+  .ent__rule { font-weight: var(--fw-semibold); }
 
   .ent__card {
     scroll-margin-top: 11rem;
