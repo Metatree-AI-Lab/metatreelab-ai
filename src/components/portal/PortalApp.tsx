@@ -1,0 +1,401 @@
+import { useCallback, useEffect, useRef, useState, type SubmitEvent, type MouseEvent, type ReactNode } from 'react';
+import { localizedHref, type Locale } from '../../config/site';
+import { ApiError, client, fetchFile, notOpen, type AdminPlan, type Billing, type BalancePage, type Macs, type MemberPlan, type Person, type PlanId, type Request, type Booking, type MacAccess, type MacRun, type MacStatus, type Me } from './api';
+import { withConsent } from './actions';
+import { endedBy, endedText, origin, refusedText, type Ended } from './account';
+import { Ledger } from './ledger';
+import { clearSession, readSession, saveSession, type Session } from './session';
+import { errorText } from './errors';
+import { planIds } from './text';
+import { Lang, useConfirm, useLang } from './ui';
+import type { Admin, Go, Tools } from './types';
+import BasicView from './BasicView';
+import BillingView from './BillingView';
+import { saveFile } from './billing';
+import InviteView, { type SignedIn } from './InviteView';
+import { ConsentText } from './Consent';
+import MacsView from './MacsView';
+import MemberView from './MemberView';
+import Overview from './Overview';
+import { ChangeView, ForgotView, SetView } from './PasswordViews';
+import RegisterView from './RegisterView';
+import SpendingView from './SpendingView';
+import StaffView from './StaffView';
+import StatusView from './StatusView';
+import TopUpsView from './TopUpsView';
+import VpnView from './VpnView';
+import './portal.css';
+
+const views = {
+  overview: { zh: '总览', en: 'Overview', show: Overview },
+  vpn: { zh: 'VPN', en: 'VPN', show: VpnView },
+  staff: { zh: '员工', en: 'Employees', show: StaffView },
+  macs: { zh: '云端 Mac', en: 'Cloud Mac', show: MacsView },
+  spending: { zh: '消费', en: 'Spending', show: SpendingView },
+  topups: { zh: '充值', en: 'Top-ups', show: TopUpsView },
+  billing: { zh: '发票和账单', en: 'Billing', show: BillingView },
+  status: { zh: '服务状态', en: 'Service status', show: StatusView },
+};
+type View = keyof typeof views;
+
+function useQuery(): [URLSearchParams, Go] {
+  const [query, setQuery] = useState(() => new URLSearchParams(location.search));
+  useEffect(() => {
+    const sync = () => setQuery(new URLSearchParams(location.search));
+    addEventListener('popstate', sync);
+    return () => removeEventListener('popstate', sync);
+  }, []);
+  const go = useCallback<Go>((next, replace = false) => {
+    const url = '?' + new URLSearchParams(next);
+    history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    setQuery(new URLSearchParams(url));
+    if (!replace) scrollTo(0, 0);
+  }, []);
+  return [query, go];
+}
+
+export default function PortalApp({ locale, api }: { locale: Locale; api: string }) {
+  return <Lang.Provider value={locale}><Portal api={api} /></Lang.Provider>;
+}
+
+const signIn = (api: string, lang: Locale, email: unknown, password: unknown) =>
+  client(api)<SignedIn>('/business/auth/login', 'POST', { email, password, ...origin(lang) });
+
+/** Pages opened from an email, with a token that works once. */
+const linked = ['set-password', 'accept-invite'];
+
+function Portal({ api }: { api: string }) {
+  const { lang, t } = useLang();
+  const [[session, ended], setState] = useState<[Session | null, Ended]>(() => {
+    const saved = readSession();
+    return saved === 'expired' ? [null, 'expired'] : [saved, null];
+  });
+  const [query, go] = useQuery();
+  const end = useCallback((why: Ended) => { clearSession(); setState([null, why]); }, []);
+  const begin = ({ accessToken, expiresIn }: SignedIn) =>
+    setState([saveSession({ token: accessToken, expiresAt: Date.now() + expiresIn * 1000 }), null]);
+  // Kept here only, so the token is not left in the address or the history.
+  const [token] = useState(() => linked.includes(query.get('view') ?? '') ? query.get('token') ?? '' : '');
+  useEffect(() => { if (query.has('token')) go({ view: query.get('view') ?? '' }, true); }, [query, go]);
+
+  useEffect(() => {
+    if (!session) return;
+    const timer = setTimeout(() => end('expired'), Math.min(session.expiresAt - Date.now(), 2 ** 31 - 1));
+    return () => clearTimeout(timer);
+  }, [session, end]);
+
+  // A link from the email works whoever is signed in.
+  const asked = query.get('view');
+  const page = asked === 'set-password' ? 'set' : asked === 'accept-invite' ? 'invite' : session ? (asked === 'password' ? 'password' : 'portal')
+    : asked === 'register' ? 'register' : asked === 'forgot-password' ? 'forgot' : 'login';
+  useEffect(() => {
+    const titles = {
+      set: t('设置密码', 'Set your password'), invite: t('接受邀请', 'Accept invitation'), password: t('修改密码', 'Change password'), register: t('注册账号', 'Create an account'),
+      forgot: t('设置或重置密码', 'Set or reset your password'), login: t('登录', 'Sign in'), portal: '',
+    };
+    if (titles[page]) document.title = titles[page] + ' — ' + t('企业门户', 'Business portal');
+  }, [page, lang]);
+
+  // A new company has nothing to use until it tops up, so that page comes first.
+  async function registered(email: string, password: string) {
+    const next = await signIn(api, lang, email, password).catch(() => null);
+    go({ view: 'topups', new: '1' }, true);
+    if (next) begin(next);
+    else end('registered');
+  }
+  const open = (view: string) => { end(null); go({ view }); };
+  const toSignIn = () => { end(null); go({}); };
+  if (page === 'invite') return (
+    <Shell query={query} token={token}>
+      <InviteView api={api} token={token} signIn={toSignIn} done={next => { go({ view: 'topups', new: '1' }, true); begin(next); }} />
+    </Shell>
+  );
+  if (page === 'set') return (
+    <Shell query={query} token={token}>
+      <SetView api={api} token={token} done={() => { go({}, true); end('reset'); }} forgot={() => open('forgot-password')} />
+    </Shell>
+  );
+  if (!session) return (
+    <Shell query={query}>
+      {page === 'register' ? <RegisterView api={api} done={registered} signIn={toSignIn} />
+        : page === 'forgot' ? <ForgotView api={api} signIn={toSignIn} />
+        : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
+    </Shell>
+  );
+  return (
+    <Shell query={query} action={<>
+      {page === 'portal' && <button type="button" className="mp-link" onClick={() => go({ view: 'password' })}>{t('修改密码', 'Password')}</button>}
+      <button type="button" className="mp-link" onClick={() => { end(null); go({}, true); }}>{t('退出登录', 'Sign out')}</button>
+    </>}>
+      {page === 'password'
+        ? <ChangeView api={api} token={session.token} expired={() => end('expired')} cancel={() => go({})} done={() => { go({}, true); end('changed'); }} />
+        : <Workspace key={session.token} api={api} token={session.token} query={query} go={go} end={end} />}
+    </Shell>
+  );
+}
+
+function Shell({ query, token, action, children }: { query: URLSearchParams; token?: string; action?: ReactNode; children: ReactNode }) {
+  const { lang, t } = useLang();
+  const other = lang === 'zh' ? 'en' : 'zh';
+  // The other language opens as a new page, so it needs the token again.
+  const next = new URLSearchParams(query);
+  if (token) next.set('token', token);
+  const search = next.size ? '?' + next : '';
+  return (
+    <div className="mp">
+      <header className="mp-top">
+        <a href={localizedHref('/services/enterprise/', lang)} aria-label={t('返回企业服务', 'Back to enterprise services')}>
+          <img src="/logo.png" alt="Metatree AI Lab" width="300" height="97" />
+        </a>
+        <span className="mp-name">{t('企业门户', 'Business portal')}</span>
+        <a className="mp-link" href={localizedHref('/services/enterprise/portal/', other) + search} lang={other}>{other === 'zh' ? '中文' : 'English'}</a>
+        {action}
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function Login({ api, ended, done, open }: { api: string; ended: Ended; done: (session: SignedIn) => void; open: (view: string) => void }) {
+  const { lang, t } = useLang();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(() => endedText(ended, t));
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      done(await signIn(api, lang, form.get('email'), form.get('password')));
+    } catch (problem) {
+      const status = problem instanceof ApiError ? problem.status : -1;
+      setMessage(status === 401 || status === 400 ? { text: t('邮箱或密码不对，请检查后再试。', 'The email or password is not correct.') }
+        : status === 403 ? refusedText(t, problem instanceof ApiError ? problem.detail.role : undefined) : { text: errorText(problem, t) });
+      setBusy(false);
+    }
+  }
+  return (
+    <main className="mp-login">
+      <form className="mp-card" onSubmit={submit}>
+        <h1>{t('登录企业门户', 'Sign in to your business portal')}</h1>
+        <p>{t('用你在这里注册的账号，或公司给你的账号登录。', 'Use the account you created here, or the one your company gave you.')}</p>
+        <label>{t('邮箱', 'Email')}<input type="email" name="email" autoComplete="username" required /></label>
+        <label>{t('密码', 'Password')}<input type="password" name="password" autoComplete="current-password" required /></label>
+        <p role="alert" className={ended === 'registered' || ended === 'reset' || ended === 'changed' ? undefined : 'mp-error'}>{message?.text}{message?.contact && <> <a className="mp-link" href="mailto:hello@metatreelab.ai">hello@metatreelab.ai</a></>}</p>
+        <button className="mp-button mp-main" disabled={busy}>{busy ? t('正在登录…', 'Signing in…') : t('登录', 'Sign in')}</button>
+        <button type="button" className="mp-link" onClick={() => open('forgot-password')}>{t('忘记密码？', 'Forgot your password?')}</button>
+        <button type="button" className="mp-link" onClick={() => open('register')}>{t('还没有账号？注册', 'No account yet? Create one')} →</button>
+      </form>
+    </main>
+  );
+}
+
+type Data = { company: string; basic: { admin: boolean; people: Person[] | null } } | { company: string; member: Partial<Record<PlanId, MemberPlan>>; macs: Macs | null } | { company: string; admin: Omit<Admin, 'ledger' | 'query' | 'tools'> };
+
+function Workspace({ api, token, query, go, end }: { api: string; token: string; query: URLSearchParams; go: Go; end: (why: Ended) => void }) {
+  const { lang, t } = useLang();
+  const [data, setData] = useState<Data>();
+  const [notice, setNotice] = useState<{ text: string; bad: boolean }>();
+  const [busy, setBusy] = useState(false);
+  const [, setVersion] = useState(0);
+  const { ask, dialog } = useConfirm();
+  const alive = useRef(true);
+  const latest = useRef(0);
+  const requestIds = useRef<Record<string, string>>({});
+  // Known after the first answer, and never changes.
+  const personal = useRef(false);
+
+  // Every request goes through here, so an ended session always returns to the sign-in page.
+  const [request] = useState<Request>(() => {
+    const send = client(api, token);
+    return async <T,>(...args: Parameters<Request>) => {
+      try {
+        return await send<T>(...args);
+      } catch (error) {
+        if (alive.current && error instanceof ApiError && error.code !== 'TERMS_NOT_ACCEPTED' && (error.status === 401 || error.status === 403))
+          end(error.status === 401 ? 'expired' : endedBy(await send<Me>('/business/auth/me').catch(() => null)));
+        throw error;
+      }
+    };
+  });
+  // For features this account or this server may not have. Refused or missing means null.
+  const optional = useCallback(async <T,>(path: string) => {
+    try {
+      return await client(api, token)<T>(path);
+    } catch (error) {
+      if (error instanceof ApiError && (error.status === 403 || error.status === 404 || error.detail.code === 'NOT_OPEN')) return null;
+      if (alive.current && error instanceof ApiError && error.status === 401) end('expired');
+      throw error;
+    }
+  }, [api, token, end]);
+  const [ledger] = useState(() => new Ledger(
+    before => request<BalancePage>('/business/balance' + (before ? '?before=' + before : '')),
+    () => setVersion(version => version + 1),
+  ));
+
+  // Null for an employee who was not given access.
+  const loadMacs = useCallback(async (admin: boolean): Promise<Macs | null> => {
+    const [macs, access, bookings] = await Promise.all([
+      (admin ? request<Macs> : optional<Macs>)('/business/cloud-macs'), optional<MacAccess>('/business/cloud-macs/access'), optional<Booking[]>('/business/cloud-macs/bookings'),
+    ]);
+    if (!macs) return null;
+    // Cleaning after a shutdown takes hours, so runs that ended a moment ago count too.
+    const wanted = (run: MacRun) => !['scheduled', 'stopped', 'failed'].includes(run.state) || Date.now() - Date.parse(run.endedAt ?? '') < 6 * 3_600_000;
+    return {
+      ...macs, access, bookings: bookings ?? [],
+      runs: await Promise.all(macs.runs.map(async run =>
+        access && wanted(run) ? { ...run, status: await optional<MacStatus>(`/business/cloud-macs/${run.id}/status`) } : run)),
+    };
+  }, [request, optional]);
+
+  const refresh = useCallback(async () => {
+    const turn = ++latest.current;
+    const read = (ids: PlanId[]) => Promise.all(ids.map(async id => [id, await request<AdminPlan | MemberPlan>('/business/' + id)] as const));
+    let found: Awaited<ReturnType<typeof read>>;
+    try {
+      found = await read(personal.current ? ['basic-vpn'] : planIds);
+    } catch (error) {
+      if (!notOpen(error)) throw error;
+      const [me, people] = await Promise.all([request<Me>('/business/auth/me'), optional<Person[]>('/business/users')]);
+      if (turn === latest.current) setData({ company: me.business?.name ?? '', basic: { admin: me.role === 'admin', people } });
+      return;
+    }
+    const [, first] = found[0];
+    if (first.admin && first.accountType === 'personal' && !personal.current) {
+      personal.current = true;
+      found = await read(['basic-vpn']);
+    }
+    const { admin, company } = first;
+    let next: Data;
+    if (admin) {
+      const [macs, people, billing] = await Promise.all([loadMacs(true), optional<Person[]>('/business/users'), optional<Billing>('/business/billing'), ledger.refresh()]);
+      next = { company, admin: { plans: Object.fromEntries(found), company, personal: personal.current, macs: macs!, people, billing } };
+    } else next = { company, member: Object.fromEntries(found), macs: await loadMacs(false) };
+    if (turn === latest.current) setData(next);
+  }, [ledger, request, optional, loadMacs]);
+
+  const reload = useCallback(async () => {
+    setBusy(true);
+    setNotice(undefined);
+    try { await refresh(); }
+    catch (error) { setNotice({ text: errorText(error, t), bad: true }); }
+    finally { setBusy(false); }
+  }, [refresh, lang]);
+
+  useEffect(() => {
+    alive.current = true;
+    void reload();
+    return () => { alive.current = false; };
+  }, [reload]);
+
+  // Charges and shutdowns happen on their own while a Mac is on.
+  const runs = (data && ('admin' in data ? data.admin.macs : 'member' in data ? data.macs : null))?.runs ?? [];
+  const deploying = data && 'admin' in data && data.admin.plans['dedicated-vpn']?.gateway?.state === 'deploying';
+  const wait = deploying ? 10_000 : runs.some(run => ['starting', 'pausing', 'resuming', 'stopping', 'aborting'].includes(run.state)) ? 15_000
+    : runs.some(run => ['running', 'paused', 'scheduled'].includes(run.state)) ? 60_000 : 0;
+  useEffect(() => {
+    if (!wait) return;
+    const timer = setInterval(() => { if (!document.hidden) void refresh().catch(() => {}); }, wait);
+    return () => clearInterval(timer);
+  }, [wait, refresh]);
+
+  // Closing the page does not stop the clock, so the browser asks first. Links of the portal do not count.
+  const running = runs.some(run => run.state === 'running');
+  useEffect(() => {
+    if (!running) return;
+    let link = false;
+    const click = (event: Event) => {
+      link = Boolean((event.target as Element).closest?.('a[href]:not([target])'));
+    };
+    const leave = (event: BeforeUnloadEvent) => { if (!link) event.preventDefault(); };
+    document.addEventListener('click', click);
+    window.addEventListener('beforeunload', leave);
+    return () => {
+      document.removeEventListener('click', click);
+      window.removeEventListener('beforeunload', leave);
+    };
+  }, [running]);
+
+  const act: Tools['act'] = async (task, done, explain, background) => {
+    if (busy) return false;
+    if (!background) setBusy(true);
+    setNotice(undefined);
+    let text = done;
+    let bad = false;
+    try { await task(); }
+    catch (error) {
+      bad = true;
+      text = (error instanceof ApiError && explain?.(error)) || errorText(error, t);
+    }
+    // The outcome may be unclear after an error, so the page always shows the server's state.
+    try { await refresh(); }
+    catch (error) {
+      text += ' ' + t('最新状态没有读到，请点“刷新”核对。', 'The latest state could not be loaded. Choose Refresh to check.');
+    }
+    setNotice(text ? { text, bad } : undefined);
+    if (!background) setBusy(false);
+    return !bad;
+  };
+  const consented: Tools['consented'] = send => withConsent(request, async () => await ask({
+    title: t('先同意条款', 'Agree to the terms first'),
+    body: t('同意后会继续这次购买。', 'Your purchase continues once you agree.'),
+    agree: <ConsentText />,
+    action: t('同意并继续', 'Agree and continue'),
+  }) === true, send);
+  const download: Tools['download'] = (path, name) => act(async () => saveFile(await fetchFile(api + path, token), name));
+  const tools: Tools = { request, download, act, refresh, ask, busy, go, requestIds: requestIds.current, consented };
+
+  const asked = query.get('view');
+  const view: View = asked && Object.hasOwn(views, asked) ? asked as View : query.has('plan') ? 'vpn' : 'overview';
+  const title = !data ? '' : 'admin' in data ? views[view][lang] : 'basic' in data ? t('我的账号', 'My account') : data.macs ? t('我的服务', 'My services') : t('我的 VPN', 'My VPN');
+  useEffect(() => { if (title) document.title = title + ' — ' + t('企业门户', 'Business portal'); }, [title, lang]);
+  useEffect(() => { setNotice(undefined); }, [view]);
+
+  const status = (
+    <div role="status" className={'mp-notice' + (notice?.bad ? ' mp-bad' : '')} hidden={!notice}>
+      <span>{notice?.text}</span>
+      <button type="button" className="mp-link" onClick={() => setNotice(undefined)}>{t('关闭', 'Close')}</button>
+    </div>
+  );
+  if (!data) return (
+    <main className="mp-login">
+      {notice
+        ? <section className="mp-card"><p role="alert">{notice.text}</p><button type="button" className="mp-button" disabled={busy} onClick={reload}>{t('重试', 'Try again')}</button></section>
+        : <p role="status">{t('正在读取…', 'Loading…')}</p>}
+    </main>
+  );
+  const heading = (
+    <div className="mp-heading">
+      <div><p>{data.company}</p><h1>{title}</h1></div>
+      <button type="button" className="mp-button" disabled={busy} onClick={reload}>{busy ? t('请稍候…', 'Please wait…') : t('刷新', 'Refresh')}</button>
+    </div>
+  );
+  if ('basic' in data) return (
+    <main className="mp-main-area mp-single">{heading}<BasicView {...data.basic} tools={tools} />{status}{dialog}</main>
+  );
+  if ('member' in data) return (
+    <main className="mp-main-area mp-single">{heading}<MemberView plans={data.member} macs={data.macs} tools={tools} />{status}{dialog}</main>
+  );
+  const shown = (Object.keys(views) as View[]).filter(id => (id !== 'billing' || data.admin.billing) && (id !== 'staff' || !data.admin.personal));
+  const Show = views[view].show;
+  const open = (event: MouseEvent, id: View) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    go({ view: id });
+  };
+  return (
+    <div className="mp-frame">
+      <nav className="mp-nav" aria-label={t('门户菜单', 'Portal menu')}>
+        {shown.map(id => (
+          <a key={id} href={'?view=' + id} aria-current={id === view ? 'page' : undefined} onClick={event => open(event, id)}>{views[id][lang]}</a>
+        ))}
+      </nav>
+      <main className="mp-main-area">
+        {heading}
+        <Show {...data.admin} ledger={ledger} query={query} tools={tools} />
+        {status}
+        {dialog}
+      </main>
+    </div>
+  );
+}

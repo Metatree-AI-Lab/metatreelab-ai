@@ -1,0 +1,11 @@
+---
+import PortalLayout from '../../layouts/PortalLayout.astro';
+import PortalApp from '../portal/PortalApp';
+import type { Locale } from '../../config/site';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const api = import.meta.env.DEV ? 'http://127.0.0.1:47267' : 'https://api.jiangren.com.au';
+---
+<PortalLayout title={locale === 'zh' ? '企业门户' : 'Business portal'} locale={locale}>
+  <PortalApp client:only="react" locale={locale} api={api} />
+</PortalLayout>

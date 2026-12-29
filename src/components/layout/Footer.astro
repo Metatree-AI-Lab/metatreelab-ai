@@ -1,5 +1,6 @@
 ---
 import { siteConfig, localizedHref, type Locale } from '../../config/site';
+import { LEGAL_EFFECTIVE } from '../../config/switches.mjs';
 import { useTranslations } from '../../i18n';
 import { offers } from '../../data/offers';
 
@@ -9,6 +10,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+const termsLive = LEGAL_EFFECTIVE || import.meta.env.DEV;
 const year = new Date().getFullYear();
 ---
 
@@ -39,6 +41,10 @@ const year = new Date().getFullYear();
         <span class="section-label">{t.footer.parent}</span>
       </div>
       <div class="footer__links">
+        {termsLive && <>
+          <a href={localizedHref('/services/enterprise/terms/', locale)} class="section-label">{locale === 'zh' ? '服务条款' : 'Terms'}</a>
+          <a href={localizedHref('/privacy/', locale)} class="section-label">{locale === 'zh' ? '隐私政策' : 'Privacy'}</a>
+        </>}
         <a href={`mailto:${siteConfig.contact.email}`} class="section-label">
           {siteConfig.contact.email}
         </a>

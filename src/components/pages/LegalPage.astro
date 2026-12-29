@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localizedHref, type Locale } from '../../config/site';
+import { LEGAL_EFFECTIVE } from '../../config/switches.mjs';
+import { LEGAL_VERSION } from '../../data/legal-version.mjs';
+import { privacy, terms } from '../../data/legal';
+
+interface Props { locale: Locale; page: 'terms' | 'privacy' }
+const { locale, page } = Astro.props;
+const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
+const copy = (page === 'terms' ? terms : privacy)[locale];
+const other = page === 'terms'
+  ? { href: localizedHref('/privacy/', locale), text: privacy[locale].title }
+  : { href: localizedHref('/services/enterprise/terms/', locale), text: terms[locale].title };
+const effective = LEGAL_EFFECTIVE && new Date(LEGAL_EFFECTIVE + 'T00:00:00Z').toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-AU', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<BaseLayout title={copy.title} description={copy.description} locale={locale} path={Astro.url.pathname}>
+  <article class="legal container-x">
+    <header>
+      <h1>{copy.title}</h1>
+      <p>{t(`版本 ${LEGAL_VERSION}`, `Version ${LEGAL_VERSION}`)}{effective && t(`，${effective}生效`, `, effective ${effective}`)}</p>
+      <p>{copy.lead}</p>
+    </header>
+    <nav aria-label={t('目录', 'Contents')}>
+      <ol>{copy.sections.map(section => <li><a href={'#' + section.id}>{section.title}</a></li>)}</ol>
+    </nav>
+    {copy.sections.map((section, i) => (
+      <section id={section.id}>
+        <h2>{i + 1}. {section.title}</h2>
+        {section.body.map(part => typeof part === 'string' ? <p>{part}</p> : <ul>{part.map(item => <li>{item}</li>)}</ul>)}
+      </section>
+    ))}
+    <p><a href={other.href}>{other.text} →</a></p>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 76rem); gap: var(--space-6); padding-top: var(--space-8); overflow-wrap: anywhere; }
+  header, section { display: grid; gap: var(--space-3); }
+  section { scroll-margin-top: 11rem; }
+  h1 { font-size: var(--fs-h2); line-height: var(--lh-snug); }
+  h2 { font-size: var(--fs-body-lg); line-height: var(--lh-snug); }
+  p, li { color: var(--text-secondary); line-height: var(--lh-normal); }
+  ul, ol { display: grid; gap: var(--space-2); margin: 0; padding-left: 2.4rem; }
+  ul { list-style: disc; }
+  ol { list-style: decimal; }
+  a { color: var(--brand-accent); }
+</style>

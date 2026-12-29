@@ -1,0 +1,59 @@
+import type { Locale } from '../../config/site';
+import { ApiError } from './api';
+import { dateTime, type T } from './text';
+
+export function errorText(error: unknown, t: T) {
+  const { status, code, detail: { availableAt, usedBy } } = error instanceof ApiError ? error : new ApiError(-1);
+  const again = availableAt && dateTime(availableAt, t('zh', 'en') as Locale);
+  const known: Record<string, string> = {
+    BILLING_DETAILS_REQUIRED: t('请先在“发票和账单”里填好开票国家。', 'First enter your country under Billing.'),
+    INVALID_ABN: t('ABN 不对，请核对 11 位数字。', 'This ABN is not valid. Check its 11 digits.'),
+    ABN_NEEDS_AU: t('只有澳大利亚的企业才有 ABN。', 'Only businesses in Australia have an ABN.'),
+    FILE_NOT_READY: t('文件还在生成，请过一两分钟再下载。', 'The file is still being made. Try again in a minute or two.'),
+    SEATS_IN_USE: t('席位数不能少于已占用的席位。', 'The number of seats cannot be lower than the seats in use.'),
+    PLAN_ALREADY_OPEN: t('这个套餐已经开通了，没有重复扣款。', 'This plan is already open. You were not charged again.'),
+    PLAN_SUSPENDED: t('这个套餐已暂停，请先恢复。', 'This plan is suspended. Resume it first.'),
+    PLAN_NOT_SUSPENDED: t('这个套餐没有暂停，不用恢复。', 'This plan is not suspended.'),
+    VPN_UNAVAILABLE: t('这个地区暂时不能用，没有扣款。请过一会儿再试，或者换个地区。', 'This region is not available right now. You were not charged. Try again later or choose another region.'),
+    GATEWAY_NOT_STARTED: t('没有开始部署，冻结的钱已经退回余额，可以重试。', 'The setup did not start. The money held for it is back in your balance, so you can try again.'),
+    REVOCATION_PENDING: t('旧配置还在作废中，请过一两分钟再获取。', 'The old configuration is still being removed. Try again in a minute or two.'),
+    NOT_ENOUGH_HOURS: t('这款机器的小时数已经用完，请先加买。', 'There are no hours left for this Mac. Buy more first.'),
+    TRAFFIC_USED_UP: t('送的流量用完了，余额也不够买更多流量，请先充值。', 'The included traffic is used up and the balance is too low for more. Please top up first.'),
+    MAC_STOPPING: t('上一次关机还没清理完，工作盘还没放回来，请过一会儿再开。', 'The last shutdown is still being cleaned up and your work disk is not free yet. Try again shortly.'),
+    MAC_CLEANING: again ? t(`上次关机后机器还在清理，预计 ${again} 以后可以再开。没有扣时长。`, `The machine is still being cleaned after the last shutdown. You can start again after about ${again}. No time was taken.`)
+      : t('上次关机后机器还在清理，请过一会儿再开。没有扣时长。', 'The machine is still being cleaned after the last shutdown. Try again later. No time was taken.'),
+    TOO_MANY_MACS: t('同时开着的 Mac 已经到上限，请先关掉一台。没有扣时长。', 'You have reached the limit of Macs on at the same time. Shut one down first. No time was taken.'),
+    LEASE_ENDED: t('保留时间已过，这台 Mac 已经关机。工作盘还在，请重新开机。', 'The hold is over and this Mac has been shut down. Your work disk is kept, so start it again.'),
+    PAUSE_PENDING: t('已经停止扣小时数，机器还在锁定，稍后会自动完成。', 'No more hours are taken. The machine is still being locked, which finishes by itself.'),
+    DESKTOP_IN_USE: t(`${usedBy ?? '另一位同事'}正在用这台 Mac 的桌面。等对方断开后再打开。`, `${usedBy ?? 'A colleague'} is using the desktop of this Mac. Open it once they have disconnected.`),
+    TOO_SOON_TO_BOOK: t('预约时间太近，来不及准备。请直接开机，或者选晚一点的时间。', 'That is too soon to prepare a machine. Start now, or choose a later time.'),
+    TOO_MANY_BOOKINGS: t('预约已经到上限，请先取消一个。', 'You have reached the limit of scheduled starts. Cancel one first.'),
+    BOOKING_STARTED: t('机器已经开始准备，页面已刷新，请在机器卡片上取消。', 'The machine is already being prepared. The page has been refreshed, so cancel it on the card of the Mac.'),
+    MAC_AVAILABLE: t('这款机器现在有空机了，不用换。', 'This model is free again, so there is no need to change.'),
+    MAC_IN_USE: t('这款机器正在使用，关机后才能换。', 'This Mac is in use. Shut it down before changing.'),
+    NOT_ALLOWED: t('预约人当时没有使用云端 Mac 的授权。', 'The person who scheduled it was not allowed to use Cloud Mac at that time.'),
+    START_FAILED: t('机器没有开起来。', 'The Mac could not be started.'),
+    MAC_PAUSED: t('这台 Mac 已暂停，请先点“继续”。', 'This Mac is paused. Choose Resume first.'),
+    MAC_NOT_RUNNING: t('这台 Mac 现在没有在运行。', 'This Mac is not running right now.'),
+    MAC_BUSY: t('这台 Mac 正在处理别的操作，请过一会儿再试。', 'This Mac is busy with something else. Try again shortly.'),
+    MAC_NOT_REACHABLE: t('现在连不上这台 Mac，请过一会儿再试。', 'This Mac cannot be reached right now. Try again shortly.'),
+    LEGAL_CONSENT_REQUIRED: t('请先同意服务条款和隐私政策。', 'Please agree to the terms of service and the privacy policy first.'),
+    LEGAL_NOT_ACCEPTED: t('没有购买，也没有扣款。要先同意服务条款和隐私政策才能买。', 'Nothing was bought or charged. You need to agree to the terms of service and the privacy policy first.'),
+    LEGAL_CHANGED: t('条款有更新，请刷新页面重新确认。', 'The terms have been updated. Please reload the page and confirm again.'),
+    TERMS_NOT_ACCEPTED: t('请先同意 Apple 条款。', 'Agree to the Apple terms first.'),
+    TERMS_CHANGED: t('Apple 条款有更新，请重新确认。', 'The Apple terms have changed. Please confirm them again.'),
+    INVALID_SSH_KEY: t('这不是有效的 SSH 公钥，请复制 .pub 文件里的整行内容。', 'This is not a valid SSH public key. Copy the whole line from your .pub file.'),
+    WEAK_SSH_KEY: t('这把 RSA 公钥太短，请换成 3072 位以上，或者用 ed25519。', 'This RSA key is too short. Use 3072 bits or more, or an ed25519 key.'),
+    KEY_EXISTS_OR_LIMIT: t('这把公钥已经在用，或者已经存满 5 把。', 'This key is already in use, or you already have 5 keys.'),
+    MAC_UNAVAILABLE: t('这个机房现在没有这款空机，没有扣款。可以换一个机房试试。', 'No Mac of this model is free in this region right now. You were not charged. Try another region.'),
+  };
+  if (known[code]) return known[code];
+  if (status === 0) return t('网络连接失败，请检查网络后再试。', 'Connection failed. Check your network and try again.');
+  if (status === 400) return t('填写的内容不符合要求，请检查后再试。', 'Something you entered is not valid. Check it and try again.');
+  if (status === 402) return t('余额不足，请先充值。', 'Your balance is too low. Please top up first.');
+  if (status === 404) return t('没有找到对应的记录。', 'No matching record was found.');
+  if (status === 409) return t('状态已经变化，页面已刷新，请核对后再操作。', 'Something has changed. The page has been refreshed, so please check before trying again.');
+  if (status === 429) return t('操作太频繁了，请过几分钟再试。', 'Too many attempts. Please wait a few minutes and try again.');
+  if (status === 503) return t('这项服务暂时不可用，请稍后再试。', 'This service is unavailable right now. Please try again later.');
+  return t('没有完成，请稍后再试。', 'That did not go through. Please try again.');
+}

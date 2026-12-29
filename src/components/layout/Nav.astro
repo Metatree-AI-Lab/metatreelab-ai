@@ -1,6 +1,7 @@
 ---
 import { localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
+import { PORTAL_IN_PRODUCTION } from '../../config/switches.mjs';
 import { cloudMacLink, serviceMenu, vpnLink } from '../../data/menu';
 import Prices from '../enterprise/Prices.astro';
 import Logo from '../ui/Logo.astro';
@@ -31,6 +32,7 @@ const more = [
   { href: to('/contact/'), label: t.nav.contact },
 ];
 
+const login = (PORTAL_IN_PRODUCTION || import.meta.env.DEV) && to('/services/enterprise/portal/');
 const currentPath = Astro.url.pathname;
 const current = (href: string) => (href === currentPath ? 'page' : undefined);
 const otherLang = locale === 'en' ? 'zh' : 'en';
@@ -93,6 +95,7 @@ const switchHref = enOnly
       <a href={switchHref} class="nav__locale" hreflang={otherLang} lang={otherLang} aria-label={t.locale.switchLabel} data-switch={enOnly ? undefined : ''}>
         {t.locale.switchTo}
       </a>
+      {login && <a href={login} class="nav__login">{t.nav.login}</a>}
       <a href={to('/contact/')} class="btn-primary nav__book">
         ↓ {t.nav.bookCall}
       </a>
@@ -117,6 +120,7 @@ const switchHref = enOnly
   <!-- Mobile drawer: the same menu as folding groups -->
   <div class="nav__drawer" id="nav-drawer">
     <div class="nav__drawer-inner">
+      {login && <a href={login} class="nav__drawer-link nav__drawer-link--login">{t.nav.login} <span aria-hidden="true">→</span></a>}
       {serviceMenu.map((group) => (
         <details class="fold" open={group === featured}>
           <summary>{group.title[locale]}</summary>
@@ -494,6 +498,19 @@ const switchHref = enOnly
     color: var(--brand-primary);
   }
 
+  .nav__login {
+    padding: var(--space-2);
+    font-size: var(--fs-body-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .nav__login:hover,
+  .nav__drawer .nav__drawer-link--login {
+    color: var(--brand-primary);
+  }
+
   .nav__book {
     padding: var(--space-2) var(--space-3);
     font-size: var(--fs-label);
@@ -544,6 +561,9 @@ const switchHref = enOnly
     .nav__links { gap: var(--space-3); }
     .nav__link { font-size: var(--fs-label); letter-spacing: 0.02em; }
     .mega { gap: var(--space-4); }
+    .nav__right { gap: var(--space-1); }
+    .nav__login, .nav__locale { padding-inline: var(--space-1); }
+    .nav__login { font-size: var(--fs-label); }
   }
 
   @media (max-width: 1023px) {
