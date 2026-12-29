@@ -13,7 +13,8 @@ export default function MacOffer({ locale }: { locale: Locale }) {
   const start = startLink(locale, 'remote-mac', choice.model, hours || macHours.min);
   return (
     <MacShop lang={locale} models={macModels} choice={choice} choose={choose} minHours={macHours.min}
-      price={(model, count) => <PriceText text={macHoursQuote(locale, model.id, String(count))!.total} />}>
+      price={(model, count, unit) => <><PriceText text={macHoursQuote(locale, model.id, String(count))!.total} />{unit && <small>{unit}</small>}</>}
+      hourly={(model, count) => <PriceText text={macHoursQuote(locale, model.id, String(count))!.hourly} />}>
       <a className="btn-primary ms-go" href={start.href}>{start.label} →</a>
       {start.note && <p>{start.note}</p>}
     </MacShop>

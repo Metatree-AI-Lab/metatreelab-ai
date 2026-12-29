@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { Locale } from '../../config/site';
 import { macHours, macRegions, macUses } from '../../data/enterprise';
 import { macLook, macPhotoCredit } from '../../data/mac-photos';
@@ -16,8 +16,10 @@ type Props = {
   choice: Choice;
   choose: (choice: Choice) => void;
   minHours: number;
-  /** The price of this many hours, in the currencies of the page around it. */
-  price: (model: ShopModel, hours: number) => ReactNode;
+  /** The price of this many hours, in the currencies of the page around it. The unit goes right after the amount. */
+  price: (model: ShopModel, hours: number, unit?: string) => ReactNode;
+  /** The same price for one hour. */
+  hourly: (model: ShopModel, hours: number) => ReactNode;
   /** The main button and what happens after it. */
   children: ReactNode;
 };
@@ -31,8 +33,10 @@ export function macTitle(model: { name: string; region: string }, lang: Locale) 
 }
 
 /** Country, then machine, then hours. The total stays in view. */
-export default function MacShop({ lang, models, choice, choose, minHours, price, children }: Props) {
+export default function MacShop({ lang, models, choice, choose, minHours, price, hourly, children }: Props) {
   const t = (zh: string, en: string) => lang === 'zh' ? zh : en;
+  // The walkthrough further down the page has choices of its own.
+  const group = useId();
   const [daily, setDaily] = useState('');
   const [days, setDays] = useState('');
   const model = models.find(item => item.id === choice.model) ?? models[0];
@@ -44,6 +48,7 @@ export default function MacShop({ lang, models, choice, choose, minHours, price,
   const hours = wholeHours(choice.hours, minHours);
   const better = hours ? cheaperHours(model, hours) : null;
   const off = (percent: number) => percent < 100 ? t(`${percent % 10 ? percent : percent / 10} 折`, `${100 - percent}% off`) : '';
+  const each = (item: ShopModel, count: number) => <>{t('约 ', 'about ')}{hourly(item, count)}{t(' / 小时', ' an hour')}</>;
   const setHours = (text: string) => choose({ model: model.id, hours: text });
   function fromUsage(nextDaily: string, nextDays: string) {
     setDaily(nextDaily);
@@ -78,13 +83,14 @@ export default function MacShop({ lang, models, choice, choose, minHours, price,
               const look = macLook(chip);
               return (
                 <label key={item.id} className="ms-card">
-                  <input type="radio" name="mac" checked={item.id === model.id} onChange={() => choose({ model: item.id, hours: choice.hours })} />
+                  <input type="radio" name={group + 'mac'} checked={item.id === model.id} onChange={() => choose({ model: item.id, hours: choice.hours })} />
                   <img src={look.photo} alt={look.alt[lang]} width="960" height="720" loading="lazy" decoding="async" />
                   <span className="ms-about">
                     <small>{look.machine}</small>
                     <b>{chip}{memory && t(` · ${memory} GB 内存`, ` · ${memory} GB memory`)}</b>
                     <span>{macUses[chip]?.[lang]}</span>
-                    <strong>{price(item, minHours)}<small>{t(` / ${minHours} 小时`, ` / ${minHours} hours`)}</small></strong>
+                    <strong>{price(item, minHours, t(` / ${minHours} 小时`, ` / ${minHours} hours`))}</strong>
+                    <span className="ms-each">{each(item, minHours)}</span>
                   </span>
                 </label>
               );
@@ -93,12 +99,14 @@ export default function MacShop({ lang, models, choice, choose, minHours, price,
         </fieldset>
         <fieldset>
           <legend>{t('3. 选小时数', '3. Choose the hours')}</legend>
+          <p className="ms-rule">{t(`最少买 ${minHours} 小时，可以分几天用，每次开机最少扣 ${macHours.minPerStart} 小时。`, `Buy at least ${minHours} hours and use them over several days. Each start uses at least ${macHours.minPerStart} hours.`)}</p>
           <div className="ms-hours">
             {[minHours, ...model.discounts.map(step => step.hours)].map(value => (
               <label key={value}>
-                <input type="radio" name="hours" checked={hours === value} onChange={() => setHours(String(value))} />
+                <input type="radio" name={group + 'hours'} checked={hours === value} onChange={() => setHours(String(value))} />
                 <b>{t(`${value} 小时`, `${value} hours`)}</b>
-                <span>{price(model, value)}</span>
+                <span className="ms-sum">{price(model, value)}</span>
+                <span className="ms-each">{each(model, value)}</span>
                 <small>{off(percentFor(model, value))}</small>
               </label>
             ))}
@@ -118,8 +126,9 @@ export default function MacShop({ lang, models, choice, choose, minHours, price,
         <div aria-live="polite">
           <p>{macTitle(model, lang)}</p>
           {hours ? <>
-            <p>{t(`${hours} 小时`, `${hours} hours`)}{off(percentFor(model, hours)) && ` · ${off(percentFor(model, hours))}`}</p>
+            <p className="ms-count">{t(`${hours} 小时，一共`, `${hours} hours, total`)}</p>
             <strong>{price(model, hours)}</strong>
+            <p>{each(model, hours)}{off(percentFor(model, hours)) && ` · ${off(percentFor(model, hours))}`}</p>
             {better && <button type="button" className="ms-better" onClick={() => setHours(String(better))}>{t(`改成 ${better} 小时更便宜`, `${better} hours cost less`)}</button>}
           </> : <p className="ms-wrong">{t(`小时数要填整数，最少 ${minHours}。`, `Enter a whole number of hours, ${minHours} or more.`)}</p>}
         </div>

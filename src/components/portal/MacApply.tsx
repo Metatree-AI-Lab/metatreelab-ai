@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { siteConfig } from '../../config/site';
-import { auTerm, australianMac, macHours, macHoursQuote } from '../../data/enterprise';
+import { auTerm, australianMac, australianMonths, macHours, macHoursQuote } from '../../data/enterprise';
 import { dedicatedMacs } from '../../data/dedicated-macs';
 import { macModels } from '../../data/mac-models';
 import MacShop, { macTitle, wholeHours, type Choice } from '../mac/MacShop';
@@ -10,14 +10,13 @@ import { money } from './text';
 import type { MacActions, Tools } from './types';
 import { Card, useLang } from './ui';
 
-const cheapest = Math.min(...macModels.map(model => model.dayCents)) / 100;
 type Kind = 'hourly' | 'dedicated';
 type Asked = { what: string; email: string };
 
 /** Three currencies: the first one large, the others small. */
-function Amount({ text }: { text: string }) {
+function Amount({ text, unit }: { text: string; unit?: string }) {
   const [first, ...rest] = text.split(' / ');
-  return <>{first}<small className="mp-also">{rest.join(' / ')}</small></>;
+  return <>{first}{unit && <small>{unit}</small>}<small className="mp-also">{rest.join(' / ')}</small></>;
 }
 
 const leastHours = (macs: Macs) => macs.available ? macs.rules.minHours : macHours.min;
@@ -42,7 +41,8 @@ export default function MacApply({ macs, balance, company, query, choice, choose
   const hours = wholeHours(choice.hours, minHours);
   const forSale = macs.available ? macs.models.find(item => item.id === choice.model) ?? macs.models[0] : undefined;
   const cost = forSale ? hoursCents(forSale, hours) : 0;
-  const total = (id: string, count: number) => macHoursQuote(lang, id, String(count))!.total;
+  const quote = (id: string, count: number) => macHoursQuote(lang, id, String(count))!;
+  const cheapest = (forSale ? macs.models : macModels).reduce((low, model) => (model.dayCents < low.dayCents ? model : low));
 
   async function send(what: string, lines: string[]) {
     let email = '';
@@ -61,7 +61,7 @@ export default function MacApply({ macs, balance, company, query, choice, choose
   function applyHourly() {
     const model = macModels.find(item => item.id === choice.model)!;
     const what = `${macTitle(model, lang)} · ${t(`${hours} 小时`, `${hours} hours`)}`;
-    void send(what, [t('从企业门户申请云端 Mac。', 'Cloud Mac request from the business portal.'), what, model.name, t('总价：', 'Total: ') + total(model.id, hours)]);
+    void send(what, [t('从企业门户申请云端 Mac。', 'Cloud Mac request from the business portal.'), what, model.name, t('总价：', 'Total: ') + quote(model.id, hours).total]);
   }
   async function buy() {
     if (!forSale) return;
@@ -93,8 +93,8 @@ export default function MacApply({ macs, balance, company, query, choice, choose
   );
   const note = t('现在不扣钱。确认有机器后联系你付款开通。', 'Nothing is charged now. We contact you to pay once a machine is confirmed.');
   const kinds = [
-    { id: 'hourly', photo: '/enterprise/mac-studio.webp', name: t('云端 Mac', 'Cloud Mac'), line: t(`按小时，A$${cheapest} 起`, `By the hour, from A$${cheapest}`) },
-    { id: 'dedicated', photo: '/enterprise/imac.webp', name: australianMac[lang], line: t(`一个人独用，${australianMac.monthly.split(' / ')[0]} / 月`, `Yours alone, ${australianMac.monthly.split(' / ')[0]} a month`) },
+    { id: 'hourly', photo: '/enterprise/mac-studio.webp', name: t('云端 Mac', 'Cloud Mac'), line: t(`24 小时 A$${cheapest.dayCents / 100} 起，约 ${money(cheapest.dayCents / 24)} / 小时`, `24 hours from A$${cheapest.dayCents / 100}, about ${money(cheapest.dayCents / 24)} an hour`) },
+    { id: 'dedicated', photo: '/enterprise/imac.webp', name: australianMac[lang], line: t(`每月 ${australianMac.monthly.split(' / ')[0]}，${australianMonths} 个月起订`, `${australianMac.monthly.split(' / ')[0]} a month, ${australianMonths}-month minimum`) },
   ] as const;
   return (
     <div className="mp-wide mp-macs" id="buy-hours">
@@ -107,11 +107,11 @@ export default function MacApply({ macs, balance, company, query, choice, choose
         ))}
       </div>
       {kind === 'hourly' && forSale ? (
-        <MacShop lang={lang} models={macs.models} choice={choice} choose={choose} minHours={minHours} price={(model, count) => money(hoursCents(model, count))}>
+        <MacShop lang={lang} models={macs.models} choice={choice} choose={choose} minHours={minHours} price={(model, count, unit) => <>{money(hoursCents(model, count))}{unit && <small>{unit}</small>}</>} hourly={(model, count) => money(hoursCents(model, count) / count)}>
           <button type="button" className="mp-button mp-main ms-go" disabled={tools.busy || !hours} onClick={buy}>{hours && balance < cost ? t(`还差 ${money(cost - balance)}，去付款`, `Pay the missing ${money(cost - balance)}`) : t('买小时数', 'Buy hours')}</button>
         </MacShop>
       ) : kind === 'hourly' ? (
-        <MacShop lang={lang} models={macModels} choice={choice} choose={choose} minHours={minHours} price={(model, count) => <Amount text={total(model.id, count)} />}>
+        <MacShop lang={lang} models={macModels} choice={choice} choose={choose} minHours={minHours} price={(model, count, unit) => <Amount text={quote(model.id, count).total} unit={unit} />} hourly={(model, count) => quote(model.id, count).hourly.split(' / ')[0]}>
           <button type="button" className="mp-button mp-main ms-go" disabled={tools.busy || !hours} onClick={applyHourly}>{t('提交申请', 'Send request')}</button>
           <p>{note}</p>
         </MacShop>
@@ -134,7 +134,7 @@ export default function MacApply({ macs, balance, company, query, choice, choose
               <p>{australianMac[lang]} · {dedicatedMacs.find(item => item.id === machine)!.name}</p>
               <p>{t('放在澳洲，只给你一位客户用', 'In Australia, for you alone')}</p>
               <strong><Amount text={australianMac.monthly} /></strong>
-              <p>{t('每月，3 个月起订', 'per month, 3-month minimum')}</p>
+              <p>{t(`每月，${australianMonths} 个月起订`, `per month, ${australianMonths}-month minimum`)}</p>
             </div>
             <button type="button" className="mp-button mp-main ms-go" disabled={tools.busy} onClick={applyDedicated}>{t('申请独立 Mac', 'Request this Mac')}</button>
             <p>{note}</p>

@@ -105,7 +105,7 @@ export const macAvailability = {
   en: 'Before setup, we confirm that a machine is available at that time.',
 };
 const australianMonthly = { AUD: 153, USD: 100, CNY: 668 };
-const australianMonths = 3;
+export const australianMonths = 3;
 const australianPrepaid = prices({ AUD: australianMonthly.AUD * australianMonths, USD: australianMonthly.USD * australianMonths, CNY: australianMonthly.CNY * australianMonths });
 export const australianMac = {
   id: 'au-dedicated', zh: '澳洲独立 Mac', en: 'Dedicated Mac in Australia',
@@ -199,7 +199,7 @@ export function macHoursQuote(lang: Locale, model: string | null, hoursText: str
     // Whole numbers until the end, so only the total is rounded up.
     const price = (daily: number) => Math.ceil(daily * count * percent / 2400);
     const cost = { AUD: price(item.daily.AUD), USD: price(item.daily.USD), CNY: price(item.daily.CNY) };
-    return { hours: count, cost, total: prices(cost), discount: discountLabel(lang, percent), traffic: gbLabel(includedGb(count)) };
+    return { hours: count, cost, total: prices(cost), hourly: prices({ AUD: cost.AUD / count, USD: cost.USD / count, CNY: cost.CNY / count }, true), discount: discountLabel(lang, percent), traffic: gbLabel(includedGb(count)) };
   };
   const current = quote(hours);
   // Just below a discount, buying up to it can cost less in total.

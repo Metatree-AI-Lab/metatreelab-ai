@@ -71,3 +71,11 @@ test('traffic comes with the hours, and each reminder is given once', () => {
   assert.deepEqual(reminders, [undefined, 80, undefined, 100, undefined]);
   assert.deepEqual(add(state, 'm4', 24).macs.traffic, { usedBytes: 30e9, includedBytes: 40e9 });
 });
+
+test('the hourly price is the total divided by the hours, after the discount', () => {
+  const quote = (id: string, hours: number) => macHoursQuote('en', id, String(hours))!;
+  assert.equal(quote('sg-m1', 160).total.split(' / ')[0], 'A$672');
+  assert.equal(quote('sg-m1', 160).hourly.split(' / ')[0], 'A$4.20');
+  // For the smallest purchase it is the hourly price on the price list.
+  for (const mac of cloudMacs) assert.equal(quote(mac.id, macHours.min).hourly, mac.hourly, mac.id);
+});
