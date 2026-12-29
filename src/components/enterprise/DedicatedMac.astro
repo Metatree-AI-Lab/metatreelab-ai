@@ -9,8 +9,10 @@ interface Props {
   locale: Locale;
   /** Where the hourly Macs are: on this page, or on their own page. */
   hourly?: string;
+  /** Off where the page already shows the price above. */
+  price?: boolean;
 }
-const { locale, hourly = localizedHref(offerById('cloud-mac').path, Astro.props.locale) } = Astro.props;
+const { locale, hourly = localizedHref(offerById('cloud-mac').path, Astro.props.locale), price = true } = Astro.props;
 const t = (zh: string, en: string) => locale === 'zh' ? zh : en;
 const start = startLink(locale, 'remote-mac', australianMac.id);
 ---
@@ -30,13 +32,17 @@ const start = startLink(locale, 'remote-mac', australianMac.id);
   </ul>
   <div class="buy">
     <div>
-      <p class="price"><strong><Prices text={australianMac.monthly} />{t(' / 月', ' / month')}</strong></p>
-      <p><Prices text={auTerm[locale]} /></p>
-      <p>{t('三种都是这个价。具体机型和配置，提交后和你确认。', 'All three cost the same. We confirm the exact model and configuration with you after you apply.')}</p>
+      {price && (
+        <>
+          <p class="price"><strong><Prices text={australianMac.monthly} />{t(' / 月', ' / month')}</strong></p>
+          <p><Prices text={auTerm[locale]} /></p>
+        </>
+      )}
+      <p>{t('三种价格一样，都用于软件开发和测试。具体机型和配置，提交后和你确认。', 'All three cost the same and are for software development and testing. We confirm the exact model and configuration with you after you apply.')}</p>
     </div>
     <div class="choose">
       <a class="btn-primary" href={start.href}>{t('申请澳洲独立 Mac', 'Apply for a dedicated Mac')} →</a>
-      <p>{t('天天都要用，选这个。偶尔打个包、集中用几天，', 'Need a Mac every day? Choose this one. For the odd build or a few busy days, ')}<a href={hourly}>{t('按小时租更省', 'renting by the hour costs less')}</a>{t('。', '.')}</p>
+      <p>{t('天天都要写代码、测试，选这个。偶尔打个包、集中用几天，', 'Coding and testing every day? Choose this one. For the odd build or a few busy days, ')}<a href={hourly}>{t('按小时租更省', 'renting by the hour costs less')}</a>{t('。', '.')}</p>
     </div>
   </div>
 </section>

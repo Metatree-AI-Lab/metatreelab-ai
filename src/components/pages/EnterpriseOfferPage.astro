@@ -54,7 +54,7 @@ const schema = [
 
 <BaseLayout title={copy.title} description={copy.description} locale={locale} path={Astro.url.pathname} schema={schema}>
   <div class="offer container-x">
-    <header class="offer__hero">
+    <header class:list={['offer__hero', offer === 'dedicated-mac' && 'offer__hero--text']}>
       <div class="offer__text">
         <span class="section-label">{isMac ? '/ CLOUD MAC' : '/ BUSINESS VPN'}</span>
         <h1>{titleParts.map(part => <span>{part}</span>)}</h1>
@@ -72,7 +72,7 @@ const schema = [
         </div>
         {service && start.note && <p>{start.note}</p>}
       </div>
-      <AccessDiagram locale={locale} service={service?.apply.offering ?? 'dedicated-vpn'} />
+      {offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={service?.apply.offering ?? 'dedicated-vpn'} />}
     </header>
 
     {offer === 'cloud-mac' && pricing && (
@@ -82,7 +82,7 @@ const schema = [
         <MacRates locale={locale} />
       </section>
     )}
-    {isMac && <DedicatedMac locale={locale} hourly={offer === 'cloud-mac' ? '#pricing' : undefined} />}
+    {isMac && <DedicatedMac locale={locale} hourly={offer === 'cloud-mac' ? '#pricing' : undefined} price={offer === 'cloud-mac'} />}
 
     {!service && (
       <section id="choose">
@@ -189,6 +189,7 @@ const schema = [
 <style>
   .offer { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-top: var(--space-8); }
   .offer__hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; gap: var(--space-7); }
+  .offer__hero--text { grid-template-columns: minmax(0, 1fr); }
   .offer__text { display: grid; gap: var(--space-4); }
   h1 { font-size: var(--fs-h2); line-height: var(--lh-snug); text-wrap: balance; }
   h1 span { display: inline-block; }

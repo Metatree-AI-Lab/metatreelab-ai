@@ -79,7 +79,7 @@ export const offers: Offer[] = [
     id: 'dedicated-mac',
     path: '/services/enterprise/dedicated-mac/',
     title: { zh: australianMac.zh, en: australianMac.en },
-    line: { zh: '天天要用 Mac，按月租一台：Mac mini、iMac 或 MacBook Pro', en: 'For daily use: a Mac mini, iMac or MacBook Pro, rented by the month' },
+    line: { zh: '天天要开发、测试，按月租一台：Mac mini、iMac 或 MacBook Pro', en: 'For daily development and testing: a Mac mini, iMac or MacBook Pro, rented by the month' },
     includes: {
       zh: ['租期里只给你一位客户用', '每月固定价，不用算小时数'],
       en: ['Yours alone for the whole rental', 'One fixed monthly price, no hours to count'],

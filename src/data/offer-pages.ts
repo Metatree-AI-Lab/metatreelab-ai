@@ -379,8 +379,8 @@ export const dedicatedVpnPage: Pages = {
 export const dedicatedMacPage: Pages = {
   zh: {
     title: '澳洲独立 Mac：按月租一台实体机',
-    description: `放在澳洲的实体 Mac，租期里只给你一位客户用，每月固定价，不用算小时数。${auTerm.zh}`,
-    lead: '天天都要用 Mac，还得盯着小时数，确实累。这一款是放在澳洲的实体机，租期里只归你，每月一个固定价，开多久都不用算。',
+    description: `放在澳洲的实体 Mac，用来做软件开发和测试，租期里只给你一位客户用，每月固定价，不用算小时数。${auTerm.zh}`,
+    lead: '天天都要在 Mac 上开发、测试，还得盯着小时数，确实累。这一款是放在澳洲的实体机，租期里只归你，每月一个固定价，开多久都不用算。',
     audience: {
       title: '适合谁',
       items: [
@@ -395,7 +395,7 @@ export const dedicatedMacPage: Pages = {
       intro: '一个像长租，一个像按小时租。看你一个月里有多少天真的在用。',
       columns: ['澳洲独立 Mac', '云端 Mac'],
       rows: [
-        { name: '适合', cells: ['长期、每天用', '偶尔用，或集中用几天'] },
+        { name: '适合', cells: ['长期、每天开发和测试', '偶尔用，或集中用几天'] },
         { name: '怎么收费', cells: ['每月固定价', '按小时，用多少扣多少'] },
         { name: '价格', cells: [`${australianMac.monthly} / 月`, priceFrom.cloudMac.zh] },
         { name: '至少要买', cells: [auTerm.zh, `${macHours.min} 小时`] },
@@ -419,6 +419,7 @@ export const dedicatedMacPage: Pages = {
         { q: '三种 Mac 可以自己选吗？', a: '可以，申请时选 Mac mini、iMac 或 MacBook Pro，还没想好也行。具体机型和配置，提交后和你确认。对内存或 Xcode 版本有要求，写在申请里就好。' },
         { q: '怎么付款？', a: `${auTerm.zh}${prepayment.zh}` },
         { q: '能只租一个月试试吗？', a: `不能。${auTerm.zh}想先试试云上用 Mac 是什么感觉，可以先买 ${macHours.min} 小时的云端 Mac。` },
+        { q: '能用来剪视频或日常办公吗？', a: '不能。这台 Mac 用于软件开发和测试，使用前需要同意 Apple 的许可条款。' },
         { q: '机器会和别人共用吗？', a: '不会，租期里只给你一位客户用。' },
         { q: '用得多会加钱吗？', a: '使用时间不另外计费，每月都是固定价。' },
       ],
@@ -427,8 +428,8 @@ export const dedicatedMacPage: Pages = {
   },
   en: {
     title: 'Dedicated Mac in Australia, Rented by the Month',
-    description: `A physical Mac in Australia for one customer only, at a fixed monthly price with no hours to count. ${auTerm.en}`,
-    lead: 'If you need a Mac every day, watching the hours gets old fast. This is a physical machine in Australia that is yours for the whole rental, at one fixed price a month, however long you leave it running.',
+    description: `A physical Mac in Australia for software development and testing, for one customer only, at a fixed monthly price with no hours to count. ${auTerm.en}`,
+    lead: 'If you build and test on a Mac every day, watching the hours gets old fast. This is a physical machine in Australia that is yours for the whole rental, at one fixed price a month, however long you leave it running.',
     audience: {
       title: 'Who it is for',
       items: [
@@ -443,7 +444,7 @@ export const dedicatedMacPage: Pages = {
       intro: 'One is a long lease, the other is rented by the hour. Think about how many days a month you would really use it.',
       columns: ['Dedicated Mac', 'Cloud Mac'],
       rows: [
-        { name: 'Best for', cells: ['Daily use over months', 'Occasional use, or a few busy days'] },
+        { name: 'Best for', cells: ['Daily development and testing over months', 'Occasional use, or a few busy days'] },
         { name: 'Charged', cells: ['Fixed price per month', 'By the hour, as you use it'] },
         { name: 'Price', cells: [`${australianMac.monthly} per month`, priceFrom.cloudMac.en] },
         { name: 'Smallest purchase', cells: [auTerm.en, `${macHours.min} hours`] },
@@ -467,6 +468,7 @@ export const dedicatedMacPage: Pages = {
         { q: 'Can I choose which Mac I get?', a: 'Yes. Pick a Mac mini, iMac or MacBook Pro when you apply, or say you are not sure yet. We confirm the exact model and configuration with you afterwards. If you need a certain amount of memory or an Xcode version, put it in your application.' },
         { q: 'How do I pay?', a: `${auTerm.en} ${prepayment.en}` },
         { q: 'Can I try it for one month?', a: `No. ${auTerm.en} To find out what working on a remote Mac is like, start with ${macHours.min} hours on a cloud Mac.` },
+        { q: 'Can I use it for video editing or office work?', a: 'No. It is for software development and testing, and you need to accept Apple’s licence terms before use.' },
         { q: 'Is the machine shared?', a: 'No. It serves one customer for the whole rental.' },
         { q: 'Does heavy use cost more?', a: 'Time is not charged separately. The monthly price is fixed.' },
       ],
