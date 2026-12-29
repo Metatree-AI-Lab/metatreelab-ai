@@ -70,7 +70,7 @@ export function alertText(alert: UsageAlert, people: UsagePerson[], lang: Locale
   const t = translate(lang);
   const name = personName(people, alert.userId, lang);
   const { value, usual = 0 } = alert;
-  const vpn = nameOf({ 'team-vpn': t('基础 VPN', 'Basic VPN'), 'dedicated-vpn': t('企业专属 VPN', 'Dedicated VPN'), 'basic-vpn': t('单独 VPN', 'Single VPN') }, alert.plan ?? '', 'VPN');
+  const vpn = nameOf({ 'team-vpn': t('基础 VPN', 'Basic VPN'), 'dedicated-vpn': t('企业专属 VPN', 'Dedicated VPN'), 'basic-vpn': t('个人 VPN', 'Personal VPN'), 'light-vpn': t('个人 VPN 轻量版', 'Personal VPN Light') }, alert.plan ?? '', 'VPN');
   const texts: Record<string, string> = {
     'ai-credits': value >= 100 ? t(`${name} 的 AI 积分用完了`, `${name} has used up their AI credits`) : t(`${name} 的 AI 积分用到了 ${value}%`, `${name} has used ${value}% of their AI credits`),
     'ai-spike': t(`${name} 最近 24 小时用了 ${count(value)} 积分，平时一天大约 ${count(usual)}`, `${name} used ${count(value)} credits in the last 24 hours, about ${count(usual)} on a usual day`),
@@ -86,7 +86,7 @@ export function alertText(alert: UsageAlert, people: UsagePerson[], lang: Locale
 export function activityText({ action, target, facts }: Activity, lang: Locale) {
   const t = translate(lang);
   const who = target ?? t('一个空席位', 'a free seat');
-  const vpn = nameOf({ 'team-vpn': t('基础 VPN', 'Basic VPN'), 'dedicated-vpn': t('企业专属 VPN', 'Dedicated VPN'), 'basic-vpn': t('单独 VPN', 'Single VPN') }, String(facts.plan ?? ''), 'VPN');
+  const vpn = nameOf({ 'team-vpn': t('基础 VPN', 'Basic VPN'), 'dedicated-vpn': t('企业专属 VPN', 'Dedicated VPN'), 'basic-vpn': t('个人 VPN', 'Personal VPN'), 'light-vpn': t('个人 VPN 轻量版', 'Personal VPN Light') }, String(facts.plan ?? ''), 'VPN');
   const plan = aiPlanName(String(facts.plan ?? ''));
   const credits = (value: unknown) => (value === null || value === undefined ? t('不设上限', 'no limit') : t(`${count(Number(value))} 积分`, `${count(Number(value))} credits`));
   const admin = facts.role === 'admin';

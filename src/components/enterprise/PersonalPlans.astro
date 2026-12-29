@@ -1,0 +1,45 @@
+---
+import { localizedHref, type Locale } from '../../config/site';
+import { startLink } from '../../data/apply';
+import { lightPrice, sharedPrice, sharedVpnCountries } from '../../data/enterprise';
+import Prices from './Prices.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
+const plans = [
+  {
+    id: 'light-vpn' as const, name: t('轻量版', 'Light'), price: lightPrice, countries: t('1 个国家', '1 country'),
+    points: t(`从${sharedVpnCountries.zh}里选一个|每次续费时可以换国家，月中不换|适合一直连同一个国家的人`, `Choose one of ${sharedVpnCountries.en}|Change the country at each renewal, not in the middle of a month|For people who always use the same country`),
+    button: t('开通轻量版', 'Get Light'),
+  },
+  {
+    id: 'basic-vpn' as const, name: t('个人版', 'Personal'), price: sharedPrice, countries: t('4 个国家，随时换', '4 countries, switch any time'),
+    points: t(`${sharedVpnCountries.zh}都能连|想换就换，次数不限|适合经常换地方，或要用几个国家的人`, `${sharedVpnCountries.en}, all included|Switch as often as you like|For people who move around or need several countries`),
+    button: t('开通个人版', 'Get Personal'),
+  },
+];
+---
+<div class="plans">
+  {plans.map(plan => (
+    <div class="plan">
+      <h3>{plan.name}</h3>
+      <p class="price"><strong><Prices text={plan.price} /></strong> <span>{t('/ 月', 'per month')}</span></p>
+      <p class="countries">{plan.countries}</p>
+      <ul>{plan.points.split('|').map(point => <li>{point}</li>)}</ul>
+      <a class="btn-primary" href={startLink(locale, plan.id).href}>{plan.button} →</a>
+    </div>
+  ))}
+</div>
+<p class="note">{t('两种都是一个账号，只给一个人用。随时可以从轻量版升级，没用完的天数会折成钱抵掉。', 'Both are one account for one person. You can upgrade from Light at any time, and unused days come off the price.')} <a href={localizedHref('/services/enterprise/vpn/', locale)}>{t('和团队版比一比', 'Compare with the team VPN')} →</a></p>
+<style>
+  .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .plan { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-5); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); }
+  h3 { font-size: var(--fs-h4); line-height: var(--lh-snug); }
+  .price strong { font-size: var(--fs-h2); line-height: var(--lh-snug); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .countries { color: var(--brand-accent); font-size: var(--fs-body-lg); font-weight: var(--fw-semibold); }
+  ul { display: grid; gap: var(--space-1); margin: 0 0 var(--space-3); padding-left: 1.2em; list-style: disc; color: var(--text-secondary); }
+  .plan a { margin-top: auto; }
+  .note { margin-top: var(--space-3); color: var(--text-secondary); }
+  .note a { color: var(--brand-accent); }
+  @media (max-width: 599px) { .plans { grid-template-columns: minmax(0, 1fr); } .plan { padding: var(--space-4); } }
+</style>

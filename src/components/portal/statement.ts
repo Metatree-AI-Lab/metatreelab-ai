@@ -1,7 +1,7 @@
 import type { Locale } from '../../config/site';
 import type { Entry, PlanId } from './api';
 import { toCsv } from './ledger.ts';
-import { allPlans, nameOf, planIds, planName, regionName, translate } from './text.ts';
+import { allPlans, nameOf, planName, regionName, translate } from './text.ts';
 
 /** Kinds and items the server may add later get a general name. */
 export function describe(entry: Entry, lang: Locale) {
@@ -15,9 +15,9 @@ export function describe(entry: Entry, lang: Locale) {
     reversal: entry.item === 'top-up' ? entry.amountCents > 0 ? t('撤回的充值已恢复', 'Top-up restored') : t('充值撤回', 'Top-up reversed') : t('退回余额', 'Returned to balance'),
   };
   const items: Record<string, string> = {
-    'top-up': t('余额', 'Balance'), adjustment: adjusted, 'basic-vpn': t('单独 VPN', 'Single VPN'),
+    'top-up': t('余额', 'Balance'), adjustment: adjusted,
     'cloud-mac-hours': t('云端 Mac 小时数', 'Cloud Mac hours'), 'cloud-mac-traffic': t('云端 Mac 流量', 'Cloud Mac traffic'), 'ai-membership': t('AI 会员', 'AI membership'),
-    ...Object.fromEntries(planIds.map(id => [id, planName(id, lang)])),
+    ...Object.fromEntries(allPlans.map(id => [id, planName(id, lang)])),
   };
   return {
     type: nameOf(kinds, entry.kind, t('其他变动', 'Other change')),

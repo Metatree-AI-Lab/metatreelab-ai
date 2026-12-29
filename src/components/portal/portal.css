@@ -222,6 +222,8 @@
 button.mp-country { cursor: pointer; }
 button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp-country[aria-pressed='true'] { border-color: var(--brand-primary); background: rgba(0, 229, 160, 0.08); }
+.mp-fixed { display: flex; align-items: center; gap: var(--space-2); }
+.mp-fixed .mp-flag { flex: none; }
 .mp-country-name { display: grid; }
 .mp-country-name small { color: var(--text-secondary); font-size: var(--fs-body-sm); }
 .mp-country-ms { margin-left: auto; color: var(--brand-accent); font-size: var(--fs-body-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }

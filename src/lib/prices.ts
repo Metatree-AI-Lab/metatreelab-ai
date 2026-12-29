@@ -1,4 +1,4 @@
-/** Prices are written as "A$19 / US$12.39 / ¥82.77". The page shows one of the three. */
+/** Prices are written as "A$19 / US$12 / ¥83". The page shows one of the three. */
 export const currencies = [
   { id: 'AUD', symbol: 'A$', zh: '澳元', en: 'Australian dollars' },
   { id: 'USD', symbol: 'US$', zh: '美元', en: 'US dollars' },

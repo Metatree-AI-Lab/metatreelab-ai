@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
 import { localizedHref } from '../../config/site';
-import { enterpriseServices } from '../../data/enterprise';
+import { enterpriseServices, sharedVpnRegions } from '../../data/enterprise';
 import { placeName, vpnRegions } from '../../data/vpn-regions';
 import type { AdminPlan, PlanId } from './api';
-import Countries from './Countries';
+import Countries, { Flag } from './Countries';
 import { dropPurchase, keepApplicant, keepPurchase, keptPurchase } from './purchase';
 import { countryOf } from './speed';
 import Access from './VpnAccess';
-import { allPlans, contactHref, dateTime, duration, money, planName, stateName, vpnRegion } from './text';
+import { contactHref, dateTime, duration, isPersonal, listPrice, money, personalIds, stateName, vpnRegion } from './text';
 import type { Admin, Tools } from './types';
 import { Badge, Card, Facts, Shortage, useLang } from './ui';
 
@@ -18,47 +18,83 @@ export default function VpnView(props: Admin) {
   const { lang } = useLang();
   const { plans, query, tools } = props;
   const own = plans['dedicated-vpn'];
-  const shared = allPlans.find(plan => plan !== 'dedicated-vpn' && plans[plan]);
+  const wanted = query.get('plan');
+  const person = personalIds.some(plan => plans[plan]);
+  // Someone with a personal account has one of the two plans, or is choosing between them.
+  const shared: PlanId | undefined = !person ? plans['team-vpn'] && 'team-vpn'
+    : personalIds.find(plan => plans[plan]?.active) ?? personalIds.find(plan => plans[plan]?.suspended) ?? personalIds.find(plan => plan === wanted) ?? personalIds[0];
   const hasServer = Boolean(own && (own.active || own.suspended || own.validUntil || (own.gateway && own.gateway.state !== 'none')));
   const hasShared = Boolean(shared && (plans[shared]!.active || plans[shared]!.suspended));
-  const wanted = query.get('plan');
   const server = !shared || wanted === 'dedicated-vpn' || (wanted !== shared && Boolean(own?.active) && !hasShared);
   const choose = (plan: PlanId) => tools.go({ view: 'vpn', plan }, true);
   const id: PlanId = server ? 'dedicated-vpn' : shared!;
   const running = server ? hasServer : hasShared;
   return (
     <div className="mp-vpn">
-      {(!hasShared || hasServer || server) && <Choices shared={shared} server={server} cents={shared && plans[shared]!.plan.unitCents} serverCents={own?.plan.unitCents ?? dedicated.monthly.AUD * 100} open={{ shared: hasShared, server: Boolean(own?.active) }} choose={choose} />}
+      {(!hasShared || hasServer || server) && <Choices plans={plans} shared={person && !hasShared ? personalIds : shared ? [shared] : []} chosen={id} serverCents={person && !server ? undefined : own?.plan.unitCents ?? dedicated.monthly.AUD * 100} choose={choose} />}
       {running ? <Running key={id} id={id} {...props} />
         : server ? <ServerRequest applicant={plans[shared ?? 'dedicated-vpn']} />
         : <Buy key={id} id={id} plan={plans[id]!} balance={props.ledger.balanceCents} tools={tools} />}
-      {hasShared && !hasServer && !server && <section className="mp-card mp-offer">
+      {(hasShared || person) && !hasServer && !server && <section className="mp-card mp-offer">
         <div><h2>{lang === 'zh' ? '独立服务器' : 'Your own server'}</h2><p>{lang === 'zh' ? '公司独用一台服务器，固定 IP。客户系统要加白名单时选它。' : 'One server for your company only, with a fixed IP. Choose it when a client needs your address for an allowlist.'}</p></div>
-        <strong>{money(own?.plan.unitCents ?? dedicated.monthly.AUD * 100)}{lang === 'zh' ? ' / 台 / 月' : ' per server per month'}</strong>
+        <strong>{listPrice(own?.plan.unitCents ?? dedicated.monthly.AUD * 100)}{lang === 'zh' ? ' / 台 / 月' : ' per server per month'}</strong>
         <button type="button" className="mp-button" onClick={() => choose('dedicated-vpn')}>{lang === 'zh' ? '看可选国家' : 'See the locations'} →</button>
       </section>}
     </div>
   );
 }
 
-function Choices({ shared, server, cents, serverCents, open, choose }: { shared?: PlanId; server: boolean; cents?: number; serverCents: number; open: { shared: boolean; server: boolean }; choose: (plan: PlanId) => void }) {
+function Choices({ plans, shared, chosen, serverCents, choose }: { plans: Admin['plans']; shared: PlanId[]; chosen: PlanId; /** Left out where the server is offered further down. */ serverCents?: number; choose: (plan: PlanId) => void }) {
   const { t } = useLang();
-  const card = (plan: PlanId, on: boolean, name: string, price: string, unit: string, line: string, who: string, isOpen: boolean) => (
-    <button type="button" className="mp-choice-card" aria-pressed={on} onClick={() => choose(plan)}>
-      <span className="mp-choice-name"><b>{name}</b>{isOpen && <Badge good>{t('已开通', 'Open')}</Badge>}</span>
-      <span className="mp-choice-price"><strong>{price}</strong> {unit}</span>
+  const card = (plan: PlanId, name: string, cents: number, unit: string, line: string, who: string) => (
+    <button key={plan} type="button" className="mp-choice-card" aria-pressed={plan === chosen} onClick={() => choose(plan)}>
+      <span className="mp-choice-name"><b>{name}</b>{plans[plan]?.active && <Badge good>{t('已开通', 'Open')}</Badge>}</span>
+      <span className="mp-choice-price"><strong>{listPrice(cents)}</strong> {unit}</span>
       <span>{line}</span>
       <small>{who}</small>
     </button>
   );
+  const month = t('/ 月', 'per month');
   return (
     <div className="mp-choices">
-      {shared && card(shared, !server, t('共享 VPN', 'Shared VPN'), money(cents!), t('/ 人 / 月', 'per person per month'),
-        t('付完马上能用，4 个国家随时换', 'Works as soon as you pay, 4 countries to switch between'), t('适合日常办公，不需要固定 IP', 'For everyday work without a fixed IP'), open.shared)}
-      {card('dedicated-vpn', server, t('独立服务器', 'Your own server'), money(serverCents), t('/ 台 / 月', 'per server per month'),
-        t(`公司独用，固定 IP，最多 ${dedicated.seats} 人`, `For your company only, with a fixed IP, up to ${dedicated.seats} people`), t('适合客户系统要加 IP 白名单的公司', 'For companies whose clients allow known IPs only'), open.server)}
+      {shared.map(plan => {
+        const cents = plans[plan]!.plan.unitCents;
+        return plan === 'light-vpn' ? card(plan, t('轻量版', 'Light'), cents, month, t('只用 1 个国家，开通时选', '1 country, which you choose now'), t('适合一直连同一个国家的人', 'If you always use the same country'))
+          : plan === 'basic-vpn' ? card(plan, t('个人版', 'Personal'), cents, month, t('4 个国家都能用，随时换', 'All 4 countries, switch any time'), t('适合要用几个国家的人', 'If you need several countries'))
+          : card(plan, t('共享 VPN', 'Shared VPN'), cents, t('/ 人 / 月', 'per person per month'),
+            t('付完马上能用，4 个国家随时换', 'Works as soon as you pay, 4 countries to switch between'), t('适合日常办公，不需要固定 IP', 'For everyday work without a fixed IP'));
+      })}
+      {serverCents !== undefined && card('dedicated-vpn', t('独立服务器', 'Your own server'), serverCents, t('/ 台 / 月', 'per server per month'),
+        t(`公司独用，固定 IP，最多 ${dedicated.seats} 人`, `For your company only, with a fixed IP, up to ${dedicated.seats} people`), t('适合客户系统要加 IP 白名单的公司', 'For companies whose clients allow known IPs only'))}
     </div>
   );
+}
+
+/** Pays from the balance. If that is too low it leads to the top-up page, and goes on by itself after the payment. */
+function usePurchase(id: PlanId, cost: number, balance: number, order: { region?: string; seats?: number }, tools: Tools) {
+  const { t } = useLang();
+  const [kept] = useState(() => { const last = keptPurchase(); return last?.plan === id ? last : null; });
+  const missing = Math.max(0, cost - balance);
+  const buy = () => {
+    // Forgotten first: whatever happens, it is not sent a second time by itself.
+    dropPurchase();
+    return tools.act(
+      () => tools.consented(() => tools.request(`/business/${id}/purchase`, 'POST', { ...order, cents: cost })),
+      t('开通了，现在就能连。', 'It is open. You can connect now.'),
+    );
+  };
+  // Paid for this just now: finish what the button said.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!kept?.paid || !order.region || missing || tools.busy || resumed.current) return;
+    resumed.current = true;
+    void buy();
+  }, [order.region, missing, tools.busy]);
+  const topUp = () => {
+    keepPurchase({ plan: id, ...order, missingCents: missing });
+    tools.go({ view: 'topups' });
+  };
+  return { missing, buy, topUp };
 }
 
 /** Buying the shared VPN on one screen. */
@@ -66,38 +102,26 @@ function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, tools }:
   const { lang, t } = useLang();
   const team = id === 'team-vpn';
   const least = Math.max(1, seats.length);
+  const light = id === 'light-vpn';
   const [kept] = useState(() => { const last = keptPurchase(); return last?.plan === id ? last : null; });
   const [people, setPeople] = useState(Math.max(least, kept?.seats ?? (team ? plan.seats || 1 : 1)));
+  // Light keeps its country for a month, so nothing is chosen for the customer.
+  const [chosen, setChosen] = useState(kept?.region ?? '');
+  const region = light ? regions?.find(one => one === chosen) : regions?.[0];
   const cost = plan.unitCents * people;
-  const missing = Math.max(0, cost - balance);
   const ready = Boolean(regions?.length);
-  const buy = () => {
-    // Forgotten first: whatever happens, it is not sent a second time by itself.
-    dropPurchase();
-    return tools.act(
-      () => tools.consented(() => tools.request(`/business/${id}/purchase`, 'POST', { region: regions![0], ...(team ? { seats: people } : {}) })),
-      t('开通了，现在就能连。', 'It is open. You can connect now.'),
-    );
-  };
-  // Paid for this just now: finish what the button said.
-  const resumed = useRef(false);
-  useEffect(() => {
-    if (!kept?.paid || !ready || missing || tools.busy || resumed.current) return;
-    resumed.current = true;
-    void buy();
-  }, [ready, missing, tools.busy]);
+  const { missing, buy, topUp } = usePurchase(id, cost, balance, { region, ...(team ? { seats: people } : {}) }, tools);
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (!missing) return void buy();
-    keepPurchase({ plan: id, ...(team ? { seats: people } : {}), missingCents: missing });
-    tools.go({ view: 'topups' });
+    if (missing) topUp(); else void buy();
   }
   const step = (by: number) => setPeople(now => Math.min(999, Math.max(least, now + by)));
   return (
     <form className="mp-card mp-buy" onSubmit={submit}>
       {validUntil && <p className="mp-warn">{t(`上次的套餐已在 ${dateTime(validUntil, lang)} 到期，重新开通就能接着用。`, `The last plan ended on ${dateTime(validUntil, lang)}. Open it again to carry on.`)}</p>}
-      <header><h2>{t('这 4 个国家都能用', 'You get all 4 countries')}</h2><p>{t('买一次，4 个国家都能用，随时切换。', 'Buy once, use all 4 countries and switch any time.')}</p></header>
-      <Countries tools={tools} />
+      {light ? <header><h2>{t('你要用哪个国家？', 'Which country do you need?')}</h2><p>{t('选一个，只能连这个国家。下次续费时可以换，月中不能换。', 'Choose one. You can connect only there. You can change it at the next renewal, but not during the month.')}</p></header>
+        : <header><h2>{t('这 4 个国家都能用', 'You get all 4 countries')}</h2><p>{t('买一次，4 个国家都能用，随时切换。', 'Buy once, use all 4 countries and switch any time.')}</p></header>}
+      {light && ready ? <Countries tools={tools} regions={inOrder(regions!)} value={region} change={setChosen} disabled={tools.busy} /> : <Countries tools={tools} />}
       {team && <div className="mp-people">
         <span><b id="people">{t('几个人用', 'How many people?')}</b><small>{t('每人一个账号', 'One account each')}</small></span>
         <span className="mp-stepper" role="group" aria-labelledby="people">
@@ -112,7 +136,7 @@ function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, tools }:
         {missing > 0 && <div><dt>{t('还差', 'Still needed')}</dt><dd className="mp-missing">{money(missing)}</dd></div>}
       </dl>
       {ready ? <>
-        <button className="mp-button mp-main mp-big" disabled={tools.busy}>{missing ? t(`充值并开通，还差 ${money(missing)}`, `Top up and open, ${money(missing)} to go`) : t(`开通，扣 ${money(cost)}`, `Open for ${money(cost)}`)}</button>
+        <button className="mp-button mp-main mp-big" disabled={tools.busy || !region}>{!region ? t('先选一个国家', 'Choose a country first') : missing ? t(`充值并开通，还差 ${money(missing)}`, `Top up and open, ${money(missing)} to go`) : t(`开通，扣 ${money(cost)}`, `Open for ${money(cost)}`)}</button>
         <p className="mp-small">{t('从余额扣一个月，到期自动续费，随时可以关掉。', 'One month is taken from your balance. It renews automatically, and you can turn that off any time.')}</p>
       </> : <p className="mp-warn">{t('在线开通正在上线，暂时还不能购买。请稍后再来。', 'Buying online is about to open and is not available yet. Please come back in a while.')}</p>}
     </form>
@@ -148,7 +172,8 @@ function Running({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
   const { active, suspended, validUntil, autoRenew, seats, plan, gateway, region } = given;
   const traffic = gateway?.traffic;
   const gb = (bytes: number) => (bytes / 1e9).toLocaleString('en-AU', { maximumFractionDigits: 3 }) + ' GB';
-  const own = id === 'basic-vpn';
+  const own = isPersonal(id);
+  const full = plans['basic-vpn'];
   const cost = plan.unitCents * (id === 'team-vpn' ? plan.seats : 1);
   const free = plan.seats - seats.length;
   const toggle = () => tools.act(
@@ -195,8 +220,54 @@ function Running({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
         {autoRenew && <Shortage need={cost} balance={ledger.balanceCents} topUp={() => tools.go({ view: 'topups' })} />}
         <button type="button" className="mp-button" disabled={tools.busy} onClick={toggle}>{autoRenew ? t('关闭自动续费', 'Turn off automatic renewal') : t('打开自动续费', 'Turn on automatic renewal')}</button>
       </Card>}
+      {id === 'light-vpn' && active && !suspended && autoRenew && <NextCountry plan={given} tools={tools} />}
+      {id === 'light-vpn' && active && !suspended && full?.upgrade && <Upgrade plan={full} upgrade={full.upgrade} region={region} balance={ledger.balanceCents} tools={tools} />}
     </div>
   );
+}
+
+const inOrder = (regions: string[]) => {
+  const place = (one: string) => sharedVpnRegions.findIndex(country => country === countryOf(one));
+  return [...regions].sort((a, b) => place(a) - place(b));
+};
+
+/** Light plan: the only time the country can change is when a new month is paid for. */
+function NextCountry({ plan: { region, nextRegion, regions = [], validUntil }, tools }: { plan: AdminPlan; tools: Tools }) {
+  const { lang, t } = useLang();
+  const [open, setOpen] = useState(false);
+  const next = nextRegion ?? region ?? '';
+  const name = vpnRegion(countryOf(next), lang);
+  const when = dateTime(validUntil!, lang);
+  const change = (to: string) => void tools.act(
+    () => tools.request('/business/light-vpn/next-region', 'POST', { region: to }),
+    to === region ? t('好的，继续用现在的国家。', 'All right, you keep the current country.') : t(`记下了，续费后换到${vpnRegion(countryOf(to), lang)}。`, `Noted. It changes to ${vpnRegion(countryOf(to), lang)} when the plan renews.`),
+  ).then(done => { if (done) setOpen(false); });
+  return <Card wide={open} title={t('下个月用哪个国家', 'Country for next month')}>
+    <p className="mp-fixed"><Flag country={countryOf(next)} /><span>{nextRegion
+      ? t(`${when} 续费后换到${name}。到时候旧配置会失效，回来重新获取一次就行。`, `Changes to ${name} when the plan renews on ${when}. The current configuration stops then, so come back for a new one.`)
+      : t(`继续用${name}，配置不用动。`, `Stays in ${name}, and your configuration keeps working.`)}</span></p>
+    {open ? <Countries tools={tools} regions={inOrder(regions)} value={next} change={change} disabled={tools.busy} />
+      : <button type="button" className="mp-button" onClick={() => setOpen(true)}>{t('换国家', 'Change country')}</button>}
+  </Card>;
+}
+
+/** From light to all countries, with the unused days taken off. */
+function Upgrade({ plan, upgrade: { cents, creditCents }, region, balance, tools }: { plan: AdminPlan; upgrade: { cents: number; creditCents: number }; region?: string | null; balance: number; tools: Tools }) {
+  const { t } = useLang();
+  const to = plan.regions?.find(one => one === region) ?? plan.regions?.[0];
+  const { missing, buy, topUp } = usePurchase('basic-vpn', cents, balance, { region: to }, tools);
+  const start = async () => {
+    if (missing) return topUp();
+    if (await tools.ask({
+      title: t('升级到个人版？', 'Upgrade to Personal?'),
+      body: t(`现在扣 ${money(cents)}，新的一个月从今天算起。现在的配置会失效，升级后重新导入一次。`, `${money(cents)} is taken now, and a new month starts today. Your current configuration stops, so import the new one afterwards.`),
+      action: t(`升级，扣 ${money(cents)}`, `Upgrade for ${money(cents)}`),
+    }) === true) await buy();
+  };
+  return <Card title={t('想用 4 个国家？', 'Want all 4 countries?')}>
+    <p>{t(`个人版 ${listPrice(plan.plan.unitCents)} / 月，4 个国家随时换。这个月没用完的天数抵 ${money(creditCents)}，现在升级只要 ${money(cents)}。`, `Personal is ${listPrice(plan.plan.unitCents)} per month, and you can switch between 4 countries at any time. Your unused days take off ${money(creditCents)}, so upgrading now costs ${money(cents)}.`)}</p>
+    <button type="button" className="mp-button" disabled={tools.busy || !to} onClick={() => void start()}>{missing ? t(`充值并升级，还差 ${money(missing)}`, `Top up and upgrade, ${money(missing)} to go`) : t(`升级，扣 ${money(cents)}`, `Upgrade for ${money(cents)}`)}</button>
+  </Card>;
 }
 
 /** An administrator who wants to use the VPN as well takes one of the paid seats. */

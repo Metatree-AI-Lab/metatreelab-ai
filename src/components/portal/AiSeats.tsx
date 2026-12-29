@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { aboutModel, groupModels } from '../../data/ai-models';
 import { count, modelsOf, perTerm, priceOf, termName, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
 import type { Person } from './api';
-import { day, money } from './text';
+import { day, listPrice, money } from './text';
 import type { Page } from './types';
 import { dropPurchase, keepPurchase, keptPurchase } from './purchase';
 import { Badge, Card, Table, useLang } from './ui';
@@ -122,7 +122,7 @@ function Buy({ plans, models, balance, tools, actions }: { plans: AiPlan[]; mode
       <div className="mp-choices mp-ai-plans">{plans.map(item => (
           <button key={item.id} type="button" className="mp-choice-card" aria-pressed={item.id === plan.id} onClick={() => setId(item.id)}>
             <span className="mp-choice-name"><b>{item.name}</b></span>
-            <span className="mp-choice-price"><strong>{money(priceOf(item, term))}</strong> {term === 'year' ? t('/ 年', 'a year') : t('/ 月', 'a month')}</span>
+            <span className="mp-choice-price"><strong>{listPrice(priceOf(item, term))}</strong> {term === 'year' ? t('/ 年', 'a year') : t('/ 月', 'a month')}</span>
             <span>{t(`每月 ${count(item.credits)} 积分`, `${count(item.credits)} credits a month`)}{item.images > 0 && t(`，最多 ${item.images} 张图`, `, up to ${item.images} images`)}</span>
             <small>{t('可用模型：', 'Models: ')}{modelsOf(item.id, plans, models).map(model => model.name).join(t('、', ', '))}</small>
           </button>

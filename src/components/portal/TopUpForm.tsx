@@ -5,7 +5,7 @@ import { amountIn, countries } from './billing';
 import Consent from './Consent';
 import { errorText } from './errors';
 import { AUD_ONLY, clearOrder, creditFor, FIRST, methodNames, priceFor, providerName, QUICK, readOrder, saveOrder, type OpenOrder, type PaymentCheck } from './payment';
-import { money } from './text';
+import { money, personalIds, planName } from './text';
 import type { Tools } from './types';
 import { useLang } from './ui';
 
@@ -90,8 +90,11 @@ export default function TopUpForm({ topUp, plans, personal, billing, missing, bu
     return () => removeEventListener('pageshow', back);
   }, []);
   // The price the server charges, so this never promises more than the balance buys.
-  const seatCents = plans[personal ? 'basic-vpn' : 'team-vpn']?.plan.unitCents;
-  const seats = seatCents ? personal ? Number(credit >= seatCents) : Math.floor(credit / seatCents) : 0;
+  const seatCents = plans['team-vpn']?.plan.unitCents;
+  const seats = seatCents ? Math.floor(credit / seatCents) : 0;
+  // The best personal plan this pays for: the running one, or else the bigger one that fits.
+  const mine = personal ? personalIds.find(id => plans[id]?.active) ?? personalIds.findLast(id => plans[id] && credit >= plans[id].plan.unitCents) : undefined;
+  const months = mine ? Math.floor(credit / plans[mine]!.plan.unitCents) : 0;
 
   const ordered = {
     // A server that does not offer a choice does not know these fields.
@@ -190,6 +193,7 @@ export default function TopUpForm({ topUp, plans, personal, billing, missing, bu
           <input type="number" step="0.01" min={topUp.min / 100} max={topUp.max / 100} inputMode="decimal" required autoFocus={!order && !buying} value={amount} onChange={event => setAmount(event.target.value)} />
         </label>}
         {cents > 0 && <p className="mp-small">{currency !== 'AUD' && t(`付 ${amountIn(cents, currency)}，到账 ${money(credit)}。`, `Pay ${amountIn(cents, currency)}, get ${money(credit)}. `)}
+          {months > 0 && t(`大约够付 ${months} 个月的${planName(mine!, lang)}。`, `Enough for about ${months} ${months === 1 ? 'month' : 'months'} of ${planName(mine!, lang)}.`)}
           {seats > 0 && t(`大约够 ${seats} 个 VPN 席位用一个月。`, `Enough for about ${seats} VPN ${seats === 1 ? 'seat' : 'seats'} for a month.`)}</p>}
       </fieldset>
       {asks && <fieldset className="mp-choice mp-wide" disabled={opening}>

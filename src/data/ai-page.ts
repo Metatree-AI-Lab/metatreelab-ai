@@ -2,7 +2,7 @@ import type { Locale } from '../config/site';
 import { aiPlans, aiPriceFrom, aiRules, prepayment, prices } from './enterprise';
 import type { PageCopy } from './enterprise-pages';
 
-const count = (value: number, decimals = 0) => value.toLocaleString('en', { minimumFractionDigits: decimals });
+const count = (value: number) => value.toLocaleString('en');
 
 export const aiPage: Record<Locale, PageCopy> = {
   zh: {
@@ -23,8 +23,8 @@ export const aiPage: Record<Locale, PageCopy> = {
       intro: '价格都按一个席位算。年付按澳元一次付清。',
       columns: aiPlans.map(plan => plan.name),
       rows: [
-        { name: '月付', cells: aiPlans.map(plan => prices(plan.month, true)) },
-        { name: '年付', cells: aiPlans.map(plan => `A$${count(plan.yearAud, 2)}`) },
+        { name: '月付', cells: aiPlans.map(plan => prices(plan.month)) },
+        { name: '年付', cells: aiPlans.map(plan => `A$${count(plan.yearAud)}`) },
         { name: '每月积分', cells: aiPlans.map(plan => count(plan.credits)) },
         { name: '每月图片', cells: aiPlans.map(plan => plan.images ? String(plan.images) : '不含') },
       ],
@@ -93,8 +93,8 @@ export const aiPage: Record<Locale, PageCopy> = {
       intro: 'Prices are for one seat. A yearly plan is paid up front in Australian dollars.',
       columns: aiPlans.map(plan => plan.name),
       rows: [
-        { name: 'Monthly', cells: aiPlans.map(plan => prices(plan.month, true)) },
-        { name: 'Yearly', cells: aiPlans.map(plan => `A$${count(plan.yearAud, 2)}`) },
+        { name: 'Monthly', cells: aiPlans.map(plan => prices(plan.month)) },
+        { name: 'Yearly', cells: aiPlans.map(plan => `A$${count(plan.yearAud)}`) },
         { name: 'Credits a month', cells: aiPlans.map(plan => count(plan.credits)) },
         { name: 'Images a month', cells: aiPlans.map(plan => plan.images ? String(plan.images) : 'None') },
       ],

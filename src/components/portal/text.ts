@@ -14,6 +14,8 @@ export function money(cents: number) {
   const value = (Math.abs(cents) / 100).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (cents < 0 ? '−' : '') + 'A$' + value;
 }
+/** For prices we publish, which are whole dollars. Amounts that are paid keep their cents. */
+export const listPrice = (cents: number) => money(cents).replace(/\.00$/, '');
 export const signed = (cents: number) => (cents > 0 ? '+' : '') + money(cents);
 export const dateTime = (iso: string, lang: Locale) =>
   new Date(iso).toLocaleString(tag(lang), { dateStyle: 'medium', timeStyle: 'short' });
@@ -35,7 +37,10 @@ export function length(value: number, lang: Locale) {
 
 /** What a company can open, and every plan there is. */
 export const planIds: PlanId[] = ['team-vpn', 'dedicated-vpn'];
-export const allPlans: PlanId[] = ['basic-vpn', ...planIds];
+/** For a personal account, which has one of them at a time. */
+export const personalIds: PlanId[] = ['light-vpn', 'basic-vpn'];
+export const isPersonal = (id?: string) => personalIds.some(one => one === id);
+export const allPlans: PlanId[] = [...personalIds, ...planIds];
 export const planName = (id: PlanId, lang: Locale) => enterpriseServices.find(service => service.id === id)![lang];
 export const regionName = (region = '', lang: Locale) => macRegions[region as keyof typeof macRegions]?.[lang] ?? region;
 const vpnRegions: Record<string, { zh: string; en: string }> = {

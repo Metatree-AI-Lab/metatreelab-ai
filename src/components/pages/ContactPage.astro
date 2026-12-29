@@ -108,7 +108,7 @@ const contactSchema = [
   />
 
   <script>
-    import { australianMac, enterpriseServices, sharedVpnQuote, dedicatedQuote, macQuote, prepayment } from '../../data/enterprise';
+    import { australianMac, enterpriseServices, lightPrice, sharedPrice, sharedVpnQuote, dedicatedQuote, macQuote, prepayment } from '../../data/enterprise';
     import { inCurrency, type Currency } from '../../lib/prices';
 
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
@@ -142,7 +142,7 @@ const contactSchema = [
       const seats = document.getElementById('team-seats') as HTMLInputElement;
       const plan = document.getElementById('vpn-application')!;
       const isTeam = offering?.id === 'team-vpn';
-      const isPersonal = offering?.id === 'basic-vpn';
+      const isPersonal = offering?.id === 'basic-vpn' || offering?.id === 'light-vpn';
       const wantedMac = document.getElementById('wanted-mac') as HTMLSelectElement;
       const isDedicatedMac = offering?.id === 'remote-mac' && params.get('model') === australianMac.id;
       const serverRegion = document.getElementById('server-region') as HTMLSelectElement;
@@ -155,10 +155,10 @@ const contactSchema = [
           ? [request, dedicatedQuote(lang), ...offering.included[lang], ''].join('\n')
           : `${request}\n`;
         if (isTeam || isPersonal) {
-          const quote = sharedVpnQuote(lang);
+          const quote = isTeam ? sharedVpnQuote(lang) : (offering.id === 'light-vpn' ? lightPrice : sharedPrice) + (lang === 'zh' ? ' / 月' : ' per month');
           const title = isTeam
             ? (lang === 'zh' ? '申请基础 VPN（团队）' : 'Basic VPN for teams · Application')
-            : (lang === 'zh' ? '申请单独 VPN（个人）· 1 个账号' : 'Standalone VPN for individuals · 1 account');
+            : (lang === 'zh' ? `申请${offering.zh} · 1 个账号` : `${offering.en} · 1 account`);
           prefix = `${title} · ${quote}\n`;
         }
         if (offering.id === 'remote-mac') {

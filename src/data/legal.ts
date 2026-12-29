@@ -1,5 +1,5 @@
 import type { Locale } from '../config/site.ts';
-import { enterpriseServices, macDiskGb, macHours, macTraffic, overagePrice, prepayment } from './enterprise.ts';
+import { enterpriseServices, macDiskGb, macHours, macPlaces, macTraffic, overagePrice, prepayment } from './enterprise.ts';
 
 /** A string is a paragraph, a list of strings is a bullet list. */
 export type LegalPage = { title: string; description: string; lead: string; sections: { id: string; title: string; body: (string | string[])[] }[] };
@@ -18,7 +18,7 @@ export const terms: Record<Locale, LegalPage> = {
         id: 'scope-and-account',
         title: '适用范围和账号',
         body: [
-          '本条款适用于企业账号、企业 VPN 和云端 Mac。',
+          '本条款适用于企业账号、个人账号、VPN、云端 Mac 和 AI 会员。',
           '注册时，你声明自己有权代表公司。注册的人成为管理员，可以充值、购买、增加和减少员工。管理员对员工的使用负责。',
           [
             '账号信息要真实。',
@@ -32,7 +32,7 @@ export const terms: Record<Locale, LegalPage> = {
         title: '付款和余额',
         body: [
           prepayment.zh,
-          '我们用澳元结算。美元和人民币价格只作参考。',
+          '价格和余额都按澳元算。页面上的美元和人民币价格是取整后的参考价。你可以用美元或人民币充值，付款前会显示实际要付多少、到账多少澳元。',
           '付款经支付平台确认后，才计入余额。',
           '余额不够时，你不能购买，服务不会续期，或者会暂停。不会因此产生欠款。',
         ],
@@ -49,7 +49,8 @@ export const terms: Record<Locale, LegalPage> = {
         id: 'vpn',
         title: '企业 VPN',
         body: [
-          'VPN 按月购买，从开通当天起算一个月。团队套餐按席位收费，专属套餐按网关收费。',
+          'VPN 按月购买，从开通当天起算一个月。个人套餐一个月一个价，团队套餐按席位收费，专属套餐按网关收费。',
+          '个人套餐有两种，不能同时开。个人 VPN 可以在提供的国家之间随时换。轻量版开通时选一个国家，只能连这个国家，每次续费时可以换，月中不能换。从轻量版升级到个人 VPN 时，轻量版剩下的天数按比例抵扣。',
           '套餐默认到期自动续费，你可以关掉。续费时余额不够，套餐会停用。之后充值不会自动恢复，需要重新购买。',
           '企业自己暂停套餐，不会延长有效期。',
           '提供哪些地区，以购买时可以选择的为准。我们不承诺连接速度和可用率，也不承诺能从中国大陆跨境连接。',
@@ -158,7 +159,10 @@ export const terms: Record<Locale, LegalPage> = {
             '把账号或服务转卖、出租给公司以外的人。',
             '绕过用量限制或安全措施。',
             '规避当地法律。',
+            '用本服务或模型的输出去蒸馏（model distillation）、训练或微调其他模型。',
+            '用脚本批量抓取模型的输出来做训练数据。',
           ],
+          '发现有人用输出蒸馏或训练其他模型，或者批量抓取输出，我们可以暂停相关席位或整个账号的服务。',
           '使用者要自己确认，所在国家或地区允许使用 VPN。',
         ],
       },
@@ -227,7 +231,7 @@ export const terms: Record<Locale, LegalPage> = {
         id: 'scope-and-account',
         title: 'What these terms cover, and your account',
         body: [
-          'These terms cover business accounts, business VPN and cloud Macs.',
+          'These terms cover business and personal accounts, VPN, cloud Macs and AI membership.',
           'When you register, you confirm that you have authority to act for your company. The person who registers becomes an administrator, who can top up, make purchases, and add or remove employees. Administrators are responsible for how employees use the services.',
           [
             'Account details must be true.',
@@ -241,7 +245,7 @@ export const terms: Record<Locale, LegalPage> = {
         title: 'Payment and your balance',
         body: [
           prepayment.en,
-          'We charge in Australian dollars. Prices in US dollars and Chinese yuan are for reference only.',
+          'Prices and balances are in Australian dollars. The US dollar and Chinese yuan prices on our pages are rounded and for reference only. You can top up in US dollars or Chinese yuan. Before you pay, we show the exact amount you pay and the Australian dollars you get.',
           'A payment is added to your balance once the payment provider confirms it.',
           'If your balance is too low, you cannot make a purchase, or a service will not renew or will be paused. This never leaves you owing money.',
         ],
@@ -258,7 +262,8 @@ export const terms: Record<Locale, LegalPage> = {
         id: 'vpn',
         title: 'Business VPN',
         body: [
-          'VPN is bought by the month, and each month runs from the day the service is activated. Team plans are charged per seat. Dedicated plans are charged per gateway.',
+          'VPN is bought by the month, and each month runs from the day the service is activated. Personal plans have one price per month, team plans are charged per seat, and dedicated plans are charged per gateway.',
+          'There are two personal plans, and only one can be open at a time. Personal VPN lets you switch between the available countries at any time. With Personal VPN Light you choose one country and can connect only there. You can change it at each renewal, but not during a month. If you upgrade from Light to Personal VPN, the unused days of Light come off the price in proportion.',
           'Plans renew automatically unless you turn renewal off. If your balance is too low at renewal, the plan stops. Topping up later does not restart it, so you need to buy it again.',
           'If your company pauses a plan itself, the expiry date does not move.',
           'The available locations are those you can select when you buy. We do not promise any connection speed or uptime, or that you can connect across the border from mainland China.',
@@ -367,7 +372,10 @@ export const terms: Record<Locale, LegalPage> = {
             'resell or rent accounts or services to anyone outside your company',
             'get around usage limits or security measures',
             'evade local laws',
+            'distil, train or fine-tune other models with this service or model outputs (model distillation)',
+            'collect model outputs in bulk with scripts to use as training data',
           ],
+          'If we find that outputs are used to distil or train other models, or are collected in bulk, we may suspend the seats involved or the service for the whole account.',
           'Each user is responsible for confirming that VPN use is allowed in the country or region they are in.',
         ],
       },
@@ -467,6 +475,8 @@ export const privacy: Record<Locale, LegalPage> = {
           '我们保存每个人的 VPN 配置和席位，以及网关每月进出的总字节数。',
           '网关不查看、不保存你传输的内容。',
           '网关不记录谁在什么时候连接，也不记录访问了哪些网址。所以我们只有整台网关的流量，没有每个人的流量。',
+          '打开 VPN 页面或测速时，你的浏览器会直接向各个国家的 AWS 机房发几个很小的请求来量延迟，AWS 会看到你的 IP 地址。结果只显示在你的页面上，不会发给我们，公司也看不到。',
+          '打开这些页面时，我们的服务器会把你的 IP 地址和 VPN 服务器的地址比对一下，用来判断你有没有连着 VPN，不会为此保存。',
         ],
       },
       {
@@ -493,6 +503,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           '我们记录谁在什么时候用了哪个模型、扣了多少积分，以及密钥最近一次使用时间。密钥只保存哈希值。',
           '你写给 AI 的内容会发给所选模型的供应商来生成回答或图片，供应商按自己的规则处理这些内容。我们不保存提问、回答和图片。',
+          '使用 Claude Opus 5.6 和 Claude Fable 5.2 时，Anthropic 会把你写的内容和模型的回答保留 30 天，用于安全检查。被标记为可能违规的，或者法律要求保留的，会留得更久。',
         ],
       },
       {
@@ -504,9 +515,8 @@ export const privacy: Record<Locale, LegalPage> = {
             'AI：你每天用了哪个模型、几次、多少积分，以及密钥最近一次使用时间。',
             '云端 Mac：你开了哪台、开始和结束时间、扣了多少小时、用了多少流量。',
             'VPN：你有没有席位、有没有领配置。',
-            'VPN 测速：你自己点了测速才有。包括时间、节点、延迟和速度；没连公司 VPN 时，还有按 IP 推算的城市。',
           ],
-          '管理员看不到，我们也不记录：你访问的网址、你和 AI 的对话、你的文件、电脑画面和键盘输入。',
+          '管理员看不到，我们也不记录：你访问的网址、VPN 测速结果、你和 AI 的对话、你的文件、电脑画面和键盘输入。',
           '你在企业门户的“我的用量”里能看到同一份数据。',
           '管理员添加和停用账号、分配席位、修改上限时，会留下操作记录。',
           '公司要在开始查看用量之前书面告诉员工。有些地区的法律要求提前通知，由公司负责遵守。',
@@ -542,8 +552,8 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           '我们使用这些供应商：',
           [
-            'Amazon Web Services：后端服务器在悉尼；云端 Mac 和工作盘在你选的机房（悉尼、新加坡或美国）；VPN 网关在你选的地区；部分邮件的排队发送。',
-            'Stripe：收款。',
+            `Amazon Web Services：后端服务器在悉尼；云端 Mac 和工作盘在你选的机房（${macPlaces.zh}）；VPN 网关在你选的地区；部分邮件的排队发送。`,
+            'Stripe、Airwallex：收款。',
             'Twilio SendGrid：发送邮件。',
             'OpenAI、Anthropic：生成 AI 的回答和图片。',
             'Google Analytics：公开页面的访问统计。',
@@ -551,7 +561,7 @@ export const privacy: Record<Locale, LegalPage> = {
             'GitHub Pages：托管公开网页。',
             'Fontshare：公开页面从它那里加载字体，它会看到访问者的 IP 地址。',
           ],
-          '因此，你的资料可能存放或传输到澳大利亚以外，包括美国、新加坡，以及你选择的 VPN 地区。',
+          '因此，你的资料可能存放或传输到澳大利亚以外，包括美国、新加坡、加拿大、德国、爱尔兰，以及你选择的 VPN 地区。',
         ],
       },
       {
@@ -638,6 +648,8 @@ export const privacy: Record<Locale, LegalPage> = {
           'We keep each person’s VPN configuration and seat, and the total bytes going in and out of each gateway each month.',
           'Our gateways do not inspect or store the content you send.',
           'The gateway does not record who connects when, or which addresses are visited. We therefore only have the traffic of the gateway as a whole, not of each person.',
+          'When you open the VPN page or run a speed test, your browser sends a few very small requests straight to AWS data centres in each country to measure the delay, and AWS sees your IP address. The result is shown only on your page. It is not sent to us, and your company cannot see it.',
+          'When you open these pages, our server compares your IP address with those of the VPN servers to tell whether you are connected to the VPN. It does not keep the address for this.',
         ],
       },
       {
@@ -664,6 +676,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           'We record who used which model and when, the credits used, and when a key was last used. Keys are stored only as hashes.',
           'What you write to the AI is sent to the provider of the model you choose, which generates the answer or image and handles that content under its own rules. We do not keep questions, answers or images.',
+          'With Claude Opus 5.6 and Claude Fable 5.2, Anthropic keeps what you write and the model’s answers for 30 days for safety checks. It keeps them longer if they are flagged as a possible breach of its rules or if the law requires it.',
         ],
       },
       {
@@ -675,9 +688,8 @@ export const privacy: Record<Locale, LegalPage> = {
             'AI: the models you used each day, the number of requests and credits, and when a key was last used.',
             'Cloud Mac: which Mac you started, when it started and ended, the hours taken and the data used.',
             'VPN: whether you have a seat and have collected your configuration.',
-            'VPN speed tests, only if you start one: the time, the server, the latency and the speeds, and without the company VPN the city your IP address points to.',
           ],
-          'Administrators cannot see, and we do not record: the addresses you visit, your conversations with the AI, your files, your screen or what you type.',
+          'Administrators cannot see, and we do not record: the addresses you visit, your VPN speed test results, your conversations with the AI, your files, your screen or what you type.',
           'You can see the same information under “My usage” in the business portal.',
           'When administrators add or disable accounts, assign seats or change limits, a record is kept.',
           'The company must tell its employees in writing before it starts to look at usage. Some places require notice in advance, and the company is responsible for complying.',
@@ -713,8 +725,8 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           'We use these providers:',
           [
-            'Amazon Web Services: our back-end servers in Sydney; cloud Macs and work disks in the location you choose (Sydney, Singapore or the United States); VPN gateways in the region you choose; and queuing of some emails',
-            'Stripe: payments',
+            `Amazon Web Services: our back-end servers in Sydney; cloud Macs and work disks in the location you choose (${macPlaces.en}); VPN gateways in the region you choose; and queuing of some emails`,
+            'Stripe and Airwallex: payments',
             'Twilio SendGrid: sending email',
             'OpenAI and Anthropic: generating AI answers and images',
             'Google Analytics: visit statistics for public pages',
@@ -722,7 +734,7 @@ export const privacy: Record<Locale, LegalPage> = {
             'GitHub Pages: hosting our public web pages',
             'Fontshare: our public pages load fonts from it, so it sees visitors’ IP addresses',
           ],
-          'This means your information may be stored in or sent to places outside Australia, including the United States, Singapore and the VPN region you choose.',
+          'This means your information may be stored in or sent to places outside Australia, including the United States, Singapore, Canada, Germany, Ireland and the VPN region you choose.',
         ],
       },
       {

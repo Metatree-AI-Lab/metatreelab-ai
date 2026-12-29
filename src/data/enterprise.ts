@@ -2,6 +2,8 @@ import type { Locale } from '../config/site';
 
 // The only place for prices and rules.
 export const VPN_PRICE_FROM = 19;
+/** One person, one country. */
+export const LIGHT_VPN_PRICE = 9;
 type Prices = { AUD: number; USD: number; CNY: number };
 
 export function prices(values: Prices, hourly = false) {
@@ -9,10 +11,14 @@ export function prices(values: Prices, hourly = false) {
   return [`A$${format.format(values.AUD)}`, `US$${format.format(values.USD)}`, `¥${format.format(values.CNY)}`].join(' / ');
 }
 
+/** For prices set in Australian dollars: the other two currencies, in whole numbers like every list price. */
+const perAud = { USD: 0.6519, CNY: 4.3564 };
+const fromAud = (AUD: number): Prices => ({ AUD, USD: Math.round(AUD * perAud.USD), CNY: Math.round(AUD * perAud.CNY) });
+
 const dedicatedSeats = 10;
 export const enterpriseServices = [
   // Preserve the personal application query value used by existing links.
-  { id: 'basic-vpn', zh: '单独 VPN（个人）', en: 'Standalone VPN for individuals' },
+  { id: 'basic-vpn', zh: '个人 VPN', en: 'Personal VPN' },
   {
     id: 'dedicated-vpn',
     zh: '企业专属 VPN',
@@ -34,6 +40,7 @@ export const enterpriseServices = [
   },
   { id: 'remote-mac', zh: '远程 Mac 接入', en: 'Remote Mac access' },
   { id: 'team-vpn', zh: '基础 VPN（团队）', en: 'Basic VPN for teams' },
+  { id: 'light-vpn', zh: '个人 VPN 轻量版', en: 'Personal VPN Light' },
 ] as const;
 /** Kept apart from the list above, which the pages show in full: this one can be switched off. */
 export const aiMembership = { id: 'ai-membership', zh: 'AI 会员', en: 'AI membership' } as const;
@@ -41,10 +48,11 @@ export const aiMembership = { id: 'ai-membership', zh: 'AI 会员', en: 'AI memb
 export const aiSetup = { id: 'ai-setup', zh: '协助开通 Claude / Codex 账号', en: 'Claude and Codex account setup' } as const;
 export const aiSetupPrice = prices({ AUD: 95, USD: 60, CNY: 400 });
 
-const sharedMonthly = { AUD: VPN_PRICE_FROM, USD: 12.39, CNY: 82.77 };
+const sharedMonthly = fromAud(VPN_PRICE_FROM);
 /** The monthly starting price for this many people on the shared servers. */
 export const sharedTotal = (people: number) => prices({ AUD: sharedMonthly.AUD * people, USD: sharedMonthly.USD * people, CNY: sharedMonthly.CNY * people });
 export const sharedPrice = sharedTotal(1);
+export const lightPrice = prices(fromAud(LIGHT_VPN_PRICE));
 export const dedicatedPrice = prices(enterpriseServices[1].monthly);
 export const prepayment = {
   zh: '先充值，后使用。费用从余额扣除，不提供赊账或月结。',
@@ -119,7 +127,7 @@ export const auTerm = {
   en: `${australianMonths}-month minimum, with ${australianPrepaid} paid upfront.`,
 };
 
-/** Where the shared VPNs have servers. Everyone can use all of them and change at any time. */
+/** Where the shared VPNs have servers. Everyone can use all of them and change at any time, except on the light plan, which has one. */
 export const sharedVpnRegions = ['singapore', 'japan', 'korea', 'australia'] as const;
 export const sharedVpnCountries = { zh: '新加坡、日本、韩国、澳洲', en: 'Singapore, Japan, South Korea and Australia' } as const;
 export function sharedVpnQuote(lang: Locale) {
@@ -146,11 +154,11 @@ export const macHours = {
 };
 /** One short price per service for the menu and the cards. */
 export const priceFrom = {
-  sharedVpn: { zh: sharedVpnQuote('zh'), en: sharedVpnQuote('en') },
+  sharedVpn: { zh: `${lightPrice} / 月起`, en: `From ${lightPrice} per month` },
   dedicatedVpn: { zh: dedicatedQuote('zh'), en: dedicatedQuote('en') },
   cloudMac: { zh: `${cheapestMac.starting} 起，含 ${macHours.min} 小时`, en: `From ${cheapestMac.starting}, including ${macHours.min} hours` },
   australianMac: { zh: `${australianMac.monthly} / 月，${australianMonths} 个月起订`, en: `${australianMac.monthly} per month, ${australianMonths}-month minimum` },
-  enterprise: { zh: `${sharedPrice} / 月起`, en: `From ${sharedPrice} per month` },
+  enterprise: { zh: `${lightPrice} / 月起`, en: `From ${lightPrice} per month` },
 };
 function discountLabel(lang: Locale, percent: number) {
   if (lang === 'en') return percent === 100 ? 'None' : `${100 - percent}% off`;
@@ -241,10 +249,10 @@ export function macQuote(lang: Locale, model: string | null, hoursText: string |
 // Per seat. The prices charged are set in the back office and read from there when a page is opened
 // (see AiPlans.tsx); these are shown until then and must be the same.
 export const aiPlans = [
-  { id: 'starter', name: 'Starter', credits: 400_000, images: 0, month: { AUD: 27.86, USD: 18.16, CNY: 121.37 }, yearAud: 236.6 },
-  { id: 'plus', name: 'Plus', credits: 4_000_000, images: 10, month: { AUD: 54.6, USD: 35.59, CNY: 237.85 }, yearAud: 460.6 },
-  { id: 'pro', name: 'Pro', credits: 8_000_000, images: 30, month: { AUD: 133, USD: 86.7, CNY: 579.39 }, yearAud: 1118.6 },
-  { id: 'max', name: 'Max', credits: 18_000_000, images: 60, month: { AUD: 278.6, USD: 181.62, CNY: 1213.67 }, yearAud: 2350.6 },
+  { id: 'starter', name: 'Starter', credits: 400_000, images: 0, month: fromAud(28), yearAud: 237 },
+  { id: 'plus', name: 'Plus', credits: 4_000_000, images: 10, month: fromAud(55), yearAud: 461 },
+  { id: 'pro', name: 'Pro', credits: 8_000_000, images: 30, month: fromAud(133), yearAud: 1119 },
+  { id: 'max', name: 'Max', credits: 18_000_000, images: 60, month: fromAud(279), yearAud: 2351 },
 ] as const;
-export const aiPriceFrom = prices(aiPlans[0].month, true);
+export const aiPriceFrom = prices(aiPlans[0].month);
 export const aiRules = { alertPercents: [80, 100], maxSeats: 50, keepMonths: 12 };

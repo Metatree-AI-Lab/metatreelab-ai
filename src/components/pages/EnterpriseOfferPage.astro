@@ -7,6 +7,7 @@ import CurrencySwitch from '../enterprise/CurrencySwitch.astro';
 import DedicatedMac from '../enterprise/DedicatedMac.astro';
 import MacRates from '../enterprise/MacRates.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
+import PersonalPlans from '../enterprise/PersonalPlans.astro';
 import Prices from '../enterprise/Prices.astro';
 import WechatCard from '../enterprise/WechatCard.astro';
 import VpnRegions from '../enterprise/VpnRegions.astro';
@@ -39,6 +40,7 @@ const isAi = offer === 'ai-membership';
 const isSetup = offer === 'ai-setup';
 const wanted = service?.apply.offering ?? 'dedicated-vpn';
 const vpnOrMac = wanted === 'ai-membership' || wanted === 'ai-setup' ? 'dedicated-vpn' : wanted;
+const isPersonal = offer === 'basic-vpn';
 const isMac = offer === 'cloud-mac' || offer === 'dedicated-mac';
 const others: Record<keyof typeof offerPages, OfferId[]> = {
   'vpn': ['basic-vpn', 'team-vpn', 'dedicated-vpn'],
@@ -78,7 +80,7 @@ const schema = [
         )}
         <div class="offer__actions">
           {service
-            ? <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>
+            ? isPersonal ? <a class="btn-primary" href="#plans">{t('选套餐', 'Choose a plan')} ↓</a> : <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>
             : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')} ↓</a>}
           {demo && <a class="btn-ghost" href="#demo">{demo.title} ↓</a>}
           {offer === 'cloud-mac' && <a class="btn-ghost" href="#pricing">{t('选机型，看价格', 'Choose a model')} ↓</a>}
@@ -96,6 +98,13 @@ const schema = [
       </div>
       {isAi ? <AiDiagram locale={locale} /> : isSetup ? <WechatCard locale={locale} /> : offer !== 'dedicated-mac' && <AccessDiagram locale={locale} service={vpnOrMac} />}
     </header>
+
+    {isPersonal && (
+      <section id="plans">
+        <h2>{t('用一个国家，还是几个国家？', 'One country, or several?')}</h2>
+        <PersonalPlans locale={locale} />
+      </section>
+    )}
 
     {offer === 'dedicated-vpn' && <VpnRegions locale={locale} />}
 
@@ -223,7 +232,7 @@ const schema = [
       <h2>{copy.cta.title}</h2>
       <p class="offer__intro">{copy.cta.text}{t('', ' ')}{start.note}</p>
       <div class="offer__actions">
-        <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>
+        {isPersonal ? <a class="btn-primary" href="#plans">{t('选套餐', 'Choose a plan')} ↑</a> : <a class="btn-primary" href={start.href}>{start.label}{!isSetup && ' →'}</a>}
         <a class="btn-ghost" href={localizedHref('/services/enterprise/', locale)}>{t('看全部企业服务', 'See all enterprise services')} →</a>
       </div>
     </section>

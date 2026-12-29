@@ -10,7 +10,7 @@ import { clearOrder } from './payment';
 import { forgetPurchase } from './purchase';
 import { changedAccount, clearSession, readSession, saveSession, watchSession, type Session } from './session';
 import { errorText } from './errors';
-import { allPlans, money, planIds } from './text';
+import { allPlans, isPersonal, money, personalIds, planIds } from './text';
 import { Lang, useConfirm, useLang } from './ui';
 import type { Admin, Go, Tools } from './types';
 import { AuthShell, Field, FormNote, Other, PasswordInput } from './AuthShell';
@@ -184,7 +184,7 @@ function Portal({ api }: { api: string }) {
   );
   if (!session) return (
     <Shell query={query}>
-      {page === 'register' ? <RegisterView api={api} personal={plan === 'basic-vpn'} done={registered} signIn={toSignIn} />
+      {page === 'register' ? <RegisterView api={api} personal={isPersonal(plan)} done={registered} signIn={toSignIn} />
         : page === 'forgot' ? <ForgotView api={api} signIn={toSignIn} />
         : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
     </Shell>
@@ -330,7 +330,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
     const read = (ids: PlanId[]) => Promise.all(ids.map(async id => [id, await request<AdminPlan | MemberPlan>('/business/' + id)] as const));
     let found: Awaited<ReturnType<typeof read>>;
     try {
-      found = await read(personal.current ? ['basic-vpn'] : planIds);
+      found = await read(personal.current ? personalIds : planIds);
     } catch (error) {
       if (!notOpen(error)) throw error;
       const [me, people] = await Promise.all([request<Me>('/business/auth/me'), optional<Person[]>('/business/users')]);
@@ -340,7 +340,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
     const [, first] = found[0];
     if (first.admin && first.accountType === 'personal' && !personal.current) {
       personal.current = true;
-      found = await read(['basic-vpn']);
+      found = await read(personalIds);
     }
     const { admin, company } = first;
     // Neither may keep the rest of the portal from loading.

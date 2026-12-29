@@ -27,7 +27,7 @@ const all = shown.length === offers.length;
       )}
       <h3><a class="open" href={localizedHref(offer.path, locale)}>{offer.title[locale]}</a></h3>
       <p>{offer.line[locale]}</p>
-      {(details || (all && offer.id === 'cloud-mac')) && <ul>{offer.includes[locale].map(item => <li>{item}</li>)}</ul>}
+      {(details || (all && offer.id === 'cloud-mac')) && <ul>{offer.includes[locale].map(item => <li><Prices text={item} /></li>)}</ul>}
       {details && offer.id === 'dedicated-vpn' && <a class="places" href={`${localizedHref(offer.path, locale)}#regions`}>{vpnCountries[locale]} →</a>}
       <p class="price"><strong><Prices text={offer.price[locale]} /></strong><span><Prices text={offer.per[locale]} /></span></p>
       <span class="more" aria-hidden="true">{locale === 'zh' ? '看详情' : 'See details'} →</span>

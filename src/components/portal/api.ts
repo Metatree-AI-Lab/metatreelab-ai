@@ -1,5 +1,5 @@
-/** basic-vpn is for a personal account: one seat, taken by the owner. */
-export type PlanId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn';
+/** basic-vpn and light-vpn are for a personal account: one seat, taken by the owner. Light has one country. */
+export type PlanId = 'basic-vpn' | 'light-vpn' | 'team-vpn' | 'dedicated-vpn';
 
 export type Seat = { id: string; email?: string; name?: string; status: 'assigned' | 'invited' | 'inactive' };
 export type AdminPlan = {
@@ -13,6 +13,10 @@ export type AdminPlan = {
   /** Where it can be opened now. Empty while it cannot be bought here. */
   regions?: string[];
   region?: string | null;
+  /** Light plan: the country from the next renewal on, when that is another one. */
+  nextRegion?: string;
+  /** On basic-vpn while the light plan runs: the price now, and what the unused days of light took off. */
+  upgrade?: { cents: number; creditCents: number };
   suspended: boolean;
   active: boolean;
   validUntil?: string;

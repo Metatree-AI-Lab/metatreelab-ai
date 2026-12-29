@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sharedVpnRegions } from '../../data/enterprise';
 import type { PlanId } from './api';
-import Countries from './Countries';
+import Countries, { Flag } from './Countries';
 import { countryOf } from './speed';
 import { vpnRegion } from './text';
 import type { Tools } from './types';
@@ -45,7 +45,8 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
     if (config && !await tools.act(async () => setConfig(await tools.request<Issued>(path, 'POST', { region: next })))) setRegion(before);
   }
   return <>
-    {regions.length > 0 && <>
+    {regions.length === 1 && <p className="mp-fixed"><Flag country={countryOf(region)} /><span><b>{vpnRegion(countryOf(region), lang)}</b> {t('下次续费时可以换国家。', 'You can change the country at the next renewal.')}</span></p>}
+    {regions.length > 1 && <>
       <p>{t('选一个国家，随时可以换。', 'Choose a country. You can switch at any time.')}</p>
       <Countries tools={tools} regions={regions} value={region} change={next => void change(next)} disabled={tools.busy} />
     </>}
@@ -53,7 +54,7 @@ export default function Access({ plan, tools }: { plan: PlanId; tools: Tools }) 
     {config && <>
       <p>{t('这份配置只给你自己用，不要转发给别人。', 'This is for you only. Do not pass it on.')}</p>
       {config.subscription ? <>
-        <p>{regions.length > 0
+        <p>{regions.length > 1
           ? t('用这个链接导入一次就行。所有国家都在里面，在 VPN 应用里直接选。以后换服务器，点更新就能拿到新地址。', 'Import this link once. It has every country, and you choose one in your VPN app. When a server changes, update it there to get the new address.')
           : t('用这个链接导入一次就行。以后换服务器，在 VPN 应用里点更新就能拿到新地址。', 'Import this link once. When a server changes, update it in your VPN app to get the new address.')}</p>
         <Import link={config.subscription} open={'hiddify://import/' + config.subscription} openLabel={t('在 Hiddify 里打开', 'Open in Hiddify')} />

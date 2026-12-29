@@ -8,7 +8,7 @@ export const selfService = SELF_SERVICE_PATH !== '';
 export const whenOpen = <T>(open: T, apply: T): T => (selfService ? open : apply);
 
 /** Customers open these in the portal themselves, whatever SELF_SERVICE_PATH says. */
-export const sharedVpn = (offering?: string) => offering === 'team-vpn' || offering === 'basic-vpn';
+export const sharedVpn = (offering?: string) => offering === 'team-vpn' || offering === 'basic-vpn' || offering === 'light-vpn';
 
 export const sharedNote = { zh: '注册、充值，点“开通”马上就能用，不用等人处理。', en: 'Sign up, top up and open it yourself. It works right away.' };
 

@@ -2,7 +2,7 @@ import type { AiPlanId, AiTerm } from './ai';
 import type { PlanId } from './api';
 
 /** A plan someone was opening when the balance ran short. Kept for this tab, because paying leads away from the portal. */
-export type Purchase = ({ plan: PlanId; ai?: undefined } | { plan?: undefined; ai: { plan: AiPlanId; name: string; term: AiTerm } }) & { seats?: number; missingCents?: number; /** The money for it has arrived, so it opens by itself. */ paid?: boolean };
+export type Purchase = ({ plan: PlanId; ai?: undefined } | { plan?: undefined; ai: { plan: AiPlanId; name: string; term: AiTerm } }) & { seats?: number; /** Light plan: the chosen country. */ region?: string; missingCents?: number; /** The money for it has arrived, so it opens by itself. */ paid?: boolean };
 const KEY = 'metatree-vpn-purchase';
 /** Where it goes on. */
 export const placeOf = ({ plan, ai }: Purchase): Record<string, string> => (ai ? { view: 'ai-seats' } : { view: 'vpn', plan: plan! });

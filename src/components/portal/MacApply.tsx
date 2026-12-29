@@ -6,7 +6,7 @@ import { macModels } from '../../data/mac-models';
 import MacShop, { macTitle, wholeHours, type Choice } from '../mac/MacShop';
 import { client, type Macs, type Me } from './api';
 import { hoursCents } from './hours';
-import { money } from './text';
+import { listPrice, money } from './text';
 import type { MacActions, Tools } from './types';
 import { Card, useLang } from './ui';
 
@@ -107,7 +107,7 @@ export default function MacApply({ macs, balance, company, query, choice, choose
         ))}
       </div>
       {kind === 'hourly' && forSale ? (
-        <MacShop lang={lang} models={macs.models} choice={choice} choose={choose} minHours={minHours} price={(model, count, unit) => <>{money(hoursCents(model, count))}{unit && <small>{unit}</small>}</>} hourly={(model, count) => money(hoursCents(model, count) / count)}>
+        <MacShop lang={lang} models={macs.models} choice={choice} choose={choose} minHours={minHours} price={(model, count, unit) => <>{listPrice(hoursCents(model, count))}{unit && <small>{unit}</small>}</>} hourly={(model, count) => money(hoursCents(model, count) / count)}>
           <button type="button" className="mp-button mp-main ms-go" disabled={tools.busy || !hours} onClick={buy}>{hours && balance < cost ? t(`还差 ${money(cost - balance)}，去付款`, `Pay the missing ${money(cost - balance)}`) : t('买小时数', 'Buy hours')}</button>
         </MacShop>
       ) : kind === 'hourly' ? (

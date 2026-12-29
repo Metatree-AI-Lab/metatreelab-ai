@@ -1,5 +1,5 @@
 import { sharedNote, whenOpen } from './apply';
-import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, macPlaces, prepayment, priceFrom, sharedPrice, sharedVpnCountries } from './enterprise';
+import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, macPlaces, prepayment, priceFrom, lightPrice, sharedPrice, sharedVpnCountries } from './enterprise';
 import { offerById } from './offers';
 import type { PageCopy } from './enterprise-pages';
 // Prices and rules come from enterprise.ts. No numbers are written out here.
@@ -18,7 +18,7 @@ export const vpnPage: Pages = {
     audience: {
       title: '你是哪一种情况',
       items: [
-        { title: '就我一个人用', text: '选单独 VPN（个人）。买一个账号，不用填公司名。', href: link.personal, more: '看单独 VPN（个人）' },
+        { title: '就我一个人用', text: '选个人 VPN。买一个账号，不用填公司名；只用一个国家，选轻量版更省。', href: link.personal, more: '看个人 VPN' },
         { title: '团队里每人都要用', text: '选基础 VPN（团队）。几个人用就买几个席位，每人一个账号。', href: link.team, more: '看基础 VPN（团队）' },
         { title: '客户要我们报固定 IP', text: '选企业专属 VPN。服务器和固定出口 IP 只给你们公司用。', href: link.dedicated, more: '看企业专属 VPN' },
       ],
@@ -26,15 +26,15 @@ export const vpnPage: Pages = {
     compare: {
       title: '三种 VPN 放在一起看',
       intro: '差别主要在两件事上：服务器是不是只给你们用，以及有没有固定出口 IP。可以理解成合租和整租的区别。',
-      columns: ['单独 VPN（个人）', '基础 VPN（团队）', '企业专属 VPN'],
+      columns: ['个人 VPN', '基础 VPN（团队）', '企业专属 VPN'],
       rows: [
         { name: '适合谁', cells: ['个人', '按人数开账号的团队', '需要固定 IP 或独用服务器的公司'] },
         { name: '账号', cells: ['一个人一个账号', '每个员工一个账号', `每个员工一个账号，最多 ${dedicated.seats} 个`] },
         { name: '服务器', cells: ['和其他客户共用', '和其他客户共用', '只给一家公司用'] },
-        { name: '服务器在哪里', cells: [`${sharedVpnCountries.zh}，随时换`, `${sharedVpnCountries.zh}，每人自己选`, '开通前和你们一起定一个地点'] },
+        { name: '服务器在哪里', cells: [`轻量版选 1 个，个人版 4 个随时换：${sharedVpnCountries.zh}`, `${sharedVpnCountries.zh}，每人自己选`, '开通前和你们一起定一个地点'] },
         { name: '固定出口 IP', cells: ['没有', '没有', '有'] },
         { name: '按什么收费', cells: ['每人每月', '每个员工每月', '每台独享服务器每月'] },
-        { name: '价格', cells: [`${sharedPrice} 起`, `${sharedPrice} 起`, dedicatedPrice] },
+        { name: '价格', cells: [`轻量版 ${lightPrice}，个人版 ${sharedPrice}`, `${sharedPrice} 起`, dedicatedPrice] },
         { name: '要填公司名吗', cells: ['不用', '要', '要'] },
       ],
     },
@@ -64,7 +64,7 @@ export const vpnPage: Pages = {
     audience: {
       title: 'Which one sounds like you?',
       items: [
-        { title: 'It is just for me', text: 'Take the standalone VPN. One account, no company name needed.', href: link.personal, more: 'See the standalone VPN' },
+        { title: 'It is just for me', text: 'Take the personal VPN. One account, no company name needed. If you only use one country, Light costs less.', href: link.personal, more: 'See the personal VPN' },
         { title: 'Everyone on my team needs it', text: 'Take the basic team VPN. Buy a seat for each person, and each gets their own account.', href: link.team, more: 'See the team VPN' },
         { title: 'A client wants our fixed IP', text: 'Take the dedicated VPN. The server and fixed outbound IP serve your company only.', href: link.dedicated, more: 'See the dedicated VPN' },
       ],
@@ -72,15 +72,15 @@ export const vpnPage: Pages = {
     compare: {
       title: 'The three VPNs side by side',
       intro: 'It mostly comes down to whether the server is yours alone and whether you get a fixed outbound IP. Think share house versus your own place.',
-      columns: ['Standalone (individual)', 'Basic (team)', 'Dedicated'],
+      columns: ['Personal', 'Basic (team)', 'Dedicated'],
       rows: [
         { name: 'Who it suits', cells: ['One person', 'Teams buying accounts by headcount', 'Companies needing a fixed IP or their own server'] },
         { name: 'Accounts', cells: ['One personal account', 'One per employee', `One per employee, up to ${dedicated.seats}`] },
         { name: 'Server', cells: ['Shared with other customers', 'Shared with other customers', 'Your company only'] },
-        { name: 'Server locations', cells: [`${sharedVpnCountries.en}. Switch any time`, `${sharedVpnCountries.en}. Each person chooses`, 'One location, agreed with you before setup'] },
+        { name: 'Server locations', cells: [`${sharedVpnCountries.en}. Light has 1 of them, Personal all 4`, `${sharedVpnCountries.en}. Each person chooses`, 'One location, agreed with you before setup'] },
         { name: 'Fixed outbound IP', cells: ['No', 'No', 'Yes'] },
         { name: 'Charged', cells: ['Per person per month', 'Per employee per month', 'Per private server per month'] },
-        { name: 'Price', cells: [`From ${sharedPrice}`, `From ${sharedPrice}`, dedicatedPrice] },
+        { name: 'Price', cells: [`Light ${lightPrice}, Personal ${sharedPrice}`, `From ${sharedPrice}`, dedicatedPrice] },
         { name: 'Company name needed', cells: ['No', 'Yes', 'Yes'] },
       ],
     },
@@ -107,9 +107,9 @@ export const vpnPage: Pages = {
 
 export const personalVpnPage: Pages = {
   zh: {
-    title: '单独 VPN（个人）：一个人，一个账号',
-    description: '自己一个人用的 VPN：买一个账号，不用填公司名，按月收费。注册、充值，点“开通”马上能用。',
-    lead: '就你一个人用，不想填公司资料，也用不着管什么席位？那买一个账号就够了。',
+    title: '个人 VPN：一个人，一个账号',
+    description: '自己一个人用的 VPN，不用填公司名，按月收费。轻量版选一个国家，个人版四个国家随时换。注册、充值，点“开通”马上能用。',
+    lead: '就你一个人用，不想填公司资料？买一个账号就够了。平时只连一个国家选轻量版，要在几个国家之间换就选个人版。',
     audience: {
       title: '适合你吗',
       items: [
@@ -118,21 +118,21 @@ export const personalVpnPage: Pages = {
         { title: '同事也要用？', text: '那按人数买更合适，每人一个账号，有人离职还能收回来。', href: link.team, more: '看基础 VPN（团队）' },
       ],
     },
-    includes: { title: '买到的是什么', items: ['1 个账号，只给你一个人用', `你自己的一份配置，导入 VPN 应用就能连，支持 ${devices.zh}`, `4 个国家的服务器都能连，随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用', '不含固定出口 IP。对方要你报固定 IP 的话，要选企业专属 VPN'] },
+    includes: { title: '买到的是什么', items: ['1 个账号，只给你一个人用', `你自己的一份配置，导入 VPN 应用就能连，支持 ${devices.zh}`, `轻量版连 1 个国家，个人版 4 个国家随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用', '不含固定出口 IP。对方要你报固定 IP 的话，要选企业专属 VPN'] },
     steps: {
       title: '怎么开通',
       intro: sharedNote.zh,
       items: [
         { title: '注册账号', text: '选“我自己”，填名字、邮箱和密码。' },
         { title: '充值', text: '充够要用的月份，费用按月从余额里扣。' },
-        { title: '点“开通”', text: '扣一个月费用，马上生效。' },
-        { title: '选国家，连上', text: '扫码把配置导入 VPN 应用，打开开关就好。' },
+        { title: '选套餐，点“开通”', text: '轻量版顺手选好国家。扣一个月费用，马上生效。' },
+        { title: '连上', text: '扫码把配置导入 VPN 应用，打开开关就好。' },
       ],
     },
-    pricing: { title: '价格', intro: `每人每月 ${sharedPrice} 起。${prepayment.zh}` },
     faq: {
       title: '常见问题',
       items: [
+        { q: '轻量版选错国家了，能换吗？', a: '每次续费时可以换一次，月中不能换。急着要用别的国家，可以升级到个人版，这个月没用完的天数会折成钱抵掉。' },
         { q: '能和朋友、同事合用一个账号吗？', a: '一个账号只给一个人用。两个人以上，请选基础 VPN（团队），按人数买。' },
         { q: '有固定 IP 吗？', a: '没有，出口是和其他客户共用的。' },
         { q: '我在中国大陆，能用吗？', a: '中国大陆跨境连接我们不承诺。要在那边用的话，别默认能连上。' },
@@ -142,9 +142,9 @@ export const personalVpnPage: Pages = {
     cta: { title: '给自己开一个', text: '一个名字、一个邮箱，几分钟就能连上。' },
   },
   en: {
-    title: 'Standalone VPN: One Person, One Account',
-    description: 'A VPN account just for you. No company name needed, charged by the month. Sign up, top up and open it yourself.',
-    lead: 'It is only you, there is no company to register, and you have no wish to manage seats. Then one account is all you need.',
+    title: 'Personal VPN: One Person, One Account',
+    description: 'A VPN account just for you, charged by the month, with no company name needed. Light gives you one country, Personal lets you switch between four.',
+    lead: 'It is only you, and there is no company to register. One account is all you need: Light if you always use the same country, Personal if you switch between several.',
     audience: {
       title: 'Is this the right one?',
       items: [
@@ -153,21 +153,21 @@ export const personalVpnPage: Pages = {
         { title: 'Colleagues need it too?', text: 'Buying by headcount fits better: one account each, and you can take one back when someone leaves.', href: link.team, more: 'See the team VPN' },
       ],
     },
-    includes: { title: 'What you get', items: ['1 account, for you alone', `Your own configuration to load into the VPN app on ${devices.en}`, `Servers in 4 countries, and you can switch any time: ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP. If someone needs one from you, choose the dedicated VPN'] },
+    includes: { title: 'What you get', items: ['1 account, for you alone', `Your own configuration to load into the VPN app on ${devices.en}`, `1 country with Light, or all 4 with Personal: ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP. If someone needs one from you, choose the dedicated VPN'] },
     steps: {
       title: 'Getting set up',
       intro: sharedNote.en,
       items: [
         { title: 'Sign up', text: 'Choose “Just me”, then enter your name, email and a password.' },
         { title: 'Top up', text: 'Add enough for the months you want. The fee comes out of your balance each month.' },
-        { title: 'Choose Open', text: 'One month is taken from your balance and it works right away.' },
-        { title: 'Choose a country and connect', text: 'Scan the code to load your configuration into the VPN app, and switch it on.' },
+        { title: 'Choose a plan and open it', text: 'With Light you also choose your country. One month is taken from your balance and it works right away.' },
+        { title: 'Connect', text: 'Scan the code to load your configuration into the VPN app, and switch it on.' },
       ],
     },
-    pricing: { title: 'Pricing', intro: `From ${sharedPrice} per person per month. ${prepayment.en}` },
     faq: {
       title: 'Common questions',
       items: [
+        { q: 'Can I change the country on Light?', a: 'Yes, at each renewal, but not in the middle of a month. If you need another country right away, upgrade to Personal: the unused days of the month come off the price.' },
         { q: 'Can I share the account with a friend or colleague?', a: 'One account is for one person. For two people or more, choose the basic team VPN and buy by headcount.' },
         { q: 'Does it come with a fixed IP?', a: 'No. The exit is shared with other customers.' },
         { q: 'I am in mainland China. Will it work?', a: 'We do not promise cross-border connections from mainland China. If that is where you will use it, do not assume it will connect.' },

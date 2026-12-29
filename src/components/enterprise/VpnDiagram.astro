@@ -20,7 +20,7 @@ const flows = {
   'basic-vpn': {
     inputs: zh ? ['个人申请'] : ['Individual application'],
     access: zh ? '1 个个人账号' : '1 personal account',
-    result: zh ? '4 国服务器随时换' : 'Servers in 4 countries',
+    result: zh ? '1 个国家，或 4 国随时换' : '1 country, or all 4',
     items: zh ? ['共享服务器'] : ['Shared server'],
   },
   'dedicated-vpn': {
@@ -36,7 +36,7 @@ const flows = {
     items: zh ? ['Xcode', 'iOS 构建', '自动化'] : ['Xcode', 'iOS builds', 'Automation'],
   },
 };
-const flow = flows[service];
+const flow = flows[service === 'light-vpn' ? 'basic-vpn' : service];
 ---
 
 <figure class="diagram" aria-label={flow.access}>
