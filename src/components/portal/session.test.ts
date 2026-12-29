@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { accountOf, changedAccount, clearSession, readSession, saveSession } from './session.ts';
+import { accountOf, changedAccount, clearSession, readSession, saveSession, signOut } from './session.ts';
 
 const KEY = 'metatree-portal';
 class Store {
@@ -21,6 +21,22 @@ test('a new tab finds the session, with the same end', () => {
   const session = saveSession(good());
   newTab();
   assert.deepEqual(readSession(), session);
+});
+test('signing out ends the token on the server, and the browser forgets it even without a connection', async () => {
+  const calls: [string, RequestInit][] = [];
+  for (const online of [true, false]) {
+    use('fetch', (url: string, init: RequestInit) => { calls.push([url, init]); return online ? Promise.resolve({}) : Promise.reject(new TypeError('offline')); });
+    const done = signOut('https://api.example', saveSession(good('t')));
+    assert.equal(readSession(), null);
+    await done;
+  }
+  assert.equal(calls.length, 2);
+  for (const [url, init] of calls) {
+    assert.equal(url, 'https://api.example/business/auth/logout');
+    assert.equal(init.method, 'POST');
+    assert.equal(init.keepalive, true);
+    assert.deepEqual(init.headers, { Authorization: 'Bearer t' });
+  }
 });
 test('signing out leaves nothing behind', () => {
   saveSession(good());

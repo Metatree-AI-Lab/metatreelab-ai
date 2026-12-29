@@ -37,6 +37,15 @@ export function clearSession() {
   drop(tab);
 }
 
+/** Signs out in this browser at once, then tells the server that the token must stop working, even if the page is closed.
+ * Without a connection the browser is signed out all the same. */
+export function signOut(base: string, { token }: Session) {
+  clearSession();
+  return fetch(base + '/business/auth/logout', {
+    method: 'POST', keepalive: true, cache: 'no-store', credentials: 'omit', headers: { Authorization: 'Bearer ' + token },
+  }).then(() => {}, () => {});
+}
+
 /** Calls back when another tab may have signed in or out. A page brought back by the Back button missed what happened meanwhile. */
 export function watchSession(changed: () => void) {
   const written = (event: StorageEvent) => { if (event.key === KEY || event.key === null) changed(); };

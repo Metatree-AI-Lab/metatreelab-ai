@@ -8,7 +8,7 @@ import { emailProblem, endedBy, endedText, origin, refusedText, type Ended } fro
 import { Ledger } from './ledger';
 import { clearOrder } from './payment';
 import { forgetPurchase } from './purchase';
-import { changedAccount, clearSession, readSession, saveSession, watchSession, type Session } from './session';
+import { changedAccount, clearSession, readSession, saveSession, signOut as leave, watchSession, type Session } from './session';
 import { errorText } from './errors';
 import { allPlans, isPersonal, money, personalIds, planIds } from './text';
 import { Lang, useConfirm, useLang } from './ui';
@@ -189,7 +189,7 @@ function Portal({ api }: { api: string }) {
         : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
     </Shell>
   );
-  const signOut = () => { end(null); go({}, true); };
+  const signOut = () => { void leave(api, session); end(null); go({}, true); };
   if (page === 'password') return (
     <Shell query={query} action={<button type="button" className="mp-link" onClick={signOut}>{t('退出登录', 'Sign out')}</button>}>
       <ChangeView api={api} token={session.token} expired={() => end('expired', session.token)} cancel={() => go({ view: 'settings' })} done={() => { go({}, true); end('changed'); }} />
