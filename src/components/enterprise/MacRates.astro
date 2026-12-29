@@ -52,7 +52,7 @@ const rules = [
     </div>
   ))}
   <MacCalculator locale={locale} />
-  <article class="model">
+  <article class="model" id={australianMac.id}>
     <h3>{australianMac[locale]}</h3>
     <p>{t('放在澳洲的实体 Mac，由一位客户独用。按月固定收费，不用算小时数。','A physical Mac in Australia for one customer only. The rate is fixed per month, with no hours to count.')}</p>
     <strong>{australianMac.monthly} {t(' / 月','per month')}</strong>
@@ -62,6 +62,7 @@ const rules = [
 </section>
 <style>
   .mac-rates, .model { display: grid; gap: var(--space-3); min-width: 0; }
+  .model { scroll-margin-top: 11rem; }
   .models { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,29rem),1fr)); gap: var(--space-3); }
   .model { padding: var(--space-3); background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-md); gap: var(--space-2); align-content: start; }
   .model strong { font-size: clamp(var(--fs-body),1.45vw,var(--fs-h4)); font-variant-numeric: tabular-nums; }

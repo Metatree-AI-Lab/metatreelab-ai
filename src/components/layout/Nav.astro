@@ -1,59 +1,107 @@
 ---
-import { siteConfig, localizedHref, type Locale } from '../../config/site';
+import { localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
+import { cloudMacLink, serviceMenu, vpnLink } from '../../data/menu';
 import Logo from '../ui/Logo.astro';
 
 interface Props {
   locale: Locale;
+  /** The page has no version in the other language. */
+  enOnly?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, enOnly = false } = Astro.props;
 const t = useTranslations(locale);
+const to = (path: string) => localizedHref(path, locale);
 
-const links = [
-  { href: localizedHref('/services/', locale), label: t.nav.services },
-  { href: localizedHref('/demo/', locale), label: t.nav.demo },
-  { href: localizedHref('/work/', locale), label: t.nav.work },
-  { href: localizedHref('/consultants/', locale), label: t.nav.consultants },
+const [featured, ...groups] = serviceMenu;
+const main = [
+  { href: to(vpnLink.path), label: vpnLink.title[locale] },
+  { href: to(cloudMacLink.path), label: cloudMacLink.title[locale] },
+  { href: to('/work/'), label: t.nav.work },
+  { href: to('/quote/'), label: t.nav.quote },
+];
+const more = [
+  { href: to('/demo/'), label: t.nav.demo },
+  { href: to('/consultants/'), label: t.nav.consultants },
   // Insights is English-only — always link to the unprefixed route.
   { href: '/insights/', label: t.nav.insights },
-  { href: localizedHref('/quote/', locale), label: t.nav.quote },
-  { href: localizedHref('/about/', locale), label: t.nav.about },
-  { href: localizedHref('/contact/', locale), label: t.nav.contact },
+  { href: to('/about/'), label: t.nav.about },
+  { href: to('/contact/'), label: t.nav.contact },
 ];
 
 const currentPath = Astro.url.pathname;
-const switchHref =
-  locale === 'en'
-    ? `/zh${currentPath === '/' ? '/' : currentPath}`
+const current = (href: string) => (href === currentPath ? 'page' : undefined);
+const otherLang = locale === 'en' ? 'zh' : 'en';
+const switchHref = enOnly
+  ? '/zh/'
+  : locale === 'en'
+    ? `/zh${currentPath}`
     : currentPath.replace(/^\/zh/, '') || '/';
 ---
 
-<nav class="nav">
+<nav class="nav" aria-label={t.nav.label}>
   <div class="nav__inner">
-    <a href={localizedHref('/', locale)} class="nav__logo-link">
+    <a href={to('/')} class="nav__logo-link">
       <Logo />
     </a>
 
     <!-- Desktop links -->
-    <div class="nav__links">
-      {links.map((link) => <a href={link.href} class="nav__link">{link.label}</a>)}
-    </div>
+    <ul class="nav__links">
+      <li data-menu>
+        <button type="button" class="nav__link nav__trigger" aria-expanded="false" aria-controls="menu-services">{t.nav.services}</button>
+        <div class="nav__panel" id="menu-services">
+          <div class="mega">
+            <section class="mega__featured">
+              <a class="mega__heading" href={to(featured.path)}>{featured.title[locale]}</a>
+              {featured.items.map((item) => (
+                <a class="mega__card" href={to(item.path)}>
+                  <strong>{item.title[locale]}</strong>
+                  <span>{item.text?.[locale]}</span>
+                  <span class="mega__price">{item.price?.[locale]}</span>
+                </a>
+              ))}
+            </section>
+            <div class="mega__groups">
+              {groups.map((group) => (
+                <section>
+                  <a class="mega__heading" href={to(group.path)}>{group.title[locale]} →</a>
+                  {group.items.map((item) => <a class="mega__link" href={to(item.path)}>{item.title[locale]}</a>)}
+                </section>
+              ))}
+              <a class="mega__all" href={to('/services/')}>{t.nav.allServices} →</a>
+            </div>
+          </div>
+        </div>
+      </li>
+      {main.map((link) => <li><a href={link.href} class="nav__link" aria-current={current(link.href)}>{link.label}</a></li>)}
+      <li class="nav__more" data-menu>
+        <button type="button" class="nav__link nav__trigger" aria-expanded="false" aria-controls="menu-more">{t.nav.more}</button>
+        <div class="nav__panel" id="menu-more">
+          <div class="mega mega--list">
+            {more.map((link) => <a class="mega__link" href={link.href} aria-current={current(link.href)}>{link.label}</a>)}
+          </div>
+        </div>
+      </li>
+    </ul>
 
     <div class="nav__right">
-      <a href={switchHref} class="nav__locale" aria-label="Switch language">
+      <a href={switchHref} class="nav__locale" hreflang={otherLang} lang={otherLang} aria-label={t.locale.switchLabel} data-switch={enOnly ? undefined : ''}>
         {t.locale.switchTo}
       </a>
-      <a href={localizedHref('/contact/', locale)} class="btn-primary nav__book">
+      <a href={to('/contact/')} class="btn-primary nav__book">
         ↓ {t.nav.bookCall}
       </a>
 
       <!-- Menu button on narrow screens -->
       <button
+        type="button"
         class="nav__burger"
         id="nav-burger"
-        aria-label="Open menu"
+        aria-label={t.nav.openMenu}
+        data-close-label={t.nav.closeMenu}
         aria-expanded="false"
+        aria-controls="nav-drawer"
       >
         <span></span>
         <span></span>
@@ -62,17 +110,34 @@ const switchHref =
     </div>
   </div>
 
-  <!-- Mobile drawer -->
-  <div class="nav__drawer" id="nav-drawer" aria-hidden="true">
+  <!-- Mobile drawer: the same menu as folding groups -->
+  <div class="nav__drawer" id="nav-drawer">
     <div class="nav__drawer-inner">
-      {links.map((link) => <a href={link.href} class="nav__drawer-link">{link.label}</a>)}
-      <a href={localizedHref('/services/enterprise/vpn/', locale)} class="nav__drawer-link">{t.breadcrumbs.services_vpn}</a>
-      <a href={localizedHref('/services/enterprise/cloud-mac/', locale)} class="nav__drawer-link">{t.breadcrumbs.services_cloud_mac}</a>
-      <div class="nav__drawer-divider"></div>
-      <a href={switchHref} class="nav__drawer-link nav__drawer-link--muted">
-        {t.locale.switchTo === '中' ? 'Switch to 中文' : 'Switch to English'}
+      {serviceMenu.map((group) => (
+        <details class="fold" open={group === featured}>
+          <summary>{group.title[locale]}</summary>
+          <div class="fold__items">
+            {group.items.map((item) => (
+              <a class={item.price ? 'mega__card' : 'mega__link'} href={to(item.path)}>
+                {item.price ? (
+                  <>
+                    <strong>{item.title[locale]}</strong>
+                    <span>{item.text?.[locale]}</span>
+                    <span class="mega__price">{item.price[locale]}</span>
+                  </>
+                ) : item.title[locale]}
+              </a>
+            ))}
+            {group !== featured && <a class="mega__link mega__link--all" href={to(group.path)}>{group.title[locale]} →</a>}
+          </div>
+        </details>
+      ))}
+      <a href={to('/services/')} class="nav__drawer-link">{t.nav.allServices}</a>
+      {[...main.slice(2), ...more].map((link) => <a href={link.href} class="nav__drawer-link" aria-current={current(link.href)}>{link.label}</a>)}
+      <a href={switchHref} class="nav__drawer-link nav__drawer-link--muted" hreflang={otherLang} lang={otherLang} data-switch={enOnly ? undefined : ''}>
+        {t.locale.switchLabel}
       </a>
-      <a href={localizedHref('/contact/', locale)} class="btn-primary nav__drawer-cta">
+      <a href={to('/contact/')} class="btn-primary nav__drawer-cta">
         ↓ {t.nav.bookCall}
       </a>
     </div>
@@ -80,33 +145,93 @@ const switchHref =
 </nav>
 
 <script>
-  function initMobileNav() {
-    const burger = document.getElementById('nav-burger');
-    const drawer = document.getElementById('nav-drawer');
-    if (!burger || !drawer) return;
+  const nav = document.querySelector<HTMLElement>('.nav')!;
 
-    burger.addEventListener('click', () => {
-      const open = drawer.classList.toggle('is-open');
-      burger.classList.toggle('is-open', open);
-      burger.setAttribute('aria-expanded', String(open));
-      drawer.setAttribute('aria-hidden', String(!open));
-      document.body.style.overflow = open ? 'hidden' : '';
+  // Panels open on hover, click or arrow down.
+  const menus = [...nav.querySelectorAll<HTMLElement>('[data-menu]')].map((root) => {
+    const trigger = root.querySelector('button')!;
+    let timer = 0;
+    let hovered = false;
+    const set = (open: boolean) => {
+      clearTimeout(timer);
+      if (open) menus.forEach((menu) => menu.root !== root && menu.set(false));
+      else hovered = false;
+      root.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    };
+    const isOpen = () => root.classList.contains('is-open');
+
+    root.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      if (isOpen()) return;
+      timer = window.setTimeout(() => {
+        set(true);
+        hovered = true;
+      }, 80);
     });
-
-    // Close on link click
-    drawer.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => {
-        drawer.classList.remove('is-open');
-        burger.classList.remove('is-open');
-        burger.setAttribute('aria-expanded', 'false');
-        drawer.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-      });
+    // The delay lets the pointer cross the gap or cut a corner.
+    root.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      if (hovered) timer = window.setTimeout(() => set(false), 300);
     });
-  }
+    trigger.addEventListener('click', () => {
+      // A click right after hovering keeps the panel open instead of closing it.
+      if (hovered) hovered = false;
+      else set(!isOpen());
+    });
+    root.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' || event.target !== trigger) return;
+      event.preventDefault();
+      set(true);
+      root.querySelector<HTMLElement>('.nav__panel a')?.focus();
+    });
+    root.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !root.contains(event.relatedTarget)) set(false);
+    });
+    root.querySelectorAll('.nav__panel a').forEach((link) => link.addEventListener('click', () => set(false)));
+    return { root, trigger, set, isOpen };
+  });
 
-  initMobileNav();
-  document.addEventListener('astro:after-swap', initMobileNav);
+  document.addEventListener('pointerdown', (event) => {
+    menus.forEach((menu) => event.target instanceof Node && !menu.root.contains(event.target) && menu.set(false));
+  });
+
+  const burger = nav.querySelector<HTMLButtonElement>('#nav-burger')!;
+  const drawer = nav.querySelector<HTMLElement>('#nav-drawer')!;
+  const labels = [burger.getAttribute('aria-label')!, burger.dataset.closeLabel!];
+  const setDrawer = (open: boolean) => {
+    drawer.classList.toggle('is-open', open);
+    burger.classList.toggle('is-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', labels[Number(open)]);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger.addEventListener('click', () => setDrawer(!drawer.classList.contains('is-open')));
+  drawer.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setDrawer(false)));
+  // The drawer has no place on a wide screen.
+  matchMedia('(min-width: 1024px)').addEventListener('change', () => setDrawer(false));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    menus.filter((menu) => menu.isOpen()).forEach((menu) => {
+      if (menu.root.contains(document.activeElement)) menu.trigger.focus();
+      menu.set(false);
+    });
+    if (drawer.classList.contains('is-open')) {
+      setDrawer(false);
+      burger.focus();
+    }
+  });
+
+  // Switching language keeps the same section and the same form choices.
+  nav.querySelectorAll<HTMLAnchorElement>('[data-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      link.search = location.search;
+      link.hash = location.hash;
+    });
+  });
 </script>
 
 <style>
@@ -120,13 +245,15 @@ const switchHref =
 
   .nav__inner {
     pointer-events: auto;
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-3);
     max-width: var(--container-max);
     margin-inline: auto;
-    padding: var(--space-2) var(--space-4);
+    padding: 0 var(--space-4);
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(16px) saturate(120%);
     -webkit-backdrop-filter: blur(16px) saturate(120%);
@@ -136,6 +263,7 @@ const switchHref =
   }
 
   .nav__logo-link {
+    flex: none;
     text-decoration: none;
     transition: transform var(--dur-normal) var(--ease-out);
   }
@@ -146,33 +274,195 @@ const switchHref =
 
   .nav__links {
     display: flex;
-    gap: var(--space-5);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 5.6rem;
+    padding: 0;
+    background: none;
+    border: 0;
     font-family: var(--font-mono);
     font-size: var(--fs-body-sm);
     color: var(--text-secondary);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     font-weight: var(--fw-medium);
+    white-space: nowrap;
   }
 
-  .nav__link:hover {
+  :global(html[lang='zh']) .nav__link {
+    font-family: var(--font-sans-zh);
+    font-size: var(--fs-body-sm);
+    text-transform: none;
+  }
+
+  .nav__link:hover,
+  .nav__link[aria-expanded='true'] {
     color: var(--text-primary);
+  }
+
+  .nav__link[aria-current],
+  .mega__link[aria-current] {
+    color: var(--brand-primary);
+  }
+
+  .nav__trigger::after,
+  .fold summary::after {
+    content: '';
+    width: 0.6em;
+    height: 0.6em;
+    margin: -0.3em 0 0 0.6em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .nav__trigger[aria-expanded='true']::after,
+  .fold[open] summary::after {
+    margin-top: 0.3em;
+    transform: rotate(225deg);
+  }
+
+  .nav :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* The padding joins the bar and the panel, so the pointer never leaves the menu. */
+  .nav__panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding-top: var(--space-2);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out), visibility var(--dur-fast);
+  }
+
+  .is-open > .nav__panel {
+    visibility: visible;
+    opacity: 1;
+    /* Visible at once, so the arrow key can move focus in. */
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .mega {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+    gap: var(--space-5);
+    max-height: calc(100vh - 9rem);
+    overflow-y: auto;
+    padding: var(--space-4);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .nav__more {
+    position: relative;
+  }
+
+  .nav__more .nav__panel {
+    inset: 100% auto auto 50%;
+    transform: translateX(-50%);
+  }
+
+  .mega--list {
+    grid-template-columns: max-content;
+    gap: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .mega__featured {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .mega__groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: var(--space-4) var(--space-5);
+  }
+
+  .mega__heading {
+    display: block;
+    padding-block: var(--space-1) var(--space-2);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-bold);
+    line-height: var(--lh-snug);
+    color: var(--brand-accent);
+  }
+
+  .mega__link {
+    display: block;
+    padding-block: 0.6rem;
+    font-size: var(--fs-body-sm);
+    line-height: var(--lh-normal);
+    color: var(--text-secondary);
+  }
+
+  .mega__link:hover {
+    color: var(--text-primary);
+  }
+
+  .mega__all {
+    grid-column: 1 / -1;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-hairline);
+    font-size: var(--fs-body-sm);
+    font-weight: var(--fw-semibold);
+  }
+
+  .mega__card {
+    display: grid;
+    gap: 0.2rem;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    font-size: var(--fs-body-sm);
+    line-height: var(--lh-normal);
+    color: var(--text-secondary);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .mega__card:hover {
+    border-color: var(--brand-primary);
+    color: var(--text-secondary);
+  }
+
+  .mega__card strong {
+    font-size: var(--fs-body);
+    color: var(--text-primary);
+  }
+
+  .mega__price {
+    color: var(--brand-primary);
+    font-variant-numeric: tabular-nums;
   }
 
   .nav__right {
     display: flex;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-2);
+    flex: none;
   }
 
   .nav__locale {
     font-family: var(--font-mono);
-    font-size: var(--fs-label);
+    font-size: var(--fs-body-sm);
     text-transform: uppercase;
-    color: var(--text-tertiary);
+    color: var(--text-secondary);
     padding: var(--space-2);
     border-radius: var(--radius-sm);
   }
@@ -182,18 +472,20 @@ const switchHref =
   }
 
   .nav__book {
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-3);
     font-size: var(--fs-label);
+    white-space: nowrap;
   }
 
-  /* Hamburger button — hidden on desktop */
   .nav__burger {
     display: none;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
     gap: 5px;
-    width: 3.2rem;
-    height: 3.2rem;
+    width: 4.8rem;
+    height: 4.8rem;
+    margin-right: -0.8rem;
     padding: 0;
     background: none;
     border: none;
@@ -202,12 +494,11 @@ const switchHref =
 
   .nav__burger span {
     display: block;
-    width: 100%;
+    width: 3.2rem;
     height: 2px;
     background: var(--text-primary);
     border-radius: 1px;
     transition: all 300ms var(--ease-out);
-    transform-origin: center;
   }
 
   .nav__burger.is-open span:nth-child(1) {
@@ -222,21 +513,18 @@ const switchHref =
     transform: translateY(-7px) rotate(-45deg);
   }
 
-  /* Drawer — hidden on desktop */
   .nav__drawer {
     display: none;
   }
 
-  @media (max-width: 1365px) {
+  @media (max-width: 1279px) {
     .nav__links { gap: var(--space-3); }
+    .nav__link { font-size: var(--fs-label); letter-spacing: 0.02em; }
+    .mega { gap: var(--space-4); }
   }
 
-  /* ====== Menu button, wherever the English links do not fit on one line ====== */
-  @media (max-width: 1239px) {
-    .nav__links {
-      display: none;
-    }
-
+  @media (max-width: 1023px) {
+    .nav__links,
     .nav__book {
       display: none;
     }
@@ -246,7 +534,8 @@ const switchHref =
     }
 
     .nav__inner {
-      padding: var(--space-2) var(--space-3);
+      min-height: 5.6rem;
+      padding-inline: var(--space-3);
     }
 
     .nav__drawer {
@@ -254,16 +543,13 @@ const switchHref =
       pointer-events: auto;
       position: fixed;
       inset: 0;
+      z-index: 1;
       overflow-y: auto;
-      z-index: 49;
-      background: rgba(0, 0, 0, 0.95);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      overscroll-behavior: contain;
+      background: var(--bg-base);
       opacity: 0;
       visibility: hidden;
-      transition:
-        opacity 400ms var(--ease-out),
-        visibility 400ms;
+      transition: opacity var(--dur-fast) var(--ease-out), visibility var(--dur-fast);
     }
 
     .nav__drawer.is-open {
@@ -274,46 +560,76 @@ const switchHref =
     .nav__drawer-inner {
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
-      padding: 10rem var(--space-5) var(--space-7);
-      max-width: 40rem;
+      padding: 9.6rem var(--space-4) var(--space-7);
+      max-width: 60rem;
       margin-inline: auto;
     }
 
-    .nav__drawer-link {
-      font-family: var(--font-sans);
-      font-size: var(--fs-h3);
-      font-weight: var(--fw-bold);
-      color: var(--text-primary);
-      letter-spacing: -0.02em;
-      padding: var(--space-2) 0;
+    .nav__drawer-link,
+    .fold summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 5.2rem;
       border-bottom: 1px solid var(--border-hairline);
-      transition: color var(--dur-normal) var(--ease-out);
+      font-size: var(--fs-body-lg);
+      font-weight: var(--fw-semibold);
+      color: var(--text-primary);
+      cursor: pointer;
+      list-style: none;
     }
 
-    .nav__drawer-link:hover {
+    .fold summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .fold summary::after {
+      margin-right: var(--space-2);
+    }
+
+    .fold__items {
+      display: grid;
+      gap: var(--space-2);
+      padding-block: var(--space-3);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .fold .mega__link {
+      padding: 1rem var(--space-3);
+      font-size: var(--fs-body);
+    }
+
+    .fold .mega__link--all {
+      color: var(--brand-accent);
+    }
+
+    .fold .mega__card,
+    .fold .mega__card strong {
+      font-size: var(--fs-body);
+    }
+
+    .nav__drawer-link[aria-current] {
       color: var(--brand-primary);
     }
 
     .nav__drawer-link--muted {
+      color: var(--text-secondary);
       font-size: var(--fs-body);
-      font-weight: var(--fw-medium);
-      color: var(--text-tertiary);
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      border-bottom: none;
-    }
-
-    .nav__drawer-divider {
-      height: 1px;
-      background: var(--border-hairline);
-      margin-block: var(--space-2);
     }
 
     .nav__drawer-cta {
       align-self: flex-start;
-      margin-top: var(--space-3);
+      margin-top: var(--space-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__panel,
+    .nav__drawer,
+    .nav__trigger::after,
+    .fold summary::after,
+    .nav__burger span {
+      transition: none;
     }
   }
 </style>

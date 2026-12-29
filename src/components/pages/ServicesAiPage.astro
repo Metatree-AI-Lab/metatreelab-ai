@@ -103,7 +103,7 @@ const proofMatrix = locale === 'zh'
   />
 
   <!-- BUILD TRACK -->
-  <section class="track">
+  <section class="track" id="build">
     <div class="track__inner container-x">
       <div class="track__header">
         <span class="section-label">{copy.buildHeading}</span>
@@ -113,7 +113,7 @@ const proofMatrix = locale === 'zh'
       <div class="track__list">
         {
           buildServices.map((s: ServiceEntry) => (
-            <article class={`service ${s.flagship ? 'service--flagship' : ''}`}>
+            <article id={s.slug} class={`service ${s.flagship ? 'service--flagship' : ''}`}>
               <div class="service__top">
                 <div class="service__titlegroup">
                   {s.flagship && <span class="service__flagship">FLAGSHIP</span>}
@@ -146,7 +146,7 @@ const proofMatrix = locale === 'zh'
   </section>
 
   <!-- ADOPT TRACK -->
-  <section class="track track--adopt">
+  <section class="track track--adopt" id="adopt">
     <div class="track__inner container-x">
       <div class="track__header">
         <span class="section-label">{copy.adoptHeading}</span>
@@ -156,7 +156,7 @@ const proofMatrix = locale === 'zh'
       <div class="track__list">
         {
           adoptServices.map((s: ServiceEntry) => (
-            <article class={`service ${s.flagship ? 'service--flagship' : ''}`}>
+            <article id={s.slug} class={`service ${s.flagship ? 'service--flagship' : ''}`}>
               <div class="service__top">
                 <div class="service__titlegroup">
                   {s.flagship && <span class="service__flagship">FLAGSHIP</span>}
@@ -251,6 +251,7 @@ const proofMatrix = locale === 'zh'
   }
 
   .service {
+    scroll-margin-top: 11rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);

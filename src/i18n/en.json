@@ -8,7 +8,12 @@
     "about": "About",
     "contact": "Contact",
     "bookCall": "Book a call",
-    "quote": "Get a Quote"
+    "quote": "Get a Quote",
+    "more": "More",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "allServices": "See all services",
+    "label": "Main"
   },
   "breadcrumbs": {
     "home": "Home",
@@ -75,7 +80,8 @@
     "rights": "All rights reserved"
   },
   "locale": {
-    "switchTo": "中"
+    "switchTo": "中",
+    "switchLabel": "中文版"
   },
   "deck": {
     "pageTitle": "Company Overview",

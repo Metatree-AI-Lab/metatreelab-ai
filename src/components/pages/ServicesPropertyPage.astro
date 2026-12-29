@@ -106,7 +106,7 @@ const propertySchema = buildItemList(
       <div class="p-services__list">
         {
           propertyServices.map((s: ServiceEntry) => (
-            <article class="p-service">
+            <article class="p-service" id={s.slug}>
               <div class="p-service__top">
                 <h3 class="p-service__title">{s.title[locale]}</h3>
                 <span class="p-service__duration">{s.duration}</span>
@@ -215,6 +215,7 @@ const propertySchema = buildItemList(
   }
 
   .p-service {
+    scroll-margin-top: 11rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);

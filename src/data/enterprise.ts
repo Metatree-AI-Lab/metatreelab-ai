@@ -75,14 +75,15 @@ export const macAvailability = {
   en: 'Before setup, we confirm that a machine is available at that time.',
 };
 const australianMonthly = { AUD: 153, USD: 100, CNY: 668 };
-const australianPrepaid = prices({ AUD: australianMonthly.AUD * 3, USD: australianMonthly.USD * 3, CNY: australianMonthly.CNY * 3 });
+const australianMonths = 3;
+const australianPrepaid = prices({ AUD: australianMonthly.AUD * australianMonths, USD: australianMonthly.USD * australianMonths, CNY: australianMonthly.CNY * australianMonths });
 export const australianMac = {
   id: 'au-dedicated', zh: '澳洲独立 Mac', en: 'Dedicated Mac in Australia',
   monthly: prices(australianMonthly),
 } as const;
 export const auTerm = {
-  zh: `3 个月起订，首次预付 3 个月，共 ${australianPrepaid}。`,
-  en: `Minimum 3 months, with the first 3 months prepaid: ${australianPrepaid}.`,
+  zh: `${australianMonths} 个月起订，首次预付 ${australianMonths} 个月，共 ${australianPrepaid}。`,
+  en: `Minimum ${australianMonths} months, with the first ${australianMonths} months prepaid: ${australianPrepaid}.`,
 };
 
 export function sharedVpnQuote(lang: Locale) {
@@ -102,6 +103,20 @@ export const macHours = {
     { hours: 720, percent: 88 },
   ],
   minPercent: { 'm1-ultra': 95, 'm4-max': 95, 'm3-ultra': 95 } as Record<string, number>,
+};
+const cheapestMac = cloudMacs.reduce((low, mac) => (mac.daily.AUD < low.daily.AUD ? mac : low));
+/** One short price per service, in Australian dollars, for the menu and overview cards. */
+export const priceFrom = {
+  vpn: { zh: `A$${VPN_PRICE_FROM} / 人 / 月起`, en: `From A$${VPN_PRICE_FROM} per person per month` },
+  cloudMac: {
+    zh: `${cheapestMac.hourly.split(' / ')[0]} / 小时起，${macHours.min} 小时起订`,
+    en: `From ${cheapestMac.hourly.split(' / ')[0]} per hour, ${macHours.min}-hour minimum`,
+  },
+  australianMac: {
+    zh: `A$${australianMonthly.AUD} / 月，${australianMonths} 个月起订`,
+    en: `A$${australianMonthly.AUD} per month, ${australianMonths}-month minimum`,
+  },
+  enterprise: { zh: `A$${VPN_PRICE_FROM} / 月起`, en: `From A$${VPN_PRICE_FROM} per month` },
 };
 function discountLabel(lang: Locale, percent: number) {
   if (lang === 'en') return percent === 100 ? 'None' : `${100 - percent}% off`;

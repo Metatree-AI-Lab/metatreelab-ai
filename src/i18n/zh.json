@@ -8,7 +8,12 @@
     "about": "关于",
     "contact": "联系",
     "bookCall": "预约沟通",
-    "quote": "获取报价"
+    "quote": "获取报价",
+    "more": "更多",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "allServices": "查看全部服务",
+    "label": "主导航"
   },
   "breadcrumbs": {
     "home": "首页",
@@ -75,7 +80,8 @@
     "rights": "版权所有"
   },
   "locale": {
-    "switchTo": "EN"
+    "switchTo": "EN",
+    "switchLabel": "English version"
   },
   "deck": {
     "pageTitle": "公司介绍",

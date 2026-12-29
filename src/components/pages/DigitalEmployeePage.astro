@@ -228,7 +228,7 @@ const digitalEmployeeSchema = buildItemList(
       <div class="de-services__list">
         {
           digitalEmployeeServices.map((s: ServiceEntry) => (
-            <article class={`de-service ${s.flagship ? 'de-service--flagship' : ''}`}>
+            <article id={s.slug} class={`de-service ${s.flagship ? 'de-service--flagship' : ''}`}>
               <div class="de-service__top">
                 <div class="de-service__titlegroup">
                   {s.flagship && <span class="de-service__flagship">FLAGSHIP</span>}
@@ -443,6 +443,7 @@ const digitalEmployeeSchema = buildItemList(
   }
 
   .de-service {
+    scroll-margin-top: 11rem;
     display: flex;
     flex-direction: column;
     gap: var(--space-3);

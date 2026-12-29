@@ -142,7 +142,7 @@ const allSchemas = [
   </head>
   <body>
     <GridLines />
-    <Nav locale={locale} />
+    <Nav locale={locale} enOnly={enOnly || path === '/404/'} />
     <main>
       <slot />
     </main>
