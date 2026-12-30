@@ -17,7 +17,7 @@
 | AI 会员 | A$28 / US$18 / ¥122 每席位每月起 | 自己开通 | [ai-membership.md](ai-membership.md) |
 | 云端 Mac | A$69 / US$45 / ¥301 起，M1 用 24 小时 | 提交申请，人工开通 | [mac.md](mac.md) |
 | 澳洲独立 Mac | A$153 / US$100 / ¥668 每月，3 个月起订 | 提交申请，人工开通 | [mac.md](mac.md) |
-| 协助开通 Claude / Codex 账号 | A$95 / US$60 / ¥400 每个账号，一次性 | 微信联系客服 Amelia | [ai-setup.md](ai-setup.md) |
+| 协助开通 Claude / Codex 账号 | A$95 / US$60 / ¥400 每个账号，一次性；代充值每次另收 A$95 / US$60 / ¥400 | 微信联系客服 Amelia | [ai-setup.md](ai-setup.md) |
 
 总览页还介绍两个有自己官网的产品，都放「访问官网」和「咨询」两个按钮，页面不写价格：
 

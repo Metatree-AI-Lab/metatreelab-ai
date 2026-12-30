@@ -1,5 +1,5 @@
 import type { Locale } from '../config/site';
-import { aiSetupPrice } from './enterprise';
+import { aiSetupPrice, aiTopUpPrice } from './enterprise';
 import type { PageCopy } from './enterprise-pages';
 
 /** The makers' own lists of supported places. Opened and checked 2026-12-29. */
@@ -8,10 +8,16 @@ export const supportedPlaces = {
   openai: 'https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories',
 };
 
-/** Owner, 2026-12-29: shown next to the price. Keep the exceptions with it: Australian consumer law does not allow a flat "no refunds". */
+/** Owner, 2026-12-30: shown next to the price. Whether applying again costs another fee is not decided, so the page does not say. Keep the exceptions with it: Australian consumer law does not allow a flat "no refunds". */
 export const setupRefund: Record<Locale, string> = {
-  zh: '官方身份验证没通过，服务费不退。我们还没开始服务你就取消，或法律规定要退的，照退。',
-  en: 'The service fee is not refunded if the official identity check is not passed. It is refunded if you cancel before we start, or where the law requires it.',
+  zh: '官方身份验证没通过，我们可以继续帮你重新申请一个新的。服务费不退；我们还没开始服务你就取消，或法律规定要退的，照退。',
+  en: 'If the official identity check is not passed, we can go on to help you apply again for a new account. The service fee is not refunded, unless you cancel before we start or the law requires a refund.',
+};
+
+/** Shown next to the price and under what is included. */
+export const setupTopUp: Record<Locale, string> = {
+  zh: `官方订阅费你自己付，我们不额外收钱。要我们代充值，每次在官方订阅费之外多收 ${aiTopUpPrice}。`,
+  en: `Pay the official subscription yourself and we charge nothing extra. If you want us to pay it for you, we charge ${aiTopUpPrice} each time, on top of the subscription.`,
 };
 
 export const aiSetupPage: Record<Locale, PageCopy> = {
@@ -31,7 +37,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
       title: '包含什么',
       items: [
         '按你的用途和用量，帮你选合适的套餐',
-        '带你在官方页面设置付款',
+        '带你在官方页面设置付款，订阅费自己付或让我们代充值都行',
         '在你的电脑上装好 Claude Code 或 Codex',
         '登录账号，跑通第一个任务',
       ],
@@ -42,7 +48,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
         '一个你自己的邮箱，用来注册账号',
         '能收验证码的手机',
         '你本人的有效证件，官方要求验证身份时由你自己完成',
-        '一张你自己的银行卡，用来付订阅费',
+        '付订阅费的银行卡；没有合适的卡，可以让我们代充值',
         '一台要安装的电脑',
       ],
     },
@@ -51,18 +57,19 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
       intro: '加上微信，剩下的按顺序来就行。',
       items: [
         { title: '扫码联系客服', text: '说一声想开 Claude 还是 Codex、人在哪个国家或地区、用什么电脑。' },
-        { title: '确认能办再付款', text: `我们先核对你所在的地方在不在官方支持的名单里。能办，再付服务费：每个账号 ${aiSetupPrice}。服务费付的是我们协助你开通的工作。能不能通过身份验证，由 Claude 或 OpenAI 决定，没通过不退服务费。我们还没开始服务你就取消，或法律规定要退的，照退。` },
+        { title: '确认能办再付款', text: `我们先核对你所在的地方在不在官方支持的名单里。能办，再付服务费：每个账号 ${aiSetupPrice}。服务费付的是我们协助你开通的工作。能不能通过身份验证，由 Claude 或 OpenAI 决定。${setupRefund.zh}` },
         { title: '你来注册，我们带着', text: '用你的邮箱注册。需要验证身份时，由你本人用自己的证件完成。' },
-        { title: '装好，跑通第一个任务', text: '选好套餐、设置好付款，再安装、登录，一起做完第一个任务。' },
+        { title: '装好，跑通第一个任务', text: '选好套餐，订阅费自己付或让我们代充值，再安装、登录，一起做完第一个任务。' },
       ],
     },
     faq: {
       title: '常见问题',
       items: [
-        { q: '服务费里包含 Claude 或 ChatGPT 的订阅费吗？', a: '不包含。订阅费由你用自己的卡直接付给 Anthropic 或 OpenAI，我们只收一次性的服务费。' },
+        { q: '服务费里包含 Claude 或 ChatGPT 的订阅费吗？', a: '不包含。订阅费是 Anthropic 或 OpenAI 收的，你可以自己付，也可以让我们代充值。' },
+        { q: '可以帮我代充值吗？怎么收费？', a: `可以。每次充值，在官方订阅费之外多收 ${aiTopUpPrice}。你自己付订阅费的话，我们不额外收钱。` },
         { q: '账号是谁的？', a: '是你的。用你的邮箱注册，密码你自己保管，我们不需要知道。' },
         { q: '身份验证能帮我做吗？', a: '不能。验证要由你本人用自己的证件完成，我们只告诉你每一步要做什么。能不能通过由官方决定。' },
-        { q: '身份验证没通过，服务费退吗？', a: '不退。服务费付的是我们协助你开通的工作，能不能通过由 Claude 或 OpenAI 决定。我们还没开始服务你就取消，或法律规定要退的，照退。' },
+        { q: '身份验证没通过，服务费退吗？', a: `${setupRefund.zh}重新申请也由你本人完成，用你自己的真实资料和证件。能不能通过，由 Claude 或 OpenAI 决定。` },
         { q: '我所在的地方不在支持名单里，能办吗？', a: '办不了，我们也不会收你的钱。名单会变，以两家官方页面为准。' },
         { q: '开好以后，账号会不会出问题？', a: '账号能不能一直用，由官方按它们的规则决定，我们没法替它们打包票。按官方规则使用、只给自己用，是最稳妥的做法。' },
       ],
@@ -85,7 +92,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
       title: 'What is included',
       items: [
         'Help choosing a plan that suits your work and how much you will use it',
-        'Guidance while you set up payment on the official page',
+        'Guidance while you set up payment on the official page. Pay the subscription yourself, or have us pay it for you',
         'Claude Code or Codex installed on your computer',
         'Signing in and running your first task',
       ],
@@ -96,7 +103,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
         'Your own email address to sign up with',
         'A phone that can receive verification codes',
         'Your own valid ID, in case the provider asks you to verify your identity',
-        'Your own bank card to pay for the subscription',
+        'A bank card to pay for the subscription. If you do not have a suitable one, we can pay it for you',
         'The computer you want it installed on',
       ],
     },
@@ -105,18 +112,19 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
       intro: 'Get in touch, and we take it from there step by step.',
       items: [
         { title: 'Contact us', text: 'Scan the WeChat code or send an email. Tell us whether you want Claude or Codex, which country or region you are in, and what computer you use.' },
-        { title: 'Pay once we know it can be done', text: `We first check that your location is on the official list. If it is, you pay the service fee: ${aiSetupPrice} per account. The fee pays for our work in helping you set up. Claude or OpenAI decides whether you pass the identity check, and the fee is not refunded if you do not. If you cancel before we start, or where the law requires a refund, we refund it.` },
+        { title: 'Pay once we know it can be done', text: `We first check that your location is on the official list. If it is, you pay the service fee: ${aiSetupPrice} per account. The fee pays for our work in helping you set up. Claude or OpenAI decides whether you pass the identity check. ${setupRefund.en}` },
         { title: 'You sign up, we guide you', text: 'You register with your own email. If your identity has to be verified, you do that yourself with your own ID.' },
-        { title: 'Install and run your first task', text: 'Choose a plan, set up payment, install, sign in, and finish a first task together.' },
+        { title: 'Install and run your first task', text: 'Choose a plan and pay the subscription yourself or have us pay it. Then we install, sign in and finish a first task together.' },
       ],
     },
     faq: {
       title: 'Questions people ask',
       items: [
-        { q: 'Does the fee include the Claude or ChatGPT subscription?', a: 'No. You pay the subscription directly to Anthropic or OpenAI with your own card. We only charge a one-off service fee.' },
+        { q: 'Does the fee include the Claude or ChatGPT subscription?', a: 'No. Anthropic or OpenAI charges for the subscription. You can pay it yourself or have us pay it for you.' },
+        { q: 'Can you pay the subscription for me? What does it cost?', a: `Yes. Each time we pay it, we charge ${aiTopUpPrice} on top of the official subscription. If you pay the subscription yourself, we charge nothing extra.` },
         { q: 'Who owns the account?', a: 'You do. It is registered with your email, and you keep the password. We do not need to know it.' },
         { q: 'Can you do the identity check for me?', a: 'No. You have to complete it yourself with your own ID. We only explain each step. Whether it is approved is up to the provider.' },
-        { q: 'Is the fee refunded if I do not pass the identity check?', a: 'No. The fee pays for our work in helping you set up, and Claude or OpenAI decides whether you pass. If you cancel before we start, or where the law requires a refund, we refund it.' },
+        { q: 'Is the fee refunded if I do not pass the identity check?', a: `${setupRefund.en} You also complete the new application yourself, with your own real details and ID. Claude or OpenAI decides whether you pass.` },
         { q: 'My location is not on the list. Can you still help?', a: 'No, and we will not charge you. The lists change, so the two official pages are what counts.' },
         { q: 'Could something happen to the account later?', a: 'The provider decides that under its own rules, and we cannot promise anything on its behalf. The safest approach is to follow those rules and keep the account to yourself.' },
       ],

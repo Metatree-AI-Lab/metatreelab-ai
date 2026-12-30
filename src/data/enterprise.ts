@@ -44,9 +44,11 @@ export const enterpriseServices = [
 ] as const;
 /** Kept apart from the list above, which the pages show in full: this one can be switched off. */
 export const aiMembership = { id: 'ai-membership', zh: 'AI 会员', en: 'AI membership' } as const;
-/** A one-off service fee for each account. The subscription is paid to the maker by the customer. */
+/** A one-off service fee for each account. The customer pays the maker's subscription, or has us pay it for them. */
 export const aiSetup = { id: 'ai-setup', zh: '协助开通 Claude / Codex 账号', en: 'Claude and Codex account setup' } as const;
 export const aiSetupPrice = prices({ AUD: 95, USD: 60, CNY: 400 });
+/** Owner, 2026-12-30: each time we pay the subscription for the customer, on top of the subscription itself. Same amounts as the setup fee. */
+export const aiTopUpPrice = aiSetupPrice;
 
 const sharedMonthly = fromAud(VPN_PRICE_FROM);
 /** The monthly starting price for this many people on the shared servers. */
