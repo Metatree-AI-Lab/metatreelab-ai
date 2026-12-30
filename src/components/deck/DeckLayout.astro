@@ -533,6 +533,9 @@ const description = siteConfig.description[locale];
     @media (max-width: 767px) {
       body { overflow: auto; }
 
+      /* A fixed height would centre the long page and push the first slides above the top. */
+      .deck-viewport { height: auto; }
+
       .deck-container {
         width: 100vw;
         height: auto;

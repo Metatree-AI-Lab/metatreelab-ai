@@ -463,8 +463,8 @@ export const services: ServiceEntry[] = [
       zh: 'Hermes Agent 实施',
     },
     subtitle: {
-      en: 'The self-improving AI agent with 64k+ GitHub stars — deployed for your team.',
-      zh: '64k+ GitHub Star 的自进化 AI Agent — 为你的团队部署。',
+      en: 'The self-improving, open-source AI agent — deployed for your team.',
+      zh: '自进化的开源 AI Agent — 为你的团队部署。',
     },
     summary: {
       en: 'Hermes Agent by Nous Research is the hottest open-source AI agent of 2026 — self-improving, persistent memory, 40+ built-in tools, runs on a $5 VPS. It learns from every conversation and writes reusable skill documents that make it better over time. We deploy it on your infrastructure, connect it to your team\'s Slack, Telegram, Discord or WhatsApp, build custom skills for your workflows, and set up the persistent memory system so it actually gets smarter the more your team uses it.',
@@ -491,8 +491,8 @@ export const services: ServiceEntry[] = [
       ],
     },
     proof: {
-      en: 'Hermes Agent: 64k+ GitHub stars, Nous Research, self-improving loop — the agent framework developers are migrating to in 2026.',
-      zh: 'Hermes Agent：64k+ GitHub Star，Nous Research 出品，自进化循环 — 2026 年开发者正在迁移过去的 Agent 框架。',
+      en: 'Hermes Agent: open source, by Nous Research, self-improving loop — the agent framework developers are migrating to in 2026.',
+      zh: 'Hermes Agent：开源，Nous Research 出品，自进化循环 — 2026 年开发者正在迁移过去的 Agent 框架。',
     },
   },
 

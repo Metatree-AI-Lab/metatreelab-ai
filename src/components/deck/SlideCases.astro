@@ -101,6 +101,8 @@ const featured = projects.filter(p => p.featured).sort((a, b) => a.order - b.ord
     border-radius: var(--radius-sm);
   }
   @media (max-width: 767px) {
-    .cases-grid { grid-template-columns: 1fr; }
+    .cases-grid { grid-template-columns: minmax(0, 1fr); }
+    .case-footer { flex-wrap: wrap; gap: 0.6rem 1.2rem; }
+    .case-stack { flex-wrap: wrap; }
   }
 </style>
