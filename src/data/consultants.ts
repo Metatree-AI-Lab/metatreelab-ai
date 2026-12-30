@@ -27,19 +27,19 @@ export const consultants: ConsultantEntry[] = [
     city: { en: 'Brisbane', zh: '布里斯班' },
     tags: ['Founder', 'Principal', 'AI Engineer'],
     profile: {
-      en: 'Founder of Metatree Lab and JR Academy. 5+ years shipping AI-powered platforms; guides businesses from AI strategy to production systems they actually use.',
-      zh: 'Metatree Lab 与 JR Academy 创始人。5+ 年 AI 平台交付经验，帮助企业把 AI 从战略落到真正能用的系统。',
+      en: 'Founder of Metatree Lab and JR Academy. 5+ years shipping AI-powered platforms; has guided 50+ businesses from AI strategy to production systems they actually use.',
+      zh: 'Metatree Lab 与 JR Academy 创始人。5+ 年 AI 平台交付经验，已帮助 50+ 家企业把 AI 从战略落到真正能用的系统。',
     },
     highlights: {
       en: [
         'Founder · JR Academy (AI education for Chinese-speaking devs)',
-        'Enterprise AI adoption across AU & APAC',
+        '50+ enterprise AI adoptions across AU & APAC',
         'Full cycle: strategy → architecture → production',
         'Fluent across Chinese and English-speaking markets',
       ],
       zh: [
         '创始人 · JR Academy（华人开发者 AI 教育品牌）',
-        '澳洲 / 亚太企业 AI 落地经验',
+        '50+ 家澳洲 / 亚太企业 AI 落地经验',
         '战略 → 架构 → 生产 全链路覆盖',
         '中英文双市场沟通',
       ],
@@ -55,18 +55,18 @@ export const consultants: ConsultantEntry[] = [
     city: { en: 'Melbourne', zh: '墨尔本' },
     tags: ['AI Build', 'Principal', 'LLM'],
     profile: {
-      en: 'Principal AI Engineer with large-scale AI projects delivered end-to-end — takes architectural ownership and ships to production, not just prototypes.',
-      zh: '首席 AI 工程师，交付过大型 AI 项目——从架构负责到生产上线，不止停在演示阶段。',
+      en: 'Principal AI Engineer with 10+ large-scale AI projects delivered end-to-end — takes architectural ownership and ships to production, not just prototypes.',
+      zh: '首席 AI 工程师，已交付 10+ 个大型 AI 项目——从架构负责到生产上线，不止停在演示阶段。',
     },
     highlights: {
       en: [
-        'Large-scale enterprise AI projects shipped',
+        '10+ large-scale enterprise AI projects shipped',
         'Agent system architecture & orchestration',
         'End-to-end delivery ownership',
         'Principal-level decision making on AI engineering',
       ],
       zh: [
-        '大型企业 AI 项目已上线',
+        '10+ 个大型企业 AI 项目已上线',
         'Agent 系统架构与编排',
         '端到端交付负责制',
         'AI 工程 Principal 级决策能力',

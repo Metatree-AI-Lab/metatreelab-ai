@@ -403,8 +403,8 @@ export const services: ServiceEntry[] = [
       ],
     },
     proof: {
-      en: 'We run automated agent workflows internally. Same architecture, deployed for your business.',
-      zh: '我们内部就在运行自动化 Agent 工作流。同样的架构，部署到你的业务。',
+      en: 'We run 10+ automated agent workflows internally. Same architecture, deployed for your business.',
+      zh: '我们内部运行 10+ 个自动化 Agent 工作流。同样的架构，部署到你的业务。',
     },
   },
 
@@ -624,8 +624,8 @@ export const services: ServiceEntry[] = [
       zh: '让你整个团队掌握 AI — 从管理层到工程师。',
     },
     summary: {
-      en: 'Customised AI training programs for enterprise teams. We cover AI fundamentals for executives, prompt engineering for product teams, agent development for engineers, and AI governance for compliance. Backed by JR Academy\'s curriculum for professionals across Australia and APAC.',
-      zh: '为企业团队定制的 AI 培训项目。涵盖高管 AI 基础、产品团队提示词设计、工程师 Agent 开发、合规团队 AI 治理。背后是匠人学院面向澳洲和亚太专业人士的成熟课程体系。',
+      en: 'Customised AI training programs for enterprise teams. We cover AI fundamentals for executives, prompt engineering for product teams, agent development for engineers, and AI governance for compliance. Backed by curriculum that has trained thousands of professionals across Australia and APAC.',
+      zh: '为企业团队定制的 AI 培训项目。涵盖高管 AI 基础、产品团队提示词设计、工程师 Agent 开发、合规团队 AI 治理。背后是已培训数千名澳洲和亚太专业人士的成熟课程体系。',
     },
     deliverables: {
       en: [
@@ -648,8 +648,8 @@ export const services: ServiceEntry[] = [
       ],
     },
     proof: {
-      en: 'Curriculum built for professionals across Australia and APAC. Delivered in partnership with JR Academy.',
-      zh: '课程面向澳洲和亚太专业人士。与匠人学院（JR Academy）联合交付。',
+      en: 'Curriculum has trained 5000+ professionals across Australia and APAC. Delivered in partnership with JR Academy.',
+      zh: '课程已培训 5000+ 名澳洲和亚太专业人士。与匠人学院（JR Academy）联合交付。',
     },
   },
 

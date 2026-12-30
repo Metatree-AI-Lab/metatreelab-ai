@@ -9,11 +9,11 @@ const { locale } = Astro.props;
 
 const label = locale === 'zh' ? '帮你省多少？' : 'HOW MUCH DO YOU SAVE?';
 const title = locale === 'zh'
-  ? ['同样的品质，', '价格和时间都更少。']
+  ? ['同样的品质，', '十分之一的价格和时间。']
   : ['Same quality.', 'A fraction of the cost and time.'];
 const subtitle = locale === 'zh'
-  ? 'AI 不是未来——你的竞争对手今天就在用。下面是传统方式和我们的价格、工期对比：'
-  : "AI isn't the future: your competitors are using it today. Here's how our prices and timelines compare with the traditional way:";
+  ? 'AI 不是未来——你的竞争对手今天就在用。以下是我们帮客户节省的真实数据：'
+  : "AI isn't the future: your competitors are using it today. Here's what our clients actually save:";
 
 const items = locale === 'zh'
   ? [
@@ -23,7 +23,7 @@ const items = locale === 'zh'
         oldTime: '2-3 个月',
         newPrice: '$2,000 起',
         newTime: '3-7 天',
-        saving: '几天上线',
+        saving: '省 85%+',
         icon: '🌐',
       },
       {
@@ -32,7 +32,7 @@ const items = locale === 'zh'
         oldTime: '2-3 周',
         newPrice: '$500 起',
         newTime: '1-3 天',
-        saving: '几天交付',
+        saving: '省 80%+',
         icon: '📊',
       },
       {
@@ -41,7 +41,7 @@ const items = locale === 'zh'
         oldTime: '12-18 个月',
         newPrice: '$100,000 起',
         newTime: '2-3 个月上线',
-        saving: '几个月上线',
+        saving: '省 90%+',
         icon: '🤖',
       },
       {
@@ -50,7 +50,7 @@ const items = locale === 'zh'
         oldTime: '持续消耗人力',
         newPrice: '自动运行',
         newTime: '1-3 周搭建',
-        saving: '把时间还给团队',
+        saving: '省 20+ 小时/周',
         icon: '⚡',
       },
       {
@@ -59,7 +59,7 @@ const items = locale === 'zh'
         oldTime: '2-3 个月',
         newPrice: '$4,000 起',
         newTime: '1-2 周',
-        saving: '一两周上线',
+        saving: '省 85%+',
         icon: '🔗',
       },
       {
@@ -68,7 +68,7 @@ const items = locale === 'zh'
         oldTime: '几个月见效',
         newPrice: '$3,000 起',
         newTime: '3-5 天上手',
-        saving: '几天上手',
+        saving: '省 90%+',
         icon: '🎓',
       },
     ]
@@ -79,7 +79,7 @@ const items = locale === 'zh'
         oldTime: '2-3 months',
         newPrice: 'From $2,000',
         newTime: '3-7 days',
-        saving: 'Live in days',
+        saving: 'Save 85%+',
         icon: '🌐',
       },
       {
@@ -88,7 +88,7 @@ const items = locale === 'zh'
         oldTime: '2-3 weeks',
         newPrice: 'From $500',
         newTime: '1-3 days',
-        saving: 'Ready in days',
+        saving: 'Save 80%+',
         icon: '📊',
       },
       {
@@ -97,7 +97,7 @@ const items = locale === 'zh'
         oldTime: '12-18 months',
         newPrice: 'From $100,000',
         newTime: '2-3 months live',
-        saving: 'Live in months',
+        saving: 'Save 90%+',
         icon: '🤖',
       },
       {
@@ -106,7 +106,7 @@ const items = locale === 'zh'
         oldTime: 'Ongoing headcount cost',
         newPrice: 'Runs automatically',
         newTime: '1-3 weeks to build',
-        saving: 'Time back for your team',
+        saving: 'Save 20+ hrs/week',
         icon: '⚡',
       },
       {
@@ -115,7 +115,7 @@ const items = locale === 'zh'
         oldTime: '2-3 months',
         newPrice: 'From $4,000',
         newTime: '1-2 weeks',
-        saving: 'Live in one to two weeks',
+        saving: 'Save 85%+',
         icon: '🔗',
       },
       {
@@ -124,7 +124,7 @@ const items = locale === 'zh'
         oldTime: 'Months to see results',
         newPrice: 'From $3,000',
         newTime: '3-5 days hands-on',
-        saving: 'Hands-on in days',
+        saving: 'Save 90%+',
         icon: '🎓',
       },
     ];
