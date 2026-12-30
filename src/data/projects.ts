@@ -135,7 +135,7 @@ const allProjects: ProjectEntry[] = [
     order: 4,
     name: 'JR Academy AI',
     client: 'JR Academy',
-    cover: '/work/jracademy-ai.png',
+    cover: '/work/jracademy-learn.png',
     summary: {
       en: 'AI-powered education platform empowering global talent with AI & tech training. Partnered with Atlassian, Google, and AWS. Offers bootcamps, the P3 incubator, and enterprise training solutions.',
       zh: 'AI 驱动的教育平台，面向全球人才提供 AI 与技术培训。与 Atlassian、Google、AWS 合作，提供 Bootcamp、P3 孵化器和企业培训方案。',
