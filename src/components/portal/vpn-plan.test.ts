@@ -32,3 +32,15 @@ test('the personal purchase and the active dedicated server retain their entry p
   assert.equal(vpnSelection(plans, true, null).id, 'light-vpn');
   assert.equal(vpnSelection(plans, false, null).id, 'dedicated-vpn');
 });
+
+test('companies always see Dedicated alongside Team and Light, even before a server exists', () => {
+  for (const active of [false, true]) {
+    const plans = { 'team-vpn': price(1900, { active }), 'light-vpn': price(900) };
+    for (const plan of [null, 'team-vpn', 'light-vpn', 'dedicated-vpn']) {
+      const view = vpnSelection(plans, false, plan);
+      assert.deepEqual(view.shared, ['team-vpn', 'light-vpn']);
+      assert.equal(view.showServerChoice, true);
+      assert.equal(view.id, plan ?? 'team-vpn');
+    }
+  }
+});

@@ -206,6 +206,12 @@
 .mp-vpn { display: grid; gap: var(--space-3); }
 .mp-flag { flex: none; width: 4rem; height: 3rem; border-radius: 4px; object-fit: cover; }
 .mp-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+@media (min-width: 1100px) {
+  .mp-vpn > .mp-choices:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1099px) {
+  .mp-vpn > .mp-choices > :nth-child(3):last-child { grid-column: 1 / -1; }
+}
 .mp-choice-card { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-3) var(--space-4); text-align: left; color: var(--text-primary); background: var(--bg-elevated); border: 2px solid var(--border-strong); border-radius: var(--radius-md); cursor: pointer; }
 .mp-choice-card:hover { border-color: var(--text-secondary); }
 .mp-choice-card[aria-pressed='true'] { border-color: var(--brand-primary); background: rgba(0, 229, 160, 0.06); }
@@ -405,6 +411,7 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 }
 
 /* AI membership: the plans with their models, and what each model is for. */
+#ai-plan-options, #ai-team-seats { scroll-margin-top: 9rem; }
 .mp-ai-plans { width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .mp-models { width: 100%; display: grid; gap: var(--space-4); }
 .mp-models h3 { margin: 0; color: var(--brand-accent); font-size: var(--fs-body); font-weight: var(--fw-semibold); }

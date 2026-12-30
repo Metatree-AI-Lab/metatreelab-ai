@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chatModels, startWith, type AiModel, type AiOwn } from './ai.ts';
+import { modelsOf, chatModels, startWith, type AiModel, type AiOwn } from './ai.ts';
 
 const text = (id: string): AiModel => ({ id, name: id, kind: 'text', from: 'plus' });
 const models = [text('new'), text('spare'), text('too-high'), { ...text('picture'), kind: 'image' as const }];
@@ -18,4 +18,11 @@ test('the last choice stays, anything else starts with the default', () => {
   assert.equal(startWith(own, chatModels(own, models, 'gone'), 'gone'), 'new');
   assert.equal(startWith({ ...own, defaultModel: undefined, olderModels: undefined }, chatModels(own, models, ''), ''), 'new');
   assert.equal(startWith(own, [], 'new'), '');
+});
+
+test('a missing model tier never grants every plan access', () => {
+  const plans = [{ id: 'plus' }, { id: 'pro' }] as const;
+  const offered: AiModel[] = [{ ...text('higher'), from: 'pro' }, { ...text('absent'), from: 'max' }];
+  assert.deepEqual(modelsOf('plus', [...plans], offered), []);
+  assert.deepEqual(modelsOf('pro', [...plans], offered), [offered[0]]);
 });

@@ -21,6 +21,7 @@ export function vpnSelection(plans: Plans, personal: boolean, wanted: string | n
     : shared.find(one => one !== id && (plans[one]?.renewalPending || Date.parse(plans[one]?.validUntil ?? '') > now));
   return {
     id, shared, active, hasServer, running, paidAlternative,
+    showServerChoice: !personal || id === 'dedicated-vpn' || hasServer,
     recommendTeam: !personal && !active && !hasServer && !previous,
   };
 }

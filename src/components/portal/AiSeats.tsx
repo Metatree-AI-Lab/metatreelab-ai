@@ -43,9 +43,9 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
 
   return (
     <div className="mp-grid">
+      <Models plans={plans} models={ai.models} hasSeats={seats.length > 0} />
       <Buy plans={plans} models={ai.models} balance={ai.balanceCents ?? 0} buyer={only && without.includes(only) ? only.id : undefined} tools={tools} actions={actions} />
-      <Models plans={plans} models={ai.models} />
-      <Card wide title={t('席位', 'Seats')} action={seats.length > 0 && <span className="mp-small">{t(`共 ${seats.length} 个`, `${seats.length} in total`)}{seats.some(seat => !seat.userId) && t(`，${seats.filter(seat => !seat.userId).length} 个没分配`, `, ${seats.filter(seat => !seat.userId).length} free`)}</span>}>
+      <Card wide id="ai-team-seats" title={t('席位', 'Seats')} action={seats.length > 0 && <span className="mp-small">{t(`共 ${seats.length} 个`, `${seats.length} in total`)}{seats.some(seat => !seat.userId) && t(`，${seats.filter(seat => !seat.userId).length} 个没分配`, `, ${seats.filter(seat => !seat.userId).length} free`)}</span>}>
         {seats.length ? <Table label={t('席位', 'Seats')} rows={seats} id={seat => seat.id} columns={[
           { name: t('员工', 'Employee'), cell: seat => !people ? label(seat.userId) : (
             <select aria-label={t('选择员工', 'Choose an employee')} value={seat.userId ?? ''} disabled={tools.busy} onChange={event => void assign(seat, event.target.value || null)}>
@@ -120,7 +120,7 @@ function Buy({ plans, models, balance, buyer, tools, actions }: { plans: AiPlan[
   }
   const step = (by: number) => setSeats(now => Math.min(50, Math.max(1, now + by)));
   return (
-    <form className="mp-card mp-wide mp-buy" onSubmit={submit}>
+    <form id="ai-plan-options" className="mp-card mp-wide mp-buy" onSubmit={submit}>
       <header><h2>{t('选一个档位', 'Choose a plan')}</h2><p>{t('一个席位给一位员工用。', 'One seat is for one employee.')}</p></header>
       <div className="mp-tabs" role="group" aria-label={t('付款周期', 'Billing')}>
         {(['month', 'year'] as const).map(value => <button key={value} type="button" aria-pressed={value === term} onClick={() => setTerm(value)}>{termName(value, t)}</button>)}
@@ -194,19 +194,24 @@ function PlanModels({ plan, plans, models }: { plan: AiPlan; plans: AiPlan[]; mo
   </>;
 }
 
-function Models({ plans, models }: { plans: Pick<AiPlan, 'id' | 'name'>[]; models: AiModel[] }) {
+function Models({ plans, models, hasSeats }: { plans: AiPlan[]; models: AiModel[]; hasSeats: boolean }) {
   const { lang, t } = useLang();
-  const names = (from: AiPlanId) => plans.slice(Math.max(0, plans.findIndex(plan => plan.id === from))).map(plan => plan.name);
-  if (!models.length) return null;
+  const included = (model: AiModel) => plans.filter(plan => modelsOf(plan.id, plans, [model]).length);
+  const available = plans.length ? models.filter(model => included(model).length) : models;
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ block: 'start' });
   return (
-    <Card wide title={t('每个模型能做什么', 'What each model is for')}>
-      <div className="mp-models">{groupModels(models).map(group => (
+    <Card wide title={t('支持的大模型', 'Available models')} action={<div className="mp-actions-left">
+      {plans.length > 0 && <button type="button" className="mp-link" onClick={() => jump('ai-plan-options')}>{t('套餐与价格', 'Plans and pricing')}</button>}
+      {hasSeats && <button type="button" className="mp-link" onClick={() => jump('ai-team-seats')}>{t('管理席位', 'Manage seats')}</button>}
+    </div>}>
+      {!available.length && <p>{t('暂时没有可展示的模型。', 'No models are listed at the moment.')}</p>}
+      <div className="mp-models">{groupModels(available).map(group => (
         <section key={group.id}><h3>{group[lang]}</h3>
           <ul>{group.models.map(model => (
             <li key={model.id}>
               <b><ModelMark id={model.id} />{model.name}</b>
               <span>{aboutModel(model)[lang]}</span>
-              <small>{names(model.from).length === plans.length ? t('四档都能用', 'In every plan') : t(`${names(model.from).join('、')} 能用`, `In ${names(model.from).join(', ')}`)}</small>
+              {plans.length > 0 && <small>{included(model).length === plans.length ? t('全部套餐', 'All plans') : included(model).map(plan => plan.name).join(' / ')}</small>}
             </li>
           ))}</ul>
         </section>

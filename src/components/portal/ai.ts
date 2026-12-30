@@ -45,7 +45,7 @@ export type Message = { role: 'user' | 'assistant'; content: string };
 /** The models of a plan: its own and those of every plan below it. */
 export function modelsOf(plan: AiPlanId, plans: Pick<AiPlan, 'id'>[], models: AiModel[]) {
   const level = (id: string) => plans.findIndex(item => item.id === id);
-  return models.filter(model => level(model.from) <= level(plan));
+  return models.filter(model => level(model.from) >= 0 && level(model.from) <= level(plan));
 }
 
 export type AiBought = { seats: string[] };

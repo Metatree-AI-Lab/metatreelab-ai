@@ -20,11 +20,10 @@ export default function VpnView(props: Admin) {
   const { lang, t } = useLang();
   const { plans, personal, query, tools } = props;
   const own = plans['dedicated-vpn'];
-  const { id, shared, active, hasServer, running, paidAlternative, recommendTeam } = vpnSelection(plans, personal, query.get('plan'));
+  const { id, shared, active, showServerChoice, running, paidAlternative, recommendTeam } = vpnSelection(plans, personal, query.get('plan'));
   const server = id === 'dedicated-vpn';
   const choose = (plan: PlanId) => tools.go({ view: 'vpn', plan }, true);
   const serverCents = own?.plan.unitCents ?? dedicated.monthly.AUD * 100;
-  const showServerChoice = server || hasServer;
   const choices = personal && active ? [active] : shared;
   return (
     <div className="mp-vpn">
@@ -71,8 +70,8 @@ function Choices({ plans, shared, chosen, serverCents, choose, busy, recommendTe
           : card(plan, t('团队 VPN', 'Team VPN'), cents, t('/ 人 / 月', 'per person per month'),
             t('统一管理员工席位，新加坡、日本、韩国、澳洲随时切换。', 'Manage seats. Switch anytime between Singapore, Japan, South Korea and Australia.'));
       })}
-      {serverCents !== undefined && card('dedicated-vpn', t('独立服务器', 'Your own server'), serverCents, t('/ 台 / 月', 'per server per month'),
-        t(`公司独用，固定 IP，最多 ${dedicated.seats} 人`, `For your company only, with a fixed IP, up to ${dedicated.seats} people`), t('适合客户系统要加 IP 白名单的公司', 'For companies whose clients allow known IPs only'))}
+      {serverCents !== undefined && card('dedicated-vpn', t('独享 VPN', 'Dedicated VPN'), serverCents, t('/ 台 / 月', 'per server per month'),
+        t(`独享服务器，固定 IP，最多 ${dedicated.seats} 人`, `For your company only, with a fixed IP, up to ${dedicated.seats} people`), t('适合客户系统要加 IP 白名单的公司', 'For companies whose clients allow known IPs only'))}
     </div>
   );
 }
