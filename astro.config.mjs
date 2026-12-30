@@ -114,6 +114,8 @@ export default defineConfig({
   trailingSlash: 'always',
 
   redirects: {
+    '/showcase/landiq-pitch': '/services/property/',
+    '/zh/showcase/landiq-pitch': '/zh/services/property/',
     '/enterprise-brain': '/playbooks/ai-marketing/',
     '/zh/enterprise-brain': '/zh/playbooks/ai-marketing/',
   },

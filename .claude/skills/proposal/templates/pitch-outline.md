@@ -129,7 +129,7 @@ note: |
 - **{{Case 1}}** — {{规模 / 上线时间 / 业务结果}}
 - **{{Case 2}}** — 链接 / 截图 / 演示 URL
 
-> Metatree 自己的 dogfood：JR Academy training-rag · Hermes Agent · OpenClaw · LandIQ pitch deck
+> Metatree 自己的 dogfood：JR Academy training-rag · Hermes Agent · OpenClaw
 
 ---
 

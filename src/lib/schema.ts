@@ -270,7 +270,6 @@ type BreadcrumbLabels = {
   contact: string;
   deck: string;
   quote: string;
-  showcase: string;
 };
 
 /**
@@ -293,7 +292,7 @@ export function breadcrumbsForPath(
   // /services/digital-employee/use-cases -> Home > Services > Digital Employee > Use Cases
   // /work -> Home > Case Studies
   // /work/[slug] -> Home > Case Studies > [Slug]
-  // /consultants, /about, /contact, /deck, /quote, /showcase/...
+  // /consultants, /about, /contact, /deck, /quote
   if (segments[0] === 'services') {
     const trail: BreadcrumbItem[] = [home, { name: labels.services, path: '/services/' }];
     if (segments[1] === 'ai') trail.push({ name: labels.services_ai, path: '/services/ai/' });
@@ -327,9 +326,6 @@ export function breadcrumbsForPath(
   if (segments[0] === 'contact') return [home, { name: labels.contact, path: '/contact/' }];
   if (segments[0] === 'deck') return [home, { name: labels.deck, path: '/deck/' }];
   if (segments[0] === 'quote') return [home, { name: labels.quote, path: '/quote/' }];
-  if (segments[0] === 'showcase') {
-    return [home, { name: labels.showcase, path: '/showcase/' }];
-  }
 
   return null;
 }

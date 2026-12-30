@@ -2,13 +2,12 @@
 /**
  * DemoPropertyBrochurePage — "Auto Pitch Deck" demo.
  *
- * LandIQ shows real product screenshots; AISA is a real deck embedded in a 16:9 frame,
- * with a short scripted "generating" shimmer before it reveals.
+ * AISA is a real deck embedded in a 16:9 frame. "Regenerate" plays a short
+ * scripted shimmer and reloads it.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../ui/PageHero.astro';
 import '../../styles/demo-page.css';
-import LandiqShots from '../showcase/LandiqShots.astro';
 import CtaFooter from '../shared/CtaFooter.astro';
 import { localizedHref, type Locale } from '../../config/site';
 
@@ -19,19 +18,15 @@ interface Props {
 const { locale } = Astro.props;
 const zh = locale === 'zh';
 
-type Bi = { en: string; zh: string };
-
 const copy = zh
   ? {
-      title: '先看我们做的产品，再翻一套真实的路演 PPT。',
+      title: '翻一套真实的路演 PPT。',
       subtitle:
-        'LandIQ 是我们自己做的 AI 房产开发平台，下面是产品截图。切换到 AISA，可以直接翻看我们做的招生路演 PPT。接到你公司后，会读你自己的项目资料、套你的品牌来做。',
-      pickLabel: '选一个真实项目',
+        '这是我们给 AISA 做的招生路演 PPT，可以直接翻看。接到你公司后，会读你自己的项目资料、套你的品牌来做。',
       generating: 'AI 生成中…',
       regenerate: '重新生成',
       realBadge: '真实成品 · 可翻页',
       previewName: 'AISA 招生路演 PPT',
-      shotsName: 'LandIQ 产品截图',
       openNew: '↗ 新窗口打开',
       disclaimer: '这是真实项目的成品。接到你公司后，用你自己的项目资料和品牌模板来做',
       explainLabel: '这套系统帮你省什么',
@@ -47,15 +42,13 @@ const copy = zh
       backToHub: '← 回到全部在线体验',
     }
   : {
-      title: 'See a product we built, then flip through a real pitch deck.',
+      title: 'Flip through a real pitch deck.',
       subtitle:
-        'LandIQ is our own AI property development platform, shown here in product screenshots. Switch to AISA to flip through an admissions deck we made. Set up for your company, it reads your own files and applies your brand.',
-      pickLabel: 'Pick a real project',
+        'This is an admissions deck we made for AISA, and you can flip through it here. Set up for your company, it reads your own files and applies your brand.',
       generating: 'AI generating…',
       regenerate: 'Regenerate',
       realBadge: 'Real deck · flip through it',
       previewName: 'AISA admissions deck',
-      shotsName: 'LandIQ product screens',
       openNew: '↗ Open in new tab',
       disclaimer: 'This deck is from a real project. Set up for your company, it builds from your own files and brand',
       explainLabel: 'What this saves you',
@@ -73,31 +66,12 @@ const copy = zh
 
 const deckUrl = '/aisa-pitch/aisa-pitch.html';
 
-// LandIQ has no url: it shows product screenshots. AISA is a deck embedded in the iframe.
-const decks: { id: string; chip: Bi; sub: Bi; url: string }[] = [
-  {
-    id: 'landiq',
-    chip: { en: 'LandIQ — product screens', zh: 'LandIQ — 产品截图' },
-    sub: { en: 'AI property development platform', zh: 'AI 房产开发平台' },
-    url: '',
-  },
-  {
-    id: 'aisa',
-    chip: { en: 'AISA — admissions deck', zh: 'AISA — 招生路演 PPT' },
-    sub: { en: 'Adelaide schools alliance', zh: '阿德莱德学校联盟招生' },
-    url: deckUrl,
-  },
-];
-
-const decksLocalized = decks.map((d) => ({ id: d.id, chip: d.chip[locale], sub: d.sub[locale], url: d.url }));
-const decksJson = JSON.stringify(decksLocalized);
-
 const contactHref = localizedHref('/contact/', locale);
 const hubHref = localizedHref('/demo/', locale);
 
 const description = zh
-  ? '看我们自己做的 AI 房产开发平台 LandIQ 的产品截图，再直接翻看 AISA 招生路演 PPT。接到你公司后，用你自己的项目资料来做。'
-  : 'See product screens from LandIQ, the AI property development platform we built, then flip through the AISA admissions deck. Set up for your company, it builds from your own files.';
+  ? '直接翻看 AISA 招生路演 PPT。接到你公司后，用你自己的项目资料和品牌来做。'
+  : 'Flip through the AISA admissions deck. Set up for your company, it builds from your own files and brand.';
 ---
 
 <BaseLayout title={zh ? '在线体验 · 投资路演 PPT 一键生成' : 'Demo · Auto Pitch Deck'} description={description} locale={locale}>
@@ -107,44 +81,18 @@ const description = zh
     <div class="pb__inner container-x">
       <a href={hubHref} class="pb__back">{copy.backToHub}</a>
 
-      <!-- Controls bar -->
-      <div class="pb__bar card-glass">
-        <div class="pb__pick">
-          <span class="pb__pick-label">{copy.pickLabel}</span>
-          <div class="pb__chips" id="pb-chips">
-            {decksLocalized.map((d, i) => (
-              <button class={`pb__chip${i === 0 ? ' is-on' : ''}`} type="button" data-deck={d.id}>
-                <span class="pb__chip-name">{d.chip}</span>
-                <span class="pb__chip-sub">{d.sub}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div class="pb__actions" id="pb-actions" hidden>
-          <button class="btn-primary pb__gen" id="pb-gen" type="button">{copy.regenerate}</button>
-        </div>
-      </div>
-
-      <!-- LandIQ product screenshots -->
-      <div class="pb__preview card-glass" id="pb-shots">
-        <header class="pb__preview-head">
-          <span class="pb__preview-left">
-            <span class="pb__dot" aria-hidden="true"></span>
-            <span class="pb__preview-name">{copy.shotsName}</span>
-          </span>
-        </header>
-        <div class="pb__shots"><LandiqShots locale={locale} /></div>
-      </div>
-
       <!-- Real embedded deck preview -->
-      <div class="pb__preview card-glass" id="pb-deck" hidden>
+      <div class="pb__preview card-glass" id="pb-deck">
         <header class="pb__preview-head">
           <span class="pb__preview-left">
             <span class="pb__dot" aria-hidden="true"></span>
             <span class="pb__preview-name">{copy.previewName}</span>
             <span class="pb__real">{copy.realBadge}</span>
           </span>
-          <a class="pb__open" id="pb-open" href={deckUrl} target="_blank" rel="noopener">{copy.openNew}</a>
+          <span class="pb__actions">
+            <a class="pb__open" href={deckUrl} target="_blank" rel="noopener">{copy.openNew}</a>
+            <button class="btn-primary pb__gen" id="pb-gen" type="button">{copy.regenerate}</button>
+          </span>
         </header>
 
         <div class="pb__frame">
@@ -155,7 +103,7 @@ const description = zh
           <iframe
             id="pb-iframe"
             class="pb__iframe"
-            src="about:blank"
+            src={deckUrl}
             title={copy.previewName}
             loading="lazy"
             referrerpolicy="no-referrer"
@@ -185,67 +133,24 @@ const description = zh
   <CtaFooter locale={locale} />
 </BaseLayout>
 
-<script is:inline define:vars={{ decksJson }}>
+<script is:inline define:vars={{ deckUrl }}>
   function initPitchDeck() {
-    var bar = document.getElementById('pb-chips');
-    if (!bar || bar.getAttribute('data-init') === '1') return;
-    bar.setAttribute('data-init', '1');
-
-    var DECKS = JSON.parse(decksJson);
-    var byId = {};
-    DECKS.forEach(function (d) { byId[d.id] = d; });
-
+    var genBtn = document.getElementById('pb-gen');
     var iframe = document.getElementById('pb-iframe');
     var overlay = document.getElementById('pb-overlay');
-    var openLink = document.getElementById('pb-open');
-    var genBtn = document.getElementById('pb-gen');
-    var actions = document.getElementById('pb-actions');
-    var shots = document.getElementById('pb-shots');
-    var deck = document.getElementById('pb-deck');
-    var currentId = DECKS[0].id;
-    var busy = false;
-    var timers = [];
+    if (!genBtn || !iframe || !overlay || genBtn.getAttribute('data-init') === '1') return;
+    genBtn.setAttribute('data-init', '1');
 
-    function t(fn, ms) { timers.push(setTimeout(fn, ms)); }
-    function clearTimers() { timers.forEach(clearTimeout); timers.length = 0; }
-
-    // Play a short "AI generating" shimmer, then (re)load the real deck.
-    function showDeck(id) {
-      var d = byId[id];
-      if (!d) return;
-      currentId = id;
-      var hasDeck = !!d.url;
-      if (shots) shots.hidden = hasDeck;
-      if (deck) deck.hidden = !hasDeck;
-      if (actions) actions.hidden = !hasDeck;
-      if (!hasDeck) return;
-      if (openLink) openLink.setAttribute('href', d.url);
-      busy = true;
-      if (overlay) overlay.hidden = false;
-      if (iframe) iframe.setAttribute('src', 'about:blank');
-      clearTimers();
-      t(function () {
-        if (iframe) iframe.setAttribute('src', d.url);
-        if (overlay) overlay.hidden = true;
-        busy = false;
+    // Play a short "AI generating" shimmer, then reload the real deck.
+    genBtn.addEventListener('click', function () {
+      if (!overlay.hidden) return;
+      overlay.hidden = false;
+      iframe.setAttribute('src', 'about:blank');
+      setTimeout(function () {
+        iframe.setAttribute('src', deckUrl);
+        overlay.hidden = true;
       }, 1300);
-    }
-
-    bar.addEventListener('click', function (e) {
-      var btn = e.target.closest('.pb__chip');
-      if (!btn || busy) return;
-      var id = btn.getAttribute('data-deck');
-      if (id === currentId) return;
-      bar.querySelectorAll('.pb__chip').forEach(function (c) { c.classList.remove('is-on'); });
-      btn.classList.add('is-on');
-      showDeck(id);
     });
-
-    if (genBtn) genBtn.addEventListener('click', function () {
-      if (busy) return;
-      showDeck(currentId);
-    });
-
   }
 
   initPitchDeck();
@@ -259,29 +164,6 @@ const description = zh
     color: var(--text-tertiary); margin-bottom: var(--space-4);
   }
   .pb__back:hover { color: var(--brand-primary); }
-
-  /* ===== Controls bar ===== */
-  .pb__bar {
-    display: flex; align-items: flex-end; justify-content: space-between;
-    flex-wrap: wrap; gap: var(--space-4);
-    border-radius: var(--radius-lg); padding: var(--space-4);
-    margin-bottom: var(--space-4);
-  }
-  .pb__pick { display: flex; flex-direction: column; gap: var(--space-2); }
-  .pb__pick-label { font-size: var(--fs-micro); letter-spacing: 0.06em; color: var(--text-tertiary);
-  }
-  .pb__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .pb__chip {
-    display: flex; flex-direction: column; gap: 0.1rem; text-align: left;
-    padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
-    background: var(--bg-base); border: 1px solid transparent;
-    cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
-  }
-  .pb__chip:hover { border-color: var(--brand-primary); }
-  .pb__chip.is-on { border-color: var(--brand-primary); box-shadow: 0 0 0 1px var(--brand-primary), var(--shadow-glow); }
-  .pb__chip-name { font-size: var(--fs-body-sm); font-weight: var(--fw-semibold); color: var(--text-primary); }
-  .pb__chip.is-on .pb__chip-name { color: var(--brand-primary); }
-  .pb__chip-sub { font-size: var(--fs-micro); color: var(--text-tertiary); }
 
   .pb__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
   .pb__gen { font-size: var(--fs-body-sm); }
@@ -303,9 +185,6 @@ const description = zh
   }
   .pb__open { font-family: var(--font-mono); font-size: var(--fs-body-sm); color: var(--text-secondary); }
   .pb__open:hover { color: var(--brand-primary); }
-
-  .pb__shots { padding: var(--space-4); }
-  .pb__preview[hidden], .pb__actions[hidden] { display: none; }
 
   .pb__frame {
     position: relative;
@@ -352,8 +231,7 @@ const description = zh
   @keyframes pb-blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 
   @media (max-width: 767px) {
-    .pb__bar { flex-direction: column; align-items: stretch; }
-    .pb__actions { justify-content: flex-start; }
+    .pb__preview-head { flex-direction: column; align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
     .pb__gen-spark, .pb__dots i { animation: none; }

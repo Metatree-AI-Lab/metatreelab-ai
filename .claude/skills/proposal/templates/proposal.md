@@ -93,10 +93,6 @@ locale: "{{zh|en}}"
 
 > 我们的 RAG / Agent 架构正在 **JR Academy（匠人学院）training-rag** 上线运行（LangChain + pgvector on AWS Lambda），每天服务真实学员。同一套底层也驱动 Hermes Agent 与 OpenClaw — 都是我们自己 dogfood 的系统，不是 demo-ware。
 
-{{可选 — 客户是 AU 房产 / 大型 build 时加：}}
-
-> 我们用同样的"先 collateral 打开对话、再 milestone 分期 build"打法服务了 **LandIQ**（AI 房产可行性平台）— 完整在线 pitch deck：https://landgear.github.io/landiq-brand/pitch
-
 ---
 
 ## 07 · 上线后支持（可选）

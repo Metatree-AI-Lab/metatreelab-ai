@@ -22,10 +22,6 @@ const copy = locale === 'zh'
       caseName: 'Forma Property',
       caseDesc: '悉尼一家房地产开发商集团的主站。编辑级极简风，商业 + 住宅项目集合展示，面向投资人和高净值买家的品牌定位。',
       caseView: '查看案例 →',
-      pitchHeading: '我们自己做的产品',
-      pitchName: 'LandIQ 产品截图',
-      pitchDesc: 'LandIQ 是我们自己做的 AI 房产开发平台，可以查规划数据、管理地块项目、向规划文件提问。',
-      pitchCta: '查看产品截图 →',
       industryHeading: '我们懂澳洲房产',
       industryItems: [
         { label: '销售节奏', text: '熟悉从楼花、样板间到交割的全流程时间线' },
@@ -43,10 +39,6 @@ const copy = locale === 'zh'
       caseName: 'Forma Property',
       caseDesc: 'Sydney-based property developer group main site. Editorial minimal aesthetic, commercial + residential portfolio, investor-grade positioning for high-net-worth buyers.',
       caseView: 'View case →',
-      pitchHeading: 'A product we built',
-      pitchName: 'LandIQ product screenshots',
-      pitchDesc: 'LandIQ is the AI property development platform we built: check planning data, track sites and ask questions of planning documents.',
-      pitchCta: 'View product screenshots →',
       industryHeading: 'We know Australian property',
       industryItems: [
         { label: 'Sales rhythm', text: 'We know the full off-the-plan / display suite / settlement timeline inside out.' },
@@ -99,18 +91,6 @@ const propertySchema = buildItemList(
   </section>
 
   <section class="part container-x">
-    <h2 class="section-title">{copy.pitchHeading}</h2>
-    <div class="case panel panel--brand">
-      <img src="/images/landiq/dashboard.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async" />
-      <div>
-        <h3>{copy.pitchName}</h3>
-        <p>{copy.pitchDesc}</p>
-        <a class="btn-primary" href={locale === 'zh' ? '/zh/showcase/landiq-pitch/' : '/showcase/landiq-pitch/'}>{copy.pitchCta}</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="part container-x">
     <h2 class="section-title">{copy.industryHeading}</h2>
     <div class="words">{copy.industryItems.map((item) => <div><h3>{item.label}</h3><p>{item.text}</p></div>)}</div>
   </section>
@@ -123,7 +103,7 @@ const propertySchema = buildItemList(
   .case img { display: block; width: 100%; height: 100%; min-height: 38rem; object-fit: cover; object-position: 0 0; }
   .case > div { display: grid; justify-items: start; gap: 1.6rem; padding-block: 4rem; }
   .case h3 { font-size: 3rem; }
-  .case .btn-ghost, .case .btn-primary { margin-top: 0.8rem; }
+  .case .btn-ghost { margin-top: 0.8rem; }
   @media (max-width: 900px) {
     .case { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
     .case img { height: auto; min-height: 0; aspect-ratio: 16 / 9; }

@@ -13,7 +13,7 @@ allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 |---|------|------|---------|
 | 1 | ❌ **禁止编造服务名** | "我们提供 AI 数字孪生服务" | 必须从 `src/data/services.ts` 24 项里挑，slug 一字不差。catalog 里没有就坦诚说"这个不在标准服务包内，需要单独报价" |
 | 2 | ❌ **禁止编造价格** | 凭感觉写"$15,000-25,000" | 查 `references/price-bands.md`（24 服务区间锚点）→ 用 `references/landiq-pricing.md` 类案校准 → CO/拆解用 `references/day-rates.md` 工时计算。`src/data/pricing.ts` 仅适用 property 网站类报价拆解。三个 references 文件**任何一个不存在**就停下问用户索取 |
-| 3 | ❌ **禁止编造案例 / 客户** | "我们为某 Fortune 500 客户交付了…" | 只用 `services.ts` 的 `proof` 字段 + `src/data/projects.ts` 17 项真实案例 + 服务说明里点名提到的（如 `training-rag` / `JR Academy` / `Hermes Agent` / `OpenClaw`）+ `references/landiq-pricing.md` 里允许公开引用的 LandIQ pitch deck 链接。**绝对禁止**透露 LandIQ（或其他客户）的合同金额 — 那是内部锚点，不是对外筹码 |
+| 3 | ❌ **禁止编造案例 / 客户** | "我们为某 Fortune 500 客户交付了…" | 只用 `services.ts` 的 `proof` 字段 + `src/data/projects.ts` 17 项真实案例 + 服务说明里点名提到的（如 `training-rag` / `JR Academy` / `Hermes Agent` / `OpenClaw`）。LandIQ 是别人的产品，对外材料不提、不当案例。**绝对禁止**透露 LandIQ（或其他客户）的合同金额 — 那是内部锚点，不是对外筹码 |
 | 4 | ❌ **禁止"我们能做任何事"承诺** | "我们可以解决任何 AI 落地问题" | 明确边界 — 推荐什么、不推荐什么、什么需要客户配合。必须含"边界与前提"小节 |
 | 5 | ❌ **禁止跳过需求收集** | 用户一句话就直接生成 12 页 proposal | 至少跑完 Step 1 的 7 个核心问题，缺关键字段（预算/时间线/决策人）必须追问；客户已提供 brief 文档时可跳过对应问题 |
 | 6 | ❌ **禁止偏离品牌口吻** | "我们将为您提供卓越的端到端 AI 解决方案以驱动业务增长" | Metatree 口吻是：**"不卖 slides，不讲故事"** — 直接、务实、可落地、用真实数字。模仿 `src/components/pages/ContactPage.astro` 的语气，详细规则见 [[references/landiq-stack.md#3]] |
@@ -218,7 +218,7 @@ proposals/{client-slug}-{date-of-reply}/
 3. **填正文**：每节按客户场景填具体内容 —
    - **服务 / deliverable**：从 `src/data/services.ts` 真实 service 取，不要复读 subtitle，要结合客户场景重写
    - **价格**：如本机有 `references/landiq-pricing.md`，按锚点折算；否则用 services.ts 的 `priceBand`
-   - **案例**：只引用 services.ts 的 `proof` / projects.ts 真实条目 / LandIQ 公开 pitch deck（其他客户金额绝禁）
+   - **案例**：只引用 services.ts 的 `proof` / projects.ts 真实条目（LandIQ 是别人的产品，不引用；客户金额绝禁）
    - **客户原话**：保留原始措辞，不润色
 4. **写文件**：`Write proposals/{slug}-{date}/{artifact}.md`
 5. **重复**直到 Step 2.5 选的所有物料都生成完
