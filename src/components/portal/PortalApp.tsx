@@ -172,7 +172,8 @@ function Portal({ api }: { api: string }) {
   const plan = allPlans.find(id => id === query.get('plan'));
   const entry = asked === 'ai-setup' || asked === 'proxy-pay' ? asked : query.get('for');
   const service = entry === 'ai-setup' || entry === 'proxy-pay' ? entry : undefined;
-  const wanted: Record<string, string> = plan ? { plan } : service ? { for: service } : {};
+  const companyLight = plan === 'light-vpn' && (asked === 'vpn' || query.get('account') === 'company');
+  const wanted: Record<string, string> = plan ? { plan, ...(companyLight ? { account: 'company' } : {}) } : service ? { for: service } : {};
   // A new company has nothing to use until it tops up, so that page comes first.
   async function registered(email: string, password: string) {
     const next = await signIn(api, lang, email, password).catch(() => null);
@@ -194,7 +195,7 @@ function Portal({ api }: { api: string }) {
   );
   if (!session) return (
     <Shell query={query}>
-      {page === 'register' ? <RegisterView api={api} personal={isPersonal(plan)} done={registered} signIn={toSignIn} />
+      {page === 'register' ? <RegisterView api={api} personal={isPersonal(plan) && !companyLight} done={registered} signIn={toSignIn} />
         : page === 'forgot' ? <ForgotView api={api} signIn={toSignIn} />
         : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
     </Shell>
@@ -348,9 +349,12 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
       return;
     }
     const [, first] = found[0];
-    if (first.admin && first.accountType === 'personal' && !personal.current) {
+    if (first.accountType === 'personal' && !personal.current) {
       personal.current = true;
       found = await read(personalIds);
+    } else if (!personal.current) {
+      const light = await optional<AdminPlan | MemberPlan>('/business/light-vpn');
+      if (light) found.push(['light-vpn', light]);
     }
     const { admin, company } = first;
     // Neither may keep the rest of the portal from loading.

@@ -62,6 +62,8 @@
   .mp-frame .mp-map .vmap { position: absolute; top: 1.6rem; right: 5.6rem; width: 42rem; }
   .mp-frame .mp-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 58%, #060908); }
   .mp-frame .mp-main-area:has(.mp-map) .mp-heading { min-height: 22rem; align-items: flex-start; }
+  .mp-frame .mp-main-area:has(.mp-vpn .mp-choices) .mp-heading { min-height: 9rem; }
+  .mp-frame .mp-vpn:has(.mp-choices) .mp-map .vmap { width: 28rem; }
   .mp-frame .mp-vpn { gap: 2rem; }
   .mp-frame .mp-choice-card { position: relative; padding: 2.4rem 2.8rem; border: 0; border-radius: 2.8rem; background: var(--s1); transition: background-color 0.25s, scale 0.2s var(--ease-out); }
   .mp-frame .mp-choice-card:hover { background: var(--s2); }

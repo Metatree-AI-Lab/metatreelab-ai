@@ -41,7 +41,9 @@ export const planIds: PlanId[] = ['team-vpn', 'dedicated-vpn'];
 export const personalIds: PlanId[] = ['light-vpn', 'basic-vpn'];
 export const isPersonal = (id?: string) => personalIds.some(one => one === id);
 export const allPlans: PlanId[] = [...personalIds, ...planIds];
-export const planName = (id: PlanId, lang: Locale) => enterpriseServices.find(service => service.id === id)![lang];
+export const planName = (id: PlanId, lang: Locale, personal = true) => id === 'light-vpn' && !personal
+  ? translate(lang)('VPN 轻量版', 'VPN Light')
+  : enterpriseServices.find(service => service.id === id)![lang];
 export const regionName = (region = '', lang: Locale) => macRegions[region as keyof typeof macRegions]?.[lang] ?? region;
 const vpnRegions: Record<string, { zh: string; en: string }> = {
   australia: { zh: '澳洲', en: 'Australia' }, singapore: { zh: '新加坡', en: 'Singapore' }, japan: { zh: '日本', en: 'Japan' }, korea: { zh: '韩国', en: 'South Korea' },

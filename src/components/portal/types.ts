@@ -51,7 +51,7 @@ export type StaffActions = {
   disable: (id: string) => Promise<unknown>;
 };
 export type Admin = {
-  /** Two for a company, only the standalone one for a personal account. */
+  /** Quotes and contracts for this account's VPN plans. */
   plans: Partial<Record<PlanId, AdminPlan>>;
   company: string;
   personal: boolean;

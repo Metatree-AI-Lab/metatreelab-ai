@@ -12,8 +12,9 @@ import { useMonth } from './useMonth';
 
 const SOON = 7 * 86_400_000;
 
-export default function Overview({ plans, macs, ai, proxyPay, billing, ledger, tools }: Admin) {
+export default function Overview({ plans, personal, macs, ai, proxyPay, billing, ledger, tools }: Admin) {
   const { lang, t } = useLang();
+  const name = (id: PlanId) => planName(id, lang, personal);
   const month = monthOf(new Date());
   const { ready, failed, retry } = useMonth(ledger, month);
   const spent = (group: Group) => ready ? money(spentCents(spending(ledger.entries, group, month)))
@@ -40,11 +41,12 @@ export default function Overview({ plans, macs, ai, proxyPay, billing, ledger, t
   const todo = Boolean(ending.length || short.length || paused.length || profile || unpaid.length || empty || broken.length || waiting.length || asking.length);
   const seats = ai?.seats ?? [];
   const on = (id: PlanId) => Boolean(plans[id]?.active || plans[id]?.suspended);
+  const serviceIds: PlanId[] = personal ? allPlans : ['team-vpn', 'light-vpn', 'dedicated-vpn'];
   const services: [string, string, boolean, Record<string, string>][] = [
     // Of the two personal plans, the other one is no news while one is open.
-    ...allPlans.filter(id => plans[id] && !(isPersonal(id) && !on(id) && allPlans.some(other => isPersonal(other) && on(other)))).map((id): [string, string, boolean, Record<string, string>] => {
+    ...serviceIds.filter(id => plans[id] && !(personal && isPersonal(id) && !on(id) && allPlans.some(other => isPersonal(other) && on(other)))).map((id): [string, string, boolean, Record<string, string>] => {
       const plan = plans[id]!;
-      return [planName(id, lang), plan.suspended ? t('已暂停', 'Suspended') : plan.active ? isPersonal(id) ? t('已开通', 'Open') : t(`已开通，席位用了 ${plan.seats.length} / ${plan.plan.seats}`, `Open, ${plan.seats.length} of ${plan.plan.seats} seats used`)
+      return [name(id), plan.renewalPending ? t('等待续费', 'Renewal due') : plan.suspended ? t('已暂停', 'Suspended') : plan.active ? isPersonal(id) ? t('已开通', 'Open') : t(`已开通，席位用了 ${plan.seats.length} / ${plan.plan.seats}`, `Open, ${plan.seats.length} of ${plan.plan.seats} seats used`)
         : plan.gateway?.state === 'deploying' ? t('正在开通', 'Being set up') : t('未开通', 'Not open'), plan.active, { view: 'vpn', plan: id }];
     }),
     ...(ai ? [[t('AI 会员', 'AI membership'), seats.length ? t(`${seats.length} 个席位，${seats.filter(seat => !seat.userId).length} 个没分配`, `${seats.length} seats, ${seats.filter(seat => !seat.userId).length} free`) : t('还没有席位', 'No seats yet'), seats.length > 0, { view: 'ai-seats' }] as [string, string, boolean, Record<string, string>]] : []),

@@ -16,6 +16,7 @@ const perAud = { USD: 0.6519, CNY: 4.3564 };
 /** For amounts the portal shows next to the Australian price. */
 export const displayRate = perAud;
 const fromAud = (AUD: number): Prices => ({ AUD, USD: Math.round(AUD * perAud.USD), CNY: Math.round(AUD * perAud.CNY) });
+export const vpnMonthlyPrice = (cents: number) => prices(fromAud(cents / 100));
 
 const dedicatedSeats = 10;
 export const enterpriseServices = [

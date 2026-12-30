@@ -133,7 +133,7 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
   </>;
 }
 
-const hiddifyRelease = 'https://jr-image.s3-accelerate.amazonaws.com/files/hiddify/v4.1.1/';
+const hiddifyRelease = 'https://jr-image.s3-accelerate.amazonaws.com/files/hiddify/v6.2.2.b6/';
 const systems = [
   { id: 'ios', name: 'iPhone / iPad', href: 'https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532' },
   { id: 'android', name: 'Android', href: hiddifyRelease + 'Hiddify-Android-arm64.apk' },
@@ -155,12 +155,12 @@ function HiddifyDownloads() {
   const current = systems.find(system => system.id === platform);
   return <div className="mp-vpn-downloads">
     {current && <a className="mp-link" href={current.href} target="_blank" rel="noopener noreferrer">
-      {current.id === 'ios' ? t('在 App Store 获取 Hiddify', 'Get Hiddify on the App Store') : t(`下载 Hiddify（${current.name}）`, `Download Hiddify for ${current.name}`)}
+      {current.id === 'ios' ? t('在 App Store 获取 Hiddify', 'Get Hiddify on the App Store') : t(`下载 Hiddify 6 Beta（${current.name}）`, `Download Hiddify 6 Beta for ${current.name}`)}
     </a>}
     <details>
       <summary>{current ? t('其他系统', 'Other systems') : t('选择系统下载 Hiddify', 'Choose a system to download Hiddify')}</summary>
       <ul>{systems.filter(system => system !== current).map(system => <li key={system.id}>
-        <a className="mp-link" href={system.href} target="_blank" rel="noopener noreferrer">{system.name}{system.id === 'ios' && ' · App Store'}</a>
+        <a className="mp-link" href={system.href} target="_blank" rel="noopener noreferrer">{system.name}{system.id === 'ios' ? ' · App Store' : ' · 6 Beta'}</a>
       </li>)}</ul>
     </details>
   </div>;

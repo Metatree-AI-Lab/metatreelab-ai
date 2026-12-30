@@ -211,6 +211,7 @@
 .mp-choice-card[aria-pressed='true'] { border-color: var(--brand-primary); background: rgba(0, 229, 160, 0.06); }
 .mp-choice-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--fs-body-lg); }
 .mp-choice-price strong { font-size: var(--fs-h3); font-variant-numeric: tabular-nums; }
+.mp-vpn-currencies { display: block; }
 .mp-choice-card small { color: var(--text-secondary); font-size: var(--fs-body-sm); }
 .mp-buy > header h2 { font-size: var(--fs-h3); }
 .mp-buy > header p { margin-top: var(--space-1); }

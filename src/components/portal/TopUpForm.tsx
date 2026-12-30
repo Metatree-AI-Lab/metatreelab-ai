@@ -7,6 +7,7 @@ import { amountIn, countries } from './billing';
 import Consent from './Consent';
 import { errorText } from './errors';
 import { AUD_ONLY, clearOrder, creditFor, FIRST, methodNames, priceFor, providerName, QUICK, readOrder, saveOrder, type OpenOrder, type PaymentCheck } from './payment';
+import { bindPurchaseTopUp, keptPurchase } from './purchase';
 import { money, personalIds, planName } from './text';
 import type { Tools } from './types';
 import { useLang } from './ui';
@@ -119,10 +120,11 @@ export default function TopUpForm({ topUp, plans, personal, billing, missing, pr
     return made;
   }
   /** Nothing to pay. The same ID is sent until the answer is known, so it is never given twice. */
-  async function confirm() {
+  async function confirm(attempt?: string) {
     const about = ['topup', key].join(':');
     const requestId = requestIds[about] ??= crypto.randomUUID();
     const { id } = await request<{ id: string }>('/business/balance/top-ups', 'POST', { ...ordered, requestId });
+    bindPurchaseTopUp(id, attempt);
     delete requestIds[about];
     clearOrder();
     tools.go({ view: 'topups', paid: id }, true);
@@ -132,6 +134,7 @@ export default function TopUpForm({ topUp, plans, personal, billing, missing, pr
     // Two quick clicks both arrive before the button is shown as disabled.
     if (started.current || payCents === undefined) return;
     started.current = true;
+    const attempt = buying ? keptPurchase()?.attempt : undefined;
     setOpening(true);
     setProblem('');
     const data = new FormData(event.currentTarget);
@@ -143,9 +146,10 @@ export default function TopUpForm({ topUp, plans, personal, billing, missing, pr
         await request('/business/billing/profile', 'PUT', { ...profile, name: text('billing-name'), country, ...(country === 'AU' ? { abn: text('abn') } : {}) });
         setSaved(true);
       }
-      if (free) { await confirm(); return stop(); }
+      if (free) { await confirm(attempt); return stop(); }
       const page = await paymentPage();
       if (page === 'done') { tab?.close(); stop(); return; }
+      bindPurchaseTopUp(page.id, attempt);
       if (provider === 'airwallex') tools.go({ view: 'topups', paid: page.id, via: provider }, true);
       if (tab) {
         tab.opener = null;

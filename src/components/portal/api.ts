@@ -1,4 +1,4 @@
-/** basic-vpn and light-vpn are for a personal account: one seat, taken by the owner. Light has one country. */
+/** Personal and Light have one seat assigned to the buyer. Light has one country. */
 export type PlanId = 'basic-vpn' | 'light-vpn' | 'team-vpn' | 'dedicated-vpn';
 
 export type Seat = { id: string; email?: string; name?: string; status: 'assigned' | 'invited' | 'inactive' };
@@ -21,6 +21,8 @@ export type AdminPlan = {
   active: boolean;
   validUntil?: string;
   autoRenew: boolean;
+  /** The previous period ended and automatic renewal is due. */
+  renewalPending?: boolean;
   /** Dedicated plan only. While deploying, the price is held and not yet charged. */
   gateway?: {
     state: 'none' | 'deploying' | 'active' | 'suspended' | 'failed';
@@ -33,7 +35,7 @@ export type AdminPlan = {
   };
   seats: Seat[];
 };
-export type MemberPlan = { admin: false; company: string; seat: 'assigned' | 'invited' | 'none' };
+export type MemberPlan = { admin: false; company: string; accountType?: 'company' | 'personal'; seat: 'assigned' | 'invited' | 'none' };
 
 export type Entry = {
   id: string;

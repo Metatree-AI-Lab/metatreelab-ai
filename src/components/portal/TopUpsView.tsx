@@ -7,7 +7,7 @@ import { isSpending } from './ledger';
 import { clearOrder, paidText } from './payment';
 import PaymentStatus from './PaymentStatus';
 import { describe } from './statement';
-import { contactHref, dateTime, money, planName, signed } from './text';
+import { allPlans, contactHref, dateTime, money, planName, signed } from './text';
 import type { Admin } from './types';
 import TopUpForm from './TopUpForm';
 import { Card, Table, useLang } from './ui';
@@ -17,11 +17,12 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
   const [purchase, setPurchase] = useState(keptPurchase);
   const proxy = purchase?.proxy;
   const missing = proxy ? Math.max(0, proxy.cents - ledger.balanceCents) : purchase?.missingCents;
-  const buying = purchase && (proxy ? t(`代付订阅 ${proxy.name}，每月 US$${proxy.usd}`, `${proxy.name} for US$${proxy.usd} a month`) : purchase.ai ? t(` AI 会员 ${purchase.ai.name}，${purchase.seats} 个席位`, `AI membership ${purchase.ai.name}, ${purchase.seats} ${purchase.seats === 1 ? 'seat' : 'seats'}`) : planName(purchase.plan, lang));
+  const buying = purchase && (proxy ? t(`代付订阅 ${proxy.name}，每月 US$${proxy.usd}`, `${proxy.name} for US$${proxy.usd} a month`) : purchase.ai ? t(` AI 会员 ${purchase.ai.name}，${purchase.seats} 个席位`, `AI membership ${purchase.ai.name}, ${purchase.seats} ${purchase.seats === 1 ? 'seat' : 'seats'}`) : planName(purchase.plan, lang, personal));
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   // Kept after it leaves the address, so the result stays on the page.
   const paid = query.get('paid');
+  const plan = allPlans.find(id => id === query.get('plan'));
   const via: Provider = query.get('via') === 'airwallex' ? 'airwallex' : 'stripe';
   const [following, setFollowing] = useState(paid ? { id: paid, via, failed: false } : null);
   useEffect(() => { if (paid) setFollowing({ id: paid, via, failed: false }); }, [paid, via]);
@@ -55,7 +56,7 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
   }
   return (
     <div className="mp-grid">
-      {following && <PaymentStatus key={following.id} id={following.id} provider={following.via} balanceCents={ledger.balanceCents} tools={tools}
+      {following && <PaymentStatus key={following.id} id={following.id} provider={following.via} balanceCents={ledger.balanceCents} plan={plan} tools={tools}
         failed={() => setFollowing({ ...following, failed: true })} leave={() => setFollowing(null)} />}
       {choosing && purchase && <Card wide title={proxy ? buying! : t(`正在开通${buying}`, `Opening ${buying}`)}>
         <p>{proxy && !missing ? t('余额已足够，返回代付订阅即可下单。', 'Your balance is enough. Return to subscription payments to place your order.') : missing && proxy ? t(`还差 ${money(missing)}，金额已经填好。到账后自动下单，不用再点。`, `${money(missing)} is still needed, and the amount is filled in. Your order is placed by itself once the money arrives.`) : missing ? t(`还差 ${money(missing)}，金额已经填好。到账后自动开通，不用再点。`, `${money(missing)} is still needed, and the amount is filled in. The plan opens by itself once the money arrives.`) : t('先选几个人用，再按差的金额充值。', 'Choose the number of people first, then top up what is missing.')}</p>

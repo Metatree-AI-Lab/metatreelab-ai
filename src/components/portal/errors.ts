@@ -7,6 +7,7 @@ export function errorText(error: unknown, t: T) {
   const { status, code, detail: { availableAt, usedBy, minCents, maxCents } } = error instanceof ApiError ? error : new ApiError(-1);
   const again = availableAt && dateTime(availableAt, t('zh', 'en') as Locale);
   const known: Record<string, string> = {
+    COMPANY_SHARED_VPN_OPEN: t('已有共享 VPN 套餐正在生效或等待续费，本次没有扣款。', 'A shared VPN plan is active or due to renew. No new charge was made.'),
     BILLING_DETAILS_REQUIRED: t('请先在“发票和账单”里填好开票国家。', 'First enter your country under Billing.'),
     INVALID_ABN: t('ABN 不对，请核对 11 位数字。', 'This ABN is not valid. Check its 11 digits.'),
     ABN_NEEDS_AU: t('只有澳大利亚的企业才有 ABN。', 'Only businesses in Australia have an ABN.'),

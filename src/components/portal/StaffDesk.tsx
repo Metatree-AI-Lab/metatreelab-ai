@@ -1,6 +1,6 @@
 import type { SubmitEvent } from 'react';
 import type { AdminPlan, Person, PlanId } from './api';
-import { allPlans, contactHref, planName, stateName } from './text';
+import { contactHref, planIds as assignable, planName, stateName } from './text';
 import type { Page, StaffActions } from './types';
 import { Badge, Card, None, Table, useLang, type Column } from './ui';
 
@@ -20,7 +20,7 @@ type Props = {
 /** Seats and accounts of the employees, for the plans it is given. */
 export default function StaffDesk({ plans: given, mac, people, tools, actions, email }: Props) {
   const { lang, t } = useLang();
-  const planIds = allPlans.filter(id => given[id]);
+  const planIds = assignable.filter(id => given[id]);
   const plans = given as Record<PlanId, AdminPlan>;
   const free = (id: PlanId) => plans[id].active && plans[id].seats.length < plans[id].plan.seats;
   const open = planIds.filter(free);

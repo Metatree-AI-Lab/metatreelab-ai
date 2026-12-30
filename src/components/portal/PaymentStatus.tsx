@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ApiError, type Provider } from './api';
+import { ApiError, type PlanId, type Provider } from './api';
 import { clearOrder, nextCheck, paymentText, readOrder, type PaymentCheck } from './payment';
-import { keepPurchase, keptPurchase, placeOf } from './purchase';
+import { keepPurchase, keptPurchase, placeOf, purchaseForTopUp } from './purchase';
 import { amountIn } from './billing';
 import { money } from './text';
 import type { Tools } from './types';
@@ -11,6 +11,7 @@ type Props = {
   id: string;
   provider: Provider;
   balanceCents: number;
+  plan?: PlanId;
   tools: Pick<Tools, 'request' | 'refresh' | 'go'>;
   /** Not paid after all, so the form is needed again. */
   failed: () => void;
@@ -19,19 +20,24 @@ type Props = {
 };
 
 /** Follows one payment, from when its page was opened until the outcome is known. */
-export default function PaymentStatus({ id, provider, balanceCents, tools: { request, refresh, go }, failed, leave }: Props) {
+export default function PaymentStatus({ id, provider, balanceCents, plan, tools: { request, refresh, go }, failed, leave }: Props) {
   const { t } = useLang();
   const [check, setCheck] = useState<PaymentCheck>({ status: 'pending', amountCents: 0 });
   const [current, setCurrent] = useState(false);
   const order = readOrder();
+  const back = () => {
+    const selected = purchaseForTopUp(id)?.plan ?? plan ?? keptPurchase()?.plan;
+    go({ view: 'vpn', ...(selected ? { plan: selected } : {}) });
+  };
   const price = order && amountIn(order.payCents ?? order.cents, order.currency ?? 'AUD');
   useEffect(() => {
     const started = Date.now();
     let stopped = false;
+    let mounted = true;
     let asking = false;
     let timer: ReturnType<typeof setTimeout>;
     // Out of the address, so a reload does not tell the same news again.
-    const settled = () => { stopped = true; clearOrder(); go({ view: 'topups' }, true); };
+    const settled = () => { stopped = true; clearOrder(); go({ view: 'topups', ...(plan ? { plan } : {}) }, true); };
     async function ask() {
       if (asking || stopped) return;
       asking = true;
@@ -54,11 +60,12 @@ export default function PaymentStatus({ id, provider, balanceCents, tools: { req
         settled();
         if (next.status === 'failed') failed();
         if (next.status === 'paid') void refresh().then(() => {
+          if (!mounted) return;
           setCurrent(true);
           // Paid in order to open a plan, so that carries on by itself.
-          const purchase = keptPurchase();
-          if (!purchase?.missingCents) return;
-          keepPurchase({ ...purchase, paid: true });
+          const purchase = purchaseForTopUp(id);
+          if (!purchase) return;
+          keepPurchase({ ...purchase, paid: next.amountCents >= purchase.missingCents });
           go(placeOf(purchase));
         }, () => {});
         return;
@@ -70,7 +77,7 @@ export default function PaymentStatus({ id, provider, balanceCents, tools: { req
     const back = () => { if (!document.hidden) void ask(); };
     document.addEventListener('visibilitychange', back);
     void ask();
-    return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', back); };
+    return () => { mounted = false; stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', back); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, request, refresh, go]);
   const { status } = check;
@@ -80,7 +87,7 @@ export default function PaymentStatus({ id, provider, balanceCents, tools: { req
       <p role="status" className={status === 'failed' || status === 'review' ? 'mp-warn' : undefined}>{paymentText(check, t, money, provider)}</p>
       {status === 'paid' && <>
         {current && <p>{t('现在余额', 'Balance now')} <strong>{money(balanceCents)}</strong></p>}
-        <button type="button" className="mp-button mp-main" onClick={() => go({ view: 'vpn' })}>{t('去开通 VPN', 'Set up VPN')}</button>
+        <button type="button" className="mp-button mp-main" onClick={back}>{t('去开通 VPN', 'Set up VPN')}</button>
         <button type="button" className="mp-link" onClick={leave}>{t('再充一笔', 'Top up again')}</button>
       </>}
       {status === 'pending' && <>
