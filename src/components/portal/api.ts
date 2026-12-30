@@ -39,7 +39,7 @@ export type Entry = {
   id: string;
   /** adjustment: corrected by us by hand, either way. Neither spending nor a top-up. */
   kind: 'topup' | 'charge' | 'reversal' | 'adjustment';
-  item: 'top-up' | 'adjustment' | PlanId | 'cloud-mac-hours' | 'cloud-mac-traffic' | 'ai-membership';
+  item: 'top-up' | 'adjustment' | PlanId | 'cloud-mac-hours' | 'cloud-mac-traffic' | 'ai-membership' | 'proxy-subscription';
   /** AUD cents. Money in is positive, money out is negative. */
   amountCents: number;
   balanceAfterCents: number;

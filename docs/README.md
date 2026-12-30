@@ -11,6 +11,7 @@
 | [prd/mac.md](prd/mac.md) | 云端 Mac 和澳洲独立 Mac |
 | [prd/portal-and-top-up.md](prd/portal-and-top-up.md) | 客户后台、员工、充值和发票 |
 | [prd/ai-setup.md](prd/ai-setup.md) | 协助开通 Claude / Codex 账号 |
+| [prd/subscription-payments.md](prd/subscription-payments.md) | 代付订阅：按月替客户付官方订阅 |
 | [prd/website.md](prd/website.md) | 整个网站、手机端，和企业服务以外的页面 |
 | [../design.md](../design.md) | 视觉规范、图片来源和许可 |
 | [../CONTENT_PLAN.md](../CONTENT_PLAN.md) | Insights 英文文章怎么写 |

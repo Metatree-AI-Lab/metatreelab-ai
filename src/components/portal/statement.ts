@@ -16,7 +16,7 @@ export function describe(entry: Entry, lang: Locale) {
   };
   const items: Record<string, string> = {
     'top-up': t('余额', 'Balance'), adjustment: adjusted,
-    'cloud-mac-hours': t('云端 Mac 小时数', 'Cloud Mac hours'), 'cloud-mac-traffic': t('云端 Mac 流量', 'Cloud Mac traffic'), 'ai-membership': t('AI 会员', 'AI membership'),
+    'cloud-mac-hours': t('云端 Mac 小时数', 'Cloud Mac hours'), 'cloud-mac-traffic': t('云端 Mac 流量', 'Cloud Mac traffic'), 'ai-membership': t('AI 会员', 'AI membership'), 'proxy-subscription': t('代付订阅', 'Subscription payment'),
     ...Object.fromEntries(allPlans.map(id => [id, planName(id, lang)])),
   };
   return {

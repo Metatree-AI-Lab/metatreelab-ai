@@ -19,7 +19,7 @@ import MacDemo from '../demo/MacDemo';
 import VpnDemo from '../demo/VpnDemo';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { noDistillation } from '../../data/ai-models';
-import { setupRefund, setupTopUp, supportedPlaces } from '../../data/ai-setup-page';
+import { setupMonthly, setupRefund, setupTopUp, supportedPlaces } from '../../data/ai-setup-page';
 import { startLink } from '../../data/apply';
 import { heroes } from '../../data/enterprise-hero';
 import { offerPages } from '../../data/enterprise-pages';
@@ -154,7 +154,7 @@ const schema = [
         <h2>{includes.title}</h2>
         {!isSetup && <FoldButton title={includes.title} />}
         <ul class="offer__list">{includes.items.map(item => <li>{item}</li>)}</ul>
-        {isSetup && <p class="offer__intro"><Prices text={setupTopUp[locale]} /></p>}
+        {isSetup && <><p class="offer__intro"><Prices text={setupTopUp[locale]} /></p><p class="offer__intro">{setupMonthly[locale].text} <a class="offer__link" href={localizedHref('/services/enterprise/portal/', locale) + '?view=proxy-pay'}>{setupMonthly[locale].link} →</a></p></>}
       </section>
     )}
 
@@ -216,7 +216,7 @@ const schema = [
       <section id="rules">
         <h2>{t('先说清楚', 'Good to know')}</h2>
         <ul class="offer__list">
-          <li>{t('Claude 或 ChatGPT 的订阅费不在服务费里，你可以自己付给对方，也可以让我们代充值。', 'The Claude or ChatGPT subscription is not part of our fee. You can pay the provider yourself, or have us pay it for you.')}</li>
+          <li>{t('Claude 或 ChatGPT 的订阅费不在服务费里，你可以自己付给对方，也可以让我们代充值，或者按月买代付订阅。', 'The Claude or ChatGPT subscription is not part of our fee. You can pay the provider yourself, or have us pay it for you, once or every month.')}</li>
           <li>{t('我们是独立的服务方，不代表 Anthropic 或 OpenAI。', 'We are an independent service and do not act for Anthropic or OpenAI.')}</li>
           <li>{noDistillation[locale]}</li>
         </ul>

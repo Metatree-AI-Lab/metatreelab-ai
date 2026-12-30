@@ -3,7 +3,8 @@ import VpnMap from '../enterprise/VpnMap';
 import type { PlanId } from './api';
 import { amountIn, isOpen } from './billing';
 import { heldUntil } from './hours';
-import { monthOf, spending, spentCents } from './ledger';
+import { subscriptionState, waitingFor } from './proxy-pay';
+import { monthOf, spending, spentCents, type Group } from './ledger';
 import { allPlans, dateTime, isPersonal, money, monthName, planName, regionName } from './text';
 import type { Admin } from './types';
 import { Badge, Card, None, useLang } from './ui';
@@ -11,28 +12,32 @@ import { useMonth } from './useMonth';
 
 const SOON = 7 * 86_400_000;
 
-export default function Overview({ plans, macs, ai, billing, ledger, tools }: Admin) {
+export default function Overview({ plans, macs, ai, proxyPay, billing, ledger, tools }: Admin) {
   const { lang, t } = useLang();
   const month = monthOf(new Date());
   const { ready, failed, retry } = useMonth(ledger, month);
-  const spent = (group: 'vpn' | 'mac' | 'ai') => ready ? money(spentCents(spending(ledger.entries, group, month)))
+  const spent = (group: Group) => ready ? money(spentCents(spending(ledger.entries, group, month)))
     : failed ? t('读取失败', 'Not loaded') : t('正在读取…', 'Loading…');
   const running = macs.runs.filter(run => run.state === 'running');
   const ending = allPlans.filter(id => plans[id]?.active && new Date(plans[id].validUntil!).getTime() - Date.now() < SOON);
   const short = running.filter(run => run.endsAt);
   const paused = macs.runs.filter(run => ['pausing', 'paused', 'resuming'].includes(run.state));
   const pauses = macs.rules.holdHours !== undefined;
+  const subscriptions = proxyPay?.subscriptions ?? [];
+  const live = subscriptions.filter(item => item.state !== 'ended');
   const months: [string, string, Record<string, string>][] = [
     [t('VPN', 'VPN'), spent('vpn'), { view: 'spending', type: 'vpn' }],
     ...(ai ? [['AI', spent('ai'), { view: 'spending', type: 'ai' }] as [string, string, Record<string, string>]] : []),
     [t('云端 Mac', 'Cloud Mac'), spent('mac'), { view: 'spending', type: 'mac' }],
+    ...(subscriptions.length ? [[t('代付订阅', 'Subscriptions'), spent('proxy-pay'), { view: 'spending', type: 'proxy-pay' }] as [string, string, Record<string, string>]] : []),
   ];
+  const asking = waitingFor(subscriptions, ledger.balanceCents);
   const profile = billing && !billing.profile.country;
   const unpaid = billing?.requests.filter(isOpen) ?? [];
   const empty = ledger.balanceCents <= 0;
   const broken = allPlans.filter(id => plans[id]?.suspended || (!plans[id]?.active && plans[id]?.gateway?.state === 'failed'));
   const waiting = allPlans.filter(id => plans[id]?.active && plans[id]?.seat === 'invited');
-  const todo = Boolean(ending.length || short.length || paused.length || profile || unpaid.length || empty || broken.length || waiting.length);
+  const todo = Boolean(ending.length || short.length || paused.length || profile || unpaid.length || empty || broken.length || waiting.length || asking.length);
   const seats = ai?.seats ?? [];
   const on = (id: PlanId) => Boolean(plans[id]?.active || plans[id]?.suspended);
   const services: [string, string, boolean, Record<string, string>][] = [
@@ -44,6 +49,7 @@ export default function Overview({ plans, macs, ai, billing, ledger, tools }: Ad
     }),
     ...(ai ? [[t('AI 会员', 'AI membership'), seats.length ? t(`${seats.length} 个席位，${seats.filter(seat => !seat.userId).length} 个没分配`, `${seats.length} seats, ${seats.filter(seat => !seat.userId).length} free`) : t('还没有席位', 'No seats yet'), seats.length > 0, { view: 'ai-seats' }] as [string, string, boolean, Record<string, string>]] : []),
     [t('云端 Mac', 'Cloud Mac'), running.length ? t(`${running.length} 台运行中`, `${running.length} running`) : macs.hours.some(item => item.minutesLeft > 0) ? t('没有机器在运行', 'None running') : macs.available ? t('还没有小时数', 'No hours yet') : t('提交申请后由我们开通', 'Opened by us on request'), running.length > 0, { view: 'macs' }],
+    ...(proxyPay && (proxyPay.open || live.length) ? [[t('代付订阅', 'Subscription payments'), live.length === 1 ? subscriptionState(live[0], lang, t).text : live.length ? t(`${live.length} 个订阅`, `${live.length} subscriptions`) : t('还没有订阅', 'None yet'), live.length > 0 && !asking.length, { view: 'proxy-pay' }] as [string, string, boolean, Record<string, string>]] : []),
   ];
   return (
     <div className="mp-grid">
@@ -62,6 +68,7 @@ export default function Overview({ plans, macs, ai, billing, ledger, tools }: Ad
           {unpaid.map(request => <li key={request.id}><span><b>{t(`付款单 ${request.number}`, `Payment request ${request.number}`)}</b> {amountIn(request.amountCents, request.currency)}</span><button type="button" className="mp-link" onClick={() => tools.go({ view: 'billing' })}>{t('查看收款账户', 'View account to pay')} →</button></li>)}
           {broken.map(id => <li key={id + ' broken'}><span><b>{planName(id, lang)}</b> {plans[id]!.suspended ? t('套餐已暂停，配置都不能用', 'The plan is suspended and no configuration works') : t('上次没有开通成功，没有扣款', 'The last setup failed and you were not charged')}</span><button type="button" className="mp-link" onClick={() => tools.go({ view: 'vpn', plan: id })}>{plans[id]!.suspended ? t('去恢复', 'Resume') : t('再试一次', 'Try again')} →</button></li>)}
           {waiting.map(id => <li key={id + ' seat'}><span><b>{planName(id, lang)}</b> {t('有一个席位留给你，接受后就能获取配置', 'A seat is reserved for you. Accept it to get your configuration')}</span><button type="button" className="mp-link" onClick={() => tools.go({ view: 'vpn', plan: id })}>{t('去接受', 'Accept')} →</button></li>)}
+          {asking.map(({ item, why }) => <li key={item.id}><span><b>{t('代付订阅', 'Subscription')} {item.planName}</b> {why === 'action' ? t('需要你处理，处理好我们才能接着付', 'We need something from you before we can pay') : why === 'paused' ? t('已暂停代付，没有续订', 'Paused and not renewed') : t(`续订需要 ${money(item.next.cents)}，余额不足`, `Renewal needs ${money(item.next.cents)}, balance too low`)}</span><button type="button" className="mp-link" onClick={() => tools.go({ view: why === 'short' ? 'topups' : 'proxy-pay' })}>{why === 'short' ? t('去充值', 'Top up') : t('去处理', 'Open')} →</button></li>)}
           {ending.map(id => {
             const plan = plans[id]!;
             const cost = plan.plan.unitCents * (id === 'team-vpn' ? plan.plan.seats : 1);

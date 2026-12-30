@@ -461,3 +461,41 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp .mp-model select { min-width: 0; max-width: min(28rem, 51vw); }
 @media (max-width: 360px) { .mp .mp-model { font-size: 0; } }
 @media (max-width: 360px) { .mp .mp-model select { max-width: 60vw; } }
+
+/* Paying a customer's subscription. */
+.mp-proxy > :is(fieldset, section, div), .mp-asked { width: 100%; min-width: 0; }
+.mp .mp-short { width: 100%; max-width: 48rem; }
+.mp-proxy label small { color: var(--text-secondary); font-size: var(--fs-body-sm); }
+.mp-proxy .mp-two { width: 100%; }
+.mp .mp-tiers { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); }
+.mp-frame .mp-card .mp-tiers .mp-choice-card { gap: var(--space-2); padding: var(--space-3); }
+.mp-frame .mp-tiers .mp-choice-card > span:not(.mp-choice-price) { color: var(--text-secondary); font-size: 1.6rem; line-height: 1.45; }
+.mp-frame .mp-tiers .mp-choice-card > span.mp-covers { color: var(--text-primary); }
+.mp-proxy-steps { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.mp ol.mp-proxy-steps { padding: 0; list-style: none; }
+.mp-proxy-steps li { display: grid; align-content: start; gap: var(--space-1); padding-top: var(--space-2); border-top: 4px solid var(--border-strong); }
+.mp-proxy-steps small { color: var(--text-secondary); font-size: var(--fs-body-sm); }
+.mp-proxy-steps li[data-state='done'] { border-color: var(--brand-primary); }
+.mp-proxy-steps li[data-state='now'] { border-color: var(--brand-accent); }
+.mp-proxy-steps li[data-state='action'] { border-color: var(--mp-warn); }
+.mp-proxy-steps li:is([data-state='done'], [data-state='now'], [data-state='action']) b { color: var(--text-primary); }
+.mp-asked { display: grid; gap: var(--space-3); padding: var(--space-3); border: 1px solid rgba(245, 184, 65, 0.4); border-radius: var(--radius-md); background: rgba(245, 184, 65, 0.06); }
+.mp .mp-asked .mp-form label { max-width: 48rem; }
+.mp .mp-asked .mp-two label { max-width: none; }
+.mp-asked .mp-strong { white-space: pre-line; overflow-wrap: anywhere; }
+.mp-reason { display: block; color: var(--text-secondary); overflow-wrap: anywhere; }
+.mp-wechat { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+.mp-wechat > div { display: grid; justify-items: start; gap: var(--space-2); }
+/* The code needs a white edge to be read on the dark page. */
+.mp-wechat img { display: block; width: 100%; height: auto; padding: var(--space-2); background: #fff; border-radius: var(--radius-md); -webkit-touch-callout: default; }
+.mp-rules { display: grid; gap: var(--space-2); }
+.mp .mp-wechat .mp-phone-only { display: none; }
+@media (max-width: 900px), (pointer: coarse) { .mp .mp-wechat .mp-phone-only { display: inline-flex; } }
+@media (max-width: 640px) {
+  .mp-proxy-steps { grid-template-columns: minmax(0, 1fr); }
+  .mp-proxy-steps li { padding: 0 0 0 var(--space-3); border-top: 0; border-left: 4px solid var(--border-strong); }
+  .mp-wechat { grid-template-columns: minmax(0, 1fr); }
+  .mp-wechat img { max-width: 28rem; margin-inline: auto; }
+}
+.mp-frame .mp-tiers .mp-choice-price { white-space: nowrap; }
+@media (min-width: 901px) { .mp-frame .mp-tiers .mp-choice-price strong { font-size: 3rem; } }

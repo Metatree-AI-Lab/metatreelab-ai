@@ -13,6 +13,8 @@ export function prices(values: Prices, hourly = false) {
 
 /** For prices set in Australian dollars: the other two currencies, in whole numbers like every list price. */
 const perAud = { USD: 0.6519, CNY: 4.3564 };
+/** For amounts the portal shows next to the Australian price. */
+export const displayRate = perAud;
 const fromAud = (AUD: number): Prices => ({ AUD, USD: Math.round(AUD * perAud.USD), CNY: Math.round(AUD * perAud.CNY) });
 
 const dedicatedSeats = 10;
@@ -49,6 +51,9 @@ export const aiSetup = { id: 'ai-setup', zh: '协助开通 Claude / Codex 账号
 export const aiSetupPrice = prices({ AUD: 95, USD: 60, CNY: 400 });
 /** Owner, 2026-12-30: each time we pay the subscription for the customer, on top of the subscription itself. Same amounts as the setup fee. */
 export const aiTopUpPrice = aiSetupPrice;
+
+/** Paying a customer's subscription every month, in US dollars. The live tiers are set in the back office; change these two when they change there. */
+export const proxyPay = { fromUsd: 100, feeUsd: 60 };
 
 const sharedMonthly = fromAud(VPN_PRICE_FROM);
 /** The monthly starting price for this many people on the shared servers. */

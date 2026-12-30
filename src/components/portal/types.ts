@@ -1,6 +1,7 @@
 import type { AiOverview } from './ai';
 import type { AdminPlan, ApiError, Billing, Macs, Person, PlanId, Request, Stream } from './api';
 import type { Ledger } from './ledger';
+import type { ProxyOverview } from './proxy-pay';
 import type { Question } from './ui';
 
 export type Go = (query: Record<string, string>, replace?: boolean) => void;
@@ -61,6 +62,8 @@ export type Admin = {
   people: Person[] | null;
   /** null while AI membership is closed. */
   ai: AiOverview | null;
+  /** null while we do not pay subscriptions for customers here. */
+  proxyPay: ProxyOverview | null;
   /** Whether usage is recorded and can be shown. */
   monitor: boolean;
   /** Speed tests of the VPN are open. */

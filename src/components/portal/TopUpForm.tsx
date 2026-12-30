@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { matchesTier, subscriptionTopUp } from './proxy-pay';
+import type { ProxyWish } from './purchase';
 import { legalVersions } from './actions';
 import type { AdminPlan, BalancePage, Billing, PayCurrency, PlanId, Provider } from './api';
 import { amountIn, countries } from './billing';
@@ -27,26 +29,28 @@ type Props = {
   billing: Billing | null;
   /** AUD cents that are still needed for the plan being opened. */
   missing?: number;
+  proxy?: ProxyWish;
   buying: boolean;
   /** An earlier payment is being cancelled, so its coupon cannot be used yet. */
   held: boolean;
   tools: Tools;
 };
 
-export default function TopUpForm({ topUp, plans, personal, billing, missing, buying, held, tools }: Props) {
+export default function TopUpForm({ topUp, plans, personal, billing, missing, proxy, buying, held, tools }: Props) {
   const { lang, t } = useLang();
   // What was entered before going to the payment page, for when the customer comes back without paying.
   const [order] = useState(readOrder);
-  const offers = topUp.currencies?.length ? topUp.currencies : [{ ...AUD_ONLY, providers: topUp.providers?.length ? topUp.providers : AUD_ONLY.providers }];
+  const available = topUp.currencies?.length ? topUp.currencies : [{ ...AUD_ONLY, providers: topUp.providers?.length ? topUp.providers : AUD_ONLY.providers }];
+  const offers = proxy ? available.filter(one => matchesTier(proxy, one)) : available;
   const [wanted, setWanted] = useState<PayCurrency>(order?.currency ?? 'AUD');
   const offer = offers.find(one => one.currency === wanted) ?? offers[0];
   const { currency, rate, methods, providers } = offer;
   /** In the currency: what covers the plan being opened. */
-  const needed = (price: number) => missing ? Math.min(topUp.max, Math.max(topUp.min, priceFor(missing, price))) : undefined;
+  const needed = (price: number) => proxy && missing ? subscriptionTopUp(missing, price, topUp.min) : missing ? Math.min(topUp.max, Math.max(topUp.min, priceFor(missing, price))) : undefined;
   const first = needed(rate) ?? (order && currency === (order.currency ?? 'AUD') ? order.cents : FIRST[currency] * 100);
   const [amount, setAmount] = useState(String(first / 100));
   const [own, setOwn] = useState(!QUICK[currency].includes(first / 100));
-  const cents = Math.round(Number(amount) * 100);
+  const cents = proxy ? first : Math.round(Number(amount) * 100);
   const credit = creditFor(cents, rate);
   const [chosen, setChosen] = useState<Provider | undefined>(order?.provider);
   const provider = chosen && providers.includes(chosen) ? chosen : providers[0];
@@ -181,7 +185,10 @@ export default function TopUpForm({ topUp, plans, personal, billing, missing, bu
           <label key={one.currency} className="mp-option"><input type="radio" name="currency" checked={one.currency === currency} onChange={() => pay(one.currency)} /><span>{names[one.currency]}</span></label>
         ))}</div>
       </fieldset>}
-      <fieldset className="mp-choice mp-wide" disabled={opening}>
+      {proxy && missing ? <div>
+        <p>{t(`付 ${amountIn(cents, currency)}，到账 ${money(credit)}。`, `Pay ${amountIn(cents, currency)} to add ${money(credit)} to your balance.`)}</p>
+        {credit > missing && <p>{t(`受最低充值额或汇率换算影响，扣款后还剩 ${money(credit - missing)}，可下次使用。`, `After the minimum top-up or currency rounding, ${money(credit - missing)} stays in your balance for next time.`)}</p>}
+      </div> : <fieldset className="mp-choice mp-wide" disabled={opening}>
         <legend>{offers.length > 1 ? t('充多少', 'How much') : t('充多少（澳元）', 'How much (AUD)')}</legend>
         <div className="mp-options mp-packs mp-quick">
           {QUICK[currency].map(one => (
@@ -195,7 +202,7 @@ export default function TopUpForm({ topUp, plans, personal, billing, missing, bu
         {cents > 0 && <p className="mp-small">{currency !== 'AUD' && t(`付 ${amountIn(cents, currency)}，到账 ${money(credit)}。`, `Pay ${amountIn(cents, currency)}, get ${money(credit)}. `)}
           {months > 0 && t(`大约够付 ${months} 个月的${planName(mine!, lang)}。`, `Enough for about ${months} ${months === 1 ? 'month' : 'months'} of ${planName(mine!, lang)}.`)}
           {seats > 0 && t(`大约够 ${seats} 个 VPN 席位用一个月。`, `Enough for about ${seats} VPN ${seats === 1 ? 'seat' : 'seats'} for a month.`)}</p>}
-      </fieldset>
+      </fieldset>}
       {asks && <fieldset className="mp-choice mp-wide" disabled={opening}>
         <legend>{t('收据开给谁', 'Who the receipt is for')}</legend>
         <div className="mp-who">

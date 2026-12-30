@@ -1,5 +1,5 @@
 import type { Locale } from '../config/site';
-import { aiSetupPrice, aiTopUpPrice } from './enterprise';
+import { aiSetupPrice, aiTopUpPrice, proxyPay } from './enterprise';
 import type { PageCopy } from './enterprise-pages';
 
 /** The makers' own lists of supported places. Opened and checked 2026-12-29. */
@@ -18,6 +18,12 @@ export const setupRefund: Record<Locale, string> = {
 export const setupTopUp: Record<Locale, string> = {
   zh: `官方订阅费你自己付，我们不额外收钱。要我们代充值，每次在官方订阅费之外多收 ${aiTopUpPrice}。`,
   en: `Pay the official subscription yourself and we charge nothing extra. If you want us to pay it for you, we charge ${aiTopUpPrice} each time, on top of the subscription.`,
+};
+
+/** The same service every month, bought in the portal. There our fee is already in the price; a single top-up adds it on top. */
+export const setupMonthly: Record<Locale, { text: string; link: string }> = {
+  zh: { text: `想每个月都由我们付，可以按月买「代付订阅」：每月 US$${proxyPay.fromUsd} 起，US$${proxyPay.feeUsd} 服务费已经包含在里面，不再另加。`, link: '看代付订阅的档位' },
+  en: { text: `If you want us to pay every month, choose a monthly subscription payment instead: from US$${proxyPay.fromUsd} a month, with our US$${proxyPay.feeUsd} fee already included and nothing added on top.`, link: 'See the monthly tiers' },
 };
 
 export const aiSetupPage: Record<Locale, PageCopy> = {
@@ -66,7 +72,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
       title: '常见问题',
       items: [
         { q: '服务费里包含 Claude 或 ChatGPT 的订阅费吗？', a: '不包含。订阅费是 Anthropic 或 OpenAI 收的，你可以自己付，也可以让我们代充值。' },
-        { q: '可以帮我代充值吗？怎么收费？', a: `可以。每次充值，在官方订阅费之外多收 ${aiTopUpPrice}。你自己付订阅费的话，我们不额外收钱。` },
+        { q: '可以帮我代充值吗？怎么收费？', a: `可以。每次充值，在官方订阅费之外多收 ${aiTopUpPrice}。你自己付订阅费的话，我们不额外收钱。每个月都要我们付，在企业门户买「代付订阅」更省事：每月 US$${proxyPay.fromUsd} 起，US$${proxyPay.feeUsd} 服务费已经包含在里面。` },
         { q: '账号是谁的？', a: '是你的。用你的邮箱注册，密码你自己保管，我们不需要知道。' },
         { q: '身份验证能帮我做吗？', a: '不能。验证要由你本人用自己的证件完成，我们只告诉你每一步要做什么。能不能通过由官方决定。' },
         { q: '身份验证没通过，重新申请要再付钱吗？服务费退吗？', a: `${setupRefund.zh}免费的是我们的服务费，官方订阅费照常由你付；要我们代充值，每次照旧在官方订阅费之外多收 ${aiTopUpPrice}。重新申请也由你本人完成，用你自己的真实资料和证件。能不能通过，由 Claude 或 OpenAI 决定。` },
@@ -121,7 +127,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
       title: 'Questions people ask',
       items: [
         { q: 'Does the fee include the Claude or ChatGPT subscription?', a: 'No. Anthropic or OpenAI charges for the subscription. You can pay it yourself or have us pay it for you.' },
-        { q: 'Can you pay the subscription for me? What does it cost?', a: `Yes. Each time we pay it, we charge ${aiTopUpPrice} on top of the official subscription. If you pay the subscription yourself, we charge nothing extra.` },
+        { q: 'Can you pay the subscription for me? What does it cost?', a: `Yes. Each time we pay it, we charge ${aiTopUpPrice} on top of the official subscription. If you pay the subscription yourself, we charge nothing extra. If you want us to pay every month, buy a monthly subscription payment in the business portal: from US$${proxyPay.fromUsd} a month, with our US$${proxyPay.feeUsd} fee already included.` },
         { q: 'Who owns the account?', a: 'You do. It is registered with your email, and you keep the password. We do not need to know it.' },
         { q: 'Can you do the identity check for me?', a: 'No. You have to complete it yourself with your own ID. We only explain each step. Whether it is approved is up to the provider.' },
         { q: 'If I do not pass the identity check, do I pay to apply again? Is the fee refunded?', a: `${setupRefund.en} Only our service fee is free. You still pay the official subscription, and if you want us to pay it for you, we still charge ${aiTopUpPrice} each time, on top of the subscription. You also complete the new application yourself, with your own real details and ID. Claude or OpenAI decides whether you pass.` },

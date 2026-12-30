@@ -24,6 +24,8 @@ import { ConsentText } from './Consent';
 import MacsView from './MacsView';
 import MemberView from './MemberView';
 import Overview from './Overview';
+import ProxyPayView from './ProxyPay';
+import type { ProxyOverview } from './proxy-pay';
 import { ChangeView, ForgotView, SetView } from './PasswordViews';
 import RegisterView from './RegisterView';
 import SettingsView from './SettingsView';
@@ -41,7 +43,7 @@ import './portal-phone.css';
 /** How the menu is ordered. */
 const groups: { zh?: string; en?: string; ids: string[] }[] = [
   { ids: ['overview'] },
-  { zh: '服务', en: 'Services', ids: ['vpn', 'speed', 'ai-seats', 'ai', 'macs'] },
+  { zh: '服务', en: 'Services', ids: ['vpn', 'speed', 'ai-seats', 'ai', 'proxy-pay', 'macs'] },
   { zh: '公司', en: 'Company', ids: ['staff', 'usage'] },
   { zh: '费用', en: 'Money', ids: ['topups', 'spending', 'billing'] },
   { ids: ['settings', 'status'] },
@@ -53,6 +55,7 @@ const views = {
   macs: { zh: '云端 Mac', en: 'Cloud Mac', show: MacsView },
   'ai-seats': { zh: 'AI 会员', en: 'AI membership', show: AiSeatsView },
   ai: { zh: 'AI 对话', en: 'AI chat', show: AiView },
+  'proxy-pay': { zh: '代付订阅', en: 'Subscription payments', show: ProxyPayView },
   usage: { zh: '用量', en: 'Usage', show: ({ company, tools }: Admin) => <UsageView company={company} tools={tools} /> },
   speed: { zh: 'VPN 测速', en: 'VPN speed', show: SpeedView },
   spending: { zh: '消费', en: 'Spending', show: SpendingView },
@@ -67,6 +70,7 @@ const about: Partial<Record<string, { zh: string; en: string }>> = {
   vpn: { zh: '选国家、开通、连接', en: 'Choose a country, open and connect' },
   speed: { zh: '看你到每个国家的 VPN 有多快，帮你选国家', en: 'See how fast the VPN in each country is for you, and pick one' },
   'ai-seats': { zh: '买席位，分给员工，设每月上限', en: 'Buy seats, hand them out and set monthly limits' },
+  'proxy-pay': { zh: '没有合适的信用卡，由我们每月代付你自己的 Claude 或 ChatGPT 订阅', en: 'No suitable credit card? We pay for your own Claude or ChatGPT subscription every month' },
   macs: { zh: '小时数、开机连接和使用记录', en: 'Hours, starting and connecting, and past sessions' },
   staff: { zh: '新建账号，分配和收回席位', en: 'Create accounts, assign seats and take them back' },
   usage: { zh: '谁用了什么、用了多少', en: 'Who used what, and how much' },
@@ -164,16 +168,18 @@ function Portal({ api }: { api: string }) {
 
   // Someone who came to open a plan is led back to it after signing in or topping up.
   const plan = allPlans.find(id => id === query.get('plan'));
-  const wanted: Record<string, string> = plan ? { plan } : {};
+  // The same for paying a subscription, which has a page of its own.
+  const proxy = asked === 'proxy-pay' || query.get('for') === 'proxy-pay';
+  const wanted: Record<string, string> = plan ? { plan } : proxy ? { for: 'proxy-pay' } : {};
   // A new company has nothing to use until it tops up, so that page comes first.
   async function registered(email: string, password: string) {
     const next = await signIn(api, lang, email, password).catch(() => null);
-    go(plan ? { view: 'vpn', plan } : { view: 'topups', new: '1' }, true);
+    go(plan ? { view: 'vpn', plan } : proxy ? { view: 'proxy-pay' } : { view: 'topups', new: '1' }, true);
     if (next) begin(next);
     else end('registered');
   }
   const open = (view: string) => { end(null); go({ view, ...wanted }); };
-  const toSignIn = () => { end(null); go(wanted); };
+  const toSignIn = () => { end(null); go(proxy ? { view: 'proxy-pay' } : wanted); };
   if (page === 'invite') return (
     <Shell query={query} token={token}>
       <InviteView api={api} token={token} signIn={toSignIn} done={next => { go({ view: 'topups', new: '1' }, true); begin(next); }} />
@@ -268,7 +274,7 @@ type Extra = Pick<Admin, 'ai' | 'monitor' | 'speed'>;
 type Data = { company: string } & Extra & (
   | { basic: { admin: boolean; people: Person[] | null } }
   | { member: Partial<Record<PlanId, MemberPlan>>; macs: Macs | null }
-  | { admin: Pick<Admin, 'plans' | 'company' | 'personal' | 'macs' | 'people' | 'billing'> });
+  | { admin: Pick<Admin, 'plans' | 'company' | 'personal' | 'macs' | 'people' | 'billing' | 'proxyPay'> });
 
 function Workspace({ api, token, query, go, end, account }: { api: string; token: string; query: URLSearchParams; go: Go; end: (why: Ended, token?: string) => void; account: Account }) {
   const { lang, t } = useLang();
@@ -354,10 +360,15 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
     const extra = (known?: Data): Extra => ({ ai: ai === undefined ? known?.ai ?? null : ai, monitor: monitor ?? known?.monitor ?? false, speed: speed ?? known?.speed ?? false });
     let next: Data;
     if (admin) {
-      const [macs, people, billing] = await Promise.all([loadMacs(true), optional<Person[]>('/business/users'), optional<Billing>('/business/billing'), ledger.refresh()]);
-      next = { company, ...extra(), admin: { plans: Object.fromEntries(found), company, personal: personal.current, macs: macs!, people, billing } };
+      const [macs, people, billing, proxyPay] = await Promise.all([loadMacs(true), optional<Person[]>('/business/users'), optional<Billing>('/business/billing'), optional<ProxyOverview>('/business/proxy-pay').catch(() => undefined), ledger.refresh()]);
+      next = { company, ...extra(), admin: { plans: Object.fromEntries(found), company, personal: personal.current, macs: macs!, people, billing, proxyPay: proxyPay as ProxyOverview | null } };
     } else next = { company, ...extra(), member: Object.fromEntries(found), macs: await loadMacs(false) };
-    if (turn === latest.current) setData(known => ({ ...next, ...extra(known) }));
+    if (turn === latest.current) setData(known => {
+      const now = { ...next, ...extra(known) };
+      // Not answered just now: what was shown stays.
+      if ('admin' in now && now.admin.proxyPay === undefined) now.admin = { ...now.admin, proxyPay: known && 'admin' in known ? known.admin.proxyPay : null };
+      return now;
+    });
   }, [ledger, request, optional, loadMacs]);
 
   const reload = useCallback(async () => {
@@ -448,7 +459,8 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
 
   const asked = query.get('view');
   // What is closed is not in the menu, and its address leads to the first page.
-  const has = (id: View) => (id === 'ai' || id === 'ai-seats' ? Boolean(data?.ai) : id === 'usage' ? Boolean(data?.monitor) : id === 'speed' ? Boolean(data?.speed) : true);
+  const has = (id: View) => (id === 'ai' || id === 'ai-seats' ? Boolean(data?.ai) : id === 'usage' ? Boolean(data?.monitor) : id === 'speed' ? Boolean(data?.speed)
+    : id === 'proxy-pay' ? Boolean(data && 'admin' in data && data.admin.proxyPay && (data.admin.proxyPay.open || data.admin.proxyPay.subscriptions.length)) : true);
   const settings = asked === 'settings';
   const view: View = asked && Object.hasOwn(views, asked) && has(asked as View) ? asked as View : query.has('plan') ? 'vpn' : 'overview';
   const memberTitle = data && 'member' in data && data.macs ? t('我的服务', 'My services') : t('我的 VPN', 'My VPN');

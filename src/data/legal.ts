@@ -11,14 +11,14 @@ const dedicated = enterpriseServices[1];
 export const terms: Record<Locale, LegalPage> = {
   zh: {
     title: '服务条款',
-    description: 'Metatree AI Lab 企业账号、企业 VPN、云端 Mac 和 AI 会员的服务条款：付款、退款、用量、文件保留、禁止用途和停用规则。',
+    description: 'Metatree AI Lab 企业账号、企业 VPN、云端 Mac、AI 会员和代付订阅的服务条款：付款、退款、用量、文件保留、禁止用途和停用规则。',
     lead: 'Metatree AI Lab 是 Jobpin Pty Ltd（一家澳大利亚公司）提供服务时使用的名称，网站是 metatreelab.ai。本条款里的“我们”指 Jobpin Pty Ltd，“你”指注册和使用服务的公司，以及代表公司操作的人。',
     sections: [
       {
         id: 'scope-and-account',
         title: '适用范围和账号',
         body: [
-          '本条款适用于企业账号、个人账号、VPN、云端 Mac 和 AI 会员。',
+          '本条款适用于企业账号、个人账号、VPN、云端 Mac、AI 会员和代付订阅。',
           '注册时，你声明自己有权代表公司。注册的人成为管理员，可以充值、购买、增加和减少员工。管理员对员工的使用负责。',
           [
             '账号信息要真实。',
@@ -149,6 +149,22 @@ export const terms: Record<Locale, LegalPage> = {
         ],
       },
       {
+        id: 'subscription-payments',
+        title: '代付订阅',
+        body: [
+          '你没有合适的信用卡时，我们可以每月替你付你自己的 Claude 或 ChatGPT 官方订阅费。你先从余额付给我们，我们再付给官方。',
+          [
+            '每月的价格里已经包含我们的服务费。付款前会写清每月付多少、其中多少是服务费、最多替你付多少官方订阅费，官方收的税也算在里面。',
+            '账号必须是你本人的，由你自己注册、自己完成身份验证。你所在的国家或地区要在官方支持的名单里。',
+            '我们还没付给官方时你取消，全额退回余额。已经付给官方的，这个月不退，法律另有要求的除外。',
+            '官方实收比额度少时，差额按下单时页面写明的规则退回余额。',
+            '从我们付给官方那天起算一个月，到期从余额扣下个月的费用，可以随时停止续订。余额不够就暂停，不会欠费。',
+            '官方涨价、你选的那一档不够付时，我们先问你，不会自动多扣。',
+          ],
+          '我们是独立的服务方，不代表 Anthropic 或 OpenAI。账号能不能开通、能不能一直用，由官方按它们的规则决定。不要把密码、验证码、银行卡或证件发给我们。',
+        ],
+      },
+      {
         id: 'acceptable-use',
         title: '禁止的用途',
         body: [
@@ -234,7 +250,7 @@ export const terms: Record<Locale, LegalPage> = {
         id: 'scope-and-account',
         title: 'What these terms cover, and your account',
         body: [
-          'These terms cover business and personal accounts, VPN, cloud Macs and AI membership.',
+          'These terms cover business and personal accounts, VPN, cloud Macs, AI membership and subscription payments.',
           'When you register, you confirm that you have authority to act for your company. The person who registers becomes an administrator, who can top up, make purchases, and add or remove employees. Administrators are responsible for how employees use the services.',
           [
             'Account details must be true.',
@@ -365,6 +381,22 @@ export const terms: Record<Locale, LegalPage> = {
         ],
       },
       {
+        id: 'subscription-payments',
+        title: 'Subscription payments',
+        body: [
+          'If you have no suitable credit card, we can pay for your own official Claude or ChatGPT subscription every month. You pay us from your balance first, then we pay the provider.',
+          [
+            'The monthly price already includes our service fee. Before you pay, we show the monthly price, how much of it is our fee, and the most we pay the provider for you, including any tax the provider charges.',
+            'The account must be your own. You sign up and complete any identity check yourself. Your country or region must be on the provider’s official list.',
+            'If you cancel before we have paid the provider, the full amount goes back to your balance. Once we have paid the provider, that month is not refunded, except where the law requires it.',
+            'If the provider charges less than the most we pay, the difference goes back to your balance under the rule shown when you order.',
+            'A month runs from the day we pay the provider. At its end the next month is taken from your balance, and you can turn renewal off at any time. If your balance is too low, we pause and nothing is owed.',
+            'If the provider raises its price above what your tier covers, we ask you first and never charge more by ourselves.',
+          ],
+          'We are an independent service and do not act for Anthropic or OpenAI. The provider decides under its own rules whether an account can be opened and kept. Do not send us passwords, codes, card details or ID documents.',
+        ],
+      },
+      {
         id: 'acceptable-use',
         title: 'Prohibited uses',
         body: [
@@ -472,6 +504,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           '我们记录充值、扣费、调整和余额流水，以及这些操作发生的时间。',
           '银行卡资料由支付平台直接收取，我们看不到，也不保存卡号。',
+          '你使用代付订阅时，我们保存账号邮箱、官方套餐、你选的国家或地区，以及每个月的付款进度。我们用这些替你付官方订阅费，不收集账号密码、验证码、银行卡和证件。',
         ],
       },
       {
@@ -645,6 +678,7 @@ export const privacy: Record<Locale, LegalPage> = {
         body: [
           'We record top-ups, charges, adjustments and balance transactions, and when each one happened.',
           'The payment provider collects your card details directly. We cannot see them and do not store card numbers.',
+          'If you use subscription payments, we keep the email of the account, the official plan, the country or region you chose and the progress of each month’s payment. We use them to pay the official subscription for you. We do not collect account passwords, codes, card details or ID documents.',
         ],
       },
       {

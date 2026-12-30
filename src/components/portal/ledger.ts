@@ -1,6 +1,6 @@
 import type { BalancePage, Entry } from './api';
 
-export type Group = 'all' | 'vpn' | 'mac' | 'ai';
+export type Group = 'all' | 'vpn' | 'mac' | 'ai' | 'proxy-pay';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 /** Months follow the visitor's own time zone, the same one used for every time on screen. */
@@ -17,7 +17,7 @@ export function recentMonths(count: number, now = new Date()) {
 export const isSpending = (entry: Entry) =>
   (entry.kind === 'charge' || entry.kind === 'reversal') && entry.item !== 'top-up' && entry.item !== 'adjustment';
 /** An item not known here belongs to neither, and shows under all spending. */
-const groupOf = (entry: Entry) => (entry.item === 'ai-membership' ? 'ai' : entry.item.startsWith('cloud-mac-') ? 'mac' : entry.item.endsWith('-vpn') ? 'vpn' : null);
+const groupOf = (entry: Entry) => (entry.item === 'ai-membership' ? 'ai' : entry.item === 'proxy-subscription' ? 'proxy-pay' : entry.item.startsWith('cloud-mac-') ? 'mac' : entry.item.endsWith('-vpn') ? 'vpn' : null);
 export function spending(entries: Entry[], group: Group, month?: string) {
   return entries.filter(entry =>
     isSpending(entry) && (group === 'all' || groupOf(entry) === group) && (!month || monthOf(entry.at) === month));

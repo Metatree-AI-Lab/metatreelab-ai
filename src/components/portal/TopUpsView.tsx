@@ -15,8 +15,9 @@ import { Card, Table, useLang } from './ui';
 export default function TopUpsView({ plans, personal, ledger, billing, query, tools }: Admin) {
   const { lang, t } = useLang();
   const [purchase, setPurchase] = useState(keptPurchase);
-  const missing = purchase?.missingCents;
-  const buying = purchase && (purchase.ai ? t(` AI 会员 ${purchase.ai.name}，${purchase.seats} 个席位`, `AI membership ${purchase.ai.name}, ${purchase.seats} ${purchase.seats === 1 ? 'seat' : 'seats'}`) : planName(purchase.plan, lang));
+  const proxy = purchase?.proxy;
+  const missing = proxy ? Math.max(0, proxy.cents - ledger.balanceCents) : purchase?.missingCents;
+  const buying = purchase && (proxy ? t(`代付订阅 ${proxy.name}，每月 US$${proxy.usd}`, `${proxy.name} for US$${proxy.usd} a month`) : purchase.ai ? t(` AI 会员 ${purchase.ai.name}，${purchase.seats} 个席位`, `AI membership ${purchase.ai.name}, ${purchase.seats} ${purchase.seats === 1 ? 'seat' : 'seats'}`) : planName(purchase.plan, lang));
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   // Kept after it leaves the address, so the result stays on the page.
@@ -56,10 +57,10 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
     <div className="mp-grid">
       {following && <PaymentStatus key={following.id} id={following.id} provider={following.via} balanceCents={ledger.balanceCents} tools={tools}
         failed={() => setFollowing({ ...following, failed: true })} leave={() => setFollowing(null)} />}
-      {choosing && purchase && <Card wide title={t(`正在开通${buying}`, `Opening ${buying}`)}>
-        <p>{missing ? t(`还差 ${money(missing)}，金额已经填好。到账后自动开通，不用再点。`, `${money(missing)} is still needed, and the amount is filled in. The plan opens by itself once the money arrives.`) : t('先选几个人用，再按差的金额充值。', 'Choose the number of people first, then top up what is missing.')}</p>
-        <div className="mp-actions-left"><button type="button" className={missing ? 'mp-link' : 'mp-button mp-main'} onClick={() => tools.go(placeOf(purchase))}>{missing ? purchase.ai ? t('← 回到 AI 会员', '← Back to AI membership') : t('← 回到 VPN', '← Back to the VPN') : t('去选人数', 'Choose the number') + ' →'}</button>
-        <button type="button" className="mp-link" onClick={() => { dropPurchase(); setPurchase(null); }}>{t('只充值，不开通', 'Only top up')}</button></div>
+      {choosing && purchase && <Card wide title={proxy ? buying! : t(`正在开通${buying}`, `Opening ${buying}`)}>
+        <p>{proxy && !missing ? t('余额已足够，返回代付订阅即可下单。', 'Your balance is enough. Return to subscription payments to place your order.') : missing && proxy ? t(`还差 ${money(missing)}，金额已经填好。到账后自动下单，不用再点。`, `${money(missing)} is still needed, and the amount is filled in. Your order is placed by itself once the money arrives.`) : missing ? t(`还差 ${money(missing)}，金额已经填好。到账后自动开通，不用再点。`, `${money(missing)} is still needed, and the amount is filled in. The plan opens by itself once the money arrives.`) : t('先选几个人用，再按差的金额充值。', 'Choose the number of people first, then top up what is missing.')}</p>
+        <div className="mp-actions-left"><button type="button" className={missing ? 'mp-link' : 'mp-button mp-main'} onClick={() => tools.go(placeOf(purchase))}>{proxy ? t('← 回到代付订阅', '← Back to subscription payments') : missing ? purchase.ai ? t('← 回到 AI 会员', '← Back to AI membership') : t('← 回到 VPN', '← Back to the VPN') : t('去选人数', 'Choose the number') + ' →'}</button>
+        <button type="button" className="mp-link" onClick={() => { dropPurchase(); setPurchase(null); }}>{proxy ? t('只充值，不下单', 'Only top up') : t('只充值，不开通', 'Only top up')}</button></div>
       </Card>}
       {choosing && query.has('new') && !purchase && ledger.balanceCents <= 0 && <Card wide title={t('账号已建好，先充值', 'Your account is ready. Top up first')}>
         <p>{t('VPN 和云端 Mac 都从余额里扣款。充值到账后，就可以开通套餐、购买小时数。', 'VPN and Cloud Mac are both paid from your balance. Once the money arrives, you can open a plan or buy hours.')}</p>
@@ -69,8 +70,8 @@ export default function TopUpsView({ plans, personal, ledger, billing, query, to
         {ledger.heldCents > 0 && <p className="mp-small">{t(`另有 ${money(ledger.heldCents)} 已冻结，用于正在开通的专属 VPN。`, `Another ${money(ledger.heldCents)} is held for the dedicated VPN being set up.`)}</p>}
         <p>{prepayment[lang]}</p>
       </Card>}
-      {choosing && <Card wide title={t('充值', 'Top up')}>
-        {ledger.topUp ? <TopUpForm topUp={ledger.topUp} plans={plans} personal={personal} billing={billing} missing={missing} buying={!!purchase} held={!!cancelled} tools={tools} />
+      {choosing && (!proxy || !!missing) && <Card wide title={t('充值', 'Top up')}>
+        {ledger.topUp ? <TopUpForm key={proxy ? [proxy.usd, missing].join('-') : 'general'} proxy={proxy} topUp={ledger.topUp} plans={plans} personal={personal} billing={billing} missing={missing} buying={!!purchase} held={!!cancelled} tools={tools} />
         : <>
           <p>{t('告诉我们要充多少，我们把付款方式发给你，到账后加进余额。', 'Tell us how much you want to add. We will send you the payment details and add it to your balance once it arrives.')}</p>
           <a className="mp-button mp-main" href={contactHref(lang)}>{t('联系我们充值', 'Contact us to top up')}</a>

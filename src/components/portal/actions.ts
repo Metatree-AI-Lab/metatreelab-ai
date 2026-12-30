@@ -3,6 +3,7 @@ import { LEGAL_VERSION } from '../../data/legal-version.mjs';
 import { origin } from './account.ts';
 import { ApiError, type Request } from './api.ts';
 import type { AiBought, AiSeatActions } from './ai';
+import type { ProxyPayActions } from './proxy-pay';
 import type { MacActions, StaffActions, Tools } from './types';
 
 // Refused for certain. After a timeout or an unclear error, the same request ID is sent again.
@@ -65,6 +66,18 @@ export function aiSeatActions({ request, requestIds, consented }: Pick<Tools, 'r
     assign: (seat, userId) => request(`${seats}/${seat}/user`, 'PUT', { userId }),
     autoRenew: (seat, autoRenew) => request(`${seats}/${seat}/auto-renew`, 'PUT', { autoRenew }),
     limit: (userId, credits) => request(`/business/ai/limits/${userId}`, 'PUT', { credits }),
+  };
+}
+
+export function proxyPayActions({ request, requestIds, consented }: Pick<Tools, 'request' | 'requestIds' | 'consented'>): ProxyPayActions {
+  const path = '/business/proxy-pay';
+  return {
+    buy: (order, cents) => once(requestIds, 'proxy:' + JSON.stringify([order, cents]), requestId =>
+      consented(() => request(path, 'POST', { ...order, cents, confirmed: true, requestId }))),
+    autoRenew: (id, autoRenew) => request(`${path}/${id}/auto-renew`, 'PUT', { autoRenew }),
+    cancel: id => request(`${path}/${id}/cancel`, 'POST'),
+    answer: (id, change) => request(`${path}/${id}/answer`, 'POST', change),
+    resume: (id, usd, cents) => consented(() => request(`${path}/${id}/resume`, 'POST', { usd, cents })),
   };
 }
 
