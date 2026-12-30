@@ -241,7 +241,6 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp-places fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mp-places legend { margin-bottom: var(--space-1); color: var(--text-secondary); font-size: var(--fs-body-sm); }
 .mp-offer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
-.mp-install { display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
 @media (max-width: 900px) {
   .mp .mp-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mp-offer { grid-template-columns: minmax(0, 1fr); }
@@ -437,6 +436,10 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp-vless-pick button[aria-pressed='true'] { border-color: var(--brand-primary); background: rgba(0, 229, 160, 0.08); }
 .mp .mp-vless-pick .mp-flag, .mp .mp-vless figcaption .mp-flag { width: 2.8rem; height: 2.1rem; }
 .mp-vless-facts { grid-area: facts; min-width: 0; display: grid; align-content: start; justify-items: start; gap: var(--space-3); }
+.mp-vpn-downloads { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--space-3); }
+.mp-vpn-downloads a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 0.2em; }
+.mp-vpn-downloads summary { min-height: 44px; padding-block: 10px; color: var(--text-secondary); cursor: pointer; }
+.mp .mp-vpn-downloads ul { margin: 0; padding: 0 0 0 var(--space-3); list-style: none; }
 .mp .mp-vless-list { width: 100%; margin: 0; padding: 0; list-style: none; }
 .mp-vless-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding-block: 1.2rem; border-top: 1px solid var(--border-hairline); }
 .mp-vless-list li > span { min-width: 0; display: grid; gap: 0.4rem; grid-column: 2; }

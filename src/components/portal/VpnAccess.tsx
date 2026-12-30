@@ -102,8 +102,9 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
         <div className="mp-actions-left">
           <Copy key={link} text={link} label={t('复制链接', 'Copy link')} />
           <a className="mp-button" href={link}>{t('在 VPN 应用里打开', 'Open in VPN app')}</a>
-          <a className="mp-button" download="metatree-vpn.txt" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(link)}>{t('下载', 'Download')}</a>
+          <a className="mp-button" download="metatree-vpn.txt" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(link)}>{t('保存配置', 'Save config')}</a>
         </div>
+        <HiddifyDownloads />
         <p className="mp-small">{t('只给你自己用，不要转发给别人。', 'This is for you only. Do not pass it on.')}{plan === 'light-vpn' && t('下次续费时可以换国家。', ' You can change the country at the next renewal.')}</p>
       </div>
     </div>
@@ -123,33 +124,45 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
     {state === 'loading' && <p role="status">{t('正在读取其他国家…', 'Loading the other countries…')}</p>}
     {failed}
     <h3>{t('怎么装', 'How to set it up')}</h3>
-    <Install many={servers.length > 1} />
+    <ol>
+      <li>{t('用上面的下载入口安装 Hiddify。', 'Install Hiddify using the download link above.')}</li>
+      <li>{t('在 Hiddify 里点加号，扫码导入。要在当前设备上导入，点“复制链接”，再在 Hiddify 里选“从剪贴板添加”。', 'In Hiddify, tap the plus sign and scan the QR code. To import on this device, copy the link and choose “Add from clipboard” in Hiddify.')}</li>
+      <li>{t('点连接，并允许添加 VPN 配置。', 'Connect and allow Hiddify to add a VPN configuration.')}{servers.length > 1 && t('要用别的国家，把那个国家的也加一次。', ' For another country, add that one in the same way.')}</li>
+    </ol>
     <p className="mp-small">{t('哪天连不上了，回这里重新扫码，或者重新复制链接。二维码泄露了，或者想让旧设备失效？', 'If it stops connecting, come back and scan the code or copy the link again. Has a code leaked, or should an old device stop working?')} <button type="button" className="mp-link" disabled={tools.busy || state === 'loading'} onClick={() => void renew()}>{t('重新生成', 'Create new ones')}</button></p>
   </>;
 }
 
+const hiddifyRelease = 'https://jr-image.s3-accelerate.amazonaws.com/files/hiddify/v4.1.1/';
 const systems = [
-  { id: 'ios', name: 'iPhone / iPad', phone: true, href: 'https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532' },
-  { id: 'android', name: 'Android', phone: true, href: 'https://github.com/hiddify/hiddify-app/releases' },
-  { id: 'mac', name: 'Mac', phone: false, href: 'https://github.com/hiddify/hiddify-app/releases' },
-  { id: 'windows', name: 'Windows', phone: false, href: 'https://github.com/hiddify/hiddify-app/releases' },
+  { id: 'ios', name: 'iPhone / iPad', href: 'https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532' },
+  { id: 'android', name: 'Android', href: hiddifyRelease + 'Hiddify-Android-arm64.apk' },
+  { id: 'mac', name: 'Mac', href: hiddifyRelease + 'Hiddify-MacOS.dmg' },
+  { id: 'windows', name: 'Windows', href: hiddifyRelease + 'Hiddify-Windows-Setup-x64.exe' },
 ];
-function here() {
-  const agent = navigator.userAgent;
-  return /iPhone|iPad/.test(agent) ? 'ios' : /Android/.test(agent) ? 'android' : /Windows/.test(agent) ? 'windows' : 'mac';
+
+function currentSystem() {
+  const { userAgent, maxTouchPoints } = navigator;
+  if (/iPhone|iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return 'ios';
+  if (/Android/.test(userAgent)) return 'android';
+  if (/Windows/.test(userAgent)) return 'windows';
+  if (/Macintosh/.test(userAgent)) return 'mac';
 }
-/** The steps for one system, starting with the one this page is open on. */
-function Install({ many }: { many: boolean }) {
+
+function HiddifyDownloads() {
   const { t } = useLang();
-  const [chosen, setChosen] = useState(here);
-  const system = systems.find(one => one.id === chosen)!;
-  return <div className="mp-install">
-    <div className="mp-tabs">{systems.map(one => <button key={one.id} type="button" aria-pressed={one.id === chosen} onClick={() => setChosen(one.id)}>{one.name}</button>)}</div>
-    <ol>
-      <li>{t(`在 ${system.name} 上安装 Hiddify：`, `Install Hiddify on your ${system.name}: `)}<a className="mp-link" href={system.href} target="_blank" rel="noopener">{system.id === 'ios' ? 'App Store' : t('下载', 'Download')}</a></li>
-      <li>{system.phone ? t('打开 Hiddify，点加号，扫上面的二维码。就在这台手机上看的话，点“复制链接”，再选“从剪贴板添加”。', 'Open Hiddify, tap plus and scan the QR code above. If you are reading this on the same phone, tap “Copy link” and choose “Add from clipboard”.') : t('点“复制链接”，打开 Hiddify，点加号，选“从剪贴板添加”。', 'Choose “Copy link”, open Hiddify, choose plus, then “Add from clipboard”.')}</li>
-      <li>{t('点连接，并允许添加 VPN 配置。', 'Connect, and allow the app to add a VPN.')}{many && t('要用别的国家，把那个国家的也加一次。', ' For another country, add that one in the same way.')}</li>
-    </ol>
+  const platform = currentSystem();
+  const current = systems.find(system => system.id === platform);
+  return <div className="mp-vpn-downloads">
+    {current && <a className="mp-link" href={current.href} target="_blank" rel="noopener noreferrer">
+      {current.id === 'ios' ? t('在 App Store 获取 Hiddify', 'Get Hiddify on the App Store') : t(`下载 Hiddify（${current.name}）`, `Download Hiddify for ${current.name}`)}
+    </a>}
+    <details>
+      <summary>{current ? t('其他系统', 'Other systems') : t('选择系统下载 Hiddify', 'Choose a system to download Hiddify')}</summary>
+      <ul>{systems.filter(system => system !== current).map(system => <li key={system.id}>
+        <a className="mp-link" href={system.href} target="_blank" rel="noopener noreferrer">{system.name}{system.id === 'ios' && ' · App Store'}</a>
+      </li>)}</ul>
+    </details>
   </div>;
 }
 
