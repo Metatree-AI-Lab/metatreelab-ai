@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '../../config/site';
+import { companyFacts } from '../../data/facts';
 
 interface Props {
   locale: Locale;
@@ -9,24 +10,11 @@ const { locale } = Astro.props;
 
 const label = locale === 'zh' ? '关键数据' : 'By the numbers';
 
-const stats = locale === 'zh'
-  ? [
-      { value: '70', unit: '%', caption: '平均帮客户降低的运营成本' },
-      { value: '50+', unit: '', caption: '家企业选择与我们合作' },
-      { value: '10+', unit: '', caption: '套 AI 系统每天在为客户工作' },
-      { value: '3', unit: '城', caption: '布里斯班 · 墨尔本 · 阿德莱德' },
-    ]
-  : [
-      { value: '70', unit: '%', caption: 'Avg. cost reduction for clients' },
-      { value: '50+', unit: '', caption: 'Businesses chose to work with us' },
-      { value: '10+', unit: '', caption: 'AI systems working for clients daily' },
-      { value: '3', unit: '', caption: 'Offices across Australia' },
-    ];
 ---
 
 <section class="part container-x" aria-label={label}>
   <dl class="stats">
-    {stats.map((s) => <div><dt>{s.caption}</dt><dd>{s.value}{s.unit}</dd></div>)}
+    {companyFacts.map((s) => <div><dt>{s.label[locale]}</dt><dd>{s.value}</dd></div>)}
   </dl>
 </section>
 

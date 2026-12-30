@@ -105,8 +105,8 @@ const allProjects: ProjectEntry[] = [
     client: 'Metatree Lab',
     cover: '/work/jobpin-ai.png',
     summary: {
-      en: 'AI-powered job matching platform with intelligent agent that searches across the web for hidden opportunities, auto-generates tailored resumes and cover letters, and connects candidates to insider referral networks. Trusted by 100+ companies.',
-      zh: 'AI 驱动的智能求职平台。AI Agent 全网搜索隐藏岗位机会，自动生成定制简历和求职信，连接内推人脉网络。已获 100+ 企业信任。',
+      en: 'AI-powered job matching platform with intelligent agent that searches across the web for hidden opportunities, auto-generates tailored resumes and cover letters, and connects candidates to insider referral networks.',
+      zh: 'AI 驱动的智能求职平台。AI Agent 全网搜索隐藏岗位机会，自动生成定制简历和求职信，连接内推人脉网络。',
     },
     outcomes: {
       en: [
@@ -137,18 +137,16 @@ const allProjects: ProjectEntry[] = [
     client: 'JR Academy',
     cover: '/work/jracademy-ai.png',
     summary: {
-      en: 'AI-powered education platform empowering global talent with AI & tech training. Partnered with Atlassian, Google, and AWS. 1000+ cooperative enterprises, bootcamps, P3 incubator, and enterprise training solutions.',
-      zh: 'AI 驱动的教育平台，面向全球人才提供 AI 与技术培训。与 Atlassian、Google、AWS 合作，1000+ 合作企业，提供 Bootcamp、P3 孵化器和企业培训方案。',
+      en: 'AI-powered education platform empowering global talent with AI & tech training. Partnered with Atlassian, Google, and AWS. Offers bootcamps, the P3 incubator, and enterprise training solutions.',
+      zh: 'AI 驱动的教育平台，面向全球人才提供 AI 与技术培训。与 Atlassian、Google、AWS 合作，提供 Bootcamp、P3 孵化器和企业培训方案。',
     },
     outcomes: {
       en: [
-        '1000+ cooperative enterprises',
         'Partnerships with Atlassian, Google, AWS',
         'AI-powered bootcamps and P3 incubator program',
         'Enterprise training solutions for global talent',
       ],
       zh: [
-        '1000+ 合作企业',
         '与 Atlassian、Google、AWS 合作',
         'AI 驱动的 Bootcamp 与 P3 孵化器',
         '面向全球人才的企业培训方案',
@@ -169,20 +167,18 @@ const allProjects: ProjectEntry[] = [
     client: 'Australian Federation of AI Associations',
     cover: '/work/afaa.png',
     summary: {
-      en: 'Official website for the Australian Federation of AI Associations — connecting academia, industry, and government for AI innovation. 1k+ members joined. Membership portal, events, and community hub.',
-      zh: '澳大利亚人工智能协会联合会官网 — 连接学术界、产业界与政府，推动 AI 创新。1000+ 会员加入。会员门户、活动管理与社区中心。',
+      en: 'Official website for the Australian Federation of AI Associations — connecting academia, industry, and government for AI innovation. Membership portal, events, and community hub.',
+      zh: '澳大利亚人工智能协会联合会官网 — 连接学术界、产业界与政府，推动 AI 创新。会员门户、活动管理与社区中心。',
     },
     outcomes: {
       en: [
         'Membership portal with tiered plans',
         'Events management and registration system',
-        '1k+ members onboarded',
         'Connecting academia, industry, and government',
       ],
       zh: [
         '分级会员门户系统',
         '活动管理与报名系统',
-        '1000+ 会员入驻',
         '连接学术界、产业界与政府',
       ],
     },
@@ -328,21 +324,21 @@ const allProjects: ProjectEntry[] = [
     name: 'LingoAI',
     client: 'LingoAI',
     summary: {
-      en: 'Decentralised AI language platform bridging human-machine symbiosis. Multilingual data mining across 5,000+ languages, real-time voice translation in 100+ languages, DePIN architecture, and a Web3 translation marketplace with "Speak to Earn" tokenomics.',
-      zh: '去中心化 AI 语言平台，连接人机共生。覆盖 5000+ 语言的多语种数据挖掘、100+ 语言实时语音翻译、DePIN 架构，以及带 "Speak to Earn" 代币经济的 Web3 翻译市场。',
+      en: 'Decentralised AI language platform bridging human-machine symbiosis. Multilingual data mining, real-time voice translation, DePIN architecture, and a Web3 translation marketplace with "Speak to Earn" tokenomics.',
+      zh: '去中心化 AI 语言平台，连接人机共生。多语种数据挖掘、实时语音翻译、DePIN 架构，以及带 "Speak to Earn" 代币经济的 Web3 翻译市场。',
     },
     outcomes: {
       en: [
-        '5,000+ languages supported via distributed mining',
-        'Real-time voice translation in 100+ languages',
+        'Multilingual data collected via distributed mining',
+        'Real-time voice translation',
         'DePIN edge computing architecture',
-        'Web3 translation marketplace (454 languages)',
+        'Web3 translation marketplace',
       ],
       zh: [
-        '5000+ 语言分布式挖掘',
-        '100+ 语言实时语音翻译',
+        '多语种数据分布式挖掘',
+        '实时语音翻译',
         'DePIN 边缘计算架构',
-        'Web3 翻译市场（454 种语言）',
+        'Web3 翻译市场',
       ],
     },
     stack: ['AI', 'Web3', 'DePIN', 'NLP', 'Blockchain'],
@@ -408,21 +404,21 @@ const allProjects: ProjectEntry[] = [
     name: 'Go To Court',
     client: 'Go To Court Lawyers',
     summary: {
-      en: "Australia's largest legal service platform. 800+ lawyers, 24/7 AI-powered legal hotline, rapid matching with local specialists. Helped 750,000+ Australians access legal support since 2010.",
-      zh: '澳大利亚最大的法律服务平台。800+ 律师、24/7 AI 法律热线、快速匹配本地专家。自 2010 年起已帮助 75 万+ 澳洲人获得法律支持。',
+      en: "Australia's largest legal service platform. 24/7 AI-powered legal hotline and rapid matching with local specialists. Connecting Australians with legal support since 2010.",
+      zh: '澳大利亚最大的法律服务平台。24/7 AI 法律热线、快速匹配本地专家。自 2010 年起帮助澳洲人获得法律支持。',
     },
     outcomes: {
       en: [
-        '800+ lawyers across all Australian states',
+        'Lawyers across all Australian states',
         '24/7 AI-powered free legal hotline',
-        '750,000+ Australians helped since 2010',
-        '#1 ranked legal service on Product Review (780+ reviews)',
+        'Operating since 2010',
+        '2026 ProductReview Award winner in Legal Services (780+ reviews)',
       ],
       zh: [
-        '800+ 律师覆盖澳洲所有州',
+        '律师覆盖澳洲所有州',
         '24/7 AI 免费法律热线',
-        '自 2010 年帮助 75 万+ 澳洲人',
-        'Product Review 法律服务排名第一（780+ 评价）',
+        '自 2010 年运营至今',
+        '2026 年 ProductReview 法律服务类获奖（780+ 评价）',
       ],
     },
     stack: ['AI', 'Legal Tech', 'Platform'],
@@ -439,21 +435,21 @@ const allProjects: ProjectEntry[] = [
     name: 'Level3 AI',
     client: 'Level3 AI',
     summary: {
-      en: 'Conversational AI agents for enterprise customer support and sales across APAC. 95+ languages, 16+ countries, multi-modal (chat, voice, images). Clients report 50-150% efficiency gains and 90-95% CSAT scores within 3 months.',
-      zh: '面向亚太企业客服与销售的对话式 AI Agent。支持 95+ 语言、覆盖 16+ 国家、多模态（聊天、语音、图片）。客户 3 个月内效率提升 50-150%，CSAT 达 90-95%。',
+      en: 'Conversational AI agents for enterprise customer support and sales across APAC. Multilingual and multi-modal (chat, voice, images), with performance targets agreed before launch and a money-back guarantee.',
+      zh: '面向亚太企业客服与销售的对话式 AI Agent。支持多语言、多模态（聊天、语音、图片）。上线前约定效果目标，未达标按约定退款。',
     },
     outcomes: {
       en: [
-        '95+ languages across 16+ APAC countries',
-        '50-150% agent efficiency improvement',
-        '80-95% ticket resolution rate',
-        '90-95% CSAT within 3 months or money-back',
+        'Multilingual support across APAC',
+        'Handles chat, voice and images',
+        'Performance targets agreed before launch',
+        'Money-back guarantee if targets are missed',
       ],
       zh: [
-        '95+ 语言覆盖 16+ 亚太国家',
-        'Agent 效率提升 50-150%',
-        '工单解决率 80-95%',
-        '3 个月内 CSAT 达 90-95%，否则退款',
+        '面向亚太的多语言支持',
+        '聊天、语音、图片都能处理',
+        '上线前约定效果目标',
+        '目标未达成，按约定退款',
       ],
     },
     stack: ['AI Agent', 'NLP', 'Multi-modal', 'Enterprise'],
