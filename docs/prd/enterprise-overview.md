@@ -25,7 +25,7 @@
 | 产品 | 一句话 | 官网 |
 |---|---|---|
 | CompanyOS | 小公司的 AI 营销工作台，目前提供 Mac 版 | `https://companyos.jracademy.ai/` |
-| MetaTown | 远程团队线上开会的办公小镇，在中国不用 VPN 就能打开使用（主人 2026-12-30 确认） | `https://metatown.ai/` |
+| MetaTown | 远程团队线上开会的办公小镇，在中国不用 VPN 就能打开使用（主人 2026-12-30 确认） | 中文 `https://metatown.ai/meetings/zh`，英文 `https://metatown.ai/meetings` |
 
 MetaTown 只写线上已有的功能：视频、语音、电脑上共享屏幕和录制、走近就能说话、邮件邀请客户免注册进会议。不写人数和时长上限。咨询按钮打开联系表单并选好 MetaTown。CompanyOS 出现在菜单和总览页的地方，MetaTown 也要有。
 

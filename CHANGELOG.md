@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-30
+- 企业服务页的 MetaTown 按钮按页面语言直接打开中文或英文会议介绍。
 - 客户后台提供 Hiddify 6 Beta 的 Mac、Windows 和 Android 下载，iOS 继续使用 App Store。
 - 在企业门户首推 A$19 团队 VPN，开放 A$9 单人单国轻量版，按原套餐和报价接续充值。（企业门户）
 

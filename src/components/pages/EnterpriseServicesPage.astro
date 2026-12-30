@@ -67,7 +67,7 @@ const copy = locale === 'zh'
           '在电脑上可以录下会议，文件存在自己手里',
         ],
         note: '给公司开通、多少人用、怎么收费，咨询时一起确认。',
-        site: '访问 MetaTown 官网',
+        site: '查看 MetaTown 会议介绍',
         cta: '咨询 MetaTown',
       },
       quote: '单独报价',
@@ -125,7 +125,7 @@ const copy = locale === 'zh'
           'Record a meeting on a computer and keep the file yourself',
         ],
         note: 'We confirm the setup, the number of people and the price with you when you ask.',
-        site: 'Visit the MetaTown website',
+        site: 'Explore MetaTown meetings',
         cta: 'Ask about MetaTown',
       },
       quote: 'Quoted separately',
@@ -145,7 +145,7 @@ const contactHref = startLink(locale).href;
 // Our own products, each on its own website.
 const products = [
   { ...copy.product, id: 'company-os', image: '/enterprise/company-os.webp', url: 'https://companyos.jracademy.ai/', ask: contactHref },
-  { ...copy.metatown, id: 'metatown', image: `/enterprise/metatown-${locale}.webp`, url: 'https://metatown.ai/', ask: `${localizedHref('/contact/', locale)}?service=metatown` },
+  { ...copy.metatown, id: 'metatown', image: `/enterprise/metatown-${locale}.webp`, url: locale === 'zh' ? 'https://metatown.ai/meetings/zh' : 'https://metatown.ai/meetings', ask: `${localizedHref('/contact/', locale)}?service=metatown` },
 ];
 
 const serviceSchema = [
