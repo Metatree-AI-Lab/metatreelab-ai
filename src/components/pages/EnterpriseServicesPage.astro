@@ -55,6 +55,21 @@ const copy = locale === 'zh'
         site: '访问 CompanyOS 官网',
         cta: '咨询 CompanyOS',
       },
+      metatown: {
+        title: 'MetaTown',
+        shot: 'MetaTown 里的一间教室：课桌、讲台和屏幕，下方是摄像头和麦克风按钮',
+        desc: '给远程团队的线上办公小镇：大家在同一座小岛上开会、说话。在中国不用 VPN 就能打开使用。',
+        points: [
+          '远程线上开会：视频、语音，在电脑上还能共享屏幕',
+          '打开浏览器就能用，不用下载安装',
+          '走近同事就能说话，走开就断，小事不用专门约会议',
+          '用邮件约客户开会，对方点链接就进，不用注册',
+          '在电脑上可以录下会议，文件存在自己手里',
+        ],
+        note: '给公司开通、多少人用、怎么收费，咨询时一起确认。',
+        site: '访问 MetaTown 官网',
+        cta: '咨询 MetaTown',
+      },
       quote: '单独报价',
       ctaTitle: '告诉我们你需要哪项服务',
       ctaDesc: '说说几个人用、人在哪里、想解决什么问题，我们来确认方案和报价。',
@@ -98,6 +113,21 @@ const copy = locale === 'zh'
         site: 'Visit the CompanyOS website',
         cta: 'Ask about CompanyOS',
       },
+      metatown: {
+        title: 'MetaTown',
+        shot: 'A classroom in MetaTown with desks, a lectern and screens, and the camera and microphone buttons below',
+        desc: 'An online office town for remote teams: everyone meets and talks on the same island. It opens and works in China without a VPN.',
+        points: [
+          'Remote meetings online: video, voice, and screen sharing on a computer',
+          'Runs in the browser, with nothing to download or install',
+          'Walk up to a colleague to talk and walk away to stop, so small things need no scheduled call',
+          'Invite a client to a meeting by email: they click the link and join, with no sign-up',
+          'Record a meeting on a computer and keep the file yourself',
+        ],
+        note: 'We confirm the setup, the number of people and the price with you when you ask.',
+        site: 'Visit the MetaTown website',
+        cta: 'Ask about MetaTown',
+      },
       quote: 'Quoted separately',
       ctaTitle: 'Which service does your team need?',
       ctaDesc: 'Tell us how many people, where they are and what you want to solve. We confirm the setup and the quote.',
@@ -108,10 +138,15 @@ const copy = locale === 'zh'
 
 // Ids that older links to this page use.
 const anchors = ['basic-vpn', 'team-vpn', 'dedicated-vpn', 'remote-mac', 'dedicated-mac', 'ai-membership', 'ai-setup'];
-const COMPANY_OS_URL = 'https://companyos.jracademy.ai/';
 
 const hero = heroes.overview[locale];
 const contactHref = startLink(locale).href;
+
+// Our own products, each on its own website.
+const products = [
+  { ...copy.product, id: 'company-os', image: '/enterprise/company-os.webp', url: 'https://companyos.jracademy.ai/', ask: contactHref },
+  { ...copy.metatown, id: 'metatown', image: `/enterprise/metatown-${locale}.webp`, url: 'https://metatown.ai/', ask: `${localizedHref('/contact/', locale)}?service=metatown` },
+];
 
 const serviceSchema = [
   ...offers.map((offer) => ({ name: offer.title[locale], description: offer.line[locale], url: new URL(localizedHref(offer.path, locale), siteConfig.url).toString() })),
@@ -172,25 +207,27 @@ const serviceSchema = [
         </div>
       </article>
 
-      <article class="card-glass ent__card" id="company-os">
-        <img class="ent__shot" src="/enterprise/company-os.webp" alt={copy.product.shot} width="1280" height="800" loading="lazy" decoding="async" />
-        <div class="ent__body">
-        <h2 class="ent__title">{copy.product.title}</h2>
-        <p class="ent__desc">{copy.product.desc}</p>
-        <div class="ent__can phone-fold">
-          <h3 class="only-phone">{copy.can}</h3>
-          <FoldButton title={copy.can} />
-          <ul class="ent__points">
-            {copy.product.points.map((point) => <li>{point}</li>)}
-          </ul>
-        </div>
-        <p class="ent__price-note">{copy.product.note}</p>
-        <div class="ent__actions">
-          <a href={COMPANY_OS_URL} target="_blank" rel="noreferrer" class="btn-primary">{copy.product.site} ↗</a>
-          <a href={contactHref} class="btn-ghost">{copy.product.cta}</a>
-        </div>
-        </div>
-      </article>
+      {products.map((product) => (
+        <article class="card-glass ent__card ent__product" id={product.id}>
+          <img class="ent__shot" src={product.image} alt={product.shot} width="1280" height="800" loading="lazy" decoding="async" />
+          <div class="ent__body">
+          <h2 class="ent__title">{product.title}</h2>
+          <p class="ent__desc">{product.desc}</p>
+          <div class="ent__can phone-fold">
+            <h3 class="only-phone">{copy.can}</h3>
+            <FoldButton title={copy.can} />
+            <ul class="ent__points">
+              {product.points.map((point) => <li>{point}</li>)}
+            </ul>
+          </div>
+          <p class="ent__price-note">{product.note}</p>
+          <div class="ent__actions">
+            <a href={product.url} target="_blank" rel="noreferrer" class="btn-primary">{product.site} ↗</a>
+            <a href={product.ask} class="btn-ghost">{product.cta}</a>
+          </div>
+          </div>
+        </article>
+      ))}
 
       <div class="ent__cta" data-bar-off>
         <h2 class="ent__title">{copy.ctaTitle}</h2>
@@ -218,7 +255,7 @@ const serviceSchema = [
   .ent-hero__anchor { display: block; scroll-margin-top: 11rem; }
 
   .ent__card { scroll-margin-top: 11rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4.8rem 6.4rem; padding: 5.6rem; border-radius: 3.2rem; }
-  #company-os { padding-left: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); overflow: hidden; background: radial-gradient(90% 120% at 100% 0, #11513d, #0d1f19 72%); }
+  .ent__card.ent__product { padding-left: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); overflow: hidden; background: radial-gradient(90% 120% at 100% 0, #11513d, #0d1f19 72%); }
   .ent__shot { display: block; width: 100%; height: 100%; min-height: 48rem; object-fit: cover; object-position: 100% 0; border-radius: 0 1.8rem 1.8rem 0; }
   .ent__card.ent__service { align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
   .ent__body { display: grid; justify-items: start; gap: 1.6rem; }
@@ -239,12 +276,12 @@ const serviceSchema = [
 
   @media (max-width: 1199px) {
     .ent-hero__title { font-size: 4.4rem; }
-    .ent__card, .ent__card.ent__service, #company-os { grid-template-columns: minmax(0, 1fr); padding: 4rem; }
+    .ent__card, .ent__card.ent__service, .ent__card.ent__product { grid-template-columns: minmax(0, 1fr); padding: 4rem; }
     .ent__shot { min-height: 0; aspect-ratio: 16 / 10; border-radius: 1.8rem; }
   }
   @media (max-width: 900px) {
     .ent__more { display: inline-flex; align-items: center; min-height: 44px; }
-    .ent__card, .ent__card.ent__service, #company-os { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 20px; border-radius: var(--r-card); }
+    .ent__card, .ent__card.ent__service, .ent__card.ent__product { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 20px; border-radius: var(--r-card); }
     .ent__title { font-size: 24px; }
     .ent__body, .ent__service .ent__body { position: static; justify-items: stretch; gap: 12px; }
     .ent__points { margin: 0; }

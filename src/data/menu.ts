@@ -60,7 +60,7 @@ export const serviceMenu: MenuGroup[] = [
       {
         path: '/services/enterprise/',
         title: { zh: '企业服务总览', en: 'All enterprise services' },
-        text: { zh: 'VPN、Mac、AI 模型支持和 CompanyOS', en: 'VPN, Macs, AI model support and CompanyOS' },
+        text: { zh: 'VPN、Mac、AI 模型支持、CompanyOS 和 MetaTown', en: 'VPN, Macs, AI model support, CompanyOS and MetaTown' },
         price: priceFrom.enterprise,
       },
     ],

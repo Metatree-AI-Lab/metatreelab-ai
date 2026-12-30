@@ -18,6 +18,7 @@ const copy = locale === 'zh'
       subtitle: '澳洲各地 16 位资深工程师与顾问，随时可派出项目——覆盖 AI 工程、云与 DevOps、网络安全、房产营销与非技术行业的 IT 支持。',
       capabilitiesTitle: '团队综合能力，一览即知。',
       capabilitiesSubtitle: '16 位顾问合计覆盖的技术栈、云、AI 工具与认证——按组分类。',
+      terms: ['价格仅供参考，实际按项目与工期议定', '所有顾问签署 NDA，代码与数据归客户所有'],
       experience: '做过什么',
       cityLabel: '城市',
       rateFrom: '起',
@@ -30,6 +31,7 @@ const copy = locale === 'zh'
       subtitle: '16 senior engineers and consultants across Australia — available per project. AI engineering, cloud & DevOps, cybersecurity, property marketing, and IT support for non-tech industries.',
       capabilitiesTitle: 'What the team can do, at a glance.',
       capabilitiesSubtitle: 'Combined stack, cloud, AI tooling and certifications across all 16 consultants — grouped for quick scanning.',
+      terms: ['Rates are indicative — final pricing scoped per engagement', 'All consultants sign NDAs; code and data stay with the client'],
       experience: 'Experience',
       cityLabel: 'City',
       rateFrom: 'From',
@@ -435,6 +437,7 @@ const consultantsSchema = buildItemList(
   />
 
   <section class="container-x">
+    <ul class="checks terms">{copy.terms.map((term) => <li>{term}</li>)}</ul>
     <div class="people">
       {sorted.map((c: ConsultantEntry) => (
         <article class="person">
@@ -605,6 +608,7 @@ const consultantsSchema = buildItemList(
   .person details[open] summary::after { rotate: 225deg; }
   .person .checks { gap: 0.8rem; font-size: 1.5rem; }
   .person .checks > :global(li)::before { top: 0.3rem; }
+  .terms { margin-bottom: 3.2rem; font-size: 1.8rem; }
   .person__rate { margin-top: auto; padding-top: 0.6rem; }
   .person__rate b { color: var(--text-primary); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
   .fde { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.2rem 6.4rem; padding: 5.6rem; }
