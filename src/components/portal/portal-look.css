@@ -107,3 +107,12 @@
 }
 .mp-frame .mp-side > a:first-child, .mp-frame a:has(> img[src='/logo.png']) { display: inline-flex; align-items: center; min-height: 44px; }
 .mp .mp-dialog, .mp-dialog { border: 0; border-radius: 2.8rem; padding: 2.8rem; background: #19201d; }
+/* "Fastest" stands above the milliseconds, so the narrow country tiles stay as wide as they are. */
+.mp-country .mp-country-ms:has(em) { display: grid; justify-items: end; gap: 0.2rem; }
+.mp-country .mp-country-ms em { margin-right: 0; }
+@media (max-width: 480px) {
+  .mp .mp-countries { grid-template-columns: minmax(0, 1fr); }
+  .mp-frame .mp-country { grid-template-columns: 42px auto minmax(0, 1fr) auto; }
+  .mp-frame .mp-country .mp-country-ms { grid-area: 1 / 4 / 3 / 5; align-self: center; margin: 0 !important; }
+}
+@media (min-width: 481px) and (max-width: 1500px) { .mp .mp-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

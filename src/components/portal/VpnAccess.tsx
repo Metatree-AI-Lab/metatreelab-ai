@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { sharedVpnRegions } from '../../data/enterprise';
 import type { PlanId } from './api';
-import { Flag } from './Countries';
+import { Delay, Flag, ThroughVpn, useDelays } from './Countries';
 import { errorText } from './errors';
 import { countryOf } from './speed';
-import { day, vpnRegion } from './text';
+import { day, vpnCity, vpnRegion } from './text';
 import type { Tools } from './types';
 import { Badge, Copy, Facts, useLang } from './ui';
 import { linkCountry, named } from './vless';
@@ -18,11 +18,14 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
   const { request } = tools;
   const path = `/business/${plan}/access`;
   const [servers, setServers] = useState<Server[]>([]);
+  /** Known before the links are, so the delays are measured once. */
+  const [countries, setCountries] = useState<string[]>([]);
   const [chosen, setChosen] = useState('');
   const [state, setState] = useState<'loading' | 'ready' | 'closed'>('loading');
   const [problem, setProblem] = useState<unknown>();
   const run = useRef(0);
   const code = useRef<HTMLElement>(null);
+  const delays = useDelays(request, countries);
 
   /** One request per country, one after the other: the first one may still have to create the account. */
   async function load(again = false) {
@@ -37,6 +40,7 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
       if (!access.authorized) return setState('closed');
       const order = (one: string) => sharedVpnRegions.findIndex(country => country === countryOf(one));
       const regions = [...access.regions ?? []].sort((a, b) => order(a) - order(b));
+      setCountries(regions.length ? regions : access.region ? [access.region] : []);
       // A dedicated plan has one server and no list of countries.
       const found: Server[] = [];
       for (const region of regions.length ? regions : [undefined]) {
@@ -74,7 +78,7 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
 
   if (state === 'closed') return <p role="status">{t('还没准备好，过一分钟重新打开这个页面。', 'This is not ready yet. Open this page again in a minute.')}</p>;
   const name = (server: Server) => server.country ? vpnRegion(server.country, lang) : t('你的服务器', 'Your server');
-  const shown = servers.find(server => server.id === chosen) ?? servers[0];
+  const shown = servers.find(server => server.id === chosen) ?? servers.find(server => server.country === delays.best) ?? servers[0];
   const failed = problem !== undefined && <p className="mp-warn" role="alert">{servers.length ? t('有的国家暂时没取到。', 'Some countries could not be loaded.') : errorText(problem as Error, t)} <button type="button" className="mp-link" onClick={() => void load()}>{t('再试一次', 'Try again')}</button></p>;
   if (!shown) return failed || <p role="status">{t('正在准备你的二维码…', 'Preparing your QR codes…')}</p>;
   const link = named(shown.link, shown.country, lang);
@@ -88,23 +92,28 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
         <QrCode value={link} label={t(`${name(shown)}的二维码`, `QR code for ${name(shown)}`)} />
         <figcaption>{shown.country && <Flag country={shown.country} />}<span>{name(shown)} · {PROTOCOL}</span></figcaption>
       </figure>
-      {servers.length > 1 && <div className="mp-vless-pick" role="group" aria-label={t('选国家', 'Choose a country')}>{servers.map(server => <button key={server.id} type="button" aria-pressed={server === shown} onClick={() => setChosen(server.id)}>{server.country && <Flag country={server.country} />}{name(server)}</button>)}</div>}
+      {servers.length > 1 && <div className="mp-vless-pick" role="group" aria-label={t('选国家', 'Choose a country')}>{servers.map(server => <button key={server.id} type="button" aria-pressed={server === shown} onClick={() => setChosen(server.id)}>{server.country && <Flag country={server.country} />}<span>{name(server)}</span>{server.country && <Delay country={server.country} delays={delays} />}</button>)}</div>}
       <div className="mp-vless-facts">
         <Facts rows={[
           [t('状态', 'Status'), <Badge good>{t('活跃', 'Active')}</Badge>],
           ...(validUntil ? [[t('到期日', 'End date'), day(validUntil, lang)] as [string, string]] : []),
           [t('协议', 'Protocol'), PROTOCOL],
         ]} />
-        <Copy key={link} text={link} label={t('复制链接', 'Copy link')} />
+        <div className="mp-actions-left">
+          <Copy key={link} text={link} label={t('复制链接', 'Copy link')} />
+          <a className="mp-button" href={link}>{t('在 VPN 应用里打开', 'Open in VPN app')}</a>
+          <a className="mp-button" download="metatree-vpn.txt" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(link)}>{t('下载', 'Download')}</a>
+        </div>
         <p className="mp-small">{t('只给你自己用，不要转发给别人。', 'This is for you only. Do not pass it on.')}{plan === 'light-vpn' && t('下次续费时可以换国家。', ' You can change the country at the next renewal.')}</p>
       </div>
     </div>
+    <ThroughVpn delays={delays} />
     <h3>{servers.length > 1 ? t('全部国家', 'All countries') : t('你的链接', 'Your link')}</h3>
     <ul className="mp-vless-list">{servers.map(server => {
       const own = named(server.link, server.country, lang);
       return <li key={server.id}>
         {server.country && <Flag country={server.country} />}
-        <span><b>{name(server)} · {PROTOCOL}</b><code>{own}</code></span>
+        <span><b>{name(server)}{server.country && vpnCity(server.country, lang) && ` ${vpnCity(server.country, lang)}`} · {PROTOCOL}</b>{server.country && <Delay country={server.country} delays={delays} />}<code>{own}</code></span>
         <div role="group" aria-label={name(server)}>
           <button type="button" className="mp-button" onClick={() => show(server.id)}>{t('看二维码', 'QR code')}</button>
           <Copy text={own} label={t('复制', 'Copy')} />

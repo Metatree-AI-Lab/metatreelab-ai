@@ -448,3 +448,6 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
   .mp-vless-facts { justify-items: stretch; }
   .mp-vless-list li > div { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.mp-country-ms em { margin-right: 0.6rem; padding: 0.1rem 0.7rem; border-radius: var(--radius-pill); background: rgba(0, 229, 160, 0.14); font-style: normal; }
+.mp-vless-list .mp-country-ms { margin-left: 0; }
+@media (max-width: 720px) { .mp-vless-pick button { flex-wrap: wrap; gap: 0 var(--space-2); padding: var(--space-1) var(--space-2); } .mp-vless-pick .mp-country-ms { flex: 1 0 100%; margin: 0; text-align: left; } }
