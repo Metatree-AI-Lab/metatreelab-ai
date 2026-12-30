@@ -48,9 +48,12 @@ export const enterpriseServices = [
 export const aiMembership = { id: 'ai-membership', zh: 'AI 会员', en: 'AI membership' } as const;
 /** A one-off service fee for each account. The customer pays the maker's subscription, or has us pay it for them. */
 export const aiSetup = { id: 'ai-setup', zh: '协助开通 Claude / Codex 账号', en: 'Claude and Codex account setup' } as const;
-export const aiSetupPrice = prices({ AUD: 95, USD: 60, CNY: 400 });
-/** Owner, 2026-12-30: each time we pay the subscription for the customer, on top of the subscription itself. Same amounts as the setup fee. */
+const aiSetupFees = { AUD: 95, USD: 60, CNY: 400 };
+export const aiSetupPrice = prices(aiSetupFees);
+/** The manual one-off subscription top-up keeps its separately quoted service fee. */
 export const aiTopUpPrice = aiSetupPrice;
+export const aiSetupOnlinePrice = `CNY ¥${aiSetupFees.CNY}`;
+export const aiSetupForeignPrices = `A$${aiSetupFees.AUD} / US$${aiSetupFees.USD}`;
 
 /** Paying a customer's subscription every month, in US dollars. The live tiers are set in the back office; change these two when they change there. */
 export const proxyPay = { fromUsd: 100, feeUsd: 60 };

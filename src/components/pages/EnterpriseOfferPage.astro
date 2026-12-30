@@ -23,7 +23,7 @@ import { setupMonthly, setupRefund, setupTopUp, supportedPlaces } from '../../da
 import { startLink } from '../../data/apply';
 import { heroes } from '../../data/enterprise-hero';
 import { offerPages } from '../../data/enterprise-pages';
-import { priceFrom } from '../../data/enterprise';
+import { aiSetupForeignPrices, aiSetupOnlinePrice, priceFrom } from '../../data/enterprise';
 import { offerById, type OfferId } from '../../data/offers';
 import { buildFaq } from '../../lib/schema';
 
@@ -46,7 +46,8 @@ const isAi = offer === 'ai-membership';
 const isSetup = offer === 'ai-setup';
 const isPersonal = offer === 'basic-vpn';
 // On phones the choice comes first: the application needs a model and a length.
-const phoneStart = offer === 'cloud-mac' ? { href: '#pricing', label: t('选一台，看总价', 'Choose a Mac') } : isPersonal ? { href: '#plans', label: t('选套餐', 'Choose a plan') } : start;
+const setupCheckout = { href: localizedHref('/services/enterprise/portal/', locale) + '?view=ai-setup', label: t('前往开通服务付款', 'Go to setup payment') };
+const phoneStart = isSetup ? setupCheckout : offer === 'cloud-mac' ? { href: '#pricing', label: t('选一台，看总价', 'Choose a Mac') } : isPersonal ? { href: '#plans', label: t('选套餐', 'Choose a plan') } : start;
 /** The setup page has a code to scan at the top instead. */
 const art = offer === 'ai-setup' ? undefined : offer === 'ai-membership' ? 'ai' : offer === 'cloud-mac' || offer === 'dedicated-mac' ? offer : 'vpn';
 const isMac = offer === 'cloud-mac' || offer === 'dedicated-mac';
@@ -84,18 +85,21 @@ const schema = [
         <p class="offer__lead">{hero.lead}</p>
         {!service && <p class="offer__price"><strong><Prices text={priceFrom.sharedVpn[locale]} /></strong></p>}
         {service && (
-          <p class="offer__price"><strong><Prices text={service.price[locale]} /></strong> <span><Prices text={service.per[locale]} /></span></p>
+          <p class="offer__price"><strong>{isSetup ? aiSetupOnlinePrice : <Prices text={service.price[locale]} />}</strong> <span><Prices text={service.per[locale]} /></span></p>
         )}
         {isAi && <ModelMakers locale={locale} />}
-        {isSetup && <><p><Prices text={setupTopUp[locale]} /></p><p>{setupRefund[locale]}</p></>}
         <div class="offer__actions" data-bar-off>
-          {service
+          {isSetup
+            ? <><a class="btn-primary" href={setupCheckout.href}>{setupCheckout.label}</a><a class="btn-ghost" href="#wechat">{t('尚未确认？联系 Amelia', 'Need confirmation? Contact Amelia')}</a></>
+            : service
             ? <>{isPersonal ? <a class="btn-primary not-phone" href="#plans">{t('选套餐', 'Choose a plan')}</a> : <a class="btn-primary not-phone" href={start.href}>{start.label}</a>}<a class="btn-primary only-phone" href={phoneStart.href}>{phoneStart.label}</a></>
             : <a class="btn-primary" href="#choose">{t('选一种 VPN', 'Choose a VPN')}</a>}
           {demo && <a class="btn-ghost not-phone" href="#demo">{demo.title}</a>}
           {offer === 'cloud-mac' && <a class="btn-ghost not-phone" href="#pricing">{t('选机型，看价格', 'Choose a model')}</a>}
         </div>
-        {service && start.note && <p class="offer__note">{start.note}</p>}
+        {isSetup && <p class="offer__note">{t('Amelia 确认可办理后，可在客户后台用 Stripe 银行卡，或选择 Airwallex 提供的支付宝、微信支付或银行卡。', 'Once Amelia confirms eligibility, choose Stripe for cards, or use Alipay, WeChat Pay or card when available through Airwallex.')}</p>}
+        {isSetup && <p>{t('外币标价', 'Other currency prices')} {aiSetupForeignPrices}</p>}
+        {service && !isSetup && start.note && <p class="offer__note">{start.note}</p>}
         {isSetup && (
           <p>
             {t('只服务 Claude 和 OpenAI 官方支持的国家和地区：', 'Only for countries and regions that Claude and OpenAI officially support: ')}
@@ -217,6 +221,7 @@ const schema = [
         <h2>{t('先说清楚', 'Good to know')}</h2>
         <ul class="offer__list">
           <li>{t('Claude 或 ChatGPT 的订阅费不在服务费里，你可以自己付给对方，也可以让我们代充值，或者按月买代付订阅。', 'The Claude or ChatGPT subscription is not part of our fee. You can pay the provider yourself, or have us pay it for you, once or every month.')}</li>
+          <li>{setupRefund[locale]}</li>
           <li>{t('我们是独立的服务方，不代表 Anthropic 或 OpenAI。', 'We are an independent service and do not act for Anthropic or OpenAI.')}</li>
           <li>{noDistillation[locale]}</li>
         </ul>
@@ -266,6 +271,7 @@ const schema = [
         <div class="offer__text">
           <h2>{copy.cta.title}</h2>
           <p class="offer__intro">{copy.cta.text}</p>
+          <div class="offer__actions"><a class="btn-primary" href={setupCheckout.href}>{setupCheckout.label}</a></div>
           <p>{t('不用微信？写信到 ', 'Not on WeChat? Email ')}<a class="offer__link" href="mailto:hello@metatreelab.ai">hello@metatreelab.ai</a></p>
         </div>
         <WechatCode locale={locale} />
@@ -289,7 +295,7 @@ const schema = [
     )}
   </div>
   {service
-    ? <PhoneBar price={service.price[locale]} note={service.per[locale]} href={phoneStart.href} label={phoneStart.label} />
+    ? <PhoneBar price={isSetup ? aiSetupOnlinePrice : service.price[locale]} note={service.per[locale]} href={phoneStart.href} label={phoneStart.label} />
     : <PhoneBar price={priceFrom.sharedVpn[locale]} href={start.href} label={start.label} />}
 </BaseLayout>
 

@@ -15,6 +15,7 @@ import { Lang, useConfirm, useLang } from './ui';
 import type { Admin, Go, Tools } from './types';
 import { AuthShell, Field, FormNote, Other, PasswordInput } from './AuthShell';
 import BasicView from './BasicView';
+import AiSetupView from './AiSetupView';
 import BillingView from './BillingView';
 import { saveFile } from './billing';
 import { Icon } from './Icon';
@@ -43,7 +44,7 @@ import './portal-phone.css';
 /** How the menu is ordered. */
 const groups: { zh?: string; en?: string; ids: string[] }[] = [
   { ids: ['overview'] },
-  { zh: '服务', en: 'Services', ids: ['vpn', 'speed', 'ai-seats', 'ai', 'proxy-pay', 'macs'] },
+  { zh: '服务', en: 'Services', ids: ['vpn', 'speed', 'ai-seats', 'ai', 'proxy-pay', 'ai-setup', 'macs'] },
   { zh: '公司', en: 'Company', ids: ['staff', 'usage'] },
   { zh: '费用', en: 'Money', ids: ['topups', 'spending', 'billing'] },
   { ids: ['settings', 'status'] },
@@ -53,6 +54,7 @@ const views = {
   vpn: { zh: 'VPN', en: 'VPN', show: VpnView },
   staff: { zh: '员工', en: 'Employees', show: StaffView },
   macs: { zh: '云端 Mac', en: 'Cloud Mac', show: MacsView },
+  'ai-setup': { zh: '协助开通账号', en: 'Account setup', show: AiSetupView },
   'ai-seats': { zh: 'AI 会员', en: 'AI membership', show: AiSeatsView },
   ai: { zh: 'AI 对话', en: 'AI chat', show: AiView },
   'proxy-pay': { zh: '代付订阅', en: 'Subscription payments', show: ProxyPayView },
@@ -168,18 +170,18 @@ function Portal({ api }: { api: string }) {
 
   // Someone who came to open a plan is led back to it after signing in or topping up.
   const plan = allPlans.find(id => id === query.get('plan'));
-  // The same for paying a subscription, which has a page of its own.
-  const proxy = asked === 'proxy-pay' || query.get('for') === 'proxy-pay';
-  const wanted: Record<string, string> = plan ? { plan } : proxy ? { for: 'proxy-pay' } : {};
+  const entry = asked === 'ai-setup' || asked === 'proxy-pay' ? asked : query.get('for');
+  const service = entry === 'ai-setup' || entry === 'proxy-pay' ? entry : undefined;
+  const wanted: Record<string, string> = plan ? { plan } : service ? { for: service } : {};
   // A new company has nothing to use until it tops up, so that page comes first.
   async function registered(email: string, password: string) {
     const next = await signIn(api, lang, email, password).catch(() => null);
-    go(plan ? { view: 'vpn', plan } : proxy ? { view: 'proxy-pay' } : { view: 'topups', new: '1' }, true);
+    go(plan ? { view: 'vpn', plan } : service ? { view: service } : { view: 'topups', new: '1' }, true);
     if (next) begin(next);
     else end('registered');
   }
   const open = (view: string) => { end(null); go({ view, ...wanted }); };
-  const toSignIn = () => { end(null); go(proxy ? { view: 'proxy-pay' } : wanted); };
+  const toSignIn = () => { end(null); go(service ? { view: service } : wanted); };
   if (page === 'invite') return (
     <Shell query={query} token={token}>
       <InviteView api={api} token={token} signIn={toSignIn} done={next => { go({ view: 'topups', new: '1' }, true); begin(next); }} />
@@ -457,7 +459,7 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
   const [stream] = useState<Stream>(() => streamer(api, token));
   const tools: Tools = { request, stream, download, act, refresh, ask, busy, go, requestIds: requestIds.current, consented };
 
-  const asked = query.get('view');
+  const asked = query.get('view') || (query.get('for') === 'ai-setup' ? 'ai-setup' : null);
   // What is closed is not in the menu, and its address leads to the first page.
   const has = (id: View) => (id === 'ai' || id === 'ai-seats' ? Boolean(data?.ai) : id === 'usage' ? Boolean(data?.monitor) : id === 'speed' ? Boolean(data?.speed)
     : id === 'proxy-pay' ? Boolean(data && 'admin' in data && data.admin.proxyPay && (data.admin.proxyPay.open || data.admin.proxyPay.subscriptions.length)) : true);
