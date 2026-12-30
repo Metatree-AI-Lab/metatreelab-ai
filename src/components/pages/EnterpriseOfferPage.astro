@@ -6,6 +6,7 @@ import PhoneBar from '../enterprise/PhoneBar.astro';
 import ServiceArt from '../enterprise/ServiceArt.astro';
 import ServiceShelf from '../enterprise/ServiceShelf.astro';
 import AiModels from '../enterprise/AiModels.astro';
+import ModelMakers from '../enterprise/ModelMakers.astro';
 import DedicatedMac from '../enterprise/DedicatedMac.astro';
 import MacRates from '../enterprise/MacRates.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
@@ -84,6 +85,7 @@ const schema = [
         {service && (
           <p class="offer__price"><strong><Prices text={service.price[locale]} /></strong> <span><Prices text={service.per[locale]} /></span></p>
         )}
+        {isAi && <ModelMakers locale={locale} />}
         {isSetup && <p class="offer__note">{setupRefund[locale]}</p>}
         <div class="offer__actions" data-bar-off>
           {service
@@ -173,6 +175,7 @@ const schema = [
                 <strong>{name}</strong>
                 <b><Prices text={compare.rows[0].cells[i]} /><small>{t(' / 月', ' / month')}</small></b>
                 {compare.rows.slice(1).map(row => <span>{row.name}{t('：', ': ')}<Prices text={row.cells[i]} /></span>)}
+                <span class="offer__models" data-plan={i} hidden></span>
               </li>
             ))}
           </ul>
@@ -183,6 +186,7 @@ const schema = [
             {compare.rows.map(row => (
               <tr><th scope="row">{row.name}</th>{row.cells.map((cell, i) => <td data-name={compare.columns[i]}><span><Prices text={cell} /></span></td>)}</tr>
             ))}
+            {isAi && <tr class="offer__models-row" hidden><th scope="row">{t('可用模型', 'Models')}</th>{compare.columns.map((_, i) => <td class="offer__models" data-plan={i}></td>)}</tr>}
           </tbody>
         </table></div>
       </section>
@@ -276,6 +280,31 @@ const schema = [
     : <PhoneBar price={priceFrom.sharedVpn[locale]} href={start.href} label={start.label} />}
 </BaseLayout>
 
+{isAi && <script>
+  import { siteConfig } from '../../config/site';
+  import { catalogue, mark } from '../../lib/catalogue';
+  // Each plan names what it adds, because it also has everything of the plans below.
+  const cells = document.querySelectorAll<HTMLElement>('.offer__models');
+  if (cells.length) void (async () => {
+    const answer = await catalogue(new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toString());
+    const { plans, models } = answer ?? {};
+    if (!plans?.length || !models?.length) return;
+    const zh = document.documentElement.lang.startsWith('zh');
+    cells.forEach(cell => {
+      const at = Number(cell.dataset.plan);
+      const added = models.filter(model => model.from === plans[at]?.id);
+      const lines = added.map(model => { const line = document.createElement('span'); line.append(...mark(model.id), model.name); return line; });
+      if (at) lines.unshift(Object.assign(document.createElement('span'), { textContent: added.length ? (zh ? `${plans[at - 1].name} 的全部，另加：` : `All of ${plans[at - 1].name}, plus:`) : (zh ? `和 ${plans[at - 1].name} 一样` : `Same as ${plans[at - 1].name}`) }));
+      cell.replaceChildren(...lines);
+      cell.hidden = false;
+    });
+    document.querySelector<HTMLElement>('.offer__models-row')!.hidden = false;
+  })();
+</script>}
+<style is:global>
+  .offer__models > span { display: block; padding: 0.4rem 0; color: var(--text-secondary); font-size: 1.5rem; line-height: 1.45; }
+  @media (max-width: 900px) { .offer__models { flex-basis: 100%; } .offer__models > span { padding: 4px 0; font-size: 15px; } .offer__models .model-mark { width: 20px; height: 20px; } }
+</style>
 <style>
   .offer { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9.6rem; padding-block: 3.2rem 0; }
   .offer__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 6.4rem; }
@@ -330,6 +359,7 @@ const schema = [
   .offer__faq details[open] summary::after { rotate: 225deg; }
   .offer__faq p { max-width: 80rem; padding: 0 2.8rem 2.4rem; }
   .offer__cta { padding: 5.6rem; border-radius: 3.2rem; background: radial-gradient(90% 140% at 85% 0, #11513d, #0d1f19 72%); }
+  .offer__models-row > * { vertical-align: top; }
   .offer__plans { margin: 0; padding: 0; list-style: none; }
   .offer__plans li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 14px 16px; background: var(--bg-elevated); border-radius: 14px; }
   .offer__plans li + li { margin-top: 8px; }
@@ -348,7 +378,7 @@ const schema = [
     .offer__art :global(.art--vpn) { display: block; }
     .offer__text { grid-row: auto; }
     .offer__art :global(.art--ai .art__models) { padding: 76px 24px 0; }
-    .offer__art :global(.art--ai .art__models b) { font-size: 26px; }
+    .offer__art :global(.art--ai .art__models b) { font-size: 21px; }
     .offer__art :global(.art--ai > img) { top: 196px; bottom: auto; left: 24px; width: 270px; }
     .offer__note, .offer__link { font-size: 14px; }
     .offer__grid.offer__grid, .offer__who.offer__who { grid-template-columns: minmax(0, 1fr); gap: 16px; }

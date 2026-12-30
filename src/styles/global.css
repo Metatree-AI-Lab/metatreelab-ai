@@ -379,11 +379,15 @@ a.card-glass:hover {
 .art--ai { background: radial-gradient(110% 70% at 80% 0, #11513d, #0a1512 75%); }
 .art--ai > img { position: absolute; top: 122px; left: 20px; width: 276px; height: auto; border-radius: 22px; box-shadow: 0 18px 40px rgba(0, 14, 9, 0.7); }
 .art__models { display: grid; padding: 22px 20px; }
-.art__models b { color: #f2f6f4; font-size: 22px; font-weight: 700; line-height: 1.32; letter-spacing: -0.02em; animation: phone-in 0.5s var(--ease-out) backwards; }
-.art__models b:nth-child(2) { opacity: 0.6; } .art__models b:nth-child(3) { opacity: 0.32; }
+.art__models b { color: #f2f6f4; font-size: 18px; font-weight: 700; line-height: 1.32; letter-spacing: -0.02em; animation: phone-in 0.5s var(--ease-out) backwards; }
+.art__models b { display: flex; align-items: center; gap: 0.5em; white-space: nowrap; }
+.art__models b:nth-child(2) span { opacity: 0.75; } .art__models b:nth-child(n + 3) span { opacity: 0.55; }
+/* The mark of a model's maker, next to its name. Never faded, tinted or stretched. */
+.model-mark { flex: none; display: inline-block; width: 1.25em; height: 1.25em; margin-right: 0.5em; vertical-align: -0.28em; object-fit: contain; }
+.art__models .model-mark { margin: 0; width: 1.1em; height: 1.1em; }
 .shelf--small .art--ai > img { top: 74px; left: 16px; width: 200px; }
 .shelf--small .art__models { padding: 16px; }
-.shelf--small .art__models b { font-size: 16px; } .shelf--small .art__models b:nth-child(3) { display: none; }
+.shelf--small .art__models b { font-size: 16px; } .shelf--small .art__models b:nth-child(n + 3) { display: none; }
 .art--ai-setup { background: var(--brand-primary); }
 .art--ai-setup > img { width: 186px; height: auto; margin: 28px 0 0 20px; padding: 12px; border-radius: var(--r-tile); background: #fff; }
 .shelf--small .art--ai-setup > img { width: 124px; margin: 18px 0 0 16px; padding: 8px; }

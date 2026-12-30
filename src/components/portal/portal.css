@@ -451,3 +451,10 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp-country-ms em { margin-right: 0.6rem; padding: 0.1rem 0.7rem; border-radius: var(--radius-pill); background: rgba(0, 229, 160, 0.14); font-style: normal; }
 .mp-vless-list .mp-country-ms { margin-left: 0; }
 @media (max-width: 720px) { .mp-vless-pick button { flex-wrap: wrap; gap: 0 var(--space-2); padding: var(--space-1) var(--space-2); } .mp-vless-pick .mp-country-ms { flex: 1 0 100%; margin: 0; text-align: left; } }
+.mp-plan-models { display: grid; gap: 0.6rem; font-size: var(--fs-body-sm); }
+.mp-plan-models > span { display: flex; align-items: center; }
+.mp-model .model-mark { width: 24px; height: 24px; margin: 0; }
+.mp .mp-model { white-space: nowrap; }
+.mp .mp-model select { min-width: 0; max-width: min(28rem, 51vw); }
+@media (max-width: 360px) { .mp .mp-model { font-size: 0; } }
+@media (max-width: 360px) { .mp .mp-model select { max-width: 60vw; } }

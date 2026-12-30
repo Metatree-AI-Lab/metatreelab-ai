@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { aboutModel, groupModels } from '../../data/ai-models';
+import ModelMark from './ModelMark';
 import { count, modelsOf, perTerm, priceOf, termName, type AiBought, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
 import type { Person } from './api';
 import { day, listPrice, money } from './text';
@@ -129,7 +130,8 @@ function Buy({ plans, models, balance, buyer, tools, actions }: { plans: AiPlan[
             <span className="mp-choice-name"><b>{item.name}</b></span>
             <span className="mp-choice-price"><strong>{listPrice(priceOf(item, term))}</strong> {term === 'year' ? t('/ 年', 'a year') : t('/ 月', 'a month')}</span>
             <span>{t(`每月 ${count(item.credits)} 积分`, `${count(item.credits)} credits a month`)}{item.images > 0 && t(`，最多 ${item.images} 张图`, `, up to ${item.images} images`)}</span>
-            <small>{t('可用模型：', 'Models: ')}{modelsOf(item.id, plans, models).map(model => model.name).join(t('、', ', '))}</small>
+            <small>{t('可用模型：', 'Models: ')}</small>
+            <span className="mp-plan-models"><PlanModels plan={item} plans={plans} models={models} /></span>
           </button>
       ))}</div>
       <div className="mp-people">
@@ -180,6 +182,18 @@ function Limits({ ai, people, tools, actions }: { ai: AiOverview; people: Person
   );
 }
 
+/** Every plan also has the models of the ones below it, so it names only what it adds. */
+function PlanModels({ plan, plans, models }: { plan: AiPlan; plans: AiPlan[]; models: AiModel[] }) {
+  const { t } = useLang();
+  const below = plans[plans.indexOf(plan) - 1];
+  const known = below ? modelsOf(below.id, plans, models) : [];
+  const added = modelsOf(plan.id, plans, models).filter(model => !known.includes(model));
+  return <>
+    {below && <span>{added.length ? t(`${below.name} 的全部，另加：`, `All of ${below.name}, plus:`) : t(`和 ${below.name} 一样`, `Same as ${below.name}`)}</span>}
+    {added.map(model => <span key={model.id}><ModelMark id={model.id} />{model.name}</span>)}
+  </>;
+}
+
 function Models({ plans, models }: { plans: Pick<AiPlan, 'id' | 'name'>[]; models: AiModel[] }) {
   const { lang, t } = useLang();
   const names = (from: AiPlanId) => plans.slice(Math.max(0, plans.findIndex(plan => plan.id === from))).map(plan => plan.name);
@@ -190,7 +204,7 @@ function Models({ plans, models }: { plans: Pick<AiPlan, 'id' | 'name'>[]; model
         <section key={group.id}><h3>{group[lang]}</h3>
           <ul>{group.models.map(model => (
             <li key={model.id}>
-              <b>{model.name}</b>
+              <b><ModelMark id={model.id} />{model.name}</b>
               <span>{aboutModel(model)[lang]}</span>
               <small>{names(model.from).length === plans.length ? t('四档都能用', 'In every plan') : t(`${names(model.from).join('、')} 能用`, `In ${names(model.from).join(', ')}`)}</small>
             </li>

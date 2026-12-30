@@ -21,16 +21,21 @@ const loading = eager ? 'eager' : 'lazy';
   {id === 'ai' && <span class="art__models" data-models={new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toString()}></span>}
 </span>
 <script>
-  // The models change with availability, so their names come from the server.
+  import { makerOf } from '../../data/makers';
+  import { catalogue, mark } from '../../lib/catalogue';
   const boxes = document.querySelectorAll<HTMLElement>('[data-models]');
   if (boxes.length) void (async () => {
-    const answer: { models?: { name: string; kind: string }[] } | undefined = await fetch(boxes[0].dataset.models!, { credentials: 'omit' }).then(r => (r.ok ? r.json() : undefined)).catch(() => undefined);
+    const answer = await catalogue(boxes[0].dataset.models!);
     // One from each maker.
-    const makers = new Set<string>();
-    const names = (answer?.models ?? []).filter(({ kind, name }) => {
-      const maker = name.split(/[ -]/)[0];
-      return kind === 'text' && !makers.has(maker) && makers.add(maker);
-    }).slice(0, 3);
-    boxes.forEach(box => box.replaceChildren(...names.map(model => Object.assign(document.createElement('b'), { textContent: model.name }))));
+    const seen = new Set<string>();
+    const shown = (answer?.models ?? []).filter(({ id, kind, name }) => {
+      const maker = makerOf(id)?.id ?? name.split(/[ -]/)[0];
+      return kind === 'text' && !seen.has(maker) && seen.add(maker);
+    }).slice(0, 4);
+    boxes.forEach(box => box.replaceChildren(...shown.map(model => {
+      const line = document.createElement('b');
+      line.append(...mark(model.id), Object.assign(document.createElement('span'), { textContent: model.name }));
+      return line;
+    })));
   })();
 </script>

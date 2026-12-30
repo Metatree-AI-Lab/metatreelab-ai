@@ -55,4 +55,5 @@
 | VPN 点阵地图 | [Natural Earth](https://www.naturalearthdata.com/) 陆地轮廓，转成点阵 | 公有领域 |
 | `public/flags/` 国旗 | [flag-icons](https://github.com/lipis/flag-icons) | MIT |
 | 图标 | [Phosphor Icons](https://phosphoricons.com/) | MIT |
+| `public/models/` 模型公司的标志 | Claude：Anthropic press kit；OpenAI：openai.com/brand 反白版；MiniMax：minimax.io 页头标志；豆包：doubao.com 图标 | 各家商标，只用来标明支持哪些模型；不改形状、颜色和透明度 |
 | `public/work/`、`public/demo/` | 案例网站和我们自己的演示页、产品的真实截图 | 自有产品或已公开展示的案例 |

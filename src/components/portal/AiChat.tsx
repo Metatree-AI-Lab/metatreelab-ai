@@ -1,3 +1,4 @@
+import ModelMark from './ModelMark';
 import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import { chatModels, count, leftOf, startWith, type AiModel, type AiOwn, type Message } from './ai';
 import Markdown from './Markdown';
@@ -95,7 +96,7 @@ export default function AiChat({ own, models, send, draw, explain, note, remembe
         </label>
         <div className="mp-bar">
           <div className="mp-actions-left">
-            <label className="mp-model">{t('模型', 'Model')}
+            <label className="mp-model">{t('模型', 'Model')}<ModelMark id={drawing && image ? image.id : chosen} />
               <select value={drawing && image ? image.id : chosen} disabled={drawing} onChange={event => { setModel(event.target.value); remember?.setItem('mp-ai-model', event.target.value); }}>
                 {(drawing && image ? [image] : texts).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>

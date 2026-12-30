@@ -12,12 +12,12 @@ const url = new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toStr
 </div>
 <script>
   import { aboutModel, groupModels } from '../../data/ai-models';
-  type Catalogue = { plans?: { id: string; name: string }[]; models?: { id: string; name: string; kind: string; from: string }[] };
+  import { catalogue, mark } from '../../lib/catalogue';
   const element = (tag: string, text = '') => Object.assign(document.createElement(tag), { textContent: text });
   document.querySelectorAll<HTMLElement>('.models').forEach(async box => {
     const lang = box.dataset.locale === 'zh' ? 'zh' : 'en';
     const t = (zh: string, en: string) => (lang === 'zh' ? zh : en);
-    const answer: Catalogue | undefined = await fetch(box.dataset.url!, { credentials: 'omit' }).then(r => (r.ok ? r.json() : undefined)).catch(() => undefined);
+    const answer = await catalogue(box.dataset.url!);
     if (!answer?.plans?.length || !answer.models?.length) return;
     const list = box.querySelector('div')!;
     for (const group of groupModels(answer.models)) {
@@ -26,7 +26,9 @@ const url = new URL('/enterprise-ai/catalogue', siteConfig.contact.apiUrl).toStr
         const row = element('li');
         const plan = answer.plans.findIndex(item => item.id === model.from);
         const where = plan <= 0 ? t('四档都能用', 'In every plan') : answer.plans.slice(plan).map(item => item.name).join(t('、', ', '));
-        row.append(element('b', model.name), element('span', aboutModel(model)[lang]), element('small', where));
+        const name = element('b');
+        name.append(...mark(model.id), model.name);
+        row.append(name, element('span', aboutModel(model)[lang]), element('small', where));
         rows.append(row);
       }
       list.append(element('h3', group[lang]), rows);
