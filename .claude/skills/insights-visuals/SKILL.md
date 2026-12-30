@@ -13,8 +13,8 @@ CSS, images, `<img>`, `<canvas>`, or any JS chart library (Chart.js, D3, etc.).
 > **Byline (E-E-A-T):** every Insights article is authored by **Lightman Wang** — keep
 > `author: "Lightman Wang"` in the frontmatter (it is also the schema default). The visible
 > byline, the LinkedIn `sameAs`/`Person` JSON-LD, and the "Written by" author card all resolve
-> from `siteConfig.author`, so no per-article author wiring is needed. See `CONTENT_PLAN.md`
-> for the full frontmatter template.
+> from `siteConfig.author`, so no per-article author wiring is needed. See `src/content.config.ts`
+> for the frontmatter fields, and `CONTENT_PLAN.md` for how to write.
 
 ## Decision guide — pick visuals by content type
 

@@ -1,35 +1,32 @@
-## 官网域名规则（Owner 2026-11-10）
+# Metatree AI Lab 网站：共用规则
 
-现行官网为 `https://jracademy.ai`，Admin 为 `https://admin.jracademy.ai`。新写及修订的官网、课程、文章、分享、canonical 和操作文档链接统一使用新域名，保持既有路径与参数。主业务 API 继续使用 `https://api.jiangren.com.au`；不得机械替换 API、网关、邮件、视频或静态资源服务地址。旧官网仅作为跳转来源、兼容配置或带日期的历史证据，不再作为新增前端链接的默认值。Curriculum 继续禁止抓取与索引，不进入 sitemap，不接 GA/GA4/GTM。本规则不授权修改运行配置、部署或外部平台操作。
+**改哪个功能，先读 `docs/prd/` 里对应的那份（含「参考对象」），再读 `docs/acceptance.md`；没照验收清单真的走完，不能报「做好了」，没测的步骤写明没测。**
 
-# Repository Guidelines
+所有 AI 工具都以本文件为准。`CLAUDE.md`、`GEMINI.md` 只引入它。文档目录在 `docs/README.md`。
 
-## Project Structure & Module Organization
-This repository is a static Astro 5 marketing site for `metatreelab.ai`. Main source code lives in `src/`. Routes are in `src/pages/`, with English as the default locale and Chinese pages under `src/pages/zh/`. Reusable UI is split across `src/components/layout/`, `src/components/home/`, `src/components/pages/`, and `src/components/ui/`. Shared content and config live in `src/data/`, `src/i18n/`, `src/config/`, and `src/content/`. Static assets such as `favicon.svg`, `robots.txt`, and `CNAME` belong in `public/`.
+`.claude/rules/` 是分主题的规则。Claude 改到相关文件时自动读；其他工具动手前自己打开：
 
-## Build, Test, and Development Commands
-Use `pnpm` for all local work.
+| 要改的 | 先读 |
+|---|---|
+| 任何文件（仓库是公开的） | `.claude/rules/public-repo.md` |
+| 文案、价格、条款 | `.claude/rules/copy-and-prices.md` |
+| 样式、版面、手机端 | `.claude/rules/design.md`、`design.md` |
+| 客户后台 | `.claude/rules/portal.md` |
+| 提交、推送、上线 | `.claude/rules/release.md` |
 
-- `pnpm install`: install dependencies from `pnpm-lock.yaml`
-- `pnpm dev`: start the Astro dev server on `http://localhost:4321`
-- `pnpm build`: create the production build in `dist/`
-- `pnpm preview`: serve the built site locally for verification
-- `pnpm check`: run Astro and TypeScript checks
+## 主人的决定
 
-Run `pnpm check && pnpm build` before opening a PR.
+- 看网站的人一般是公司老板。
+- 中英文页面内容一致，同一次改完。`/insights/` 文章只有英文。
+- 每页一个主要按钮。能直接开通或付款的，不写「联系我们」。
+- 不编造客户、数据和成果，也不写「示例、虚构、模拟数据、仅供演示」这类标签。
+- 功能上线就能直接用，不为它新增一堆环境变量。
+- 官网链接用 `https://jracademy.ai`，后台用 `https://admin.jracademy.ai`；旧域名 `jiangren.com.au` 只留作历史。接口地址 `https://api.jiangren.com.au` 不变，邮件、视频和静态资源地址也不跟着改。（2026-11-10）
 
-## Coding Style & Naming Conventions
-Follow the existing code style: TypeScript with Astro single-file components, ESM imports, and 2-space indentation. Keep route files and components in PascalCase for components (`BaseLayout.astro`, `ContactPage.astro`) and lowercase for route segments (`about.astro`, `services/index.astro`). Put shared site constants in `src/config/site.ts`, translations in `src/i18n/en.json` and `src/i18n/zh.json`, and avoid hardcoding copy in multiple places.
+## 从代码里不容易看出来的
 
-Use the existing path aliases from `tsconfig.json`: `~/` and `@/` both point to `src/`.
-
-## Testing Guidelines
-Unit tests sit next to their source as `*.test.ts` and run with `pnpm test`. Treat `pnpm check` as the minimum validation step and use `pnpm preview` to manually verify both `/` and `/zh/` routes, navigation, forms, and layout changes. When adding data-driven content, verify the affected pages build without schema or routing errors.
-
-## Commit & Pull Request Guidelines
-Recent history uses Conventional Commit style such as `feat: add fonts, work detail pages, real contact info`. Continue with prefixes like `feat:`, `fix:`, and `docs:`. Keep commits focused and descriptive.
-
-PRs should include a short summary, impacted routes or files, manual verification steps, and screenshots for visible UI changes. Link the relevant issue or task when one exists.
-
-## Configuration & Content Notes
-Review `README.md`, `PRD.md`, and `design.md` before structural or visual changes. Preserve bilingual routing, `trailingSlash: 'always'`, and GitHub Pages requirements in `public/CNAME` unless the deployment strategy changes.
+- 静态网站，没有自己的后端。注册、余额、VPN、AI 和申请表都调用 `api.jiangren.com.au`；允许哪些来源访问由后端控制，表单在线上没反应时先查这个。
+- 价格和计费规则只在 `src/data/enterprise.ts`。AI 会员实际收多少、能用哪些模型，以后端接口返回的为准，代码里的只是读到之前先显示的，两边要一致。
+- `src/config/switches.ts` 的 `SELF_SERVICE_PATH` 只管云端 Mac 和专属 VPN 页的自助文案。共享 VPN 和 AI 会员已经自助，不受它影响。
+- `src/pages/` 和 `src/pages/zh/` 只是薄薄一层，内容在 `src/components/pages/`。
+- 站内链接以斜杠结尾。
