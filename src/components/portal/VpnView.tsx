@@ -5,7 +5,7 @@ import { placeName, vpnRegions } from '../../data/vpn-regions';
 import type { AdminPlan, PlanId } from './api';
 import Countries, { Flag } from './Countries';
 import VpnMap from '../enterprise/VpnMap';
-import { dropPurchase, keepApplicant, keepPurchase, keptPurchase } from './purchase';
+import { buyFor, dropPurchase, keepApplicant, keepPurchase, keptPurchase, onlyUser } from './purchase';
 import { countryOf } from './speed';
 import Access from './VpnAccess';
 import { contactHref, dateTime, duration, isPersonal, listPrice, money, personalIds, stateName, vpnRegion } from './text';
@@ -36,7 +36,7 @@ export default function VpnView(props: Admin) {
       {(!hasShared || hasServer || server) && <Choices plans={plans} shared={person && !hasShared ? personalIds : shared ? [shared] : []} chosen={id} serverCents={person && !server ? undefined : own?.plan.unitCents ?? dedicated.monthly.AUD * 100} choose={choose} />}
       {running ? <Running key={id} id={id} {...props} />
         : server ? <ServerRequest applicant={plans[shared ?? 'dedicated-vpn']} />
-        : <Buy key={id} id={id} plan={plans[id]!} balance={props.ledger.balanceCents} tools={tools} />}
+        : <Buy key={id} id={id} plan={plans[id]!} balance={props.ledger.balanceCents} buyer={onlyUser(props.people)?.email} tools={tools} />}
       {(hasShared || person) && !hasServer && !server && <section className="mp-card mp-offer">
         <div><h2>{lang === 'zh' ? '独立服务器' : 'Your own server'}</h2><p>{lang === 'zh' ? '公司独用一台服务器，固定 IP。客户系统要加白名单时选它。' : 'One server for your company only, with a fixed IP. Choose it when a client needs your address for an allowlist.'}</p></div>
         <strong>{listPrice(own?.plan.unitCents ?? dedicated.monthly.AUD * 100)}{lang === 'zh' ? ' / 台 / 月' : ' per server per month'}</strong>
@@ -73,7 +73,7 @@ function Choices({ plans, shared, chosen, serverCents, choose }: { plans: Admin[
 }
 
 /** Pays from the balance. If that is too low it leads to the top-up page, and goes on by itself after the payment. */
-function usePurchase(id: PlanId, cost: number, balance: number, order: { region?: string; seats?: number }, tools: Tools) {
+function usePurchase(id: PlanId, cost: number, balance: number, order: { region?: string; seats?: number }, tools: Tools, give?: () => Promise<unknown>) {
   const { t } = useLang();
   const [kept] = useState(() => { const last = keptPurchase(); return last?.plan === id ? last : null; });
   const missing = Math.max(0, cost - balance);
@@ -81,7 +81,7 @@ function usePurchase(id: PlanId, cost: number, balance: number, order: { region?
     // Forgotten first: whatever happens, it is not sent a second time by itself.
     dropPurchase();
     return tools.act(
-      () => tools.consented(() => tools.request(`/business/${id}/purchase`, 'POST', { ...order, cents: cost })),
+      () => buyFor(() => tools.consented(() => tools.request(`/business/${id}/purchase`, 'POST', { ...order, cents: cost })), give),
       t('开通了，现在就能连。', 'It is open. You can connect now.'),
     );
   };
@@ -100,7 +100,7 @@ function usePurchase(id: PlanId, cost: number, balance: number, order: { region?
 }
 
 /** Buying the shared VPN on one screen. */
-function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, tools }: { id: PlanId; plan: AdminPlan; balance: number; tools: Tools }) {
+function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, buyer, tools }: { id: PlanId; plan: AdminPlan; balance: number; /** The email of whoever gets a single seat at once. */ buyer?: string; tools: Tools }) {
   const { lang, t } = useLang();
   const team = id === 'team-vpn';
   const least = Math.max(1, seats.length);
@@ -112,7 +112,8 @@ function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, tools }:
   const region = light ? regions?.find(one => one === chosen) : regions?.[0];
   const cost = plan.unitCents * people;
   const ready = Boolean(regions?.length);
-  const { missing, buy, topUp } = usePurchase(id, cost, balance, { region, ...(team ? { seats: people } : {}) }, tools);
+  const { missing, buy, topUp } = usePurchase(id, cost, balance, { region, ...(team ? { seats: people } : {}) }, tools,
+    team && people === 1 && !seats.length && buyer ? () => tools.request(`/business/${id}/invitations`, 'POST', { email: buyer }) : undefined);
   function submit(event: SubmitEvent) {
     event.preventDefault();
     if (missing) topUp(); else void buy();

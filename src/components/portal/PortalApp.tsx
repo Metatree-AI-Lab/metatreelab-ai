@@ -417,9 +417,12 @@ function Workspace({ api, token, query, go, end, account }: { api: string; token
     if (busy) return false;
     if (!background) setBusy(true);
     setNotice(undefined);
-    let text = done;
+    let text: string | undefined;
     let bad = false;
-    try { await task(); }
+    try {
+      await task();
+      text = typeof done === 'function' ? done() : done;
+    }
     catch (error) {
       bad = true;
       text = (error instanceof ApiError && explain?.(error)) || errorText(error, t);

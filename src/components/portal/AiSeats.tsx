@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type SubmitEvent } from 'react';
 import { aboutModel, groupModels } from '../../data/ai-models';
-import { count, modelsOf, perTerm, priceOf, termName, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
+import { count, modelsOf, perTerm, priceOf, termName, type AiBought, type AiModel, type AiOverview, type AiPlan, type AiPlanId, type AiSeatActions, type AiSeatRow, type AiTerm } from './ai';
 import type { Person } from './api';
 import { day, listPrice, money } from './text';
 import type { Page } from './types';
-import { dropPurchase, keepPurchase, keptPurchase } from './purchase';
+import { buyFor, dropPurchase, keepPurchase, keptPurchase, onlyUser } from './purchase';
 import { Badge, Card, Table, useLang } from './ui';
 
 /** Seats of the company: buying, handing out, limits and renewal. No requests in here. */
@@ -17,6 +17,7 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
     const person = people?.find(item => item.id === id);
     return person ? person.name || person.email : t('空席位', 'Free seat');
   };
+  const only = onlyUser(people);
   const without = active.filter(person => !seats.some(seat => seat.userId === person.id));
 
   async function assign(seat: AiSeatRow, userId: string | null) {
@@ -41,7 +42,7 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
 
   return (
     <div className="mp-grid">
-      <Buy plans={plans} models={ai.models} balance={ai.balanceCents ?? 0} tools={tools} actions={actions} />
+      <Buy plans={plans} models={ai.models} balance={ai.balanceCents ?? 0} buyer={only && without.includes(only) ? only.id : undefined} tools={tools} actions={actions} />
       <Models plans={plans} models={ai.models} />
       <Card wide title={t('席位', 'Seats')} action={seats.length > 0 && <span className="mp-small">{t(`共 ${seats.length} 个`, `${seats.length} in total`)}{seats.some(seat => !seat.userId) && t(`，${seats.filter(seat => !seat.userId).length} 个没分配`, `, ${seats.filter(seat => !seat.userId).length} free`)}</span>}>
         {seats.length ? <Table label={t('席位', 'Seats')} rows={seats} id={seat => seat.id} columns={[
@@ -83,7 +84,7 @@ export default function AiSeats({ ai, people, tools, actions }: { ai: AiOverview
 }
 
 /** Buying on one screen: the plan, how many people, the total, one button. */
-function Buy({ plans, models, balance, tools, actions }: { plans: AiPlan[]; models: AiModel[]; balance: number; tools: Page; actions: AiSeatActions }) {
+function Buy({ plans, models, balance, buyer, tools, actions }: { plans: AiPlan[]; models: AiModel[]; balance: number; /** Whoever gets a single seat at once. */ buyer?: string; tools: Page; actions: AiSeatActions }) {
   const { t } = useLang();
   const [kept] = useState(() => keptPurchase()?.ai && keptPurchase());
   const [id, setId] = useState<AiPlanId>(kept?.ai?.plan ?? 'plus');
@@ -96,7 +97,11 @@ function Buy({ plans, models, balance, tools, actions }: { plans: AiPlan[]; mode
   const buy = () => {
     // Forgotten first: whatever happens, it is not sent a second time by itself.
     dropPurchase();
-    return tools.act(() => actions.buy(plan!.id, term, seats, unit), t(`${seats} 个席位已开通，在下面分给员工。`, `${seats} ${seats === 1 ? 'seat is' : 'seats are'} open. Give them to employees below.`));
+    const give = buyer && seats === 1 ? (bought: AiBought) => actions.assign(bought.seats[0], buyer) : undefined;
+    let mine = false;
+    return tools.act(async () => { mine = await buyFor(() => actions.buy(plan!.id, term, seats, unit), give); }, () => mine
+      ? t('席位已开通，已经分给你。打开「AI 对话」就能用。', 'Your seat is open and already yours. Open AI chat to start.')
+      : t(`${seats} 个席位已开通，在下面分给员工。`, `${seats} ${seats === 1 ? 'seat is' : 'seats are'} open. Give them to employees below.`));
   };
   // Paid for this just now: finish what the button said.
   const resumed = useRef(false);

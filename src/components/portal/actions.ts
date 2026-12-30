@@ -2,18 +2,19 @@ import type { Locale } from '../../config/site';
 import { LEGAL_VERSION } from '../../data/legal-version.mjs';
 import { origin } from './account.ts';
 import { ApiError, type Request } from './api.ts';
-import type { AiSeatActions } from './ai';
+import type { AiBought, AiSeatActions } from './ai';
 import type { MacActions, StaffActions, Tools } from './types';
 
 // Refused for certain. After a timeout or an unclear error, the same request ID is sent again.
 const refused = (error: unknown) => error instanceof ApiError && [400, 402, 409, 503].includes(error.status) && error.code !== 'AI_ORDER_RUNNING';
 
 /** Sends a request under an ID that lasts until its outcome is known. */
-async function once(ids: Record<string, string>, key: string, send: (requestId: string) => Promise<unknown>) {
+async function once<R>(ids: Record<string, string>, key: string, send: (requestId: string) => Promise<R>): Promise<R> {
   const requestId = ids[key] ??= crypto.randomUUID();
   try {
-    await send(requestId);
+    const result = await send(requestId);
     delete ids[key];
+    return result;
   } catch (error) {
     if (refused(error)) delete ids[key];
     throw error;
@@ -58,7 +59,7 @@ export function aiSeatActions({ request, requestIds, consented }: Pick<Tools, 'r
   const seats = '/business/ai/seats';
   return {
     buy: (plan, term, quantity, unitCents) => once(requestIds, `ai:${plan}:${term}:${quantity}:${unitCents}`, requestId =>
-      consented(() => request(seats, 'POST', { plan, term, quantity, unitCents, requestId }))),
+      consented(() => request<AiBought>(seats, 'POST', { plan, term, quantity, unitCents, requestId }))),
     upgrade: (seat, plan, cents) => once(requestIds, `ai-up:${seat}:${plan}:${cents}`, requestId =>
       consented(() => request(`${seats}/${seat}/upgrade`, 'POST', { plan, cents, requestId }))),
     assign: (seat, userId) => request(`${seats}/${seat}/user`, 'PUT', { userId }),

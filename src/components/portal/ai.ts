@@ -48,8 +48,9 @@ export function modelsOf(plan: AiPlanId, plans: Pick<AiPlan, 'id'>[], models: Ai
   return models.filter(model => level(model.from) <= level(plan));
 }
 
+export type AiBought = { seats: string[] };
 export type AiSeatActions = {
-  buy: (plan: AiPlanId, term: AiTerm, quantity: number, unitCents: number) => Promise<unknown>;
+  buy: (plan: AiPlanId, term: AiTerm, quantity: number, unitCents: number) => Promise<AiBought>;
   assign: (seat: string, userId: string | null) => Promise<unknown>;
   upgrade: (seat: string, plan: AiPlanId, cents: number) => Promise<unknown>;
   autoRenew: (seat: string, on: boolean) => Promise<unknown>;

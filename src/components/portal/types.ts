@@ -10,7 +10,7 @@ export type Page = {
    * Runs one change, then reloads. Resolves to whether the change went through.
    * `background` keeps the page usable while the server is still working on it.
    */
-  act: (task: () => Promise<unknown>, done?: string, explain?: (error: ApiError) => string | undefined, background?: boolean) => Promise<boolean>;
+  act: (task: () => Promise<unknown>, done?: string | (() => string), explain?: (error: ApiError) => string | undefined, background?: boolean) => Promise<boolean>;
   refresh: () => Promise<void>;
   /** 'other' is the question's second choice. */
   ask: (question: Question) => Promise<boolean | 'other'>;
