@@ -152,7 +152,7 @@ export const terms: Record<Locale, LegalPage> = {
         id: 'subscription-payments',
         title: '代付订阅',
         body: [
-          '你没有合适的信用卡时，我们可以每月替你付你自己的 Claude 或 ChatGPT 官方订阅费。你先从余额付给我们，我们再付给官方。',
+          '你没有合适的信用卡时，我们可以每月替你付你本人账号的官方订阅费，支持的产品和套餐以下单页为准。你先从余额付给我们，我们再付给官方。',
           [
             '每月的价格里已经包含我们的服务费。付款前会写清每月付多少、其中多少是服务费、最多替你付多少官方订阅费，官方收的税也算在里面。',
             '账号必须是你本人的，由你自己注册、自己完成身份验证。你所在的国家或地区要在官方支持的名单里。',
@@ -384,7 +384,7 @@ export const terms: Record<Locale, LegalPage> = {
         id: 'subscription-payments',
         title: 'Subscription payments',
         body: [
-          'If you have no suitable credit card, we can pay for your own official Claude or ChatGPT subscription every month. You pay us from your balance first, then we pay the provider.',
+          'If you have no suitable credit card, we can pay for a subscription on your own account from the plans listed at checkout every month. You pay us from your balance first, then we pay the provider.',
           [
             'The monthly price already includes our service fee. Before you pay, we show the monthly price, how much of it is our fee, and the most we pay the provider for you, including any tax the provider charges.',
             'The account must be your own. You sign up and complete any identity check yourself. Your country or region must be on the provider’s official list.',

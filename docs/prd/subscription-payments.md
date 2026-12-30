@@ -4,7 +4,7 @@
 
 ## 给谁用
 
-有自己的 Claude 或 ChatGPT 账号、但没有合适信用卡的客户。每月从公司余额付给我们，我们替他付官方订阅。
+有自己的 Claude、ChatGPT、Gemini 或 Midjourney 账号、但没有合适信用卡的客户。每月从公司余额付给我们，我们替他付官方订阅。
 
 ## 价格（主人 2026-12-30）
 
@@ -12,9 +12,9 @@
 
 | 每月付 | 从余额扣 | 最多替客户付官方（含官方收的税） | 够付 |
 |---|---|---|---|
-| US$100 | A$153.40 | US$40 | Claude Pro；ChatGPT Go、Plus |
-| US$150 | A$230.10 | US$90 | 同上 |
-| US$200 | A$306.80 | US$140 | 再加 Claude Max、ChatGPT Pro 100 |
+| US$100 | A$153.40 | US$40 | Claude Pro、ChatGPT Go / Plus、Google AI Pro、Midjourney Basic / Standard |
+| US$150 | A$230.10 | US$90 | 再加 Midjourney Pro |
+| US$200 | A$306.80 | US$140 | 再加 Claude Max、ChatGPT Pro 100、Midjourney Mega |
 | US$300 | A$460.19 | US$240 | 再加 Claude Ultra、ChatGPT Pro 200 |
 | US$400 | A$613.59 | US$340 | 同上 |
 
@@ -23,6 +23,10 @@
 官方月费（美元、未含税，2026-12-30 核对）：Claude Pro 20、Max 100、Ultra 200；ChatGPT Go 8、Plus 20、Pro 100 为 100、Pro 200 为 200、Pro 500 为 500。Pro 500 没有一档够付，不能选。
 
 档位、服务费、官方价和核对日期都在后台设置，改了网站自动更新。「协助开通」页写的起价和服务费在 `src/data/enterprise.ts` 的 `proxyPay`，要一起改。
+
+[Google AI Pro](https://support.google.com/accounts/answer/16476811) 月费 US$19.99，需个人 Google 账号。[Midjourney](https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans) Basic、Standard、Pro、Mega 各为 US$10、30、60、120。年总收入超过 US$100 万的公司须选 Pro 或 Mega。
+
+验收时选 US$100 和 Midjourney Mega，扣除 US$60 服务费后还差 US$80，不能提交。主动换到 US$200 后可覆盖税前价格，切换到 Gemini 后仍保留 US$200，重新确认后才可提交。
 
 ## 参考对象
 
@@ -33,14 +37,14 @@
 
 ## 流程
 
-1. 选 Claude 或 ChatGPT、官方套餐、档位，填账号邮箱和所在国家或地区，确认账号是本人的。
+1. 先选五档月预算之一，再选产品和官方套餐。切换产品不改预算，超出时显示差额，由客户主动换档。最后填账号邮箱和所在国家或地区，确认账号是本人的。
 2. 从余额扣款。不够就去充值，到账后自动下单。
 3. 看进度：已付款 → 客服处理中 → 已代付（写日期和续订日）。需要客户处理时写明原因，客户改好后点「我处理好了」。
 4. 到期前 7 天和 1 天发邮件，到期从余额扣下个月的。
 
 ## 规则和限制
 
-- 只服务 Claude 和 OpenAI 官方支持的国家和地区；不在名单里不能下单。页面写「没有合适的信用卡」，不写绕过地区之类的话。
+- Gemini 采用 Google AI Pro 支持地区与已有服务地区的交集，Midjourney 沿用原两款产品共同接单的地区。接单前需核实账号和代付资格。
 - 账号是客户本人的。不代做身份验证，不卖账号。不收、不存密码、验证码、银行卡和证件，页面写明不要发给我们。
 - 套餐超过这一档的额度不能下单，提示换更高一档。
 - 还没付给官方就取消，全额退回余额；已经付了，这个月不退，法律规定要退的照退。

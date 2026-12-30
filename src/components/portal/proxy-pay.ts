@@ -3,7 +3,7 @@ import type { Offer } from './api';
 import { creditFor, priceFor } from './payment.ts';
 import type { T } from './text';
 
-export type ProxyProvider = 'claude' | 'chatgpt';
+export type ProxyProvider = 'claude' | 'chatgpt' | 'gemini' | 'midjourney';
 export type ProxyPlan = { id: string; provider: ProxyProvider; name: string; /** What the provider asks for a month, without tax. */ usd: number };
 /** What a customer pays a month. The rest after our fee is the most we pay the provider. `cents` is taken from the balance. */
 export type ProxyTier = { usd: number; feeUsd: number; allowanceUsd: number; cents: number };
@@ -49,7 +49,7 @@ export type ProxyOverview = {
   returnUnused: boolean;
   plans: ProxyPlan[];
   tiers: ProxyTier[];
-  /** Where each provider officially offers its service, by ISO code. */
+  /** Where we accept orders for each provider, by ISO code. */
   places: Record<ProxyProvider, string[]>;
   balanceCents: number;
   subscriptions: ProxySubscription[];
@@ -63,7 +63,7 @@ export type ProxyPayActions = {
   resume: (id: string, usd: number, cents: number) => Promise<unknown>;
 };
 
-export const providerName = (provider: ProxyProvider) => (provider === 'claude' ? 'Claude' : 'ChatGPT');
+export const providerName = (provider: ProxyProvider) => ({ claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini', midjourney: 'Midjourney' })[provider];
 export const usd = (value: number) => 'US$' + (Number.isInteger(value) ? value : value.toFixed(2));
 // A saved subscription or a new exchange rate can differ from the current
 // top-up quote. Never offer a USD payment at a different full-tier price.

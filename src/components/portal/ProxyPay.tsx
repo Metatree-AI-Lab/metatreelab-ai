@@ -10,8 +10,12 @@ import { day, money, type T } from './text';
 import type { Admin, Page } from './types';
 import { Badge, Card, Facts, Table, useLang } from './ui';
 
-const officialList = (provider: ProxyProvider) => supportedPlaces[provider === 'claude' ? 'claude' : 'openai'];
-const productName = (provider: ProxyProvider, t: T) => (provider === 'claude' ? 'Claude' : t('ChatGPT（Codex）', 'ChatGPT (Codex)'));
+const officialList = (provider: ProxyProvider) => ({
+  claude: supportedPlaces.claude, chatgpt: supportedPlaces.openai,
+  gemini: 'https://support.google.com/accounts/answer/16476811?hl=en',
+  midjourney: 'https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans',
+})[provider];
+const productName = (provider: ProxyProvider, t: T) => provider === 'chatgpt' ? t('ChatGPT（Codex）', 'ChatGPT (Codex)') : providerName(provider);
 /** Never collected here, so nobody should send it either. */
 const secrets = (t: T) => t('密码、验证码、银行卡和证件，都不要发给我们。我们不需要，也不会问你要。', 'Never send us passwords, codes, card details or ID documents. We do not need them and will not ask for them.');
 
@@ -63,7 +67,7 @@ export default function ProxyPay({ proxyPay, ledger, tools }: Admin) {
       {live.map(item => <Subscription key={item.id} item={item} proxyPay={proxyPay} balance={ledger.balanceCents} tools={tools} actions={actions}
         goOn={tier => ledger.balanceCents < tier.cents ? topUp({ name: item.planName, usd: tier.usd, cents: tier.cents, resume: item.id }) : void once(() => goOn(item.id, tier))} />)}
       {live.length > 0 && <Contact />}
-      {again ? <Card wide title={t('再开一个代付', 'Set up another one')}><p>{t('给另一个账号代付，比如 Claude 之外再加 ChatGPT。', 'For a different account, such as ChatGPT next to Claude.')}</p><button type="button" className="mp-button" onClick={() => setAnother(true)}>{t('选档位', 'Choose a tier')}</button></Card>
+      {again ? <Card wide title={t('再开一个代付', 'Set up another one')}><p>{t('选择月预算，为另一个产品或账号代付。', 'Choose a monthly budget for another product or account.')}</p><button type="button" className="mp-button" onClick={() => setAnother(true)}>{t('选月预算', 'Choose a budget')}</button></Card>
         : proxyPay.open ? <Buy key={proxyPay.subscriptions.length} proxyPay={proxyPay} balance={ledger.balanceCents} cnyRate={ledger.topUp?.currencies?.find(one => one.currency === 'CNY')?.rate} kept={wish?.order && !resumed.current ? wish.order : undefined} methods={[...new Set(ledger.topUp?.currencies?.flatMap(offer => offer.methods) ?? [])]} tools={tools}
         buy={(order, name, cents) => ledger.balanceCents < cents ? topUp({ name, usd: order.usd, cents, order }) : void once(() => place(order, cents))} />
         : <Card wide title={t('暂时不接新订单', 'No new orders right now')}><p>{t('已经在代付的订阅照常。想新开一个，先联系客服。', 'Subscriptions we already pay for go on as usual. To start another one, contact us first.')}</p></Card>}
@@ -78,30 +82,34 @@ export default function ProxyPay({ proxyPay, ledger, tools }: Admin) {
 function Buy({ proxyPay, balance, kept, cnyRate, methods, tools, buy }: { proxyPay: ProxyOverview; balance: number; cnyRate?: number; kept?: Extract<ProxyWish, { order: object }>['order']; /** What a top-up can be paid with now. */ methods: string[]; tools: Page; buy: (order: Extract<ProxyWish, { order: object }>['order'], name: string, cents: number) => void }) {
   const { lang, t } = useLang();
   const { tiers, checkedOn, returnUnused } = proxyPay;
-  const [provider, setProvider] = useState<ProxyProvider>(kept?.provider ?? 'claude');
-  const plans = proxyPay.plans.filter(item => item.provider === provider);
-  const first = (of: ProxyProvider) => proxyPay.plans.find(item => item.provider === of && item.usd >= 20 && tierFor(tiers, item.usd)) ?? proxyPay.plans.find(item => item.provider === of);
-  const [planId, setPlanId] = useState(kept?.plan ?? first(provider)?.id ?? '');
-  const plan = plans.find(item => item.id === planId) ?? plans[0];
-  const [tierUsd, setTierUsd] = useState(kept?.usd ?? (plan && tierFor(tiers, plan.usd)?.usd));
+  const providers = [...new Set(proxyPay.plans.map(item => item.provider))].filter(one => proxyPay.places[one]?.length);
+  const [tierUsd, setTierUsd] = useState(kept?.usd ?? tiers[0]?.usd);
   const tier = tiers.find(item => item.usd === tierUsd) ?? tiers[0];
+  const [selected, setProvider] = useState<ProxyProvider>(kept?.provider ?? providers[0]);
+  const provider = providers.includes(selected) ? selected : providers[0];
+  const plans = proxyPay.plans.filter(item => item.provider === provider);
+  const [planId, setPlanId] = useState(kept?.plan ?? '');
+  const plan = plans.find(item => item.id === planId) ?? plans.find(item => tier && covers(tier, item)) ?? plans[0];
   const [email, setEmail] = useState(kept?.email ?? '');
   const [country, setCountry] = useState(kept?.country ?? '');
   const [agreed, setAgreed] = useState(false);
   const [wrong, setWrong] = useState<{ field: string; text: string }>();
-  if (!plan || !tier) return null;
+  if (!plan || !tier) return <Card wide title={t('暂无可选套餐', 'No plans available')}><Contact /></Card>;
   const enough = covers(tier, plan);
   const better = tierFor(tiers, plan.usd);
   const missing = Math.max(0, tier.cents - balance);
   const elsewhere = country === 'none' || (country !== '' && !proxyPay.places[provider].includes(country));
 
-  const choose = (id: string, of = proxyPay.plans) => {
-    setPlanId(id);
-    const next = of.find(item => item.id === id);
-    const fits = next && tierFor(tiers, next.usd);
-    if (fits) setTierUsd(fits.usd);
+  const choose = (id: string) => { setPlanId(id); setAgreed(false); setWrong(undefined); };
+  const budget = (amount: number) => { setTierUsd(amount); choose(plan.id); };
+  const change = (next: ProxyProvider) => {
+    if (next === provider) return;
+    setProvider(next);
+    choose('');
+    setEmail('');
+    if (!proxyPay.places[next].includes(country)) setCountry('');
   };
-  const change = (next: ProxyProvider) => { setProvider(next); choose(first(next)?.id ?? ''); setWrong(undefined); };
+  const gap = usd(Math.round((plan.usd - tier.allowanceUsd) * 100) / 100);
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const bad = emailProblem(email, t);
@@ -116,32 +124,32 @@ function Buy({ proxyPay, balance, kept, cnyRate, methods, tools, buy }: { proxyP
   const error = (field: string) => wrong?.field === field && wrong.text && <span className="mp-field-error" role="alert">{wrong.text}</span>;
   return (
     <form className="mp-card mp-wide mp-buy mp-proxy" onSubmit={submit} noValidate>
-      <header><h2>{t('新开一个代付', 'Set up a payment')}</h2><p>{t('账号是你自己的，我们只替你付官方订阅费。先从公司余额扣款，再由我们付给官方。', 'The account is yours. We only pay the official subscription. The price is taken from your company balance, then we pay the provider.')}</p></header>
-
+      <header><h2>{t('创建每月代付', 'Set up monthly payments')}</h2></header>
       <fieldset className="mp-choice">
-        <legend>{t('1. 替哪个付', '1. What should we pay for?')}</legend>
-        <div className="mp-tabs">{(['claude', 'chatgpt'] as const).map(one => <button key={one} type="button" aria-pressed={one === provider} onClick={() => change(one)}>{productName(one, t)}</button>)}</div>
+        <legend>{t('1. 每月预算', '1. Monthly budget')}</legend>
+        <div className="mp-tabs mp-budgets">{tiers.map(item => (
+          <button key={item.usd} type="button" aria-pressed={item.usd === tier.usd} onClick={() => budget(item.usd)}>{usd(item.usd)}</button>
+        ))}</div>
+        <p className="mp-small">{t(`每月从余额扣 ${money(tier.cents)}，含服务费 ${usd(tier.feeUsd)}。最多可代付 ${usd(tier.allowanceUsd)}（含税）。`, `We deduct ${money(tier.cents)} monthly, including a ${usd(tier.feeUsd)} fee. Up to ${usd(tier.allowanceUsd)} goes to the provider, including tax.`)}{cnyRate ? ' ≈ ' + amountIn(priceFor(tier.cents, cnyRate), 'CNY') + t('（总预算）', ' total budget') : null}</p>
       </fieldset>
-      <label className="mp-short">{t('2. 官方套餐', '2. Official plan')}
+      <fieldset className="mp-choice">
+        <legend>{t('2. 要代买的产品', '2. Which subscription should we buy for you?')}</legend>
+        <div className="mp-tabs mp-products">{providers.map(one => <button key={one} type="button" aria-pressed={one === provider} onClick={() => change(one)}>{productName(one, t)}</button>)}</div>
+      </fieldset>
+      <label className="mp-short">{t('3. 官方套餐', '3. Official plan')}
         <select name="plan" value={plan.id} onChange={event => choose(event.target.value)}>
           {plans.map(item => <option key={item.id} value={item.id} disabled={!tierFor(tiers, item.usd)}>{item.name}{t('，官方 ', ', ')}{usd(item.usd)}{t(' / 月', ' a month')}{!tierFor(tiers, item.usd) && t('（超过现有档位）', ' (above our tiers)')}</option>)}
         </select>
         <small>{t(`官方月费不含税，${calendarDay(checkedOn, lang)} 核对。`, `Official monthly prices without tax, checked on ${calendarDay(checkedOn, lang)}.`)}</small>
       </label>
 
-      <fieldset className="mp-choice">
-        <legend>{t('3. 每月付多少', '3. What you pay a month')}</legend>
-        <div className="mp-choices mp-tiers">{tiers.map(item => (
-          <button key={item.usd} type="button" className="mp-choice-card" aria-pressed={item.usd === tier.usd} onClick={() => setTierUsd(item.usd)}>
-            <span className="mp-choice-price"><strong>{usd(item.usd)}</strong> {t('/ 月', 'a month')}</span>
-            <span>{t(`从余额扣 ${money(item.cents)}`, `${money(item.cents)} from your balance`)}{cnyRate && ' / ' + amountIn(priceFor(item.cents, cnyRate), 'CNY')}</span>
-            <span>{t(`含服务费 ${usd(item.feeUsd)}`, `Includes our ${usd(item.feeUsd)} fee`)}</span>
-            <span>{t(`最多替你付 ${usd(item.allowanceUsd)}（含官方收的税）`, `Pays the provider up to ${usd(item.allowanceUsd)}, tax included`)}</span>
-            <span className="mp-covers">{plans.some(one => covers(item, one)) ? <>{t('够付：', 'Covers: ')}{plans.filter(one => covers(item, one)).map(one => one.name).join(t('、', ', '))}</> : t('不够付任何套餐', 'Covers none of the plans')}</span>
-          </button>
-        ))}</div>
-      </fieldset>
-      {!enough && <p className="mp-warn" role="status">{t(`这一档最多替你付 ${usd(tier.allowanceUsd)}，不够付 ${plan.name}（${usd(plan.usd)}）。`, `This tier pays up to ${usd(tier.allowanceUsd)}, which does not cover ${plan.name} (${usd(plan.usd)}).`)} {better && <button type="button" className="mp-link" onClick={() => setTierUsd(better.usd)}>{t(`换到 ${usd(better.usd)} 一档`, `Change to ${usd(better.usd)}`)} →</button>}</p>}
+      {provider === 'gemini' && <p className="mp-small">{t('Google AI Pro 需要个人 Google 账号。', 'Google AI Pro requires a personal Google Account.')}</p>}
+      {provider === 'midjourney' && <p className="mp-small">{t('公司年总收入超过 100 万美元，请选 Pro 或 Mega。', 'Companies with over US$1 million in annual gross revenue must choose Pro or Mega.')}</p>}
+      {!enough && <p className="mp-warn" role="status">{t(`这一档最多替你付 ${usd(tier.allowanceUsd)}，购买 ${plan.name} 还差 ${gap}（未计税）。`, `This tier pays up to ${usd(tier.allowanceUsd)}, leaving a ${gap} shortfall for ${plan.name} before tax.`)} {better && <button type="button" className="mp-link" onClick={() => budget(better.usd)}>{t(`换到 ${usd(better.usd)} 一档`, `Change to ${usd(better.usd)}`)} →</button>}</p>}
+      {enough && returnUnused && plan.usd < tier.allowanceUsd && <p className="mp-small">
+        {t(`若不另收税，代付后将有 ${usd(tier.allowanceUsd - plan.usd)} 的等值金额退回企业余额。`,
+          `If no tax is added, the equivalent of ${usd(tier.allowanceUsd - plan.usd)} will return to your company balance after payment.`)}
+      </p>}
       {enough && plan.usd === tier.allowanceUsd && <p className="mp-small">{t('官方月费刚好等于这一档的额度。官方如果另外收税，这一档会不够，要选更高一档。', 'The official price is exactly what this tier covers. If the provider adds tax where you are, you need a higher tier.')}</p>}
 
       <div className="mp-two mp-form">
@@ -155,11 +163,11 @@ function Buy({ proxyPay, balance, kept, cnyRate, methods, tools, buy }: { proxyP
             {placeNames(proxyPay.places[provider], lang).map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
             <option value="none">{t('不在上面的名单里', 'Not in this list')}</option>
           </select>
-          {error('country')}<small><a className="mp-link" href={officialList(provider)} target="_blank" rel="noopener">{t(`${providerName(provider)} 官方支持的国家和地区`, `Where ${providerName(provider)} is officially available`)}</a></small>
+          {error('country')}<small><a className="mp-link" href={officialList(provider)} target="_blank" rel="noopener">{t(`${providerName(provider)}  官方订阅要求`, `${providerName(provider)} subscription requirements`)}</a></small>
         </label>
       </div>
-      {elsewhere && <p className="mp-warn" role="status">{t(`${providerName(provider)} 官方不支持你所在的地方，所以办不了，我们也不会收你的钱。`, `${providerName(provider)} is not officially available where you are, so we cannot do this and will not charge you.`)}</p>}
-      {country === 'UA' && <p className="mp-warn" role="status">{t('官方不支持乌克兰的部分地区，下单前请先看官方名单。', 'Parts of Ukraine are not supported. Check the official list before you order.')}</p>}
+      {elsewhere && <p className="mp-warn" role="status">{t(`你所在的地区暂不提供 ${providerName(provider)} 代付服务，我们不会扣款。`, `We cannot pay for ${providerName(provider)} in your region. You will not be charged.`)}</p>}
+      {country === 'UA' && (provider === 'claude' || provider === 'chatgpt') && <p className="mp-warn" role="status">{t('官方不支持乌克兰的部分地区，下单前请先看官方名单。', 'Parts of Ukraine are not supported. Check the official list before you order.')}</p>}
 
       <Facts rows={[
         [t('每月付', 'You pay a month'), <><b>{usd(tier.usd)}</b>{t('，从余额扣 ', ', taken as ')}{money(tier.cents)}</>],

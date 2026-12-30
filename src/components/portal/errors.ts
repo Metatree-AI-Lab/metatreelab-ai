@@ -16,7 +16,7 @@ export function errorText(error: unknown, t: T) {
     PROXY_INVALID: t('有内容没填对，没有扣款。请检查后再试。', 'Something is not filled in correctly. You were not charged. Check it and try again.'),
     PROXY_EMAIL: t('账号邮箱不对，请检查后再试。', 'The account email is not valid. Check it and try again.'),
     PROXY_CLOSED: t('代付订阅暂时不接新订单，没有扣款。', 'We are not taking new subscription payments right now. You were not charged.'),
-    PROXY_PLACE: t('官方不支持这个国家或地区，我们不能代付，没有扣款。', 'The provider does not support this country or region, so we cannot pay for it. You were not charged.'),
+    PROXY_PLACE: t('该国家或地区暂不提供这项代付服务，没有扣款。', 'We do not offer this payment service in your country or region. You were not charged.'),
     PROXY_NOT_CONFIRMED: t('请先确认账号是你本人的。', 'First confirm that the account is your own.'),
     PROXY_TIER_TOO_LOW: t('这一档不够付这个官方套餐，没有扣款。请换更高一档。', 'This tier does not cover that official plan. You were not charged. Choose a higher tier.'),
     PROXY_ALREADY_ACTIVE: t('这个账号已经有一个代付订阅了，没有重复扣款。', 'We already pay for this account. You were not charged again.'),
