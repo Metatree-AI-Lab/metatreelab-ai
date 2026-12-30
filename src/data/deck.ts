@@ -85,26 +85,21 @@ export const deckSlides: DeckSlide[] = [
 /** Problem slide stats — business pain, not tech jargon */
 export const problemStats = [
   {
-    value: '70%',
-    label: { en: 'of businesses say they\'re falling behind on AI adoption', zh: '的企业认为自己在 AI 应用上已经落后' },
+    value: { en: 'Skills', zh: '技能' },
+    label: { en: 'your team has AI tools but no shared way to use them', zh: '买了 AI 工具，团队却没有统一的用法' },
   },
   {
-    value: '20h+',
-    label: { en: 'per week wasted on tasks AI can automate', zh: '每周浪费在 AI 可以自动化的工作上' },
+    value: { en: 'Time', zh: '时间' },
+    label: { en: 'spent every week on tasks AI can automate', zh: '每周花在 AI 可以自动化的工作上' },
   },
   {
-    value: '10×',
-    label: { en: 'cost difference between traditional agencies and AI-powered delivery', zh: '传统代理与 AI 驱动交付的成本差距' },
+    value: { en: 'Cost', zh: '成本' },
+    label: { en: 'paid to agencies for work AI can now speed up', zh: '花在代理身上，而这些工作 AI 已经能加快' },
   },
 ];
 
 /** Backing stats for who-we-are slide */
-export const backingStats = [
-  { value: '5+', label: { en: 'Years building AI systems', zh: '年 AI 系统搭建经验' } },
-  { value: '50+', label: { en: 'Businesses trust us', zh: '家企业选择我们' } },
-  { value: '70%', label: { en: 'Avg. cost reduction', zh: '平均帮客户降低成本' } },
-  { value: '3', label: { en: 'Offices across Australia', zh: '个澳洲办公室' } },
-];
+export { companyFacts as backingStats } from './facts';
 
 /** Process steps */
 export const processSteps = [
@@ -155,8 +150,8 @@ export const whyUsPoints = [
   {
     title: { en: "Australia's largest AI network", zh: '全澳最大的 AI 技术网络' },
     desc: {
-      en: '1000+ enterprise partners. Google, AWS, Atlassian alumni. Not a small shop — a network.',
-      zh: '1000+ 企业合作伙伴。Google、AWS、Atlassian 背景。不是小作坊——是一个网络。',
+      en: 'Google, AWS, Atlassian alumni. Not a small shop — a network.',
+      zh: 'Google、AWS、Atlassian 背景。不是小作坊——是一个网络。',
     },
   },
   {
@@ -176,8 +171,8 @@ export const whyUsPoints = [
   {
     title: { en: 'Build, teach, and stay', zh: '能做、能教、能陪跑' },
     desc: {
-      en: '30+ AI trainers. We build it, train your team, and stay as your AI partner.',
-      zh: '30+ 位培训师。搭系统、教团队、长期陪跑。',
+      en: 'We build it, train your team, and stay as your AI partner.',
+      zh: '搭系统、教团队、长期陪跑。',
     },
   },
 ];
