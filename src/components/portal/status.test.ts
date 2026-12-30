@@ -31,7 +31,7 @@ test('names the stage of maintenance and whether to import again', () => {
   assert.match(at({}).title, /计划维护/);
   assert.match(at({}, Date.parse(work.startsAt)).title, /正在维护/);
   assert.match(at({ cancelledAt: 'C' }).title, /已取消/);
-  assert.ok(at({}).lines.some(line => line.includes('更新一次')));
-  assert.ok(at({ configChanges: false }).lines.some(line => line.includes('不用重新导入')));
-  assert.ok(!at({ service: 'cloud-mac' }).lines.some(line => line.includes('导入')));
+  assert.ok(at({}).lines.some(line => line.includes('重新扫一次码')));
+  assert.ok(at({ configChanges: false }).lines.some(line => line.includes('不用重新扫码')));
+  assert.ok(!at({ service: 'cloud-mac' }).lines.some(line => line.includes('扫码')));
 });

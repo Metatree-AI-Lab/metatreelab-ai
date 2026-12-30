@@ -187,10 +187,10 @@ function Running({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
   return (
     <div className="mp-grid">
       {suspended ? <Card wide title={t('套餐已暂停', 'This plan is suspended')}>
-        <p>{t('配置都不能用了。恢复不收费，有效期不变，恢复后要重新获取配置。', 'No configuration works. Resuming is free and does not change the end date. A new configuration is needed afterwards.')}</p>
+        <p>{t('二维码都不能用了。恢复不收费，有效期不变，恢复后要重新扫码。', 'No QR code works. Resuming is free and does not change the end date. Scan the new code afterwards.')}</p>
         <button type="button" className="mp-button mp-main" disabled={tools.busy} onClick={() => tools.act(() => tools.request(`/business/${id}/resume`, 'POST'), t('套餐已恢复。', 'The plan has been resumed.'))}>{t('恢复套餐', 'Resume plan')}</button>
       </Card> : active ? <Card wide title={t('连接 VPN', 'Connect to the VPN')}>
-        {own ? <Access plan={id} tools={tools} /> : <OwnSeat id={id} plan={given} tools={tools} />}
+        {own ? <Access plan={id} validUntil={validUntil} tools={tools} /> : <OwnSeat id={id} plan={given} tools={tools} />}
       </Card> : gateway?.state === 'deploying' ? <Card wide title={t('正在开通独立服务器', 'Your server is being set up')}><div role="status">
         <p>{t(`通常几分钟，最长 45 分钟，页面会自动更新。${money(cost)} 已冻结，开通成功才扣款；没成功会全部退回余额。`, `This usually takes minutes, and 45 at most. The page updates by itself. ${money(cost)} is held and only charged once it works. If it does not, all of it returns to your balance.`)}{gateway.startedAt && Date.now() - Date.parse(gateway.startedAt) >= 60_000 && t(`已用 ${duration(gateway.startedAt, Date.now(), lang)}。`, ` ${duration(gateway.startedAt, Date.now(), lang)} so far.`)}</p>
       </div></Card> : <Card wide title={t('独立服务器没有在用', 'Your server is not running')}>
@@ -200,7 +200,7 @@ function Running({ id, plans, ledger, tools }: Admin & { id: PlanId }) {
       </Card>}
       {!own && active && !suspended && <Card title={t('给员工分配', 'Give it to your team')} action={<span className="mp-small">{free > 0 ? t(`还能分给 ${free} 人`, `${free} ${free === 1 ? 'seat' : 'seats'} left`) : t('都分出去了', 'All given out')}</span>}>
         {seats.length > 0 && <ul className="mp-list">{seats.map(seat => <li key={seat.id}><span>{seat.name ?? seat.email}</span><Badge good={seat.status === 'assigned'}>{stateName(seat.status, t)}</Badge></li>)}</ul>}
-        <p>{t('员工登录后自己选国家、拿配置。', 'Employees sign in, choose a country and get their own configuration.')}</p>
+        <p>{t('员工登录后就能看到每个国家的二维码。', 'Employees sign in and see their own QR code for every country.')}</p>
         <button type="button" className="mp-button" onClick={() => tools.go({ view: 'staff' })}>{free > 0 ? t('添加员工', 'Add employees') : t('管理员工', 'Manage employees')} →</button>
       </Card>}
       {id === 'dedicated-vpn' && gateway && gateway.state !== 'none' && <Card title={t('服务器', 'Server')}>
@@ -248,8 +248,8 @@ function NextCountry({ plan: { region, nextRegion, regions = [], validUntil }, t
   ).then(done => { if (done) setOpen(false); });
   return <Card wide={open} title={t('下个月用哪个国家', 'Country for next month')}>
     <p className="mp-fixed"><Flag country={countryOf(next)} /><span>{nextRegion
-      ? t(`${when} 续费后换到${name}。到时候旧配置会失效，回来重新获取一次就行。`, `Changes to ${name} when the plan renews on ${when}. The current configuration stops then, so come back for a new one.`)
-      : t(`继续用${name}，配置不用动。`, `Stays in ${name}, and your configuration keeps working.`)}</span></p>
+      ? t(`${when} 续费后换到${name}。到时候旧二维码会失效，回来重新扫一次就行。`, `Changes to ${name} when the plan renews on ${when}. The current QR code stops then, so come back and scan the new one.`)
+      : t(`继续用${name}，不用重新扫码。`, `Stays in ${name}, and your configuration keeps working.`)}</span></p>
     {open ? <Countries tools={tools} regions={inOrder(regions)} value={next} change={change} disabled={tools.busy} />
       : <button type="button" className="mp-button" onClick={() => setOpen(true)}>{t('换国家', 'Change country')}</button>}
   </Card>;
@@ -264,7 +264,7 @@ function Upgrade({ plan, upgrade: { cents, creditCents }, region, balance, tools
     if (missing) return topUp();
     if (await tools.ask({
       title: t('升级到个人版？', 'Upgrade to Personal?'),
-      body: t(`现在扣 ${money(cents)}，新的一个月从今天算起。现在的配置会失效，升级后重新导入一次。`, `${money(cents)} is taken now, and a new month starts today. Your current configuration stops, so import the new one afterwards.`),
+      body: t(`现在扣 ${money(cents)}，新的一个月从今天算起。现在的二维码会失效，升级后重新扫一次。`, `${money(cents)} is taken now, and a new month starts today. Your current QR code stops, so scan the new one afterwards.`),
       action: t(`升级，扣 ${money(cents)}`, `Upgrade for ${money(cents)}`),
     }) === true) await buy();
   };
@@ -277,7 +277,7 @@ function Upgrade({ plan, upgrade: { cents, creditCents }, region, balance, tools
 /** An administrator who wants to use the VPN as well takes one of the paid seats. */
 function OwnSeat({ id, plan, tools }: { id: PlanId; plan: AdminPlan; tools: Tools }) {
   const { t } = useLang();
-  if (plan.seat === 'assigned') return <Access plan={id} tools={tools} />;
+  if (plan.seat === 'assigned') return <Access plan={id} validUntil={plan.validUntil} tools={tools} />;
   if (plan.seat === 'invited') return <>
     <p>{t('有一个席位留给你，接受后就能获取配置。', 'A seat is reserved for you. Accept it to get your configuration.')}</p>
     <button type="button" className="mp-button mp-main" disabled={tools.busy} onClick={() => tools.act(() => tools.request(`/business/${id}/accept`, 'POST'), t('席位已生效，可以获取配置了。', 'Your seat is ready. You can get your configuration now.'))}>{t('接受席位', 'Accept the seat')}</button>

@@ -149,8 +149,6 @@
 .mp-connect { width: 100%; display: grid; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
 .mp-connect summary { min-height: 32px; cursor: pointer; }
 .mp-connect details > * + * { margin-top: var(--space-2); }
-.mp-qr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
-.mp-qr ol { flex: 1 1 28rem; }
 
 .mp ul.mp-points > li + li { margin-top: var(--space-1); }
 .mp-dialog .mp-points { margin-block: var(--space-3); }
@@ -429,3 +427,24 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp-home ol { display: grid; gap: var(--space-3); margin: var(--space-4) 0; padding: 0; list-style: none; }
 .mp-home li { display: grid; grid-template-columns: 4.8rem minmax(0, 1fr); align-items: center; gap: var(--space-3); font-size: 16px; line-height: 1.5; }
 .mp-home svg { width: 4.8rem; padding: 1.1rem; border: 1px solid var(--border-strong); border-radius: var(--radius-md); fill: none; stroke: var(--brand-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* The VPN configuration: one large QR code, then a link for every country. */
+.mp-vless { width: 100%; display: grid; grid-template: 'pick pick' auto 'code facts' auto / auto minmax(0, 1fr); gap: var(--space-3) var(--space-4); }
+.mp-vless figure { grid-area: code; display: grid; justify-items: center; gap: var(--space-2); margin: 0; }
+.mp-vless canvas { width: 30rem; max-width: 100%; height: auto; border-radius: var(--radius-md); }
+.mp-vless figcaption { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--fw-semibold); }
+.mp-vless-pick { grid-area: pick; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mp-vless-pick button { min-height: 4.8rem; display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: transparent; color: var(--text-primary); cursor: pointer; }
+.mp-vless-pick button[aria-pressed='true'] { border-color: var(--brand-primary); background: rgba(0, 229, 160, 0.08); }
+.mp .mp-vless-pick .mp-flag, .mp .mp-vless figcaption .mp-flag { width: 2.8rem; height: 2.1rem; }
+.mp-vless-facts { grid-area: facts; min-width: 0; display: grid; align-content: start; justify-items: start; gap: var(--space-3); }
+.mp .mp-vless-list { width: 100%; margin: 0; padding: 0; list-style: none; }
+.mp-vless-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding-block: 1.2rem; border-top: 1px solid var(--border-hairline); }
+.mp-vless-list li > span { min-width: 0; display: grid; gap: 0.4rem; grid-column: 2; }
+.mp-vless-list code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--fs-body-sm); }
+.mp-vless-list li > div { display: flex; gap: var(--space-2); }
+@media (max-width: 720px) {
+  .mp-vless { grid-template: 'code' auto 'pick' auto 'facts' auto / minmax(0, 1fr); }
+  .mp-vless-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mp-vless-facts { justify-items: stretch; }
+  .mp-vless-list li > div { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

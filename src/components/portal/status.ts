@@ -61,8 +61,8 @@ export function describe(item: Outage | Maintenance, lang: Locale, t: T, time: (
       ...(item.finishedAt ? [t(`恢复：${time(item.finishedAt)}。`, `Back at ${time(item.finishedAt)}.`)] : []),
       ...(item.reason ? [t('原因：', 'Reason: ') + item.reason[lang]] : []),
       ...(item.cancelledAt || item.service !== 'enterprise-vpn' ? [] : [item.configChanges
-        ? t('恢复后，自动更新的链接在应用里更新一次；只导入单台服务器的，要重新获取配置。', 'Afterwards, update your link in the app. If you imported a single server, get your configuration again.')
-        : t('不用重新导入，恢复后直接连。', 'Nothing to import again. Just reconnect afterwards.')]),
+        ? t('服务器地址变了。恢复后到 VPN 页重新扫一次码，或者重新复制链接。', 'The server address changes. Afterwards, scan the QR code on the VPN page again, or copy the link again.')
+        : t('不用重新扫码，恢复后直接连。', 'No need to scan again. Just reconnect afterwards.')]),
     ],
   };
 }
