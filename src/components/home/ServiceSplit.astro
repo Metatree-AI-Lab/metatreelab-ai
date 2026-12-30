@@ -19,7 +19,7 @@ const propertyHref = localizedHref('/services/property/', locale);
 <section class="part container-x">
   <h2 class="section-title" data-reveal>{t.split.sectionLabel}</h2>
   <div class="split">
-    {[{ ...t.split.ai, href: aiHref, shot: 'jracademy-ai' }, { ...t.split.property, href: propertyHref, shot: 'forma-property' }].map((card) => (
+    {[{ ...t.split.ai, href: aiHref, shot: 'jracademy-learn' }, { ...t.split.property, href: propertyHref, shot: 'forma-property' }].map((card) => (
       <a href={card.href} class="split__card" data-reveal>
         <img src={`/work/${card.shot}.webp`} srcset={`/work/${card.shot}-s.webp 640w, /work/${card.shot}.webp 1200w`} sizes="(max-width: 900px) 92vw, 46vw" alt="" width="1200" height="648" loading="lazy" decoding="async" />
         <div class="split__body">
