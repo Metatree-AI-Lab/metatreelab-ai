@@ -8,10 +8,10 @@ export const supportedPlaces = {
   openai: 'https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories',
 };
 
-/** Owner, 2026-12-30: shown next to the price. Whether applying again costs another fee is not decided, so the page does not say. Keep the exceptions with it: Australian consumer law does not allow a flat "no refunds". */
+/** Owner, 2026-12-30: shown next to the price. Applying again is free every time; free covers our service fee only, not the subscription or the top-up charge. Keep the exceptions with it: Australian consumer law does not allow a flat "no refunds". */
 export const setupRefund: Record<Locale, string> = {
-  zh: '官方身份验证没通过，我们可以继续帮你重新申请一个新的。服务费不退；我们还没开始服务你就取消，或法律规定要退的，照退。',
-  en: 'If the official identity check is not passed, we can go on to help you apply again for a new account. The service fee is not refunded, unless you cancel before we start or the law requires a refund.',
+  zh: '官方身份验证没通过，我们免费帮你重新申请一个新的，每次都不再收服务费。已付的服务费不退；我们还没开始服务你就取消，或法律规定要退的，照退。',
+  en: 'If you do not pass the official identity check, we help you apply again for a new account for free, every time, with no further service fee. The service fee you already paid is not refunded, unless you cancel before we start or the law requires a refund.',
 };
 
 /** Shown next to the price and under what is included. */
@@ -69,7 +69,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
         { q: '可以帮我代充值吗？怎么收费？', a: `可以。每次充值，在官方订阅费之外多收 ${aiTopUpPrice}。你自己付订阅费的话，我们不额外收钱。` },
         { q: '账号是谁的？', a: '是你的。用你的邮箱注册，密码你自己保管，我们不需要知道。' },
         { q: '身份验证能帮我做吗？', a: '不能。验证要由你本人用自己的证件完成，我们只告诉你每一步要做什么。能不能通过由官方决定。' },
-        { q: '身份验证没通过，服务费退吗？', a: `${setupRefund.zh}重新申请也由你本人完成，用你自己的真实资料和证件。能不能通过，由 Claude 或 OpenAI 决定。` },
+        { q: '身份验证没通过，重新申请要再付钱吗？服务费退吗？', a: `${setupRefund.zh}免费的是我们的服务费，官方订阅费照常由你付；要我们代充值，每次照旧在官方订阅费之外多收 ${aiTopUpPrice}。重新申请也由你本人完成，用你自己的真实资料和证件。能不能通过，由 Claude 或 OpenAI 决定。` },
         { q: '我所在的地方不在支持名单里，能办吗？', a: '办不了，我们也不会收你的钱。名单会变，以两家官方页面为准。' },
         { q: '开好以后，账号会不会出问题？', a: '账号能不能一直用，由官方按它们的规则决定，我们没法替它们打包票。按官方规则使用、只给自己用，是最稳妥的做法。' },
       ],
@@ -124,7 +124,7 @@ export const aiSetupPage: Record<Locale, PageCopy> = {
         { q: 'Can you pay the subscription for me? What does it cost?', a: `Yes. Each time we pay it, we charge ${aiTopUpPrice} on top of the official subscription. If you pay the subscription yourself, we charge nothing extra.` },
         { q: 'Who owns the account?', a: 'You do. It is registered with your email, and you keep the password. We do not need to know it.' },
         { q: 'Can you do the identity check for me?', a: 'No. You have to complete it yourself with your own ID. We only explain each step. Whether it is approved is up to the provider.' },
-        { q: 'Is the fee refunded if I do not pass the identity check?', a: `${setupRefund.en} You also complete the new application yourself, with your own real details and ID. Claude or OpenAI decides whether you pass.` },
+        { q: 'If I do not pass the identity check, do I pay to apply again? Is the fee refunded?', a: `${setupRefund.en} Only our service fee is free. You still pay the official subscription, and if you want us to pay it for you, we still charge ${aiTopUpPrice} each time, on top of the subscription. You also complete the new application yourself, with your own real details and ID. Claude or OpenAI decides whether you pass.` },
         { q: 'My location is not on the list. Can you still help?', a: 'No, and we will not charge you. The lists change, so the two official pages are what counts.' },
         { q: 'Could something happen to the account later?', a: 'The provider decides that under its own rules, and we cannot promise anything on its behalf. The safest approach is to follow those rules and keep the account to yourself.' },
       ],
