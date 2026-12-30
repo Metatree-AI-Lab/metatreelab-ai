@@ -624,7 +624,7 @@ export const services: ServiceEntry[] = [
       zh: '让你整个团队掌握 AI — 从管理层到工程师。',
     },
     summary: {
-      en: 'Customised AI training programs for enterprise teams. We cover AI fundamentals for executives, prompt engineering for product teams, agent development for engineers, and AI governance for compliance. Backed by JR Academy's curriculum for professionals across Australia and APAC.',
+      en: 'Customised AI training programs for enterprise teams. We cover AI fundamentals for executives, prompt engineering for product teams, agent development for engineers, and AI governance for compliance. Backed by JR Academy\'s curriculum for professionals across Australia and APAC.',
       zh: '为企业团队定制的 AI 培训项目。涵盖高管 AI 基础、产品团队提示词设计、工程师 Agent 开发、合规团队 AI 治理。背后是匠人学院面向澳洲和亚太专业人士的成熟课程体系。',
     },
     deliverables: {
