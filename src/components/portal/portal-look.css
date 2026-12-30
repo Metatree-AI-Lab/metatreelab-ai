@@ -86,7 +86,6 @@
 }
 @media (min-width: 1360px) { .mp-frame .mp-ai-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .mp-auth .mp-glass-logo { display: flex; align-items: center; min-height: 44px; }
-@media (max-width: 900px) { .mp-auth-view .vmap { display: none; } }
 .mp .ms-credit { font-size: 1.4rem; }
 .mp .mp-todo b { display: block; }
 .mp-country b { overflow-wrap: normal; }

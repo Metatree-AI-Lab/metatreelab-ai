@@ -287,7 +287,7 @@ const allProjects: ProjectEntry[] = [
     category: 'ai-systems',
     tags: ['AI', 'LLM Gateway', 'API'],
     year: 2026,
-    featured: false,
+    featured: true,
     order: 6,
     name: 'DeepRouter',
     client: 'Metatree Lab',

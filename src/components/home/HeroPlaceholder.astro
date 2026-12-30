@@ -1,5 +1,5 @@
 ---
-import { siteConfig, localizedHref, type Locale } from '../../config/site';
+import { localizedHref, type Locale } from '../../config/site';
 import { useTranslations } from '../../i18n';
 
 interface Props {
@@ -8,65 +8,72 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-// The last one lies in front.
-const shots = [['metatown', 'MetaTown'], ['deeprouter', 'DeepRouter'], ['jobpin-ai', 'Jobpin AI']];
 ---
 
-<section class="hero container-x">
-  <div class="hero__text">
-    <h1><span>{t.hero.title_line1}</span> <span>{t.hero.title_line2}</span></h1>
-    <p>{t.hero.subtitle}</p>
-    <div class="hero__cta">
-      <a href={localizedHref('/contact/', locale)} class="btn-primary">{t.hero.cta_primary}</a>
-      <a href={localizedHref('/work/', locale)} class="btn-ghost">{t.hero.cta_secondary}</a>
-    </div>
+<section class="hero">
+  <div class="hero__view" aria-hidden="true">
+    <img src="/hero-bg.webp" srcset="/hero-bg-s.webp 1280w, /hero-bg.webp 1920w" sizes="(max-width: 900px) 1280px, 100vw" alt="" width="1920" height="1080" fetchpriority="high" />
+    <video muted loop playsinline disablepictureinpicture preload="none" tabindex="-1"></video>
   </div>
-  <a class="hero__stack" href={localizedHref('/work/', locale)} aria-label={t.hero.cta_secondary}>
-    {shots.map(([slug, name], i) => (
-      <img src={`/work/${slug}.webp`} srcset={`/work/${slug}-s.webp 640w, /work/${slug}.webp 1200w`} sizes="(max-width: 900px) 70vw, 40vw" alt={name} width="1200" height="648" fetchpriority={i === 2 ? 'high' : undefined} />
-    ))}
-  </a>
+  <div class="hero__inner container-x">
+    <div class="hero__text">
+      <h1><span>{t.hero.title_line1}</span> <span>{t.hero.title_line2}</span></h1>
+      <p>{t.hero.subtitle}</p>
+      <div class="hero__cta">
+        <a href={localizedHref('/contact/', locale)} class="btn-primary">{t.hero.cta_primary}</a>
+        <a href={localizedHref('/work/', locale)} class="btn-ghost">{t.hero.cta_secondary}</a>
+      </div>
+    </div>
+    <ul class="partners" aria-label={locale === 'zh' ? '合作伙伴' : 'Partners'}>
+      <li><img src="/partners/claude-partner-certified.svg" alt={t.hero.partner} width="72" height="72" decoding="async" /></li>
+      <li class="partners__wide"><img src="/partners/openai-select-partner.webp" alt="OpenAI Select Partner" width="136" height="66" decoding="async" /></li>
+      <li class="partners__wide"><img src="/partners/aws-partner-network.png" alt="AWS Partner Network" width="136" height="48" decoding="async" /></li>
+      <li><img src="/partners/csiro.svg" alt="CSIRO" width="60" height="60" decoding="async" /></li>
+    </ul>
+  </div>
 </section>
-<ul class="partners container-x" aria-label={locale === 'zh' ? '合作伙伴' : 'Partners'}>
-  <li><img src="/partners/claude-partner-certified.svg" alt={t.hero.partner} width="72" height="72" decoding="async" /></li>
-  <li class="partners__wide"><img src="/partners/openai-select-partner.webp" alt="OpenAI Select Partner" width="136" height="66" decoding="async" /></li>
-  <li class="partners__wide"><img src="/partners/aws-partner-network.png" alt="AWS Partner Network" width="136" height="48" decoding="async" /></li>
-  <li><img src="/partners/csiro.svg" alt="CSIRO" width="60" height="60" decoding="async" /></li>
-</ul>
+
+<script>
+  import { playHeroVideo } from '../../lib/hero-video';
+  playHeroVideo(document.querySelector<HTMLVideoElement>('.hero__view video')!);
+</script>
 
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: var(--space-6); min-height: min(72rem, calc(100dvh - 17rem)); padding-block: 4rem; }
-  .hero__text { display: grid; justify-items: start; gap: 2.4rem; }
+  /* The video fills the first screen and runs under the clear navigation bar. */
+  .hero { --bar-h: 7.2rem; position: relative; isolation: isolate; display: flex; min-height: max(64rem, 100vh); min-height: max(64rem, 100svh); margin-top: calc(-1 * var(--bar-h)); overflow: clip; }
+  .hero__view { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .hero__view > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero__view video { opacity: 0; transition: opacity 0.3s linear; }
+  .hero__view video[data-shown] { opacity: 1; }
+  .hero__view::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(6, 9, 8, 0.84), rgba(6, 9, 8, 0.58) 42%, rgba(6, 9, 8, 0.12) 72%, rgba(6, 9, 8, 0.3)),
+      linear-gradient(rgba(6, 9, 8, 0.6), rgba(6, 9, 8, 0) 24%, rgba(6, 9, 8, 0) 66%, var(--bg-base));
+  }
+  .hero__inner { display: flex; flex-direction: column; justify-content: space-between; gap: 4rem; padding-block: calc(var(--bar-h) + 3.2rem) 4rem; }
+  .hero__text { display: grid; justify-items: start; gap: 2.4rem; margin-block: auto; }
   h1 { font-size: clamp(4.8rem, 5.2vw, 7.2rem); line-height: 1.06; letter-spacing: -0.035em; }
   h1 span { display: block; }
-  .hero p { max-width: 54rem; font-size: var(--fs-body-lg); line-height: 1.55; }
+  .hero p { max-width: 54rem; color: rgba(255, 255, 255, 0.88); font-size: var(--fs-body-lg); line-height: 1.55; }
   .hero__cta { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 0.8rem; }
 
-  /* Three products we built, laid over each other in space. */
-  .hero__stack { position: relative; display: block; aspect-ratio: 1 / 0.86; perspective: 1400px; }
-  .hero__stack img { position: absolute; width: 74%; height: auto; border-radius: 2rem; box-shadow: 0 34px 70px rgba(0, 12, 8, 0.75); transform: rotateY(-16deg) rotateX(7deg) rotateZ(1.5deg); transition: translate 0.6s var(--ease-out); }
-  .hero__stack img:nth-child(1) { top: 2%; right: 0; opacity: 0.62; }
-  .hero__stack img:nth-child(2) { top: 26%; right: 13%; opacity: 0.84; }
-  .hero__stack img:nth-child(3) { top: 50%; left: 0; }
-  .hero__stack:hover img:nth-child(1) { translate: 14px -14px; }
-  .hero__stack:hover img:nth-child(3) { translate: -14px 14px; }
-
-  .partners { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin-block: 0; list-style: none; }
+  .partners { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }
   .partners li { flex: none; display: grid; place-items: center; height: 7.2rem; }
   .partners__wide { width: 15rem; border-radius: var(--radius-md); background: #fff; }
   .partners img { display: block; object-fit: contain; height: auto; max-width: 13rem; max-height: 6.8rem; border-radius: 1.2rem; }
   .partners__wide img { max-height: 5.4rem; border-radius: 0; }
 
+  @media (max-width: 1023px) { .hero { --bar-h: 5.6rem; } }
   @media (max-width: 900px) {
-    .hero { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 26px; min-height: 0; padding-block: 8px 28px; }
-    .hero__text { gap: 14px; }
+    .hero { --bar-h: var(--bar); min-height: max(560px, 100svh); }
+    /* The man stays in sight above the words. */
+    .hero__view > * { object-position: 46% 0; }
+    .hero__view::after { background: linear-gradient(rgba(6, 9, 8, 0.55), rgba(6, 9, 8, 0.05) 22%, rgba(6, 9, 8, 0.2) 40%, rgba(6, 9, 8, 0.8) 66%, var(--bg-base)); }
+    .hero__inner { justify-content: flex-end; gap: 24px; padding-block: calc(var(--bar-h) + 40px) 24px; }
+    .hero__text { gap: 14px; margin-block: auto 0; }
     h1 { font-size: 40px; line-height: 1.12; }
     .hero p { font-size: 17px; }
-    .hero__stack { width: 100%; aspect-ratio: 1 / 0.68; }
-    .hero__stack img { width: 72%; border-radius: 14px; box-shadow: 0 12px 24px rgba(0, 12, 8, 0.6); }
-    .hero__stack img:nth-child(1) { top: 0; right: -4%; }
-    .hero__stack img:nth-child(2) { top: 20%; right: 13%; }
-    .hero__stack img:nth-child(3) { top: 42%; left: -1%; }
     .hero__cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
     .partners { display: grid; grid-template-columns: 52px 1fr 1fr 52px; gap: 10px; }
     .partners li { height: 56px; }
@@ -78,10 +85,7 @@ const shots = [['metatown', 'MetaTown'], ['deeprouter', 'DeepRouter'], ['jobpin-
   @media (prefers-reduced-motion: no-preference) {
     .hero__text > * { animation: rise 0.6s var(--ease-out) backwards; }
     .hero__text > :nth-child(n + 2) { animation-delay: 0.08s; }
-    .hero__stack img { animation: lay 0.9s var(--ease-out) backwards; }
-    .hero__stack img:nth-child(2) { animation-delay: 0.1s; }
-    .hero__stack img:nth-child(3) { animation-delay: 0.2s; }
     @keyframes rise { from { opacity: 0; translate: 0 18px; } }
-    @keyframes lay { from { opacity: 0; translate: 60px -40px; } }
   }
+  @media (prefers-reduced-motion: reduce) { .hero__view video { display: none; } }
 </style>

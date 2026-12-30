@@ -1,6 +1,6 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { localizedHref } from '../../config/site';
-import VpnMap from '../enterprise/VpnMap';
+import AuthMotion from './AuthMotion';
 import { useLang } from './ui';
 import './portal.css';
 import './auth.css';
@@ -24,7 +24,7 @@ export function AuthShell({ switchHref, action, children }: { switchHref: string
       </header>
       <div className="mp-auth-body">
         <aside className="mp-auth-brand">
-          <div className="mp-auth-view"><VpnMap /></div>
+          <AuthMotion />
           <div className="mp-auth-words">
             <p className="mp-auth-title">{lang === 'zh' ? <><span>一个账号，</span><span>管好整家公司。</span></> : <><span>One account</span> <span>for your whole team.</span></>}</p>
             <p className="mp-auth-text">{t('企业 VPN、AI 会员、云端 Mac、员工和账单，都在这里申请和管理。', 'Request and manage business VPN, AI membership, Cloud Mac, employees and billing in one place.')}</p>
