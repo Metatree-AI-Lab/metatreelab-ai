@@ -4,7 +4,7 @@ status: eval
 
 # VPN
 
-核对日期：2026-12-30。页面：`/services/enterprise/vpn/` 和它下面的 `individual/`、`team/`、`dedicated/`；开通和使用在客户后台。
+核对日期：2026-12-31。页面：`/services/enterprise/vpn/` 和它下面的 `individual/`、`team/`、`dedicated/`、`hiddify-guide/`；开通和使用在客户后台。
 
 ## 给谁用、多少钱
 

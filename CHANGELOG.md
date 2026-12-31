@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-31
+- 新增中英文独立 Hiddify 配置与终端代理指引页（`/services/enterprise/vpn/hiddify-guide/` 与 `/zh/services/enterprise/vpn/hiddify-guide/`），并在客户后台 VPN 配置页与官网 VPN 介绍页加入快速上手、终端命令一键复制与完整指引入口：涵盖 4 平台下载与 VLESS 导入、macOS 无苹果签名弹窗放行（含 `xattr -cr` 一行命令）、Service Mode（TUN）与 Region 关键设置、Claude Code / OpenCode / Codex 终端代理配置及 3 秒自检，以及前往网络受限地区前的准备与 5 步排障。（企业服务、企业门户）
+
 ## 2026-12-30
 - 客户后台的「AI 大模型」先展示模型、用途与可用套餐，可直接跳到价格和席位管理。
 - 企业后台 VPN 顶部并列显示团队版、轻量版和独享 VPN，可直接选择独享服务器。

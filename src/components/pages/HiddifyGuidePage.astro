@@ -1,0 +1,1323 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Prices from '../enterprise/Prices.astro';
+import { localizedHref, siteConfig, type Locale } from '../../config/site';
+import { hiddifyDownloadById } from '../../data/hiddify';
+import { hiddifyGuideCopy } from '../../data/hiddify-guide';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = hiddifyGuideCopy[locale];
+const portalVpnHref = `${localizedHref('/services/enterprise/portal/', locale)}?view=vpn`;
+const vpnOverviewHref = localizedHref('/services/enterprise/vpn/', locale);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: copy.metaTitle,
+  description: copy.metaDescription,
+  url: new URL(Astro.url.pathname, siteConfig.url).toString(),
+  inLanguage: locale === 'zh' ? 'zh-CN' : 'en-AU',
+  publisher: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
+};
+---
+
+<BaseLayout
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  locale={locale}
+  path={Astro.url.pathname}
+  schema={schema}
+>
+  <article
+    class="hg container-x"
+    data-copy-label={copy.copyLabel}
+    data-copied-label={copy.copiedLabel}
+    data-copy-failed-label={copy.copyFailedLabel}
+  >
+    <header class="hg__hero">
+      <div class="hg__hero-copy">
+        <h1>{copy.h1}</h1>
+        <p class="hg__lead">{copy.lead}</p>
+        <p class="hg__plan"><Prices text={copy.planSummary} /></p>
+        <div class="hg__actions">
+          <a class="btn-primary" href={portalVpnHref}>{copy.portalCta}</a>
+          <a class="btn-ghost" href={vpnOverviewHref}>{copy.vpnOverviewCta}</a>
+        </div>
+      </div>
+
+      <nav class="hg__pills only-phone" aria-label={copy.navAria}>
+        {copy.sections.map(section => (
+          <a href={`#${section.id}`}>{section.label}</a>
+        ))}
+      </nav>
+    </header>
+
+    <div class="hg__layout">
+      <aside class="hg__toc not-phone" aria-label={copy.navAria}>
+        <div class="hg__toc-card">
+          <p class="hg__toc-title">{copy.navAria}</p>
+          <ol>
+            {copy.sections.map(section => (
+              <li><a href={`#${section.id}`}>{section.label}</a></li>
+            ))}
+          </ol>
+          <a class="hg__toc-portal" href={portalVpnHref}>{copy.portalCta} →</a>
+        </div>
+      </aside>
+
+      <div class="hg__body">
+        <!-- Module 1: Download, Install & Import -->
+        <section id="install" class="hg__section">
+          <header class="hg__sec-head">
+            <h2>{copy.module1.title}</h2>
+            <p>{copy.module1.intro}</p>
+          </header>
+
+          <div class="hg__card" data-tab-group="platform">
+            <div class="hg__tablist" role="tablist" aria-label={copy.module1.platformAria}>
+              {copy.module1.platforms.map((platform, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-platform-${platform.id}`}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  aria-controls={`panel-platform-${platform.id}`}
+                  data-tab-target={platform.id}
+                >
+                  {platform.tab}
+                </button>
+              ))}
+            </div>
+
+            {copy.module1.platforms.map((platform, idx) => {
+              const dl = hiddifyDownloadById(platform.id);
+              return (
+                <div
+                  class="hg__panel"
+                  role="tabpanel"
+                  id={`panel-platform-${platform.id}`}
+                  aria-labelledby={`tab-platform-${platform.id}`}
+                  data-tab-panel={platform.id}
+                  hidden={idx !== 0}
+                >
+                  <div class="hg__panel-head">
+                    <div>
+                      <h3>{platform.title}</h3>
+                      <span class="hg__badge">{platform.badge}</span>
+                    </div>
+                    <div class="hg__dl-group">
+                      <a
+                        class="hg__dl-btn"
+                        href={dl.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {platform.downloadLabel} ↗
+                      </a>
+                      {dl.altStoreHref && platform.altStoreLabel && (
+                        <a
+                          class="hg__alt-link"
+                          href={dl.altStoreHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {platform.altStoreLabel} ↗
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  <ol class="hg__num-list">
+                    {platform.steps.map(step => <li>{step}</li>)}
+                  </ol>
+
+                  {platform.callout && (
+                    <div class:list={['hg__callout', `hg__callout--${platform.callout.tone}`]}>
+                      <h4>{platform.callout.title}</h4>
+                      {platform.callout.paragraphs.map(line => <p>{line}</p>)}
+                      {platform.callout.methods && (
+                        <div class="hg__methods">
+                          {platform.callout.methods.map(method => (
+                            <div class="hg__method">
+                              <strong>{method.title}</strong>
+                              <p>{method.text}</p>
+                              {method.code && (
+                                <div class="hg__code">
+                                  <div class="hg__code-bar">
+                                    <span>{method.code.label}</span>
+                                    <button type="button" class="hg__copy" data-copy={method.code.code}>
+                                      <span aria-live="polite">{copy.copyLabel}</span>
+                                    </button>
+                                  </div>
+                                  <pre><code>{method.code.code}</code></pre>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div class="hg__card">
+            <h3>{copy.module1.importTitle}</h3>
+            <p class="hg__sub">{copy.module1.importIntro}</p>
+            <ol class="hg__step-grid">
+              {copy.module1.importSteps.map((step, i) => (
+                <li>
+                  <span class="hg__step-num">{i + 1}</span>
+                  <div>
+                    <h4>{step.title}</h4>
+                    <p>{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p class="hg__note">{copy.module1.portalRule}</p>
+          </div>
+        </section>
+
+        <!-- Module 2: Key Hiddify Settings -->
+        <section id="settings" class="hg__section">
+          <header class="hg__sec-head">
+            <h2>{copy.module2.title}</h2>
+            <p>{copy.module2.intro}</p>
+          </header>
+
+          <div class="hg__two">
+            {copy.module2.items.map(item => (
+              <div class="hg__card hg__setting">
+                <div>
+                  <h3>{item.title}</h3>
+                  <p class="hg__path">{item.subtitle}</p>
+                </div>
+                <div class="hg__opts">
+                  {item.options.map(opt => (
+                    <div class:list={['hg__opt', opt.tag && 'hg__opt--rec']}>
+                      <div class="hg__opt-head">
+                        <strong>{opt.name}</strong>
+                        {opt.tag && <span class="hg__tag">{opt.tag}</span>}
+                      </div>
+                      <p>{opt.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div class="hg__callout hg__callout--warn">
+            <h3>{copy.module2.conflictTitle}</h3>
+            <p>{copy.module2.conflictText}</p>
+          </div>
+        </section>
+
+        <!-- Module 3: Terminal & CLI Apps Setup -->
+        <section id="terminal" class="hg__section">
+          <header class="hg__sec-head">
+            <h2>{copy.module3.title}</h2>
+            <p>{copy.module3.intro}</p>
+          </header>
+
+          <div class="hg__card hg__why">
+            <h3>{copy.module3.whyTitle}</h3>
+            <p>{copy.module3.whyText}</p>
+          </div>
+
+          <!-- Method A: TUN Mode -->
+          <div class="hg__card hg__card--featured">
+            <span class="hg__tag">{copy.module3.methodA.badge}</span>
+            <h3>{copy.module3.methodA.title}</h3>
+            <p class="hg__sub">{copy.module3.methodA.intro}</p>
+            <div class="hg__setting-path">
+              <span>{copy.module3.methodA.pathLabel}</span>
+              <code>{copy.module3.methodA.pathValue}</code>
+            </div>
+            <div class="hg__two">
+              {copy.module3.methodA.platforms.map(item => (
+                <div class="hg__tile">
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Method B: Terminal Proxy Env Vars -->
+          <div class="hg__card" data-tab-group="shell">
+            <span class="hg__badge">{copy.module3.methodB.badge}</span>
+            <h3>{copy.module3.methodB.title}</h3>
+            <p class="hg__sub">{copy.module3.methodB.intro}</p>
+
+            <div class="hg__callout hg__callout--info">
+              <h4>{copy.module3.methodB.portTipTitle}</h4>
+              <p>{copy.module3.methodB.portTipText}</p>
+            </div>
+
+            <div class="hg__tablist hg__tablist--shell" role="tablist" aria-label={copy.module3.methodB.shellAria}>
+              {copy.module3.methodB.shells.map((shell, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`tab-shell-${shell.id}`}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  aria-controls={`panel-shell-${shell.id}`}
+                  data-tab-target={shell.id}
+                >
+                  {shell.tab}
+                </button>
+              ))}
+            </div>
+
+            {copy.module3.methodB.shells.map((shell, idx) => (
+              <div
+                class="hg__panel"
+                role="tabpanel"
+                id={`panel-shell-${shell.id}`}
+                aria-labelledby={`tab-shell-${shell.id}`}
+                data-tab-panel={shell.id}
+                hidden={idx !== 0}
+              >
+                <p class="hg__sub">{shell.intro}</p>
+                <div class="hg__code-stack">
+                  {shell.blocks.map(block => (
+                    <div class="hg__code">
+                      <div class="hg__code-bar">
+                        <span>{block.label}</span>
+                        <button type="button" class="hg__copy" data-copy={block.code}>
+                          <span aria-live="polite">{copy.copyLabel}</span>
+                        </button>
+                      </div>
+                      <pre><code>{block.code}</code></pre>
+                      {block.hint && <p class="hg__code-hint">{block.hint}</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <!-- 3-Second Self-Check -->
+          <div class="hg__card">
+            <h3>{copy.module3.verifyTitle}</h3>
+            <p class="hg__sub">{copy.module3.verifyIntro}</p>
+            <div class="hg__two">
+              {copy.module3.checks.map(check => (
+                <div class="hg__code">
+                  <div class="hg__code-bar">
+                    <span>{check.title}</span>
+                    <button type="button" class="hg__copy" data-copy={check.code}>
+                      <span aria-live="polite">{copy.copyLabel}</span>
+                    </button>
+                  </div>
+                  <pre><code>{check.code}</code></pre>
+                  <p class="hg__code-hint">{check.expect}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <!-- Module 4: Restricted Network / Travel Prep & Troubleshooting -->
+        <section id="travel" class="hg__section">
+          <header class="hg__sec-head">
+            <h2>{copy.module4.title}</h2>
+            <p>{copy.module4.intro}</p>
+          </header>
+
+          <div class="hg__callout hg__callout--info">
+            <h3>{copy.module4.disclaimerTitle}</h3>
+            <p>{copy.module4.disclaimerText}</p>
+          </div>
+
+          <div class="hg__card">
+            <h3>{copy.module4.prepTitle}</h3>
+            <p class="hg__sub">{copy.module4.prepIntro}</p>
+            <div class="hg__prep-grid">
+              {copy.module4.prepItems.map(item => (
+                <div class="hg__tile">
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="hg__card">
+            <h3>{copy.module4.troubleshootTitle}</h3>
+            <p class="hg__sub">{copy.module4.troubleshootIntro}</p>
+            <ol class="hg__fix-list">
+              {copy.module4.troubleshootSteps.map(step => (
+                <li>
+                  <p class="hg__fix-symptom">{step.symptom}</p>
+                  <p class="hg__fix-action">{step.action}</p>
+                  <p class="hg__fix-detail">{step.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section class="hg__footer-cta">
+          <div>
+            <h2>{copy.footerCta.title}</h2>
+            <p>{copy.footerCta.text}</p>
+          </div>
+          <div class="hg__actions">
+            <a class="btn-ghost hg__cta-main" href={portalVpnHref}>{copy.footerCta.primary} →</a>
+            <a class="btn-ghost" href={vpnOverviewHref}>{copy.footerCta.secondary}</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.hg');
+  if (root) {
+    const copyLabel = root.dataset.copyLabel || 'Copy';
+    const copiedLabel = root.dataset.copiedLabel || 'Copied';
+    const copyFailedLabel = root.dataset.copyFailedLabel || 'Select text to copy';
+
+    // Tab groups (Platform + Shell)
+    const selectTab = (group: HTMLElement, target: string) => {
+      const tabs = group.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+      const panels = group.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+      tabs.forEach(tab => {
+        const active = tab.dataset.tabTarget === target;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
+      panels.forEach(panel => {
+        panel.hidden = panel.dataset.tabPanel !== target;
+      });
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-tab-group]').forEach(group => {
+      const tabs = [...group.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          if (tab.dataset.tabTarget) selectTab(group, tab.dataset.tabTarget);
+        });
+        tab.addEventListener('keydown', event => {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          const next = tabs[(idx + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          if (next?.dataset.tabTarget) {
+            selectTab(group, next.dataset.tabTarget);
+            next.focus();
+          }
+        });
+      });
+    });
+
+    // Auto-select platform & shell tabs matching the visitor's OS
+    const ua = navigator.userAgent;
+    const isIos = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/.test(ua);
+    const isWindows = /Windows/.test(ua);
+    const platformGroup = root.querySelector<HTMLElement>('[data-tab-group="platform"]');
+    if (platformGroup) {
+      if (isIos) selectTab(platformGroup, 'ios');
+      else if (isAndroid) selectTab(platformGroup, 'android');
+      else if (isWindows) selectTab(platformGroup, 'windows');
+      else selectTab(platformGroup, 'mac');
+    }
+    const shellGroup = root.querySelector<HTMLElement>('[data-tab-group="shell"]');
+    if (shellGroup && isWindows) {
+      selectTab(shellGroup, 'powershell');
+    }
+
+    // One-click copy buttons (only one shows "Copied" at a time)
+    let resetPrev = () => {};
+    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const text = button.dataset.copy ?? '';
+        const span = button.querySelector('span') ?? button;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          ok = false;
+        }
+        resetPrev();
+        span.textContent = ok ? copiedLabel : copyFailedLabel;
+        button.dataset.copied = ok ? 'true' : 'false';
+        const timer = window.setTimeout(() => {
+          span.textContent = copyLabel;
+          delete button.dataset.copied;
+        }, 2000);
+        resetPrev = () => {
+          window.clearTimeout(timer);
+          span.textContent = copyLabel;
+          delete button.dataset.copied;
+        };
+      });
+    });
+  }
+</script>
+
+<style>
+  .hg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5.6rem;
+    padding-block: 3.6rem 0;
+  }
+
+  .hg__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: 4.8rem;
+    border-radius: 3.2rem;
+    background: radial-gradient(90% 130% at 100% 0, #11513d, #0d1f19 72%);
+  }
+
+  .hg__hero-copy {
+    display: grid;
+    gap: 1.8rem;
+    max-width: 82rem;
+  }
+
+  .hg h1 {
+    font-size: 4.8rem;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .hg__lead {
+    font-size: 1.9rem;
+    line-height: 1.65;
+    color: var(--text-primary);
+  }
+
+  .hg__plan {
+    font-size: 1.6rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .hg__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-top: 0.4rem;
+  }
+
+  .hg__layout {
+    display: grid;
+    grid-template-columns: 24rem minmax(0, 1fr);
+    align-items: start;
+    gap: 4.8rem;
+  }
+
+  .hg__toc {
+    position: sticky;
+    top: 9.6rem;
+  }
+
+  .hg__toc-card {
+    display: grid;
+    gap: 1.6rem;
+    padding: 2.4rem;
+    border-radius: var(--r-card);
+    background: var(--s1);
+  }
+
+  .hg__toc-title {
+    font-size: 1.5rem;
+    font-weight: var(--fw-semibold);
+    color: var(--text-tertiary);
+  }
+
+  .hg__toc ol {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hg__toc li a {
+    display: flex;
+    align-items: center;
+    min-height: 4.4rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 1.2rem;
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    font-weight: var(--fw-medium);
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .hg__toc li a:hover {
+    background: var(--s2);
+    color: var(--text-primary);
+  }
+
+  .hg__toc-portal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border-hairline);
+    color: var(--brand-primary);
+    font-size: 1.5rem;
+    font-weight: var(--fw-semibold);
+  }
+
+  .hg__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6.4rem;
+    min-width: 0;
+  }
+
+  .hg__section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+    min-width: 0;
+    scroll-margin-top: 9.6rem;
+  }
+
+  .hg__sec-head {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .hg h2 {
+    font-size: 3.4rem;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+
+  .hg h3 {
+    font-size: 2.2rem;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+  }
+
+  .hg h4 {
+    font-size: 1.8rem;
+    line-height: 1.38;
+  }
+
+  .hg__sec-head p,
+  .hg__sub {
+    font-size: 1.7rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .hg__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    min-width: 0;
+    padding: 3.2rem;
+    border-radius: var(--r-card);
+    background: var(--s1);
+  }
+
+  .hg__card--featured {
+    background: radial-gradient(100% 140% at 100% 0, #114434, #101513 72%);
+  }
+
+  /* Tabs */
+  .hg__tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding: 0.6rem;
+    border-radius: 3rem;
+    background: var(--s2);
+  }
+
+  .hg__tablist button {
+    flex: 1 1 auto;
+    min-height: 4.6rem;
+    padding: 0.8rem 2rem;
+    border: 0;
+    border-radius: 2.4rem;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1.6rem;
+    font-weight: var(--fw-semibold);
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  }
+
+  .hg__tablist button:hover {
+    color: var(--text-primary);
+  }
+
+  .hg__tablist button[aria-selected='true'] {
+    background: var(--selected);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 3px var(--brand-primary);
+  }
+
+  .hg__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    min-width: 0;
+  }
+
+  .hg__panel[hidden] {
+    display: none;
+  }
+
+  .hg__panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+  }
+
+  .hg__panel-head > div:first-child {
+    display: grid;
+    gap: 0.8rem;
+    justify-items: start;
+  }
+
+  .hg__badge,
+  .hg__tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 1.4rem;
+    border-radius: var(--radius-pill);
+    font-size: 1.4rem;
+    font-weight: var(--fw-semibold);
+    width: fit-content;
+  }
+
+  .hg__badge {
+    background: var(--s2);
+    color: var(--text-secondary);
+  }
+
+  .hg__tag {
+    background: var(--selected);
+    color: var(--brand-primary);
+  }
+
+  .hg__dl-group {
+    display: grid;
+    gap: 0.8rem;
+    justify-items: end;
+  }
+
+  .hg__dl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 4.8rem;
+    padding: 0.8rem 2.2rem;
+    border-radius: 2.6rem;
+    background: var(--s3);
+    color: var(--text-primary);
+    font-size: 1.6rem;
+    font-weight: var(--fw-semibold);
+    transition: background-color 0.2s var(--ease-out), scale 0.2s var(--ease-out);
+  }
+
+  .hg__dl-btn:hover {
+    background: #324039;
+    color: var(--brand-primary);
+  }
+
+  .hg__dl-btn:active {
+    scale: 0.97;
+  }
+
+  .hg__alt-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 4.4rem;
+    color: var(--brand-primary);
+    font-size: 1.5rem;
+    font-weight: var(--fw-semibold);
+  }
+
+  .hg__num-list {
+    display: grid;
+    gap: 1.2rem;
+    margin: 0;
+    padding-left: 2.4rem;
+    color: var(--text-secondary);
+    font-size: 1.6rem;
+    line-height: 1.65;
+  }
+
+  .hg__num-list li::marker {
+    color: var(--brand-primary);
+    font-weight: var(--fw-bold);
+  }
+
+  .hg__callout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    min-width: 0;
+    padding: 2.4rem;
+    border-radius: var(--r-tile);
+  }
+
+  .hg__callout--warn {
+    background: #1d1a12;
+  }
+
+  .hg__callout--warn :is(h3, h4) {
+    color: #f5c969;
+  }
+
+  .hg__callout--info {
+    background: var(--s2);
+  }
+
+  .hg__callout p {
+    font-size: 1.6rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .hg__methods {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    margin-top: 0.4rem;
+  }
+
+  .hg__method {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+    min-width: 0;
+    padding: 1.8rem 2rem;
+    border-radius: 1.6rem;
+    background: rgba(6, 9, 8, 0.55);
+  }
+
+  .hg__method strong {
+    font-size: 1.6rem;
+    color: var(--text-primary);
+  }
+
+  /* Import 4-step grid */
+  .hg__step-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hg__step-grid li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.6rem;
+    padding: 2.2rem;
+    border-radius: var(--r-tile);
+    background: var(--s2);
+  }
+
+  .hg__step-num {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--s3);
+    color: var(--brand-primary);
+    font-size: 1.6rem;
+    font-weight: var(--fw-bold);
+  }
+
+  .hg__step-grid li > div {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .hg__step-grid p,
+  .hg__note {
+    font-size: 1.6rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .hg__note {
+    padding: 1.6rem 2rem;
+    border-radius: var(--r-tile);
+    background: var(--s2);
+    font-size: 1.5rem;
+  }
+
+  /* Two-column grids */
+  .hg__two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    min-width: 0;
+  }
+
+  .hg__path {
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    color: var(--text-tertiary);
+    overflow-wrap: anywhere;
+  }
+
+  .hg__opts {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .hg__opt {
+    display: grid;
+    gap: 0.8rem;
+    padding: 2rem;
+    border-radius: var(--r-tile);
+    background: var(--s2);
+  }
+
+  .hg__opt--rec {
+    background: var(--selected);
+  }
+
+  .hg__opt-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .hg__opt-head strong {
+    font-size: 1.7rem;
+    color: var(--text-primary);
+  }
+
+  .hg__opt p,
+  .hg__tile p {
+    font-size: 1.6rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .hg__setting-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.4rem;
+    padding: 1.6rem 2rem;
+    border-radius: var(--r-tile);
+    background: rgba(6, 9, 8, 0.55);
+  }
+
+  .hg__setting-path span {
+    font-size: 1.4rem;
+    font-weight: var(--fw-semibold);
+    color: var(--brand-primary);
+  }
+
+  .hg__setting-path code {
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .hg__tile {
+    display: grid;
+    align-content: start;
+    gap: 0.8rem;
+    min-width: 0;
+    padding: 2.2rem;
+    border-radius: var(--r-tile);
+    background: var(--s2);
+  }
+
+  /* Code blocks */
+  .hg__code-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.6rem;
+    min-width: 0;
+  }
+
+  .hg__code {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--r-tile);
+    background: #0a0f0d;
+  }
+
+  .hg__code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 1rem 1.2rem 1rem 1.8rem;
+    background: var(--s2);
+  }
+
+  .hg__code-bar > span {
+    min-width: 0;
+    font-size: 1.4rem;
+    font-weight: var(--fw-semibold);
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .hg__copy {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 8rem;
+    min-height: 4.4rem;
+    padding: 0 1.6rem;
+    border: 0;
+    border-radius: 2.2rem;
+    background: var(--s3);
+    color: var(--text-primary);
+    font-size: 1.4rem;
+    font-weight: var(--fw-semibold);
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out), scale 0.2s var(--ease-out);
+  }
+
+  .hg__copy:hover {
+    background: #324039;
+  }
+
+  .hg__copy:active {
+    scale: 0.96;
+  }
+
+  .hg__copy[data-copied='true'] {
+    background: var(--selected);
+    color: var(--brand-primary);
+  }
+
+  .hg__code pre {
+    margin: 0;
+    padding: 1.8rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 1.45rem;
+    line-height: 1.65;
+    color: var(--text-primary);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hg__code code {
+    font-family: inherit;
+    white-space: pre;
+  }
+
+  .hg__code-hint {
+    padding: 0 1.8rem 1.6rem;
+    font-size: 1.45rem;
+    line-height: 1.55;
+    color: var(--text-tertiary);
+  }
+
+  /* Module 4 */
+  .hg__prep-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.6rem;
+  }
+
+  .hg__fix-list {
+    display: grid;
+    gap: 1.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hg__fix-list li {
+    display: grid;
+    gap: 0.6rem;
+    padding: 2.2rem 2.4rem;
+    border-radius: var(--r-tile);
+    background: var(--s2);
+  }
+
+  .hg__fix-symptom {
+    font-size: 1.5rem;
+    font-weight: var(--fw-semibold);
+    color: var(--text-tertiary);
+  }
+
+  .hg__fix-action {
+    font-size: 1.9rem;
+    font-weight: var(--fw-bold);
+    color: var(--brand-primary);
+    line-height: 1.35;
+  }
+
+  .hg__fix-detail {
+    font-size: 1.6rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  /* Footer CTA */
+  .hg__footer-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.4rem;
+    padding: 4rem;
+    border-radius: 3.2rem;
+    background: radial-gradient(90% 130% at 100% 0, #11513d, #0d1f19 72%);
+  }
+
+  .hg__footer-cta > div:first-child {
+    display: grid;
+    gap: 1rem;
+    max-width: 58rem;
+  }
+
+  .hg__footer-cta p {
+    font-size: 1.7rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .hg__cta-main {
+    background: var(--brand-primary);
+    color: #00140e;
+    font-weight: var(--fw-bold);
+  }
+
+  .hg__cta-main:hover {
+    background: #4df0bd;
+    color: #00140e;
+  }
+
+  @media (max-width: 1120px) {
+    .hg__layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hg__toc {
+      display: none;
+    }
+
+    .hg__prep-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hg {
+      gap: 32px;
+      padding-top: 12px;
+    }
+
+    .hg__hero {
+      padding: 24px 20px;
+      border-radius: var(--r-card);
+    }
+
+    .hg h1 {
+      font-size: 30px;
+      line-height: 1.2;
+    }
+
+    .hg h2 {
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .hg h3 {
+      font-size: 19px;
+    }
+
+    .hg h4 {
+      font-size: 17px;
+    }
+
+    .hg__lead {
+      font-size: 16px;
+    }
+
+    .hg__plan,
+    .hg__sec-head p,
+    .hg__sub,
+    .hg__num-list,
+    .hg__callout p,
+    .hg__step-grid p,
+    .hg__opt p,
+    .hg__tile p,
+    .hg__fix-detail,
+    .hg__footer-cta p {
+      font-size: 16px;
+    }
+
+    .hg__actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .hg__actions > :is(.btn-primary, .btn-ghost) {
+      width: 100%;
+    }
+
+    /* Horizontal quick-jump pills on phone */
+    .hg__pills {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      margin-inline: -20px;
+      padding: 4px 20px 2px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+
+    .hg__pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hg__pills a {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 22px;
+      background: rgba(6, 9, 8, 0.55);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      scroll-snap-align: start;
+    }
+
+    .hg__body {
+      gap: 40px;
+    }
+
+    .hg__section {
+      gap: 16px;
+      scroll-margin-top: calc(var(--bar, 56px) + 16px);
+    }
+
+    .hg__card {
+      gap: 16px;
+      padding: 20px 18px;
+      border-radius: var(--r-card);
+    }
+
+    .hg__tablist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      border-radius: 20px;
+    }
+
+    .hg__tablist--shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hg__tablist button {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      font-size: 15px;
+    }
+
+    .hg__dl-group {
+      width: 100%;
+      justify-items: stretch;
+    }
+
+    .hg__dl-btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .hg__step-grid,
+    .hg__two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .hg__step-grid li {
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .hg__step-num {
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+    }
+
+    .hg__callout,
+    .hg__opt,
+    .hg__tile,
+    .hg__fix-list li {
+      padding: 16px;
+    }
+
+    .hg__method {
+      padding: 14px;
+    }
+
+    .hg__code-bar {
+      padding: 8px 10px 8px 14px;
+    }
+
+    .hg__code pre {
+      padding: 14px;
+      font-size: 13.5px;
+    }
+
+    .hg__code-hint {
+      padding: 0 14px 14px;
+      font-size: 14px;
+    }
+
+    .hg__fix-action {
+      font-size: 17px;
+    }
+
+    .hg__footer-cta {
+      padding: 24px 20px;
+      border-radius: var(--r-card);
+    }
+
+    .hg__footer-cta .hg__actions {
+      width: 100%;
+    }
+  }
+</style>

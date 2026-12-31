@@ -448,6 +448,17 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp-vpn-downloads a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 0.2em; }
 .mp-vpn-downloads summary { min-height: 44px; padding-block: 10px; color: var(--text-secondary); cursor: pointer; }
 .mp .mp-vpn-downloads ul { margin: 0; padding: 0 0 0 var(--space-3); list-style: none; }
+.mp-vpn-guide { width: 100%; display: grid; gap: var(--space-3); min-width: 0; }
+.mp-vpn-tip { width: 100%; min-width: 0; border-radius: var(--r-tile, 1.8rem); background: var(--s2, rgba(255, 255, 255, 0.04)); }
+.mp-vpn-tip summary { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 1.2rem 1.8rem; color: var(--text-primary); font-weight: var(--fw-semibold); cursor: pointer; list-style: none; }
+.mp-vpn-tip summary::-webkit-details-marker { display: none; }
+.mp-vpn-tip summary::after { content: ''; flex: none; width: 0.9rem; height: 0.9rem; border: solid var(--text-secondary); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 0.2s var(--ease-out); }
+.mp-vpn-tip[open] summary::after { rotate: 225deg; }
+.mp-vpn-tip-body { display: grid; gap: var(--space-3); min-width: 0; padding: 0 1.8rem 1.8rem; }
+.mp-vpn-snippet { display: grid; gap: 0.8rem; min-width: 0; padding: 1.2rem 1.4rem; border-radius: 1.4rem; background: var(--bg-base); }
+.mp-vpn-snippet-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; font-size: var(--fs-body-sm); color: var(--text-secondary); }
+.mp-vpn-snippet pre { margin: 0; padding: 0; background: none; overflow-x: auto; white-space: pre; overflow-wrap: normal; user-select: text; }
+.mp-vpn-guide .mp-actions-left a.mp-button { white-space: normal; line-height: 1.35; padding-block: 1rem; }
 .mp .mp-vless-list { width: 100%; margin: 0; padding: 0; list-style: none; }
 .mp-vless-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding-block: 1.2rem; border-top: 1px solid var(--border-hairline); }
 .mp-vless-list li > span { min-width: 0; display: grid; gap: 0.4rem; grid-column: 2; }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { sharedVpnRegions } from '../../data/enterprise';
+import { localizedHref } from '../../config/site';
+import { sharedVpnCountries, sharedVpnRegions } from '../../data/enterprise';
+import { HIDDIFY_GUIDE_PATH, HIDDIFY_MIXED_PORT, hiddifyCommands, hiddifyDownloads, type HiddifyPlatform } from '../../data/hiddify';
 import type { PlanId } from './api';
 import { Delay, Flag, ThroughVpn, useDelays } from './Countries';
 import { errorText } from './errors';
@@ -125,23 +127,49 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
     {failed}
     <h3>{t('怎么装', 'How to set it up')}</h3>
     <ol>
-      <li>{t('用上面的下载入口安装 Hiddify。', 'Install Hiddify using the download link above.')}</li>
+      <li>{t('用上面的下载入口安装 Hiddify（iPhone / iPad 需使用海外 Apple ID 在 App Store 下载；macOS 直装版未签名，如被拦截可在「系统设置 → 隐私与安全性」点「仍要打开」）。', 'Install Hiddify using the download link above (iPhone / iPad requires a non-mainland Apple ID in the App Store; on macOS, if Gatekeeper blocks the direct DMG, allow it in System Settings → Privacy & Security → Open Anyway).')}</li>
       <li>{t('在 Hiddify 里点加号，扫码导入。要在当前设备上导入，点“复制链接”，再在 Hiddify 里选“从剪贴板添加”。', 'In Hiddify, tap the plus sign and scan the QR code. To import on this device, copy the link and choose “Add from clipboard” in Hiddify.')}</li>
-      <li>{t('点连接，并允许添加 VPN 配置。', 'Connect and allow Hiddify to add a VPN configuration.')}{servers.length > 1 && t('要用别的国家，把那个国家的也加一次。', ' For another country, add that one in the same way.')}</li>
+      <li>{t('点连接，并允许添加 VPN 配置。', 'Connect and allow Hiddify to add a VPN configuration.')}{servers.length > 1 && t(`建议把${sharedVpnCountries.zh} 4 个国家都导入备用，连上后测延迟选最快的。`, ` Import all 4 countries (${sharedVpnCountries.en}) as backups, then test latency to pick the fastest.`)}</li>
     </ol>
+    <div className="mp-vpn-guide">
+      <details className="mp-vpn-tip">
+        <summary>{t('在终端里用 Claude Code / OpenCode / Codex，或 macOS 提示“已损坏”？', 'Using Claude Code / OpenCode / Codex in Terminal, or macOS says “damaged”?')}</summary>
+        <div className="mp-vpn-tip-body">
+          <p>{t('终端工具最省心：在 Hiddify 的 Settings → Config Options → Service Mode 选择 VPN（TUN 虚拟网卡模式）并重连。macOS 首次开启输入开机密码授权；Windows 请先彻底退出后右键“以管理员身份运行”再切 VPN。', 'Easiest for CLI tools: set Hiddify → Settings → Config Options → Service Mode to VPN (TUN mode) and reconnect. macOS asks for your login password once; on Windows, quit Hiddify first and Run as administrator.')}</p>
+          <div className="mp-vpn-snippet">
+            <div className="mp-vpn-snippet-bar">
+              <span>{t(`不开 TUN 时 · macOS / Linux 终端代理（端口 ${HIDDIFY_MIXED_PORT}）`, `Without TUN · macOS / Linux terminal proxy (port ${HIDDIFY_MIXED_PORT})`)}</span>
+              <Copy text={hiddifyCommands.unixSession} label={t('复制命令', 'Copy')} />
+            </div>
+            <pre><code>{hiddifyCommands.unixSession}</code></pre>
+          </div>
+          <div className="mp-vpn-snippet">
+            <div className="mp-vpn-snippet-bar">
+              <span>{t(`不开 TUN 时 · Windows PowerShell 代理（端口 ${HIDDIFY_MIXED_PORT}）`, `Without TUN · Windows PowerShell proxy (port ${HIDDIFY_MIXED_PORT})`)}</span>
+              <Copy text={hiddifyCommands.pwshSet} label={t('复制命令', 'Copy')} />
+            </div>
+            <pre><code>{hiddifyCommands.pwshSet}</code></pre>
+          </div>
+          <div className="mp-vpn-snippet">
+            <div className="mp-vpn-snippet-bar">
+              <span>{t('macOS 提示“已损坏，无法打开” · 终端一行放行', 'macOS “is damaged” warning · 1-line Terminal fix')}</span>
+              <Copy text={hiddifyCommands.macGatekeeper} label={t('复制命令', 'Copy')} />
+            </div>
+            <pre><code>{hiddifyCommands.macGatekeeper}</code></pre>
+          </div>
+        </div>
+      </details>
+      <div className="mp-actions-left">
+        <a className="mp-button" href={localizedHref(HIDDIFY_GUIDE_PATH, lang)} target="_blank" rel="noopener noreferrer">
+          {t('查看完整配置、终端代理与回国排障指引 →', 'Full setup, terminal proxy & travel troubleshooting guide →')}
+        </a>
+      </div>
+    </div>
     <p className="mp-small">{t('哪天连不上了，回这里重新扫码，或者重新复制链接。二维码泄露了，或者想让旧设备失效？', 'If it stops connecting, come back and scan the code or copy the link again. Has a code leaked, or should an old device stop working?')} <button type="button" className="mp-link" disabled={tools.busy || state === 'loading'} onClick={() => void renew()}>{t('重新生成', 'Create new ones')}</button></p>
   </>;
 }
 
-const hiddifyRelease = 'https://jr-image.s3-accelerate.amazonaws.com/files/hiddify/v6.2.2.b6/';
-const systems = [
-  { id: 'ios', name: 'iPhone / iPad', href: 'https://apps.apple.com/us/app/hiddify-proxy-vpn/id6596777532' },
-  { id: 'android', name: 'Android', href: hiddifyRelease + 'Hiddify-Android-arm64.apk' },
-  { id: 'mac', name: 'Mac', href: hiddifyRelease + 'Hiddify-MacOS.dmg' },
-  { id: 'windows', name: 'Windows', href: hiddifyRelease + 'Hiddify-Windows-Setup-x64.exe' },
-];
-
-function currentSystem() {
+function currentSystem(): HiddifyPlatform | undefined {
   const { userAgent, maxTouchPoints } = navigator;
   if (/iPhone|iPad/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return 'ios';
   if (/Android/.test(userAgent)) return 'android';
@@ -152,15 +180,15 @@ function currentSystem() {
 function HiddifyDownloads() {
   const { t } = useLang();
   const platform = currentSystem();
-  const current = systems.find(system => system.id === platform);
+  const current = hiddifyDownloads.find(system => system.id === platform);
   return <div className="mp-vpn-downloads">
     {current && <a className="mp-link" href={current.href} target="_blank" rel="noopener noreferrer">
-      {current.id === 'ios' ? t('在 App Store 获取 Hiddify', 'Get Hiddify on the App Store') : t(`下载 Hiddify 6 Beta（${current.name}）`, `Download Hiddify 6 Beta for ${current.name}`)}
+      {current.isStore ? t('在 App Store 获取 Hiddify', 'Get Hiddify on the App Store') : t(`下载 Hiddify 6 Beta（${current.name}）`, `Download Hiddify 6 Beta for ${current.name}`)}
     </a>}
     <details>
       <summary>{current ? t('其他系统', 'Other systems') : t('选择系统下载 Hiddify', 'Choose a system to download Hiddify')}</summary>
-      <ul>{systems.filter(system => system !== current).map(system => <li key={system.id}>
-        <a className="mp-link" href={system.href} target="_blank" rel="noopener noreferrer">{system.name}{system.id === 'ios' ? ' · App Store' : ' · 6 Beta'}</a>
+      <ul>{hiddifyDownloads.filter(system => system !== current).map(system => <li key={system.id}>
+        <a className="mp-link" href={system.href} target="_blank" rel="noopener noreferrer">{system.name}{system.isStore ? ' · App Store' : ' · 6 Beta'}</a>
       </li>)}</ul>
     </details>
   </div>;

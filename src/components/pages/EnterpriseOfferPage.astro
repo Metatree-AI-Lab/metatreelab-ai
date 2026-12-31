@@ -23,7 +23,8 @@ import { setupMonthly, setupRefund, setupTopUp, supportedPlaces } from '../../da
 import { startLink } from '../../data/apply';
 import { heroes } from '../../data/enterprise-hero';
 import { offerPages } from '../../data/enterprise-pages';
-import { aiSetupForeignPrices, aiSetupOnlinePrice, priceFrom } from '../../data/enterprise';
+import { aiSetupForeignPrices, aiSetupOnlinePrice, priceFrom, sharedVpnCountries } from '../../data/enterprise';
+import { HIDDIFY_GUIDE_PATH } from '../../data/hiddify';
 import { offerById, type OfferId } from '../../data/offers';
 import { buildFaq } from '../../lib/schema';
 
@@ -45,6 +46,8 @@ const start = startLink(locale, offer === 'vpn' ? 'team-vpn' : service?.apply.of
 const isAi = offer === 'ai-membership';
 const isSetup = offer === 'ai-setup';
 const isPersonal = offer === 'basic-vpn';
+const isVpn = offer === 'vpn' || offer === 'basic-vpn' || offer === 'team-vpn' || offer === 'dedicated-vpn';
+const hiddifyGuideHref = localizedHref(HIDDIFY_GUIDE_PATH, locale);
 // On phones the choice comes first: the application needs a model and a length.
 const setupCheckout = { href: localizedHref('/services/enterprise/portal/', locale) + '?view=ai-setup', label: t('前往开通服务付款', 'Go to setup payment') };
 const phoneStart = isSetup ? setupCheckout : offer === 'cloud-mac' ? { href: '#pricing', label: t('选一台，看总价', 'Choose a Mac') } : isPersonal ? { href: '#plans', label: t('选套餐', 'Choose a plan') } : start;
@@ -216,6 +219,25 @@ const schema = [
       </ol>
     </section>
 
+    {isVpn && (
+      <section id="hiddify-guide" class="offer__guide">
+        <div class="offer__guide-copy">
+          <h2>{t('Hiddify 客户端与终端代理指引', 'Hiddify client & terminal proxy guide')}</h2>
+          <p class="offer__intro">
+            {t(
+              `支持 macOS、Windows、iPhone / iPad 和 Android，直接导入客户后台的各国家 VLESS 二维码或链接（共享节点覆盖${sharedVpnCountries.zh}）。完整指引含 macOS 无苹果签名弹窗放行、Claude Code / OpenCode / Codex 终端代理配置，以及出差前往网络受限地区前的准备与 5 步排障。`,
+              `Works on macOS, Windows, iPhone / iPad and Android using per-country VLESS QR codes or links from your Client Portal (shared VPN covers ${sharedVpnCountries.en}). The full guide covers the macOS unsigned Gatekeeper fix, terminal proxy setup for Claude Code / OpenCode / Codex, plus pre-trip prep and 5-step troubleshooting for restricted networks.`,
+            )}
+          </p>
+        </div>
+        <div class="offer__actions">
+          <a class="btn-ghost" href={hiddifyGuideHref}>
+            {t('查看完整 Hiddify 与终端配置指引 →', 'Read the full Hiddify & terminal guide →')}
+          </a>
+        </div>
+      </section>
+    )}
+
     {isSetup && (
       <section id="rules">
         <h2>{t('先说清楚', 'Good to know')}</h2>
@@ -378,6 +400,8 @@ const schema = [
   .offer__faq details[open] summary::after { rotate: 225deg; }
   .offer__faq p { max-width: 80rem; padding: 0 2.8rem 2.4rem; }
   .offer__cta { padding: 5.6rem; border-radius: 3.2rem; background: radial-gradient(90% 140% at 85% 0, #11513d, #0d1f19 72%); }
+  .offer__guide { display: grid; gap: 2rem; padding: 3.6rem 4rem; border-radius: var(--r-card); background: var(--s1); }
+  .offer__guide-copy { display: grid; gap: 1.2rem; }
   .offer > .offer__cta--code { grid-template-columns: minmax(0, 1fr) 28rem; align-items: center; gap: 4rem; }
   /* The first step has the code to scan, so it takes the whole row. */
   @media (min-width: 901px) {
@@ -417,6 +441,7 @@ const schema = [
     .offer__steps li p { grid-column: 2; }
     .offer__code { grid-column: 1 / -1; padding-block: 12px; }
     .offer > .offer__cta--code { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 20px; border-radius: 20px; }
+    .offer__guide { gap: 14px; padding: 22px 20px; }
     .offer__number { margin: 0; }
     .offer__list { grid-template-columns: minmax(0, 1fr); gap: 10px; font-size: 16px; }
     .offer__list li { padding-left: 28px; }

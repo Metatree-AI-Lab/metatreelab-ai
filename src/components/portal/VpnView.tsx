@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react';
 import { localizedHref } from '../../config/site';
 import { enterpriseServices, sharedVpnRegions, vpnMonthlyPrice } from '../../data/enterprise';
+import { HIDDIFY_GUIDE_PATH } from '../../data/hiddify';
 import { placeName, vpnRegions } from '../../data/vpn-regions';
 import type { AdminPlan, PlanId } from './api';
 import Countries, { Flag } from './Countries';
@@ -154,7 +155,7 @@ function Buy({ id, plan: { plan, seats, regions, validUntil }, balance, buyer, t
         </dl>
         {ready && <button className="mp-button mp-main mp-big" disabled={tools.busy || !region}>{!region ? t('先选一个国家', 'Choose a country first') : missing ? t(`充值并开通，还差 ${money(missing)}`, `Top up and open, ${money(missing)} to go`) : t(`开通，扣 ${money(cost)}`, `Open for ${money(cost)}`)}</button>}
       </div>
-      {ready ? <p className="mp-small">{t('从余额扣一个月，到期自动续费，随时可以关掉。', 'One month is taken from your balance. It renews automatically, and you can turn that off any time.')}</p>
+      {ready ? <p className="mp-small">{t('从余额扣一个月，到期自动续费，随时可以关掉。', 'One month is taken from your balance. It renews automatically, and you can turn that off any time.')}{' '}<a className="mp-link" href={localizedHref(HIDDIFY_GUIDE_PATH, lang)} target="_blank" rel="noopener noreferrer">{t('先看 Hiddify 安装与终端代理指引 →', 'See Hiddify setup & terminal guide →')}</a></p>
         : <p className="mp-warn">{t('在线开通正在上线，暂时还不能购买。请稍后再来。', 'Buying online is about to open and is not available yet. Please come back in a while.')}</p>}
     </form>
   );

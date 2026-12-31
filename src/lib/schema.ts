@@ -263,6 +263,7 @@ type BreadcrumbLabels = {
   services_property: string;
   services_enterprise: string;
   services_vpn: string;
+  services_vpn_guide: string;
   use_cases: string;
   work: string;
   consultants: string;
@@ -304,7 +305,12 @@ export function breadcrumbsForPath(
     }
     if (segments[1] === 'enterprise') {
       trail.push({ name: labels.services_enterprise, path: '/services/enterprise/' });
-      if (segments[2] === 'vpn') trail.push({ name: labels.services_vpn, path: '/services/enterprise/vpn/' });
+      if (segments[2] === 'vpn') {
+        trail.push({ name: labels.services_vpn, path: '/services/enterprise/vpn/' });
+        if (segments[3] === 'hiddify-guide') {
+          trail.push({ name: labels.services_vpn_guide, path: '/services/enterprise/vpn/hiddify-guide/' });
+        }
+      }
       const offer = offers.find(item => item.path === `${clean}/`);
       if (offer) trail.push({ name: offer.title[locale], path: offer.path });
     }
