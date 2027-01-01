@@ -1,5 +1,5 @@
 import { sharedNote, whenOpen } from './apply';
-import { auTerm, australianMac, cloudMacs, dedicatedPrice, dedicatedQuote, enterpriseServices, macHours, macPlaces, prepayment, priceFrom, lightPrice, sharedPrice, sharedVpnCountries } from './enterprise';
+import { auTerm, australianMac, cloudMacs, dedicatedIncluded, dedicatedPrice, dedicatedQuote, enterpriseServices, LIGHT_VPN_TRAFFIC_GB, macHours, macPlaces, prepayment, priceFrom, lightPrice, sharedPrice, sharedVpnCountries } from './enterprise';
 import { offerById } from './offers';
 import type { PageCopy } from './enterprise-pages';
 // Prices and rules come from enterprise.ts. No numbers are written out here.
@@ -31,7 +31,8 @@ export const vpnPage: Pages = {
         { name: '适合谁', cells: ['个人', '按人数开账号的团队', '需要固定 IP 或独用服务器的公司'] },
         { name: '账号', cells: ['一个人一个账号', '每个员工一个账号', `每个员工一个账号，最多 ${dedicated.seats} 个`] },
         { name: '服务器', cells: ['和其他客户共用', '和其他客户共用', '只给一家公司用'] },
-        { name: '服务器在哪里', cells: [`轻量版选 1 个，个人版 4 个随时换：${sharedVpnCountries.zh}`, `${sharedVpnCountries.zh}，每人自己选`, '开通前和你们一起定一个地点'] },
+        { name: '服务器在哪里', cells: [`轻量版选 1 个，个人版 4 国同时可用：${sharedVpnCountries.zh}`, `${sharedVpnCountries.zh} 4 国同时可用，每人自己选`, '19 个地点可选，开通前与客服确认'] },
+        { name: '流量规则', cells: [`轻量版每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB；个人版不设单人流量上限`, '不设单人流量上限', '按服务器地点设每月 4 TB 或 2 TB 保护阈值（上传和下载合计）'] },
         { name: '固定出口 IP', cells: ['没有', '没有', '有'] },
         { name: '按什么收费', cells: ['每人每月', '每个员工每月', '每台独享服务器每月'] },
         { name: '价格', cells: [`轻量版 ${lightPrice}，个人版 ${sharedPrice}`, `${sharedPrice} 起`, dedicatedPrice] },
@@ -77,7 +78,8 @@ export const vpnPage: Pages = {
         { name: 'Who it suits', cells: ['One person', 'Teams buying accounts by headcount', 'Companies needing a fixed IP or their own server'] },
         { name: 'Accounts', cells: ['One personal account', 'One per employee', `One per employee, up to ${dedicated.seats}`] },
         { name: 'Server', cells: ['Shared with other customers', 'Shared with other customers', 'Your company only'] },
-        { name: 'Server locations', cells: [`${sharedVpnCountries.en}. Light has 1 of them, Personal all 4`, `${sharedVpnCountries.en}. Each person chooses`, 'One location, agreed with you before setup'] },
+        { name: 'Server locations', cells: [`Light: 1 country; Personal: all 4 countries simultaneously (${sharedVpnCountries.en})`, `All 4 countries simultaneously (${sharedVpnCountries.en}); each person chooses`, '19 locations available, confirmed with us before setup'] },
+        { name: 'Traffic', cells: [`Light: ${LIGHT_VPN_TRAFFIC_GB} GB per billing month; Personal: no per-person traffic cap`, 'No per-person traffic cap', '4 TB or 2 TB monthly protection threshold by server location (uploads and downloads combined)'] },
         { name: 'Fixed outbound IP', cells: ['No', 'No', 'Yes'] },
         { name: 'Charged', cells: ['Per person per month', 'Per employee per month', 'Per private server per month'] },
         { name: 'Price', cells: [`Light ${lightPrice}, Personal ${sharedPrice}`, `From ${sharedPrice}`, dedicatedPrice] },
@@ -118,7 +120,7 @@ export const personalVpnPage: Pages = {
         { title: '同事也要用？', text: '那按人数买更合适，每人一个账号，有人离职还能收回来。', href: link.team, more: '看基础 VPN（团队）' },
       ],
     },
-    includes: { title: '买到的是什么', items: ['1 个账号，只给你一个人用', `你自己的一份配置，导入 VPN 应用就能连，支持 ${devices.zh}`, `轻量版连 1 个国家，个人版 4 个国家随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用', '不含固定出口 IP。对方要你报固定 IP 的话，要选企业专属 VPN'] },
+    includes: { title: '买到的是什么', items: ['1 个账号，只给你一个人用', `你自己的一份配置，导入 VPN 应用就能连，支持 ${devices.zh}`, `轻量版：从${sharedVpnCountries.zh}选 1 个国家，每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB 流量`, `个人版：${sharedVpnCountries.zh} 4 个共享区域同时可用、随时切换，不设单人流量上限`, '服务器跟其他客户共用，不含固定出口 IP。对方要你报固定 IP 的话，要选企业专属 VPN'] },
     steps: {
       title: '怎么开通',
       intro: sharedNote.zh,
@@ -133,6 +135,7 @@ export const personalVpnPage: Pages = {
       title: '常见问题',
       items: [
         { q: '轻量版选错国家了，能换吗？', a: '每次续费时可以换一次，月中不能换。急着要用别的国家，可以升级到个人版，这个月没用完的天数会折成钱抵掉。' },
+        { q: '轻量版和个人版的流量有什么区别？', a: `轻量版每付费月包含 ${LIGHT_VPN_TRAFFIC_GB} GB 流量，适合单国轻度使用；个人版可同时使用${sharedVpnCountries.zh} 4 个共享区域，不设单人流量上限。` },
         { q: '能和朋友、同事合用一个账号吗？', a: '一个账号只给一个人用。两个人以上，请选基础 VPN（团队），按人数买。' },
         { q: '有固定 IP 吗？', a: '没有，出口是和其他客户共用的。' },
         { q: '我在中国大陆，能用吗？', a: '中国大陆跨境连接我们不承诺。要在那边用的话，别默认能连上。' },
@@ -153,7 +156,7 @@ export const personalVpnPage: Pages = {
         { title: 'Colleagues need it too?', text: 'Buying by headcount fits better: one account each, and you can take one back when someone leaves.', href: link.team, more: 'See the team VPN' },
       ],
     },
-    includes: { title: 'What you get', items: ['1 account, for you alone', `Your own configuration to load into the VPN app on ${devices.en}`, `1 country with Light, or all 4 with Personal: ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP. If someone needs one from you, choose the dedicated VPN'] },
+    includes: { title: 'What you get', items: ['1 account, for you alone', `Your own configuration to load into the VPN app on ${devices.en}`, `Light: 1 country from ${sharedVpnCountries.en}, with ${LIGHT_VPN_TRAFFIC_GB} GB of traffic per billing month`, `Personal: all 4 shared regions (${sharedVpnCountries.en}) simultaneously, switch any time, with no per-person traffic cap`, 'Servers shared with other customers, with no fixed outbound IP. If someone needs one from you, choose the dedicated VPN'] },
     steps: {
       title: 'Getting set up',
       intro: sharedNote.en,
@@ -168,6 +171,7 @@ export const personalVpnPage: Pages = {
       title: 'Common questions',
       items: [
         { q: 'Can I change the country on Light?', a: 'Yes, at each renewal, but not in the middle of a month. If you need another country right away, upgrade to Personal: the unused days of the month come off the price.' },
+        { q: 'What is the traffic difference between Light and Personal?', a: `Light includes ${LIGHT_VPN_TRAFFIC_GB} GB per billing month for single-country light use. Personal includes all 4 shared regions (${sharedVpnCountries.en}) simultaneously with no per-person traffic cap.` },
         { q: 'Can I share the account with a friend or colleague?', a: 'One account is for one person. For two people or more, choose the basic team VPN and buy by headcount.' },
         { q: 'Does it come with a fixed IP?', a: 'No. The exit is shared with other customers.' },
         { q: 'I am in mainland China. Will it work?', a: 'We do not promise cross-border connections from mainland China. If that is where you will use it, do not assume it will connect.' },
@@ -191,7 +195,7 @@ export const teamVpnPage: Pages = {
         { title: '客户要你们报固定 IP？', text: '这一款没有固定 IP，服务器也是共用的。有这个要求，请看企业专属 VPN。', href: link.dedicated, more: '看企业专属 VPN' },
       ],
     },
-    includes: { title: '每个席位包含什么', items: ['1 个员工账号，只给这位员工用', `1 份员工自己的配置，支持 ${devices.zh}`, '员工离职后席位可以收回，再分给别人', `4 个国家的服务器，员工自己选、随时换：${sharedVpnCountries.zh}`, '服务器跟其他客户共用，不含固定出口 IP'] },
+    includes: { title: '每个席位包含什么', items: ['1 个员工账号，只给这位员工用', `1 份员工自己的配置，支持 ${devices.zh}`, '员工离职后席位可以收回，再分给别人', `4 个共享区域同时可用，员工自己选、随时换：${sharedVpnCountries.zh}`, '不设单人流量上限', '服务器跟其他客户共用，不含固定出口 IP'] },
     steps: {
       title: '怎么开通',
       intro: sharedNote.zh,
@@ -218,6 +222,7 @@ export const teamVpnPage: Pages = {
       title: '常见问题',
       items: [
         { q: '员工离职了，账号怎么办？', a: '管理员停用该员工的账号，VPN 席位会一起收回，可以再分给新同事。' },
+        { q: '团队 VPN 有单人流量上限吗？', a: `没有单人流量上限。每个席位都可以同时使用${sharedVpnCountries.zh} 4 个共享区域。` },
         { q: '两个员工能共用一个席位吗？', a: '不能，一个席位只对应一位员工。不过员工换了，席位可以收回来再分。' },
         { q: '有同事在中国大陆出差，能用吗？', a: '中国大陆跨境连接我们不承诺，出差前别默认能用。' },
         { q: '能按月底的人数结账吗？', a: '不能，要先充值，费用从余额里扣，不做月结。' },
@@ -237,7 +242,7 @@ export const teamVpnPage: Pages = {
         { title: 'A client wants a fixed IP?', text: 'This one has no fixed IP and runs on shared servers. If you need one, look at the dedicated VPN.', href: link.dedicated, more: 'See the dedicated VPN' },
       ],
     },
-    includes: { title: 'What each seat includes', items: ['1 employee account, for that person only', `1 configuration of their own, for ${devices.en}`, 'The right to take the seat back and give it to someone else', `Servers in 4 countries, chosen by each employee and changed any time: ${sharedVpnCountries.en}`, 'Servers shared with other customers, without a fixed outbound IP'] },
+    includes: { title: 'What each seat includes', items: ['1 employee account, for that person only', `1 configuration of their own, for ${devices.en}`, 'The right to take the seat back and give it to someone else', `All 4 shared regions available simultaneously, chosen and switched any time: ${sharedVpnCountries.en}`, 'No per-person traffic cap', 'Servers shared with other customers, without a fixed outbound IP'] },
     steps: {
       title: 'Getting set up',
       intro: sharedNote.en,
@@ -264,6 +269,7 @@ export const teamVpnPage: Pages = {
       title: 'Common questions',
       items: [
         { q: 'What happens to the account when someone leaves?', a: 'Your admin deactivates it. The VPN seat is taken back at the same time and can go to someone new.' },
+        { q: 'Is there a per-person traffic cap on Team VPN?', a: `No. There is no per-person traffic cap, and every seat can use all 4 shared regions (${sharedVpnCountries.en}) simultaneously.` },
         { q: 'Can two employees share a seat?', a: 'No, a seat belongs to one employee. When people change, though, you can take it back and assign it again.' },
         { q: 'A colleague is travelling to mainland China. Will it work?', a: 'We do not promise cross-border connections from mainland China. Do not assume it will work on the trip.' },
         { q: 'Can we be invoiced by headcount at the end of the month?', a: 'No. You top up first, and the fee comes out of your balance.' },
@@ -287,7 +293,7 @@ export const dedicatedVpnPage: Pages = {
         { title: '其实没人要你报 IP？', text: '那不用花这个钱，按人数买的基础版就够了。', href: link.team, more: '看基础 VPN（团队）' },
       ],
     },
-    includes: { title: '一台独享服务器包含什么', items: [...dedicated.included.zh, '额外席位、流量或备用服务器单独询价'] },
+    includes: { title: '一台独享服务器包含什么', items: [...dedicatedIncluded.zh, '额外席位、更高流量配额或备用服务器单独询价'] },
     steps: {
       title: '怎么开通和使用',
       intro: '前两步都不收钱。',
@@ -313,7 +319,8 @@ export const dedicatedVpnPage: Pages = {
       title: '常见问题',
       items: [
         { q: '固定出口 IP 到底有什么用？', a: '你的团队连上以后，对外都从同一个地址出去，客户系统或代码仓库就可以只放行这一个地址。' },
-        { q: `超过 ${dedicated.seats} 个人，或者流量不够怎么办？`, a: '席位和流量都可以加，单独报价。人数已经确定会超，申请时直接写实际人数。' },
+        { q: '为什么不同地点的流量显示为 4 TB 或 2 TB？什么是保护阈值？', a: '每台独享服务器按所在地区提供每月 4 TB 或 2 TB 双向流量保护阈值（按 UTC 自然月、上传和下载合计，具体见上方 19 个地点列表）。设置保护阈值是为了防止异常跑量或滥用、保障独享带宽稳定。如业务需要更高流量，可联系我们单独报价扩容。' },
+        { q: `超过 ${dedicated.seats} 个人，或者需要更高流量怎么办？`, a: '席位和流量配额都可以加，单独报价。人数或用量已经确定会超，申请时直接写清楚。' },
         { q: '人少的话会便宜一点吗？', a: '不会，它按服务器收费。如果只有两三个人用，又不需要固定 IP，基础 VPN（团队）更划算。' },
         { q: '可以换地区吗？', a: '换地区，固定 IP 也会跟着换，客户那边的白名单要重新加。想换的话，请先联系我们。' },
         { q: '员工在中国大陆能连吗？', a: '中国大陆跨境连接我们不承诺，独享服务器也一样。有人在那边，请在申请里写明。' },
@@ -335,7 +342,7 @@ export const dedicatedVpnPage: Pages = {
         { title: 'Nobody has asked for your IP?', text: 'Then save the money. The basic VPN, bought by headcount, will do.', href: link.team, more: 'See the team VPN' },
       ],
     },
-    includes: { title: 'What one private server includes', items: [...dedicated.included.en, 'Extra seats, traffic or a standby server are quoted separately'] },
+    includes: { title: 'What one private server includes', items: [...dedicatedIncluded.en, 'Extra seats, higher traffic allowance or a standby server are quoted separately'] },
     steps: {
       title: 'Setting it up and using it',
       intro: 'The first two steps cost nothing.',
@@ -361,7 +368,8 @@ export const dedicatedVpnPage: Pages = {
       title: 'Common questions',
       items: [
         { q: 'What is a fixed outbound IP actually good for?', a: 'Once your team is connected, all their traffic leaves from the same address. A client system or code repository can then allow that single address.' },
-        { q: `What if we have more than ${dedicated.seats} people, or need more traffic?`, a: 'Both can be added and are quoted separately. If you already know you will need more, put the real number in your application.' },
+        { q: 'Why do locations show 4 TB or 2 TB, and what is a protection threshold?', a: 'Each private server includes a 4 TB or 2 TB monthly combined traffic protection threshold depending on the location (counted per UTC calendar month, uploads and downloads combined — see the 19 locations above). The threshold protects dedicated bandwidth stability against abnormal spikes or abuse. If your business genuinely needs higher volume, contact us for a custom quote.' },
+        { q: `What if we have more than ${dedicated.seats} people, or need higher traffic?`, a: 'Both seats and traffic allowance can be added and are quoted separately. If you already know you will need more, include the details in your application.' },
         { q: 'Is it cheaper for a small team?', a: 'No, it is charged per server. If only two or three of you need a VPN and nobody wants a fixed IP, the basic team VPN costs less.' },
         { q: 'Can we move the server to another location?', a: 'Moving it changes your fixed IP, so your client would need to update their allowlist. Please contact us before you plan a move.' },
         { q: 'Can staff connect from mainland China?', a: 'We do not promise cross-border connections from mainland China, and a private server does not change that. If anyone is there, say so in your application.' },

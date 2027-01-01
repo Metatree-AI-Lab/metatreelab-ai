@@ -18,6 +18,8 @@ test('English Hiddify guide has zero Chinese characters and no forbidden brand n
   assert.equal(/[\u4e00-\u9fff]/.test(serialized), false, 'English guide must not contain Chinese characters');
   assert.equal(/jiangren|jr academy|aws|amazon/i.test(serialized), false, 'English guide must not expose JR or AWS');
   assert.match(serialized, /Singapore, Japan, South Korea and Australia/);
+  assert.match(serialized, /50 GB/);
+  assert.match(serialized, /no per-person traffic cap/i);
   assert.match(serialized, /xattr -cr \/Applications\/Hiddify\.app/);
   assert.match(serialized, /Claude Code/);
   assert.match(serialized, /OpenCode/);
@@ -35,6 +37,7 @@ test('Chinese Hiddify guide includes all 4 countries, macOS fix, terminal proxy,
   assert.match(serialized, /Codex/);
   assert.match(serialized, /12334/);
   assert.match(serialized, /50 GB/);
+  assert.match(serialized, /不设单人流量上限/);
 });
 
 test('EN and ZH guides have identical structural parity', () => {

@@ -247,6 +247,8 @@ button.mp-country:hover:not(:disabled) { border-color: var(--brand-primary); }
 .mp-places { width: 100%; display: grid; gap: var(--space-3); }
 .mp-places fieldset { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mp-places legend { margin-bottom: var(--space-1); color: var(--text-secondary); font-size: var(--fs-body-sm); }
+.mp-place-btn { display: inline-flex; align-items: center; gap: 0.8rem; max-width: 100%; white-space: normal; text-align: left; }
+.mp-place-btn small { flex: none; padding: 0.1rem 0.6rem; border-radius: var(--radius-pill); background: rgba(0, 229, 160, 0.12); color: var(--brand-accent); font-size: 12px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mp-offer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
 @media (max-width: 900px) {
   .mp .mp-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); }

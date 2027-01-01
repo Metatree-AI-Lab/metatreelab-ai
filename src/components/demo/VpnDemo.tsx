@@ -1,7 +1,7 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import type { Locale } from '../../config/site';
 import { startLink } from '../../data/apply';
-import { dedicatedPrice, dedicatedQuote, enterpriseServices, sharedTotal, sharedVpnQuote } from '../../data/enterprise';
+import { dedicatedIncluded, dedicatedPrice, dedicatedQuote, enterpriseServices, sharedTotal, sharedVpnQuote } from '../../data/enterprise';
 import { planName } from './text';
 import type { Person, PlanId, Seat } from './types';
 import { Badge, Card, Lang, PriceText, Table, useLang } from './ui';
@@ -100,7 +100,7 @@ function Demo({ plan, restart }: { plan: PlanId; restart: () => void }) {
           <p><PriceText text={team ? sharedVpnQuote(lang) : dedicatedQuote(lang)} /></p>
           {team ? <label className="dm-short">{t('席位数量', 'Number of seats')}
             <input type="number" inputMode="numeric" min={1} max={999} step="1" value={count} onChange={event => setCount(event.target.value)} /></label>
-            : <ul className="dm-points">{dedicated.included[lang].map(line => <li key={line}>{line}</li>)}</ul>}
+            : <ul className="dm-points">{dedicatedIncluded[lang].map(line => <li key={line}>{line}</li>)}</ul>}
           {valid ? <p>{t('一个月 ', 'One month: ')}<b><PriceText text={cost} /></b>{team && t(' 起', ' or more')}</p> : <p className="dm-warn" role="alert">{t('请填 1 到 999 的整数。', 'Enter a whole number from 1 to 999.')}</p>}
           <button className="dm-button dm-main" disabled={!valid}>{t('往下走', 'Carry on')}</button>
         </form>

@@ -1,5 +1,5 @@
 import type { Locale } from '../config/site.ts';
-import { lightPrice, sharedPrice, sharedVpnCountries } from './enterprise.ts';
+import { LIGHT_VPN_TRAFFIC_GB, lightPrice, sharedPrice, sharedVpnCountries } from './enterprise.ts';
 import { HIDDIFY_MIXED_PORT, hiddifyCommands, type HiddifyPlatform } from './hiddify.ts';
 
 export interface CodeBlock {
@@ -125,7 +125,7 @@ export const hiddifyGuideCopy: Record<Locale, HiddifyGuideCopy> = {
     eyebrow: 'Metatree VPN 使用手册',
     h1: 'Hiddify 客户端配置与终端代理指引',
     lead: '涵盖电脑与手机安装、导入各国家 VLESS 节点、让 Claude Code / OpenCode / Codex 等终端工具正常联网，以及偶尔去中国或网络受限环境时的出发前准备与实战排障。',
-    planSummary: `共享 VPN 覆盖 4 个国家：${sharedVpnCountries.zh}。个人版 / 团队版（${sharedPrice}／月）4 国同时可用、随时切换；轻量版（${lightPrice}／月，50 GB／付费月）为单国节点，续费时可更换国家。`,
+    planSummary: `共享 VPN 覆盖 4 个国家：${sharedVpnCountries.zh}。个人版 / 团队版（${sharedPrice}／月）4 个共享区域同时可用、随时切换，不设单人流量上限；轻量版（${lightPrice}／月，每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB 流量）为单国节点，续费时可更换国家。`,
     portalCta: '打开客户后台获取节点',
     vpnOverviewCta: '查看 VPN 套餐',
     copyLabel: '复制',
@@ -449,7 +449,7 @@ export const hiddifyGuideCopy: Record<Locale, HiddifyGuideCopy> = {
     eyebrow: 'Metatree VPN Setup Guide',
     h1: 'Hiddify Client Setup & Terminal Proxy Guide',
     lead: 'Step-by-step installation for desktop and mobile, importing per-country VLESS configs, routing CLI tools like Claude Code, OpenCode and Codex through your VPN, plus pre-trip prep and practical troubleshooting for occasional travel to restricted networks.',
-    planSummary: `Shared VPN includes 4 countries: ${sharedVpnCountries.en}. Personal and Team plans (${sharedPrice} / month) give you all 4 countries simultaneously; the Light plan (${lightPrice} / month, 50 GB / billing month) covers 1 country and can be changed at renewal.`,
+    planSummary: `Shared VPN includes 4 countries: ${sharedVpnCountries.en}. Personal and Team plans (${sharedPrice} / month) give you all 4 shared regions simultaneously with no per-person traffic cap; the Light plan (${lightPrice} / month, ${LIGHT_VPN_TRAFFIC_GB} GB per billing month) covers 1 country and can be changed at renewal.`,
     portalCta: 'Open Client Portal',
     vpnOverviewCta: 'See VPN plans',
     copyLabel: 'Copy',

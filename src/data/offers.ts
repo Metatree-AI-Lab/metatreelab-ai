@@ -1,6 +1,6 @@
 import type { Locale } from '../config/site';
 import type { Offering } from './apply';
-import { aiMembership, aiPriceFrom, aiSetup, aiSetupPrice, australianMac, auTerm, cheapestMac, dedicatedPrice, enterpriseServices, macDiskGb, macHours, macTraffic, lightPrice, sharedPrice, sharedVpnCountries } from './enterprise';
+import { aiMembership, aiPriceFrom, aiSetup, aiSetupPrice, australianMac, auTerm, cheapestMac, dedicatedIncluded, dedicatedPrice, enterpriseServices, LIGHT_VPN_TRAFFIC_GB, macDiskGb, macHours, macTraffic, lightPrice, sharedPrice, sharedVpnCountries } from './enterprise';
 
 type Text = Record<Locale, string>;
 export type OfferId = 'basic-vpn' | 'team-vpn' | 'dedicated-vpn' | 'cloud-mac' | 'dedicated-mac' | 'ai-membership' | 'ai-setup';
@@ -31,8 +31,8 @@ export const offers: Offer[] = [
     title: name('basic-vpn'),
     line: { zh: '自己一个人用，不用填公司名。只用一个国家，选轻量版更省', en: 'Just for you, with no company name needed. Only need one country? Light costs less' },
     includes: {
-      zh: ['1 个只归你用的账号', `轻量版 ${lightPrice}：开通时选 1 个国家`, `个人版 ${sharedPrice}：${sharedVpnCountries.zh}，随时换`, '服务器和其他客户共用', '不含固定出口 IP'],
-      en: ['1 account that is yours alone', `Light, ${lightPrice}: 1 country, chosen when you open it`, `Personal, ${sharedPrice}: switch between ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP'],
+      zh: ['1 个只归你用的账号', `轻量版 ${lightPrice}：选 1 个国家，每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB 流量`, `个人版 ${sharedPrice}：${sharedVpnCountries.zh} 4 国同时可用，不设单人流量上限`, '服务器和其他客户共用，不含固定出口 IP'],
+      en: ['1 account that is yours alone', `Light, ${lightPrice}: 1 country, ${LIGHT_VPN_TRAFFIC_GB} GB per billing month`, `Personal, ${sharedPrice}: all 4 countries (${sharedVpnCountries.en}) simultaneously, no per-person traffic cap`, 'Servers shared with other customers, no fixed outbound IP'],
     },
     price: { zh: `${lightPrice} 起`, en: `From ${lightPrice}` },
     per: { zh: '每人每月', en: 'per person per month' },
@@ -44,8 +44,8 @@ export const offers: Offer[] = [
     title: name('team-vpn'),
     line: { zh: '给团队用，员工一人一个账号，离职可以收回', en: 'For teams: one account per employee, taken back when they leave' },
     includes: {
-      zh: ['几个人用就买几个席位', `4 个国家的服务器随时换：${sharedVpnCountries.zh}`, '服务器和其他客户共用', '不含固定出口 IP'],
-      en: ['One seat for each person who needs it', `Switch between servers in ${sharedVpnCountries.en}`, 'Servers shared with other customers', 'No fixed outbound IP'],
+      zh: ['几个人用就买几个席位', `${sharedVpnCountries.zh} 4 个共享区域同时可用，随时切换`, '不设单人流量上限', '服务器和其他客户共用，不含固定出口 IP'],
+      en: ['One seat for each person who needs it', `All 4 shared regions available simultaneously: ${sharedVpnCountries.en}`, 'No per-person traffic cap', 'Servers shared with other customers, no fixed outbound IP'],
     },
     price: { zh: `${sharedPrice} 起`, en: `From ${sharedPrice}` },
     per: { zh: '每个员工每月', en: 'per employee per month' },
@@ -56,7 +56,7 @@ export const offers: Offer[] = [
     path: '/services/enterprise/vpn/dedicated/',
     title: name('dedicated-vpn'),
     line: { zh: '客户要求固定 IP，或想要公司独用的服务器', en: 'For a fixed IP, or a server that only your company uses' },
-    includes: { zh: [...enterpriseServices[1].included.zh], en: [...enterpriseServices[1].included.en] },
+    includes: { zh: [...dedicatedIncluded.zh], en: [...dedicatedIncluded.en] },
     price: { zh: dedicatedPrice, en: dedicatedPrice },
     per: { zh: '每台独享服务器每月', en: 'per private server per month' },
     apply: { offering: 'dedicated-vpn' },

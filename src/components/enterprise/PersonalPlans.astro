@@ -1,20 +1,20 @@
 ---
 import { localizedHref, type Locale } from '../../config/site';
 import { startLink } from '../../data/apply';
-import { lightPrice, sharedPrice, sharedVpnCountries } from '../../data/enterprise';
+import { LIGHT_VPN_TRAFFIC_GB, lightPrice, sharedPrice, sharedVpnCountries } from '../../data/enterprise';
 import Prices from './Prices.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
 const plans = [
   {
-    id: 'light-vpn' as const, name: t('轻量版', 'Light'), price: lightPrice, countries: t('1 个国家', '1 country'),
-    points: t(`从${sharedVpnCountries.zh}里选一个|每次续费时可以换国家，月中不换|适合一直连同一个国家的人`, `Choose one of ${sharedVpnCountries.en}|Change the country at each renewal, not in the middle of a month|For people who always use the same country`),
+    id: 'light-vpn' as const, name: t('轻量版', 'Light'), price: lightPrice, countries: t(`1 个国家 · 每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB`, `1 country · ${LIGHT_VPN_TRAFFIC_GB} GB / billing month`),
+    points: t(`从${sharedVpnCountries.zh}里选 1 个国家|每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB 流量|每次续费时可以换国家，月中不换|适合一直连同一个国家、轻度使用的人`, `Choose 1 country from ${sharedVpnCountries.en}|${LIGHT_VPN_TRAFFIC_GB} GB of traffic per billing month|Change the country at each renewal, not in the middle of a month|For people who always use one country with light usage`),
     button: t('开通轻量版', 'Get Light'),
   },
   {
-    id: 'basic-vpn' as const, name: t('个人版', 'Personal'), price: sharedPrice, countries: t('4 个国家，随时换', '4 countries, switch any time'),
-    points: t(`${sharedVpnCountries.zh}都能连|想换就换，次数不限|适合经常换地方，或要用几个国家的人`, `${sharedVpnCountries.en}, all included|Switch as often as you like|For people who move around or need several countries`),
+    id: 'basic-vpn' as const, name: t('个人版', 'Personal'), price: sharedPrice, countries: t('4 个国家同时可用 · 不设单人流量上限', 'All 4 countries · No per-person traffic cap'),
+    points: t(`${sharedVpnCountries.zh} 4 个共享区域同时可用|不设单人流量上限|想换就换，次数不限|适合经常换地方或高频使用的人`, `${sharedVpnCountries.en}, all 4 shared regions available simultaneously|No per-person traffic cap|Switch as often as you like|For people who move around or use VPN every day`),
     button: t('开通个人版', 'Get Personal'),
   },
 ];

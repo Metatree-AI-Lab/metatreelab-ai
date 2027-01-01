@@ -4,7 +4,7 @@ import PageHero from '../ui/PageHero.astro';
 import { siteConfig, type Locale } from '../../config/site';
 import { applyLabel, applyNote } from '../../data/apply';
 import { dedicatedMacs } from '../../data/dedicated-macs';
-import { placeName, vpnRegions } from '../../data/vpn-regions';
+import { placeName, placeTraffic, vpnRegions } from '../../data/vpn-regions';
 import { buildContactPage, buildLocalBusiness } from '../../lib/schema';
 
 interface Props {
@@ -100,7 +100,7 @@ const contactSchema = [
   />
 
   <script>
-    import { australianMac, enterpriseServices, lightPrice, sharedPrice, sharedVpnQuote, dedicatedQuote, macQuote, prepayment } from '../../data/enterprise';
+    import { australianMac, dedicatedIncluded, enterpriseServices, lightPrice, sharedPrice, sharedVpnQuote, dedicatedQuote, macQuote, prepayment } from '../../data/enterprise';
     import { inCurrency, type Currency } from '../../lib/prices';
 
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
@@ -144,7 +144,7 @@ const contactSchema = [
           ? `我想申请${applyFor.zh}。`
           : `I would like to apply for ${isDedicatedMac ? 'a ' : ''}${applyFor.en}.`;
         let prefix = offering.id === 'dedicated-vpn'
-          ? [request, dedicatedQuote(lang), ...offering.included[lang], ''].join('\n')
+          ? [request, dedicatedQuote(lang), ...dedicatedIncluded[lang], ''].join('\n')
           : `${request}\n`;
         if (isTeam || isPersonal) {
           const quote = isTeam ? sharedVpnQuote(lang) : (offering.id === 'light-vpn' ? lightPrice : sharedPrice) + (lang === 'zh' ? ' / 月' : ' per month');
@@ -178,7 +178,7 @@ const contactSchema = [
           if (!active && brief.value === prefix) brief.value = '';
         }
         // Chosen in the portal, so nobody enters it twice.
-        const place = [...serverRegion.options].find(({ text }) => text === params.get('location'));
+        const place = [...serverRegion.options].find(({ value, text }) => value === params.get('location') || text === params.get('location'));
         if (place) serverRegion.value = place.value;
         try {
           const known = JSON.parse(sessionStorage.getItem('metatree-applicant') ?? '{}') as { email?: string; company?: string };
@@ -310,7 +310,7 @@ const contactSchema = [
                 <option>{locale === 'zh' ? '还没想好' : 'Not sure yet'}</option>
                 {vpnRegions.map(region => (
                   <optgroup label={region.name[locale]}>
-                    {region.places.map(place => <option>{placeName(place, locale)}</option>)}
+                    {region.places.map(place => <option value={placeName(place, locale)}>{placeName(place, locale)}{locale === 'zh' ? `（${placeTraffic(place, locale)}）` : ` (${placeTraffic(place, locale)})`}</option>)}
                   </optgroup>
                 ))}
               </select>

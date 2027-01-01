@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-01
+- 更新中英文官网 VPN 介绍页、Hiddify 指引页与客户后台 VPN 视图的流量规则展示：A$9 轻量版明确标注每付费月 50 GB 流量；A$19 个人版与团队标准版明确标注新加坡、日本、韩国、澳洲 4 个共享区域同时可用且不设单人流量上限；A$306 独享 VPN 改为按 19 个服务器地点分别标注 4 TB（13 个地点）或 2 TB（6 个地点）月度流量保护阈值并说明防异常跑量与带宽保护用途，保持人工开通。（企业服务、企业门户）
+
 ## 2026-12-31
 - 新增中英文独立 Hiddify 配置与终端代理指引页（`/services/enterprise/vpn/hiddify-guide/` 与 `/zh/services/enterprise/vpn/hiddify-guide/`），并在客户后台 VPN 配置页与官网 VPN 介绍页加入快速上手、终端命令一键复制与完整指引入口：涵盖 4 平台下载与 VLESS 导入、macOS 无苹果签名弹窗放行（含 `xattr -cr` 一行命令）、Service Mode（TUN）与 Region 关键设置、Claude Code / OpenCode / Codex 终端代理配置及 3 秒自检，以及前往网络受限地区前的准备与 5 步排障。（企业服务、企业门户）
 

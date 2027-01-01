@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { localizedHref } from '../../config/site';
-import { sharedVpnCountries, sharedVpnRegions } from '../../data/enterprise';
+import { LIGHT_VPN_TRAFFIC_GB, sharedVpnCountries, sharedVpnRegions } from '../../data/enterprise';
 import { HIDDIFY_GUIDE_PATH, HIDDIFY_MIXED_PORT, hiddifyCommands, hiddifyDownloads, type HiddifyPlatform } from '../../data/hiddify';
 import type { PlanId } from './api';
 import { Delay, Flag, ThroughVpn, useDelays } from './Countries';
@@ -107,7 +107,7 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
           <a className="mp-button" download="metatree-vpn.txt" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(link)}>{t('保存配置', 'Save config')}</a>
         </div>
         <HiddifyDownloads />
-        <p className="mp-small">{t('只给你自己用，不要转发给别人。', 'This is for you only. Do not pass it on.')}{plan === 'light-vpn' && t('下次续费时可以换国家。', ' You can change the country at the next renewal.')}</p>
+        <p className="mp-small">{t('只给你自己用，不要转发给别人。', 'This is for you only. Do not pass it on.')}{plan === 'light-vpn' && t(` 轻量版每付费月含 ${LIGHT_VPN_TRAFFIC_GB} GB 流量，下次续费时可以换国家。`, ` Light includes ${LIGHT_VPN_TRAFFIC_GB} GB per billing month, and you can change the country at the next renewal.`)}</p>
       </div>
     </div>
     <ThroughVpn delays={delays} />

@@ -1,6 +1,6 @@
 ---
 import type { Locale } from '../../config/site';
-import { vpnCountryCount, vpnPlaceCount, vpnRegions } from '../../data/vpn-regions';
+import { placeTrafficShort, vpnCountryCount, vpnPlaceCount, vpnRegions, vpnTrafficCounts } from '../../data/vpn-regions';
 import FoldButton from './FoldButton.astro';
 interface Props {
   locale: Locale;
@@ -10,19 +10,21 @@ const flags: Record<string, string> = { Australia: 'au', Singapore: 'sg', Japan:
 const copy = locale === 'zh'
   ? {
       title: '服务器可以放在哪里',
-      count: `${vpnCountryCount} 个国家和地区，${vpnPlaceCount} 个地点可选。`,
+      count: `${vpnCountryCount} 个国家和地区，${vpnPlaceCount} 个地点可选：${vpnTrafficCounts.tb4} 个地点为 4 TB / 月保护阈值，${vpnTrafficCounts.tb2} 个地点为 2 TB / 月保护阈值。`,
       notes: [
+        '每个地点标注的 4 TB / 月或 2 TB / 月为服务器月度双向流量保护阈值（按 UTC 自然月、上传和下载合计），用于防止异常跑量或滥用、保障独享带宽稳定。',
         '你选的是服务器的位置，固定出口 IP 也就在那里。它和员工人在哪里是两回事。',
-        '开通前，我们会和你确认这个地区当时能不能开、是不是同一个价格。',
+        '目前由客服确认地区可用性与报价后人工开通（待全部 19 个地点就绪后开放自助开通）。',
         '中国大陆没有服务器地点，从中国大陆跨境连接我们也不承诺。',
       ],
     }
   : {
       title: 'Where your server can be',
-      count: `${vpnPlaceCount} locations in ${vpnCountryCount} countries and regions.`,
+      count: `${vpnPlaceCount} locations in ${vpnCountryCount} countries and regions: ${vpnTrafficCounts.tb4} locations carry a 4 TB / month protection threshold, and ${vpnTrafficCounts.tb2} carry a 2 TB / month protection threshold.`,
       notes: [
+        'The 4 TB / mo or 2 TB / mo figure shown on each location is a monthly combined traffic protection threshold (UTC calendar month, uploads and downloads combined) to prevent abnormal spikes or abuse and keep dedicated bandwidth stable.',
         'You are choosing where the server is, and that is also where your fixed outbound IP is. It is separate from where your staff are.',
-        'Before setup, we confirm with you whether that location is available at the time and whether the price is the same.',
+        'Before setup, we confirm availability and quote for your chosen location and provision it for you (self-service provisioning opens once all 19 locations are ready).',
         'There is no server location in mainland China, and we do not promise cross-border connections from there.',
       ],
     };
@@ -36,8 +38,15 @@ const copy = locale === 'zh'
       <div class="region">
         <h3>{region.name[locale]}</h3>
         <ul>
-          {region.places.map(({ country, city }) => (
-            <li>{flags[country.en] && <img src={`/flags/${flags[country.en]}.svg`} alt="" width="32" height="24" loading="lazy" decoding="async" />}<span><strong>{country[locale]}</strong>{city && <> <small>{city[locale]}</small></>}</span></li>
+          {region.places.map(item => (
+            <li>
+              {flags[item.country.en] && <img src={`/flags/${flags[item.country.en]}.svg`} alt="" width="32" height="24" loading="lazy" decoding="async" />}
+              <span class="place">
+                <strong>{item.country[locale]}</strong>
+                {item.city && <small>{item.city[locale]}</small>}
+                <em class="quota">{placeTrafficShort(item, locale)}</em>
+              </span>
+            </li>
           ))}
         </ul>
       </div>
@@ -52,17 +61,21 @@ const copy = locale === 'zh'
   .count { font-size: 1.8rem; }
   .regions { display: grid; gap: 3.2rem; padding: 4rem; border-radius: var(--r-card); background: var(--s1); }
   .region ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
-  .region li { display: flex; align-items: center; gap: 1.4rem; min-height: 6.4rem; padding: 1rem 1.6rem; border-radius: var(--r-tile); background: var(--s2); }
+  .region li { display: flex; align-items: center; gap: 1.4rem; min-height: 6.8rem; padding: 1.2rem 1.6rem; border-radius: var(--r-tile); background: var(--s2); min-width: 0; }
   .region img { flex: none; width: 32px; height: 24px; border-radius: 5px; object-fit: cover; }
+  .place { min-width: 0; }
   .region strong { display: block; color: var(--text-primary); font-weight: var(--fw-semibold); line-height: 1.35; }
   .region small { display: block; color: var(--text-secondary); font-size: 1.4rem; line-height: 1.35; }
+  .quota { display: inline-block; margin-top: 0.4rem; padding: 0.1rem 0.7rem; border-radius: 999px; background: rgba(0, 229, 160, 0.1); color: var(--brand-primary); font-style: normal; font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.45; white-space: nowrap; }
   .notes { display: grid; gap: 0.8rem; max-width: 80rem; margin: 0; padding: 0; list-style: none; color: var(--text-secondary); }
   @media (max-width: 900px) {
     .count { font-size: 16px; }
     .regions { gap: 20px; padding: 0; background: none; border-radius: 0; }
     .region ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .region li { gap: 10px; padding: 10px 12px; }
-    .region img { width: 28px; height: 21px; }
-    .region strong { font-size: 15px; }
+    .region li { align-items: flex-start; gap: 10px; padding: 10px 12px; }
+    .region img { width: 28px; height: 21px; margin-top: 2px; }
+    .region strong { font-size: 15px; overflow-wrap: anywhere; }
+    .region small { font-size: 13px; overflow-wrap: anywhere; }
+    .quota { font-size: 12px; padding: 1px 7px; }
   }
 </style>

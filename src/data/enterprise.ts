@@ -4,6 +4,8 @@ import type { Locale } from '../config/site';
 export const VPN_PRICE_FROM = 19;
 /** One person, one country. */
 export const LIGHT_VPN_PRICE = 9;
+/** Monthly data allowance on the Light plan, per paid billing month. */
+export const LIGHT_VPN_TRAFFIC_GB = 50;
 type Prices = { AUD: number; USD: number; CNY: number };
 
 export function prices(values: Prices, hourly = false) {
@@ -28,6 +30,7 @@ export const enterpriseServices = [
     en: 'Dedicated VPN',
     monthly: { AUD: 306, USD: 199, CNY: 1339 },
     seats: dedicatedSeats,
+    /** Matches the published terms version in legal-version.mjs. Product pages and portal use dedicatedIncluded below. */
     included: {
       zh: [
         '1 台只给你们公司用的服务器，配 1 个固定出口 IP（IPv4）',
@@ -45,6 +48,19 @@ export const enterpriseServices = [
   { id: 'team-vpn', zh: '基础 VPN（团队）', en: 'Basic VPN for teams' },
   { id: 'light-vpn', zh: '个人 VPN 轻量版', en: 'Personal VPN Light' },
 ] as const;
+
+export const dedicatedIncluded = {
+  zh: [
+    '1 台只给你们公司用的服务器，配 1 个固定出口 IP（IPv4）',
+    `最多 ${dedicatedSeats} 个具名员工账号`,
+    '按服务器地点提供每月 4 TB 或 2 TB 流量保护阈值（上传和下载合计，防异常跑量、保障独享带宽稳定）',
+  ],
+  en: [
+    '1 server for your company only, with 1 fixed outbound IP (IPv4)',
+    `Up to ${dedicatedSeats} named employee accounts`,
+    '4 TB or 2 TB monthly server traffic protection threshold by location (uploads and downloads combined, to prevent abnormal spikes and keep dedicated bandwidth stable)',
+  ],
+} as const;
 /** Kept apart from the list above, which the pages show in full: this one can be switched off. */
 export const aiMembership = { id: 'ai-membership', zh: 'AI 会员', en: 'AI membership' } as const;
 /** A one-off service fee for each account. The customer pays the maker's subscription, or has us pay it for them. */
