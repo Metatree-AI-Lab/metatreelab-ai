@@ -18,6 +18,11 @@ const related = feature.related.map(one => featureLink(one, locale));
 const shelf = groups.find(({ id }) => id === group)!;
 const index = localizedHref(FEATURES_PATH, locale);
 const guide = featureLink('hiddify', locale);
+// A Chinese heading breaks after a comma. A phrase wider than the screen breaks between words, never before punctuation.
+// The segmenter cuts 二维|码, 余|额 and 用多|了 apart, so those endings stay with the word before.
+const words = new Intl.Segmenter('zh', { granularity: 'word' });
+const phrases = locale === 'zh' && say(feature.h1, locale).replace(/(?<=[a-z]) (?=[a-z])/gi, '\u00a0').split(/(?<=[，。？！；：、])/).map(phrase =>
+  [...words.segment(phrase)].reduce<string[]>((list, { segment, isWordLike }) => ((isWordLike && !/^[了的码额]$/.test(segment)) || !list.length ? [...list, segment] : [...list.slice(0, -1), list[list.length - 1] + segment]), []));
 const schema = {
   '@context': 'https://schema.org', '@type': 'WebPage',
   name: say(feature.title, locale), description: say(feature.description, locale), inLanguage: locale === 'zh' ? 'zh-CN' : 'en',
@@ -30,7 +35,7 @@ const schema = {
     <header class="ft__hero">
       <div class="ft__text">
         <p class="ft__crumb"><a class="link" href={`${index}#${group}`}>{t('全部功能', 'All features')} · {shelf.name[locale]}</a></p>
-        <h1>{say(feature.h1, locale)}</h1>
+        <h1>{phrases ? phrases.map(phrase => <span>{phrase.map((word, i) => <>{i > 0 && <wbr />}{word}</>)}</span>) : say(feature.h1, locale)}</h1>
         <p class="ft__lead"><Prices text={say(feature.lead, locale)} /></p>
         <p class:list={['ft__state', `ft__state--${status}`]}><strong>{statusName[status][locale]}</strong>{today && <span><Prices text={say(today, locale)} /></span>}</p>
         <div class="ft__actions">
@@ -91,6 +96,8 @@ const schema = {
   .ft__crumb { margin: 0; }
   .ft__crumb a { display: inline-flex; align-items: center; min-height: 44px; }
   .ft h1 { font-size: clamp(34px, 4.4vw, 5.6rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .ft h1:lang(zh) { word-break: keep-all; }
+  .ft h1 span { display: inline-block; }
   .ft__lead { max-width: 54rem; font-size: var(--fs-body-lg); color: var(--text-secondary); }
   .ft__state { display: grid; gap: 0.4rem; max-width: 54rem; margin: 0; padding: 1.6rem 2rem; border-radius: var(--r-tile); background: var(--s1); color: var(--text-secondary); }
   .ft__state strong { color: var(--text-primary); }
