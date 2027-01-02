@@ -1,0 +1,18 @@
+---
+import { localizedHref, type Locale } from '../../config/site';
+import { featureLink, FEATURES_PATH } from '../../data/features';
+/** Links from a product page to the features it includes. */
+interface Props { locale: Locale; slugs: readonly string[]; heading?: string }
+const { locale, slugs, heading = locale === 'zh' ? '每项功能怎么用' : 'How each feature works' } = Astro.props;
+---
+<section class="fl">
+  <h2>{heading}</h2>
+  <ul>{slugs.map(slug => featureLink(slug, locale)).map(link => <li><a href={link.href}>{link.name}</a></li>)}</ul>
+  <a class="link fl__all" href={localizedHref(FEATURES_PATH, locale)}>{locale === 'zh' ? '看全部功能' : 'See all features'} →</a>
+</section>
+<style>
+  .fl ul { display: flex; flex-wrap: wrap; gap: 1rem; margin: 2.4rem 0 1.2rem; padding: 0; list-style: none; }
+  .fl li a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.6rem 1.8rem; border-radius: var(--radius-pill); background: var(--s2); }
+  .fl li a:hover { background: var(--s3); }
+  .fl__all { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

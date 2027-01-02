@@ -10,8 +10,7 @@ import { day, vpnCity, vpnRegion } from './text';
 import type { Tools } from './types';
 import { Badge, Copy, Facts, useLang } from './ui';
 import { linkCountry, named } from './vless';
-
-const PROTOCOL = 'VLESS + REALITY';
+import VpnConfigCode, { VPN_PROTOCOL as PROTOCOL } from './VpnConfigCode';
 type Server = { id: string; country?: string; link: string };
 
 /** Kept on this page only: never in storage, and the QR code is drawn here. */
@@ -90,10 +89,7 @@ export default function Access({ plan, validUntil, tools }: { plan: PlanId; /** 
   };
   return <>
     <div className="mp-vless">
-      <figure ref={code}>
-        <QrCode value={link} label={t(`${name(shown)}的二维码`, `QR code for ${name(shown)}`)} />
-        <figcaption>{shown.country && <Flag country={shown.country} />}<span>{name(shown)} · {PROTOCOL}</span></figcaption>
-      </figure>
+      <VpnConfigCode ref={code} link={link} country={shown.country} name={name(shown)} />
       {servers.length > 1 && <div className="mp-vless-pick" role="group" aria-label={t('选国家', 'Choose a country')}>{servers.map(server => <button key={server.id} type="button" aria-pressed={server === shown} onClick={() => setChosen(server.id)}>{server.country && <Flag country={server.country} />}<span>{name(server)}</span>{server.country && <Delay country={server.country} delays={delays} />}</button>)}</div>}
       <div className="mp-vless-facts">
         <Facts rows={[
@@ -192,21 +188,4 @@ function HiddifyDownloads() {
       </li>)}</ul>
     </details>
   </div>;
-}
-
-function QrCode({ value, label }: { value: string; label: string }) {
-  const { t } = useLang();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    // Drawn at twice its size on the page, so it stays sharp on phones.
-    import('qrcode').then(({ default: qr }) => qr.toCanvas(canvas.current, value, { width: 600, margin: 3 })).then(() => {
-      canvas.current?.removeAttribute('style');
-      setFailed(false);
-    }).catch(() => setFailed(true));
-  }, [value]);
-  return <>
-    <canvas ref={canvas} role="img" aria-label={label} hidden={failed} />
-    {failed && <p>{t('二维码没有生成，请用“复制链接”。', 'The QR code could not be made. Use “Copy link” instead.')}</p>}
-  </>;
 }

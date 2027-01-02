@@ -74,6 +74,15 @@ export const aiSetupForeignPrices = `A$${aiSetupFees.AUD} / US$${aiSetupFees.USD
 
 /** Paying a customer's subscription every month, in US dollars. The live tiers are set in the back office; change these two when they change there. */
 export const proxyPay = { fromUsd: 100, feeUsd: 60 };
+/** The monthly budgets in US dollars, as in docs/prd/subscription-payments.md. What is left after the fee pays the provider. */
+export const proxyPayTiers = [100, 150, 200, 300, 400];
+/** What the providers charge a month in US dollars, before tax. Checked 2026-12-30. */
+export const officialPlans = [
+  ['Claude Pro', 20], ['Claude Max', 100], ['Claude Ultra', 200],
+  ['ChatGPT Go', 8], ['ChatGPT Plus', 20], ['ChatGPT Pro 100', 100], ['ChatGPT Pro 200', 200],
+  ['Google AI Pro', 19.99],
+  ['Midjourney Basic', 10], ['Midjourney Standard', 30], ['Midjourney Pro', 60], ['Midjourney Mega', 120],
+] as const;
 
 const sharedMonthly = fromAud(VPN_PRICE_FROM);
 /** The monthly starting price for this many people on the shared servers. */

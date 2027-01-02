@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type SubmitEvent, type ReactNode } from 'react';
 import { localizedHref, type Locale } from '../../config/site';
+import { guestProductFromPortal, guestPurchaseHref } from '../../data/guest-purchase';
 import type { AiOverview } from './ai';
 import { AiSeatsView, AiView, UsageView } from './AiViews';
 import { ApiError, client, fetchFile, notOpen, streamer, type AdminPlan, type Billing, type BalancePage, type Macs, type MemberPlan, type Person, type PlanId, type Request, type Booking, type MacAccess, type MacRun, type MacStatus, type Me, type Stream } from './api';
@@ -127,6 +128,11 @@ function Portal({ api }: { api: string }) {
     return saved === 'expired' ? [null, 'expired'] : [saved && settled(saved), null];
   });
   const [query, go, sync] = useQuery();
+  // Customers with an account, signed in or timed out, stay here.
+  const [legacyPurchase] = useState(() => session || ended ? undefined : guestProductFromPortal(query));
+  useEffect(() => {
+    if (legacyPurchase) location.replace(guestPurchaseHref(lang, legacyPurchase));
+  }, [lang, legacyPurchase]);
   const show = useCallback((next: Session) => { setState([settled(next), null]); sync(); }, [sync]);
   /** With `token`, only that session ends. Another tab may have signed in again since, and then this one follows. */
   const end = useCallback((why: Ended, token?: string) => {
@@ -193,11 +199,15 @@ function Portal({ api }: { api: string }) {
       <SetView api={api} token={token} done={() => { go({}, true); end('reset'); }} forgot={() => open('forgot-password')} />
     </Shell>
   );
+  if (legacyPurchase) return <p role="status">{t('正在打开安全结账…', 'Opening secure checkout…')}</p>;
   if (!session) return (
     <Shell query={query}>
       {page === 'register' ? <RegisterView api={api} personal={isPersonal(plan) && !companyLight} done={registered} signIn={toSignIn} />
         : page === 'forgot' ? <ForgotView api={api} signIn={toSignIn} />
-        : <Login key={ended} api={api} ended={ended} done={begin} open={open} />}
+        : <Login key={ended} api={api} ended={ended} done={next => {
+            if (service && asked === 'login') go({ view: service }, true);
+            begin(next);
+          }} open={open} />}
     </Shell>
   );
   const signOut = () => { void leave(api, session); end(null); go({}, true); };

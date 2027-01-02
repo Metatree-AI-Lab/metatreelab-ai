@@ -13,6 +13,7 @@
 | `/` | 首页，分到三个方向 |
 | `/services/`、`ai/`、`digital-employee/`、`property/` | 定制 AI 系统、AI 落地、数字员工、房产营销 |
 | `/services/enterprise/` | 企业服务，见 [总览](enterprise-overview.md) |
+| `/features/` 和 `/features/<功能>/` | 功能索引，每个功能一页，见 [功能介绍页](features.md)（没上线） |
 | `/work/` | 案例，用真实网站截图。MetaTown 按「远程团队线上开会、中国成员不用 VPN」写 |
 | `/quote/`、`/contact/` | 报价和联系表单 |
 | `/demo/` | 不用注册就能点的演示 |

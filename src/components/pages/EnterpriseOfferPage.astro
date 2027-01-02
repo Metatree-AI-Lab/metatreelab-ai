@@ -12,6 +12,7 @@ import MacRates from '../enterprise/MacRates.astro';
 import OfferCards from '../enterprise/OfferCards.astro';
 import PersonalPlans from '../enterprise/PersonalPlans.astro';
 import Prices from '../enterprise/Prices.astro';
+import FeatureList from '../features/FeatureList.astro';
 import WechatCard from '../enterprise/WechatCard.astro';
 import WechatCode from '../enterprise/WechatCode.astro';
 import VpnRegions from '../enterprise/VpnRegions.astro';
@@ -21,6 +22,8 @@ import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { noDistillation } from '../../data/ai-models';
 import { setupMonthly, setupRefund, setupTopUp, supportedPlaces } from '../../data/ai-setup-page';
 import { startLink } from '../../data/apply';
+import { purchaseHref, whenGuestCheckout } from '../../data/guest-purchase';
+import { featuresOf } from '../../data/features';
 import { heroes } from '../../data/enterprise-hero';
 import { offerPages } from '../../data/enterprise-pages';
 import { aiSetupForeignPrices, aiSetupOnlinePrice, priceFrom, sharedVpnCountries } from '../../data/enterprise';
@@ -161,7 +164,7 @@ const schema = [
         <h2>{includes.title}</h2>
         {!isSetup && <FoldButton title={includes.title} />}
         <ul class="offer__list">{includes.items.map(item => <li>{item}</li>)}</ul>
-        {isSetup && <><p class="offer__intro"><Prices text={setupTopUp[locale]} /></p><p class="offer__intro">{setupMonthly[locale].text} <a class="offer__link" href={localizedHref('/services/enterprise/portal/', locale) + '?view=proxy-pay'}>{setupMonthly[locale].link} →</a></p></>}
+        {isSetup && <><p class="offer__intro"><Prices text={setupTopUp[locale]} /></p><p class="offer__intro">{setupMonthly[locale].text} <a class="offer__link" href={purchaseHref(locale, 'proxy-pay')}>{setupMonthly[locale].link} →</a></p></>}
       </section>
     )}
 
@@ -225,8 +228,8 @@ const schema = [
           <h2>{t('Hiddify 客户端与终端代理指引', 'Hiddify client & terminal proxy guide')}</h2>
           <p class="offer__intro">
             {t(
-              `支持 macOS、Windows、iPhone / iPad 和 Android，直接导入客户后台的各国家 VLESS 二维码或链接（共享节点覆盖${sharedVpnCountries.zh}）。完整指引含 macOS 无苹果签名弹窗放行、Claude Code / OpenCode / Codex 终端代理配置，以及出差前往网络受限地区前的准备与 5 步排障。`,
-              `Works on macOS, Windows, iPhone / iPad and Android using per-country VLESS QR codes or links from your Client Portal (shared VPN covers ${sharedVpnCountries.en}). The full guide covers the macOS unsigned Gatekeeper fix, terminal proxy setup for Claude Code / OpenCode / Codex, plus pre-trip prep and 5-step troubleshooting for restricted networks.`,
+              `支持 macOS、Windows、iPhone / iPad 和 Android，直接导入${whenGuestCheckout('购买后领取', '客户后台')}的各国家 VLESS 二维码或链接（共享节点覆盖${sharedVpnCountries.zh}）。完整指引含 macOS 无苹果签名弹窗放行、Claude Code / OpenCode / Codex 终端代理配置，以及出差前往网络受限地区前的准备与 5 步排障。`,
+              `Works on macOS, Windows, iPhone / iPad and Android using ${whenGuestCheckout('the per-country VLESS QR codes or links you receive after purchase', 'per-country VLESS QR codes or links from your Client Portal')} (shared VPN covers ${sharedVpnCountries.en}). The full guide covers the macOS unsigned Gatekeeper fix, terminal proxy setup for Claude Code / OpenCode / Codex, plus pre-trip prep and 5-step troubleshooting for restricted networks.`,
             )}
           </p>
         </div>
@@ -287,6 +290,8 @@ const schema = [
         {copy.faq.items.map(item => <details><summary>{item.q}</summary><p><Prices text={item.a} /></p></details>)}
       </div>
     </section>
+
+    <FeatureList locale={locale} slugs={featuresOf[offer]} />
 
     {isSetup ? (
       <section class="offer__cta offer__cta--code" data-bar-off>

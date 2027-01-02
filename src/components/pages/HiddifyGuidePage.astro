@@ -1,4 +1,5 @@
 ---
+import FeatureList from '../features/FeatureList.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Prices from '../enterprise/Prices.astro';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
@@ -365,6 +366,8 @@ const schema = {
             </ol>
           </div>
         </section>
+
+        <FeatureList locale={locale} heading={locale === 'zh' ? '相关功能' : 'Related features'} slugs={['collect-config', 'web-speed-test', 'claude-code-terminal', 'terminal-proxy', 'reset-config', 'service-status', 'import-link']} />
 
         <section class="hg__footer-cta">
           <div>

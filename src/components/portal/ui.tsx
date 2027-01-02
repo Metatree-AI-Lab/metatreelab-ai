@@ -58,10 +58,10 @@ export function Shortage({ need, balance, topUp }: { need: number; balance: numb
 
 /** Puts back the label of the button that was used last, so only one on the page says "Copied". */
 let putBack = () => {};
-export function Copy({ text, label }: { text: string; label: string }) {
+export function Copy({ text, label, className = 'mp-button' }: { text: string; label: string; className?: string }) {
   const { t } = useLang();
   const [result, setResult] = useState('');
-  return <button type="button" className="mp-button" onClick={async () => {
+  return <button type="button" className={className} onClick={async () => {
     let said: string;
     try { await navigator.clipboard.writeText(text); said = t('已复制', 'Copied'); }
     catch { said = t('没有复制成功，请手动选中', 'Could not copy. Please select the text'); }

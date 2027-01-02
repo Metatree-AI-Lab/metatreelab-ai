@@ -1,6 +1,7 @@
 {
   "nav": {
     "services": "服务",
+    "features": "全部功能",
     "demo": "在线体验",
     "work": "案例",
     "consultants": "顾问",
@@ -26,6 +27,7 @@
     "services_vpn": "企业 VPN",
     "services_vpn_guide": "Hiddify 配置指引",
     "use_cases": "应用场景",
+    "features": "功能",
     "work": "案例",
     "consultants": "顾问",
     "about": "关于",

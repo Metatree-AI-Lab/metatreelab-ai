@@ -1,6 +1,7 @@
 {
   "nav": {
     "services": "Services",
+    "features": "All Features",
     "demo": "Live Demos",
     "work": "Case Studies",
     "consultants": "Consultants",
@@ -26,6 +27,7 @@
     "services_vpn": "Business VPN",
     "services_vpn_guide": "Hiddify Setup Guide",
     "use_cases": "Use Cases",
+    "features": "Features",
     "work": "Case Studies",
     "consultants": "Consultants",
     "about": "About",

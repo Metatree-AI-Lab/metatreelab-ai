@@ -1,5 +1,6 @@
 import type { Locale } from '../config/site';
 import { whenOpen } from './apply';
+import { whenGuestCheckout } from './guest-purchase';
 import type { OfferId } from './offers';
 
 /**
@@ -20,7 +21,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
       lead: '不用自己买机器，也不用让员工各自去开账号。挑一项，看价格。',
       facts: {
         saves: 'VPN 和 AI 会员都从公司余额里扣，员工不用自己垫钱再报销。',
-        ready: '共享 VPN 和 AI 会员注册、充值后自己开通。其他几项先和我们确认，再付款。',
+        ready: whenGuestCheckout('共享 VPN 和代付订阅可在线购买。企业 AI 会员在客户后台自助开通。', '共享 VPN 和 AI 会员注册、充值后自己开通。其他几项先和我们确认，再付款。'),
         runs: '你指定管理员，在后台给员工分席位、收回席位。',
       },
       brief: { saves: 'VPN 和 AI 从公司余额扣，员工不用垫钱', ready: '共享 VPN 和 AI 自己开通，其他先确认再付款', runs: '你指定管理员，在后台分席位、收席位' },
@@ -30,7 +31,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
       lead: 'No machines to buy, and no staff opening accounts on their own. Pick one to see the price.',
       facts: {
         saves: 'VPN and AI membership are paid from one company balance, so nobody pays first and claims it back.',
-        ready: 'Shared VPN and AI membership: sign up, top up and start them yourself. For the rest, we confirm with you before you pay.',
+        ready: whenGuestCheckout('Buy shared VPN or subscription payment online. Start Business AI membership in the client portal.', 'Shared VPN and AI membership: sign up, top up and start them yourself. For the rest, we confirm with you before you pay.'),
         runs: 'You choose the admin, who gives out seats and takes them back online.',
       },
       brief: { saves: 'VPN and AI come off the company balance, not your staff', ready: 'Start shared VPN and AI yourself. We confirm the rest first', runs: 'Your admin gives out seats and takes them back' },
@@ -42,7 +43,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
       lead: 'VPN 是一条加密的上网线路。几个人用就买几个账号，有人离职就收回来。',
       facts: {
         saves: '谁有账号一眼看清，不用在群里传来传去。',
-        ready: '共享 VPN 注册、充值，点“开通”马上能用。专属 VPN 先联系客服。',
+        ready: whenGuestCheckout('共享 VPN 可在线付款并通过邮箱领取。专属 VPN 先确认地区。', '共享 VPN 注册、充值，点“开通”马上能用。专属 VPN 先联系客服。'),
         runs: '你指定的管理员，在后台加人、收回。',
       },
     },
@@ -51,7 +52,7 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
       lead: 'A VPN is an encrypted route to the internet. Buy one account per person, and take it back when someone leaves.',
       facts: {
         saves: 'You see who has access, with no setup files passed around in chats.',
-        ready: 'Shared VPN: sign up, top up, open it, and it works right away. For the dedicated one, contact us first.',
+        ready: whenGuestCheckout('Buy shared VPN online and claim it by email. Confirm a location first for dedicated VPN.', 'Shared VPN: sign up, top up, open it, and it works right away. For the dedicated one, contact us first.'),
         runs: 'The admin you choose adds and removes people online.',
       },
     },
@@ -60,26 +61,26 @@ export const heroes: Record<OfferId | 'vpn' | 'overview', Record<Locale, HeroCop
     zh: {
       h1: '个人 VPN：一个人，一个账号',
       lead: '只有你自己用，不用填公司名。只连一个国家，选轻量版更省。',
-      facts: { saves: '不用填公司资料，也不用管席位。', ready: '注册、充值，点“开通”，马上能用。', runs: '你自己，登录后台就能管。' },
-      brief: { saves: '不用填公司资料', ready: '注册、充值，点“开通”，马上能用', runs: '你自己在后台管' },
+      facts: whenGuestCheckout({ saves: '不用填公司资料，也不用管席位。', ready: '在线付款后，通过下单邮箱领取配置。', runs: '用下单邮箱再次查看配置。' }, { saves: '不用填公司资料，也不用管席位。', ready: '注册、充值，点“开通”，马上能用。', runs: '你自己，登录后台就能管。' }),
+      brief: whenGuestCheckout({ saves: '不用填公司资料', ready: '在线付款，邮箱领取', runs: '用下单邮箱再次查看' }, { saves: '不用填公司资料', ready: '注册、充值，点“开通”，马上能用', runs: '你自己在后台管' }),
     },
     en: {
       h1: 'Personal VPN: one person, one account',
       lead: 'Just for you, with no company name needed. If you only use one country, Light costs less.',
-      facts: { saves: 'No company details to fill in and no seats to manage.', ready: 'Sign up, top up and open it. It works right away.', runs: 'You do, from your own client portal.' },
-      brief: { saves: 'No company details to fill in', ready: 'Sign up, top up, open it, and it works', runs: 'You run it from your own portal' },
+      facts: whenGuestCheckout({ saves: 'No company details to fill in and no seats to manage.', ready: 'Pay online and claim the configurations by email.', runs: 'Open the configurations again with your order email.' }, { saves: 'No company details to fill in and no seats to manage.', ready: 'Sign up, top up and open it. It works right away.', runs: 'You do, from your own client portal.' }),
+      brief: whenGuestCheckout({ saves: 'No company details to fill in', ready: 'Pay online and claim by email', runs: 'Open them again with your order email' }, { saves: 'No company details to fill in', ready: 'Sign up, top up, open it, and it works', runs: 'You run it from your own portal' }),
     },
   },
   'team-vpn': {
     zh: {
       h1: '团队 VPN：员工一人一个账号',
       lead: '几个人用就买几个席位，一个席位给一位员工。有人离职，收回来给下一位。',
-      facts: { saves: '不用在群里转发配置文件，员工登录后自己领。', ready: '注册、充值，点“开通”，马上能用。', runs: '你指定的管理员，在后台加人、收回。' },
+      facts: whenGuestCheckout({ saves: '按人数购买，每席有自己的一组配置。', ready: '在线付款后，通过下单邮箱领取配置。', runs: '你指定的管理员，在后台加人、收回。' }, { saves: '不用在群里转发配置文件，员工登录后自己领。', ready: '注册、充值，点“开通”，马上能用。', runs: '你指定的管理员，在后台加人、收回。' }),
     },
     en: {
       h1: 'Team VPN: one account per employee',
       lead: 'Buy one seat for each person. When someone leaves, take the seat back and give it to the next.',
-      facts: { saves: 'No setup files passed around in chats. Staff sign in and collect their own.', ready: 'Sign up, top up and open it. It works right away.', runs: 'The admin you choose adds and removes people online.' },
+      facts: whenGuestCheckout({ saves: 'Buy by headcount. Each seat has its own set of configurations.', ready: 'Pay online and claim the configurations by email.', runs: 'The admin you choose adds and removes people online.' }, { saves: 'No setup files passed around in chats. Staff sign in and collect their own.', ready: 'Sign up, top up and open it. It works right away.', runs: 'The admin you choose adds and removes people online.' }),
     },
   },
   'dedicated-vpn': {

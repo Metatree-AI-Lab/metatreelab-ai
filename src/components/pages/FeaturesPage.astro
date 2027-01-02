@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localizedHref, siteConfig, type Locale } from '../../config/site';
+import { existingPages, featurePath, features, groups, say, statusName } from '../../data/features';
+import Prices from '../enterprise/Prices.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
+const shelves = groups.map(group => ({
+  ...group,
+  items: [
+    ...Object.values(existingPages).filter(page => page.group === group.id).map(page => ({ path: page.path, name: page.name, line: page.line, status: 'live' as const })),
+    ...features.filter(feature => feature.group === group.id).map(({ slug, name, line, status }) => ({ path: featurePath(slug), name, line, status })),
+  ],
+}));
+const all = shelves.flatMap(({ items }) => items);
+const title = t('全部功能：VPN、AI、云端 Mac 和账户管理', 'All Features: VPN, AI, Cloud Mac and Accounts');
+const description = t(`Metatree 的 ${all.length} 项功能，每项一页：能做什么、怎么开始、适用套餐和限制，并写明现在能不能用。`, `${all.length} Metatree features with a page each: what it does, how to start, which plans include it, its limits and whether you can use it today.`);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: new URL(Astro.url.pathname, siteConfig.url).toString(),
+  mainEntity: { '@type': 'ItemList', numberOfItems: all.length, itemListElement: all.map(({ path, name }, i) => ({ '@type': 'ListItem', position: i + 1, name: say(name, locale), url: new URL(localizedHref(path, locale), siteConfig.url).toString() })) },
+};
+---
+<BaseLayout title={title} description={description} locale={locale} path={Astro.url.pathname} schema={schema}>
+  <div class="fx container-x">
+    <header class="fx__head">
+      <h1>{t('想做什么？从这里找', 'What do you want to do?')}</h1>
+      <p>{t('每项功能一页，写明怎么用、适合谁、现在能不能用。', 'A page for each feature: how it works, who it suits and whether you can use it today.')}</p>
+      <nav aria-label={t('功能分组', 'Groups')}><ul class="fx__jump">{shelves.map(({ id, name, items }) => <li><a href={`#${id}`}>{name[locale]}<span>{items.length}</span></a></li>)}</ul></nav>
+    </header>
+    {shelves.map(({ id, name, text, items }) => (
+      <section class="part" id={id} aria-labelledby={`${id}-title`}>
+        <div class="part__head"><h2 class="section-title" id={`${id}-title`}>{name[locale]}</h2><p>{text[locale]}</p></div>
+        <ul class="fx__list">
+          {items.map(({ path, name, line, status }) => (
+            <li><a href={localizedHref(path, locale)}>
+              <strong>{say(name, locale)}</strong>
+              <span><Prices text={say(line, locale)} /></span>
+              {status !== 'live' && <small>{statusName[status][locale]}</small>}
+            </a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .fx { padding-block: 7rem 4rem; }
+  .fx__head { display: grid; gap: 2rem; }
+  .fx h1 { font-size: clamp(36px, 5vw, 6rem); line-height: 1.12; letter-spacing: -0.02em; }
+  .fx__head > p { max-width: 60rem; font-size: var(--fs-body-lg); color: var(--text-secondary); }
+  .fx__jump { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .fx__jump a { display: inline-flex; align-items: center; gap: 0.8rem; min-height: 44px; padding: 0 1.8rem; border-radius: var(--radius-pill); background: var(--s2); font-weight: 600; }
+  .fx__jump a:hover { background: var(--s3); }
+  .fx__jump span { color: var(--text-tertiary); font-weight: 400; }
+  .fx section { scroll-margin-top: 2rem; }
+  .fx__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: 1.6rem; margin: 0; padding: 0; list-style: none; }
+  .fx__list a { display: grid; align-content: start; gap: 0.6rem; height: 100%; padding: 2.2rem; border-radius: var(--r-tile); background: var(--s1); }
+  .fx__list a:hover { background: var(--s2); }
+  .fx__list strong { font-size: 1.9rem; }
+  .fx__list span { color: var(--text-secondary); }
+  .fx__list small { margin-top: 0.4rem; color: #f5b841; font-size: 1.5rem; }
+  @media (max-width: 900px) {
+    .fx { padding-block: 24px 24px; }
+    .fx__head { gap: 14px; }
+    .fx__list { gap: 10px; }
+    .fx__list a { padding: 16px 18px; }
+    .fx__list small { font-size: 14px; }
+  }
+</style>

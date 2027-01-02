@@ -1,0 +1,26 @@
+---
+import CheckoutLayout from '../../layouts/CheckoutLayout.astro';
+import GuestCheckout from '../checkout/GuestCheckout';
+import { LEGAL_EFFECTIVE } from '../../config/switches.mjs';
+import type { Locale } from '../../config/site';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const title = locale === 'zh' ? 'Metatree 安全结账' : 'Metatree checkout';
+const localApi = import.meta.env.PUBLIC_PORTAL_API ?? '';
+const api = import.meta.env.DEV
+  ? (/^http:\/\/127\.0\.0\.1:\d+$/.test(localApi) ? localApi : '')
+  : LEGAL_EFFECTIVE ? 'https://api.jiangren.com.au' : '';
+---
+<CheckoutLayout title={title} locale={locale}>
+  {api || import.meta.env.DEV ? <GuestCheckout client:only="react" locale={locale} api={api} development={import.meta.env.DEV}>
+    <main slot="fallback" class="container" aria-busy="true">
+      <h1>{title}</h1>
+      <p role="status">{locale === 'zh' ? '正在加载结账页面…' : 'Loading checkout…'}</p>
+      <noscript>{locale === 'zh' ? '请启用 JavaScript 以继续结账。' : 'Enable JavaScript to continue to checkout.'}</noscript>
+    </main>
+  </GuestCheckout> : <main class="container">
+    <h1>{title}</h1>
+    <p>{locale === 'zh' ? '在线结账当前未开放。' : 'Online checkout is currently unavailable.'}</p>
+  </main>}
+</CheckoutLayout>

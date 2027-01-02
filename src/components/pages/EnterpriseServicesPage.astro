@@ -3,11 +3,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BossFacts from '../enterprise/BossFacts.astro';
 import FoldButton from '../enterprise/FoldButton.astro';
 import PhoneBar from '../enterprise/PhoneBar.astro';
+import FeatureList from '../features/FeatureList.astro';
 import ServiceShelf from '../enterprise/ServiceShelf.astro';
 import AiModels from '../enterprise/AiModels.astro';
 import { localizedHref, siteConfig, type Locale } from '../../config/site';
 import { noDistillation } from '../../data/ai-models';
 import { startLink } from '../../data/apply';
+import { guestOrderRecoveryHref, whenGuestCheckout } from '../../data/guest-purchase';
 import { priceFrom } from '../../data/enterprise';
 import { heroes } from '../../data/enterprise-hero';
 import { offerById, offers } from '../../data/offers';
@@ -183,6 +185,8 @@ const serviceSchema = [
       <BossFacts locale={locale} facts={hero.facts} brief={hero.brief} />
       <a class="ent__more" href={localizedHref('/services/enterprise/vpn/', locale)}>{copy.compare} →</a>
 
+      <FeatureList locale={locale} heading={locale === 'zh' ? '想找某一项功能？' : 'Looking for one feature?'} slugs={['collect-config', 'claude-code-terminal', 'auto-renewal', 'team-seats', 'revoke-access', 'ai-chat', 'subscription-payments', 'mac-desktop', 'top-up', 'invoices']} />
+
       <div class="ent__banner">
         <h2 class="ent__title">{copy.availability}</h2>
         <p class="ent__note">{copy.availabilityNote}</p>
@@ -233,6 +237,7 @@ const serviceSchema = [
         <h2 class="ent__title">{copy.ctaTitle}</h2>
         <p class="ent__desc">{copy.ctaDesc}</p>
         <a href={contactHref} class="btn-primary">{copy.cta}</a>
+        {whenGuestCheckout(true, false) && <a class="ent__more ent__recover" href={guestOrderRecoveryHref(locale)}>{locale === 'zh' ? '找回已购买的订单' : 'Find a purchase'}</a>}
       </div>
     </div>
   </section>
@@ -240,6 +245,7 @@ const serviceSchema = [
 </BaseLayout>
 
 <style>
+  .ent__recover { display: inline-flex; align-items: center; min-height: 44px; margin-inline-start: var(--space-2); }
   .ent__more { justify-self: start; align-self: flex-start; color: var(--brand-primary); font-weight: var(--fw-semibold); padding-block: var(--space-2); }
   .ent { position: relative; z-index: 2; padding-block: 7.2rem 0; }
   .ent__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7.2rem; }

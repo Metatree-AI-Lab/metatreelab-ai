@@ -1,0 +1,10 @@
+---
+import PortalLayout from './PortalLayout.astro';
+import type { Locale } from '../config/site';
+interface Props { title: string; locale: Locale }
+const { title, locale } = Astro.props;
+---
+<PortalLayout title={title} locale={locale}>
+  <meta slot="head" name="referrer" content="no-referrer" />
+  <slot />
+</PortalLayout>

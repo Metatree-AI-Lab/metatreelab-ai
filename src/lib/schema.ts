@@ -22,6 +22,7 @@ import { siteConfig, localizedHref, type Locale } from '../config/site';
 import type { ServiceEntry } from '../data/services';
 import type { ProjectEntry } from '../data/projects';
 import type { ConsultantEntry } from '../data/consultants';
+import { featurePath, features, say } from '../data/features';
 import { offers } from '../data/offers';
 
 const ORG_ID = `${siteConfig.url}/#organization`;
@@ -265,6 +266,7 @@ type BreadcrumbLabels = {
   services_vpn: string;
   services_vpn_guide: string;
   use_cases: string;
+  features: string;
   work: string;
   consultants: string;
   about: string;
@@ -316,6 +318,11 @@ export function breadcrumbsForPath(
     }
     if (segments[1] === 'property') trail.push({ name: labels.services_property, path: '/services/property/' });
     return trail;
+  }
+
+  if (segments[0] === 'features') {
+    const feature = features.find(({ slug }) => slug === segments[1]);
+    return [home, { name: labels.features, path: '/features/' }, ...(feature ? [{ name: say(feature.name, locale), path: featurePath(feature.slug) }] : [])];
   }
 
   if (segments[0] === 'work') {

@@ -1,0 +1,6 @@
+---
+import FeaturePage from '../../../components/pages/FeaturePage.astro';
+import { features } from '../../../data/features';
+export const getStaticPaths = () => features.map(({ slug }) => ({ params: { slug } }));
+---
+<FeaturePage locale="zh" slug={Astro.params.slug!} />

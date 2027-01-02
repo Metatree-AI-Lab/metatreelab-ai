@@ -1,6 +1,7 @@
 ---
 import { localizedHref, type Locale } from '../../config/site';
 import { startLink } from '../../data/apply';
+import { whenGuestCheckout } from '../../data/guest-purchase';
 import { LIGHT_VPN_TRAFFIC_GB, lightPrice, sharedPrice, sharedVpnCountries } from '../../data/enterprise';
 import Prices from './Prices.astro';
 interface Props { locale: Locale }
@@ -9,7 +10,7 @@ const t = (zh: string, en: string) => (locale === 'zh' ? zh : en);
 const plans = [
   {
     id: 'light-vpn' as const, name: t('轻量版', 'Light'), price: lightPrice, countries: t(`1 个国家 · 每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB`, `1 country · ${LIGHT_VPN_TRAFFIC_GB} GB / billing month`),
-    points: t(`从${sharedVpnCountries.zh}里选 1 个国家|每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB 流量|每次续费时可以换国家，月中不换|适合一直连同一个国家、轻度使用的人`, `Choose 1 country from ${sharedVpnCountries.en}|${LIGHT_VPN_TRAFFIC_GB} GB of traffic per billing month|Change the country at each renewal, not in the middle of a month|For people who always use one country with light usage`),
+    points: t(`从${sharedVpnCountries.zh}里选 1 个国家|每付费月 ${LIGHT_VPN_TRAFFIC_GB} GB 流量|${whenGuestCheckout('本期使用购买时所选地区', '每次续费时可以换国家，月中不换')}|适合一直连同一个国家、轻度使用的人`, `Choose 1 country from ${sharedVpnCountries.en}|${LIGHT_VPN_TRAFFIC_GB} GB of traffic per billing month|${whenGuestCheckout('Use the region selected at checkout for the purchased period', 'Change the country at each renewal, not in the middle of a month')}|For people who always use one country with light usage`),
     button: t('开通轻量版', 'Get Light'),
   },
   {
@@ -33,7 +34,10 @@ const plans = [
     </div>
   ))}
 </div>
-<p class="note">{t('两种都是一个账号，只给一个人用。随时可以从轻量版升级，没用完的天数会折成钱抵掉。', 'Both are one account for one person. You can upgrade from Light at any time, and unused days come off the price.')} <a href={localizedHref('/services/enterprise/vpn/', locale)}>{t('和团队版比一比', 'Compare with the team VPN')} →</a></p>
+<p class="note">{whenGuestCheckout(
+  t('两种都是一人使用。轻量版购买时选一个地区，个人版同一订单包含四区。', 'Both are for one person. Choose one region with Light or all four with Personal.'),
+  t('两种都是一个账号，只给一个人用。随时可以从轻量版升级，没用完的天数会折成钱抵掉。', 'Both are one account for one person. You can upgrade from Light at any time, and unused days come off the price.'),
+)} <a href={localizedHref('/services/enterprise/vpn/', locale)}>{t('和团队版比一比', 'Compare with the team VPN')} →</a></p>
 <script>
   // The bar at the bottom sells the plan that is shown.
   const bar = document.querySelector('.phonebar');

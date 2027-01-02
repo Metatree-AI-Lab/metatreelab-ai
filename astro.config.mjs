@@ -11,6 +11,8 @@ import { LEGAL_EFFECTIVE, PORTAL_IN_PRODUCTION } from './src/config/switches.mjs
 const both = paths => paths.flatMap(path => [path, 'zh/' + path]);
 const portalPaths = both(['services/enterprise/portal/']);
 const legalPaths = both(['services/enterprise/terms/', 'privacy/']);
+// Reached from an order link or email only; the page itself is noindex.
+const unlistedPaths = both(['services/enterprise/checkout/']);
 const hiddenPaths = [...(PORTAL_IN_PRODUCTION ? [] : portalPaths), ...(LEGAL_EFFECTIVE ? [] : legalPaths)];
 
 /** @returns {import('astro').AstroIntegration} */
@@ -74,7 +76,7 @@ export default defineConfig({
     react(),
     launchSwitches(),
     sitemap({
-      filter: page => !hiddenPaths.some(path => new URL(page).pathname === '/' + path),
+      filter: page => ![...hiddenPaths, ...unlistedPaths].some(path => new URL(page).pathname === '/' + path),
       i18n: {
         defaultLocale: 'en',
         locales: {
